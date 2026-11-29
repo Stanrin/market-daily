@@ -157,10 +157,10 @@ tbody tr:last-child td{border-bottom:0}
 <div class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle">
   <div class="sheet">
     <div class="row1"><span><span class="tk" id="dTitle"></span> <span class="nm" id="dName"></span></span><button type="button" id="dClose">關閉</button></div>
-    <div class="legend" id="dLegend"><span><b style="background:var(--ink)"></b>收市</span><span><b style="background:var(--ema)"></b>EMA 9</span><span><b style="background:var(--accent)"></b>Yearly AVWAP</span><span>最近 60 日</span></div>
+    <div class="legend" id="dLegend"><span><b style="background:var(--ink)"></b>收市</span><span><b style="background:var(--ema)"></b>EMA 9</span><span><b style="background:var(--warn)"></b>EMA 21</span><span><b style="background:var(--accent)"></b>Yearly AVWAP</span><span>最近 60 日</span></div>
     <canvas id="dCanvas" hidden></canvas>
     <div id="tvwrap"><div id="tvchart"></div></div>
-    <div class="legend" id="tvLegend">TradingView 圖表：EMA 9 · SMA 50 · SMA 200 · 成交量 · RSI 14 · MACD 12/26/9（第一次開要等十幾秒）。下面數字係收市計好嘅 Yearly AVWAP 同 52W 高／低 AVWAP。</div>
+    <div class="legend" id="tvLegend">TradingView 圖表：EMA 9 · EMA 21 · SMA 50 · SMA 200 · 成交量 · RSI 14（第一次開要等十幾秒）。下面數字係收市計好嘅 Yearly AVWAP 同 52W 高／低 AVWAP。</div>
     <div class="stats" id="dStats"></div>
     <p class="sub" style="margin:10px 0 0"><a id="dLink" href="https://www.tradingview.com/" target="_blank" rel="noopener">喺 TradingView 開圖表 ↗</a></p>
   </div>
@@ -183,13 +183,14 @@ function flags(it) {
   if (it.emaFlag === 1) f.push(["up", "收復 EMA9"]); else if (it.emaFlag === -1) f.push(["down", "跌穿 EMA9"]);
   if (it.vr != null && it.vr >= 1.5) f.push(["warn", "爆量 " + fmt(it.vr, 1) + "×"]);
   if (it.rsiFlag === 1) f.push(["up", "RSI 升穿 50"]); else if (it.rsiFlag === -1) f.push(["down", "RSI 跌穿 50"]);
-  if (it.atrx != null && Math.abs(it.atrx) >= 3) f.push([it.atrx > 0 ? "warn" : "down", "SMA50 " + (it.atrx > 0 ? "上" : "下") + " " + fmt(Math.abs(it.atrx), 1) + " ATR"]);
+  if (it.atrx != null && Math.abs(it.atrx) >= 3) f.push([it.atrx > 0 ? "warn" : "down", "ATRx50 " + (it.atrx > 0 ? "+" : "−") + fmt(Math.abs(it.atrx), 1) + "×"]);
   return f;
 }
 function statusChips(box, it) {
   const y = rel(it.close, it.yav);
   if (y != null) box.append(el("span", "chip " + (y >= 0 ? "av" : "down"), (it.prior ? "上年" : "") + "Yearly AVWAP " + (y >= 0 ? "上 " : "下 ") + pct(y)));
   [["hav", "52W高AVWAP"], ["lav", "52W低AVWAP"]].forEach(([k, l]) => { const r = rel(it.close, it[k]); if (r != null) box.append(el("span", "chip " + (r >= 0 ? "up" : "down"), l + (r >= 0 ? " 上" : " 下"))); });
+  { const e = rel(it.close, it.ema21); if (e != null) box.append(el("span", "chip " + (e >= 0 ? "up" : "down"), "EMA21 " + (e >= 0 ? "上" : "下"))); }
   flags(it).forEach(([t, s]) => box.append(el("span", "chip " + t, s)));
   if (it.rsi != null) box.append(el("span", "chip", "RSI " + fmt(it.rsi, 0)));
 }
@@ -197,7 +198,7 @@ function drawLines(cv, sp, opts) {
   if (!sp || !sp.c || sp.c.length < 2) return;
   const dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 240, h = cv.clientHeight || 46;
   cv.width = w * dpr; cv.height = h * dpr; const g = cv.getContext("2d"); g.scale(dpr, dpr);
-  const n = sp.c.length, all = sp.c.concat(sp.ema9 || [], sp.yav || []).filter(v => v != null && isFinite(v));
+  const n = sp.c.length, all = sp.c.concat(sp.ema9 || [], sp.ema21 || [], sp.yav || []).filter(v => v != null && isFinite(v));
   const mn = Math.min(...all), mx = Math.max(...all), R = opts.axis ? 54 : 3, pad = opts.axis ? 10 : 3;
   const X = i => pad + i * (w - pad - R) / (n - 1), Y = v => h - pad - (v - mn) / ((mx - mn) || 1) * (h - 2 * pad);
   const up = sp.c[n - 1] >= sp.c[0];
@@ -205,6 +206,7 @@ function drawLines(cv, sp, opts) {
   else { g.beginPath(); sp.c.forEach((v, i) => i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v))); g.lineTo(X(n - 1), h); g.lineTo(X(0), h); g.closePath(); g.fillStyle = css(up ? "--up-soft" : "--down-soft"); g.fill(); }
   const line = (a, col, wd, dash) => { if (!a) return; g.beginPath(); g.setLineDash(dash || []); let s = false; a.forEach((v, i) => { if (v == null || !isFinite(v)) return; s ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)); s = true; }); g.strokeStyle = col; g.lineWidth = wd; g.stroke(); g.setLineDash([]); };
   line(sp.yav, css("--accent"), opts.axis ? 2 : 1.2, opts.axis ? [] : [3, 2]);
+  line(sp.ema21, css("--warn"), opts.axis ? 1.4 : 1);
   line(sp.ema9, css("--ema"), opts.axis ? 1.4 : 1);
   line(sp.c, opts.axis ? css("--ink") : css(up ? "--up" : "--down"), opts.axis ? 1.8 : 1.6);
   g.beginPath(); g.arc(X(n - 1), Y(sp.c[n - 1]), 3, 0, 7); g.fillStyle = css(up ? "--up" : "--down"); g.fill();
@@ -231,10 +233,10 @@ function showTV(sym) {
       allow_symbol_change: false, hide_side_toolbar: true, hide_top_toolbar: false, save_image: false, withdateranges: true,
       studies: [
         { id: "MAExp@tv-basicstudies", inputs: { length: 9 } },
+        { id: "MAExp@tv-basicstudies", inputs: { length: 21 } },
         { id: "MASimple@tv-basicstudies", inputs: { length: 50 } },
         { id: "MASimple@tv-basicstudies", inputs: { length: 200 } },
-        { id: "RSI@tv-basicstudies", inputs: { length: 14 } },
-        { id: "MACD@tv-basicstudies", inputs: { fastLength: 12, slowLength: 26, signalLength: 9 } }
+        { id: "RSI@tv-basicstudies", inputs: { length: 14 } }
       ],
       studies_overrides: {
         "moving average exponential.plot.color": "#1f6feb", "moving average exponential.plot.linewidth": 2,
@@ -263,9 +265,9 @@ function openDetail(it) {
     [it.prior ? "Yearly AVWAP（上年）" : "Yearly AVWAP", it.yav ? fmt(it.yav, pd(it.yav)) + "（" + pct(rel(it.close, it.yav)) + "）" : "—"],
     ["52W 高 AVWAP", it.hav ? fmt(it.hav, pd(it.hav)) + "（" + pct(rel(it.close, it.hav)) + "）" : "—"],
     ["52W 低 AVWAP", it.lav ? fmt(it.lav, pd(it.lav)) + "（" + pct(rel(it.close, it.lav)) + "）" : "—"],
-    ["距 52W 高", pct(it.d52h)], ["EMA 9", it.ema9 ? fmt(it.ema9, pd(it.ema9)) + "（" + pct(rel(it.close, it.ema9)) + "）" : "—"],
+    ["距 52W 高", pct(it.d52h)], ["EMA 9", it.ema9 ? fmt(it.ema9, pd(it.ema9)) + "（" + pct(rel(it.close, it.ema9)) + "）" : "—"], ["EMA 21", it.ema21 ? fmt(it.ema21, pd(it.ema21)) + "（" + pct(rel(it.close, it.ema21)) + "）" : "—"],
     ["RSI 14", fmt(it.rsi, 1)], ["量 ÷ 20日均", it.vr == null ? "—" : fmt(it.vr, 2) + "×"], ["ATR%", pct(it.atrp)],
-    ["距 SMA50（ATR 倍）", it.atrx == null ? "—" : fmt(it.atrx, 2) + "×"], ["20 日回報", pct(it.perf20)]
+    ["ATRx50（距 SMA50% ÷ ATR%）", it.atrx == null ? "—" : fmt(it.atrx, 2) + "×" + (it.dist50 != null && it.atrp != null ? "（" + pct(it.dist50) + " ÷ " + fmt(it.atrp, 2) + "%）" : "")], ["20 日回報", pct(it.perf20)]
   ];
   const st = $("dStats"); st.replaceChildren(...rows.map(([k, v]) => { const d = el("div"); d.append(el("span", null, k), el("span", "num", v)); return d; }));
   const f = flags(it); if (f.length) { const c = el("div", "chips"); c.style.gridColumn = "1/-1"; c.style.border = "0"; f.forEach(([t, s]) => c.append(el("span", "chip " + t, s))); st.prepend(c); }
