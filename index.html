@@ -48,7 +48,7 @@ h3{font-size:13.5px;font-weight:600;margin:0 0 8px}
 .tk{font-family:var(--f-num);font-weight:600;font-size:15px}
 .nm{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .px{font-family:var(--f-num);font-size:20px;font-weight:500}
-.up{color:var(--up)} .down{color:var(--down)}
+.up{color:var(--up)} .down{color:var(--down)} .warnTxt{color:var(--warn);font-weight:600}
 .spark{width:100%;height:46px;display:block}
 .chips{display:flex;flex-wrap:wrap;gap:4px}
 .chip{font-size:11.5px;padding:1px 7px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
@@ -147,7 +147,7 @@ tr.grp .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-ri
     <div class="sec-head"><h2>Panel Filter 名單</h2><span class="sub" id="filterSub"></span></div>
     <div class="panel" style="margin-bottom:12px"><h3>行業分佈</h3><div id="sectorBox" class="sector"></div><p class="sub" style="margin:10px 0 0">行業按 GICS 分類，由 Claude 判斷（TradingView 連接冇提供行業資料）。</p></div>
     <div class="tblbox"><table aria-label="Panel filter 名單">
-      <thead><tr><th>代號</th><th>收市</th><th>日變</th><th>1 個月</th><th>距 52W 高</th><th>① 年線</th><th>③ 52W高 AVWAP</th><th>④ 52W低 AVWAP</th><th>RSI</th><th>成交額（÷前日50日均）</th><th>ATR%</th></tr></thead>
+      <thead><tr><th>代號</th><th>收市</th><th>日變</th><th>1 個月</th><th>距 52W 高</th><th>① 年線</th><th>③ 52W高 AVWAP</th><th>RSI</th><th>成交額（÷前日50日均）</th><th>ATRx50</th></tr></thead>
       <tbody id="filterBody"></tbody>
     </table></div>
     <div class="empty" id="filterMsg"></div>
@@ -378,14 +378,14 @@ function renderFilter() {
   const added = new Set((D.diff && D.diff.added) || []); const body = $("filterBody"); body.replaceChildren();
   const firstOf = new Map(groups.map(([k, l]) => [l[0], [k, l.length]]));
   items.forEach(it => {
-    if (firstOf.has(it)) { const [k, n] = firstOf.get(it), gr = el("tr", "grp"), gt = el("td"), sw = el("span", "sw"); gt.colSpan = 11; sw.style.background = SECTOR_COLORS[k] || "#9aa1b0"; gt.append(sw, document.createTextNode(k + " · " + n + " 隻")); gr.append(gt); body.append(gr); }
+    if (firstOf.has(it)) { const [k, n] = firstOf.get(it), gr = el("tr", "grp"), gt = el("td"), sw = el("span", "sw"); gt.colSpan = 10; sw.style.background = SECTOR_COLORS[k] || "#9aa1b0"; gt.append(sw, document.createTextNode(k + " · " + n + " 隻")); gr.append(gt); body.append(gr); }
     const tr = el("tr"); clickable(tr, it);
     const td0 = el("td"); td0.append(el("span", "tk", tick(it.s)));
     if (added.has(it.s)) td0.append(el("span", "tag-new", "新"));
     const n = streak(it.s); if (n > 1) td0.append(el("span", "streak", "連續 " + n + " 日"));
     tr.append(td0, el("td", "num", fmt(it.close, pd(it.close))), el("td", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 2)), el("td", "num " + ((it.perf20 || 0) >= 0 ? "up" : "down"), pct(it.perf20)), el("td", "num", pct(it.d52h)));
-    const y = rel(it.close, it.yav), h = rel(it.close, it.hav), l = rel(it.close, it.lav);
-    tr.append(cond(y, y > 0), cond(h, h > 0), cond(l, l > 0), el("td", "num " + rsiCls(it.rsi), fmt(it.rsi, 0)), el("td", "num", it.dv == null ? "—" : "$" + fmt(it.dv, 2) + "B（" + fmt(it.vr, 2) + "×）"), el("td", "num", pct(it.atrp)));
+    const y = rel(it.close, it.yav), h = rel(it.close, it.hav);
+    tr.append(cond(y, y > 0), cond(h, h > 0), el("td", "num " + rsiCls(it.rsi), fmt(it.rsi, 0)), el("td", "num", it.dv == null ? "—" : "$" + fmt(it.dv, 2) + "B（" + fmt(it.vr, 2) + "×）"), el("td", "num" + (it.atrx != null && Math.abs(it.atrx) >= 3 ? " warnTxt" : ""), it.atrx == null ? "—" : fmt(it.atrx, 1) + "×"));
     body.append(tr);
   });
   $("filterMsg").textContent = items.length ? "撳任何一行睇詳情。" : "今日冇股票通過 Panel filter。";
