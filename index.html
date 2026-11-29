@@ -1,11 +1,11 @@
 <!doctype html><html lang="zh-HK"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#15171c"><link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="收市日報"><meta name="application-name" content="收市日報"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
 <title>收市日報</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=Noto+Sans+HK:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=Noto+Sans+HK:wght@400;500;700&display=swap">
 <style>
 /* Layout: phone-first daily snapshot — sticky header with section chips, card grid for market/portfolio, table for the Panel screen, sheet for one symbol */
 :root{
-  --bg:#f4f5f8; --surface:#ffffff; --ink:#15171c; --muted:#5d6370; --line:#dde0e7;
+  --bg:#f4f5f8; --surface:#ffffff; --ink:#15171c; --muted:#5d6370; --line:#dde0e7; --hl:#0b57d0;
   --accent:#7b3fe4; --accent-soft:#efe8fd;
   --up:#0f8a5f; --down:#d0383c; --warn:#b86e00; --up-soft:#e3f4ec; --down-soft:#fbe7e7; --warn-soft:#fbf0dc; --ema:#1f6feb;
   --f-display:"IBM Plex Sans Condensed","Noto Sans HK",system-ui,sans-serif;
@@ -13,10 +13,10 @@
   --f-num:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0f1115; --surface:#171a21; --ink:#e8eaf0; --muted:#9aa1b0; --line:#2a2f3a; --accent:#a07cf5; --accent-soft:#2a2140;
+  --hl:#ffd54a; --bg:#0f1115; --surface:#171a21; --ink:#e8eaf0; --muted:#9aa1b0; --line:#2a2f3a; --accent:#a07cf5; --accent-soft:#2a2140;
   --up:#3cc48d; --down:#f06a6d; --warn:#e5a23a; --up-soft:#15302a; --down-soft:#3a1c1e; --warn-soft:#3a2c14; --ema:#5b9dff; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0f1115; --surface:#171a21; --ink:#e8eaf0; --muted:#9aa1b0; --line:#2a2f3a; --accent:#a07cf5; --accent-soft:#2a2140;
+  --hl:#ffd54a; --bg:#0f1115; --surface:#171a21; --ink:#e8eaf0; --muted:#9aa1b0; --line:#2a2f3a; --accent:#a07cf5; --accent-soft:#2a2140;
   --up:#3cc48d; --down:#f06a6d; --warn:#e5a23a; --up-soft:#15302a; --down-soft:#3a1c1e; --warn-soft:#3a2c14; --ema:#5b9dff; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5}
@@ -48,7 +48,7 @@ h3{font-size:13.5px;font-weight:600;margin:0 0 8px}
 .tk{font-family:var(--f-num);font-weight:600;font-size:15px}
 .nm{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .px{font-family:var(--f-num);font-size:20px;font-weight:500}
-.up{color:var(--up)} .down{color:var(--down)} .warnTxt{color:var(--warn);font-weight:600} td.bold{font-weight:700;color:var(--ink)}
+.up{color:var(--up)} .down{color:var(--down)} .warnTxt{color:var(--warn);font-weight:600} td.bold{font-weight:700;color:var(--hl)}
 .spark{width:100%;height:46px;display:block}
 .chips{display:flex;flex-wrap:wrap;gap:4px}
 .chip{font-size:11.5px;padding:1px 7px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
@@ -489,9 +489,23 @@ function render() {
   renderFilter(); renderSectors(); renderMag(); renderHistory();
   renderBrief();
 }
-fetch("data.json", { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-  .then(d => { D = d; render(); })
-  .catch(() => { $("pagemsg").append(el("div", "banner warn", "讀唔到今日數據，請稍後再重新載入。")); $("stamp").textContent = "未有數據"; });
+// 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
+let loading = false, lastCheck = 0;
+function load(first) {
+  if (loading) return; loading = true; lastCheck = Date.now();
+  fetch("data.json?t=" + Date.now(), { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(d => {
+      if (!first && D && d.generatedAt === D.generatedAt) return;
+      const y = window.scrollY; D = d; chartCache.clear(); render();
+      if (!first) { window.scrollTo(0, y); if (openIt) { const s = openIt.s, all = [].concat(D.market || [], D.portfolio || [], D.mag7 || [], (D.filter || {}).items || []); const n = all.find(i => i.s === s); if (n) openDetail(n); else closeDetail(); } }
+    })
+    .catch(() => { if (first) { $("pagemsg").append(el("div", "banner warn", "讀唔到今日數據，請稍後再重新載入。")); $("stamp").textContent = "未有數據"; } })
+    .finally(() => { loading = false; });
+}
+load(true);
+setInterval(() => { if (document.visibilityState === "visible") load(false); }, 15 * 60 * 1000);
+const recheck = () => { if (document.visibilityState === "visible" && Date.now() - lastCheck > 60 * 1000) load(false); };
+document.addEventListener("visibilitychange", recheck); window.addEventListener("focus", recheck);
 let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (D) render(); if (openIt) openDetail(openIt); }, 200); });
 })();
 </script>
