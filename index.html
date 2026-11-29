@@ -143,7 +143,7 @@ tbody tr:last-child td{border-bottom:0}
   <section id="filter">
     <div class="sec-head"><h2>Panel Filter 名單</h2><span class="sub" id="filterSub"></span></div>
     <div class="tblbox"><table aria-label="Panel filter 名單">
-      <thead><tr><th>代號</th><th>收市</th><th>日變</th><th>距 52W 高</th><th>① 年線</th><th>③ 52W高 AVWAP</th><th>④ 52W低 AVWAP</th><th>RSI</th><th>成交額（50日均）</th><th>ATR%</th></tr></thead>
+      <thead><tr><th>代號</th><th>收市</th><th>日變</th><th>距 52W 高</th><th>① 年線</th><th>③ 52W高 AVWAP</th><th>④ 52W低 AVWAP</th><th>RSI</th><th>成交額（÷前日50日均）</th><th>ATR%</th></tr></thead>
       <tbody id="filterBody"></tbody>
     </table></div>
     <div class="empty" id="filterMsg"></div>
@@ -184,7 +184,7 @@ let D = null;
 function flags(it) {
   const f = [];
   if (it.emaFlag === 1) f.push(["up", "收復 EMA9"]); else if (it.emaFlag === -1) f.push(["down", "跌穿 EMA9"]);
-  if (it.vr != null && it.vr >= 1.5) f.push(["warn", "成交額 " + fmt(it.vr, 1) + "× 50日均"]);
+  if (it.vr != null && it.vr >= 2) f.push(["warn", "放量 " + fmt(it.vr, 1) + "× 前日50日均"]);
   if (it.rsiFlag === 1) f.push(["up", "RSI 升穿 50"]); else if (it.rsiFlag === -1) f.push(["down", "RSI 跌穿 50"]);
   if (it.atrx != null && Math.abs(it.atrx) >= 3) f.push([it.atrx > 0 ? "warn" : "down", "ATRx50 " + (it.atrx > 0 ? "+" : "−") + fmt(Math.abs(it.atrx), 1) + "×"]);
   return f;
@@ -235,7 +235,7 @@ function prep(j) {
     if (ppv != null) { ppv += tp * vol; pv += vol; }
     yav.push(yb < 5 && ppv != null ? ppv / pv : cpv / cv);
   }
-  const dv = c.map((x, i) => v[i] > 0 ? x * v[i] / 1e9 : null), dvAvg = smaS(dv, 50);
+  const dv = c.map((x, i) => v[i] > 0 ? x * v[i] / 1e9 : null), dvAvg = [null].concat(smaS(dv, 50).slice(0, -1)); // 前一日嘅 50 日平均（唔包當日）
   const atrx = c.map((x, i) => (s50[i] && a[i]) ? ((x - s50[i]) / s50[i] * 100) / (a[i] / x * 100) : null);
   return { t, o, h, l, c, v, n, e9, e21, s50, s200, r, yav, dv, dvAvg, atrx, firstYearIdx: t.findIndex(x => etDate(x).slice(0, 4) === etDate(t[0]).slice(0, 4)) };
 }
@@ -300,7 +300,7 @@ function drawChart(cv, P, hover) {
   // pane titles + separators
   g.fillStyle = COL.axis; g.textAlign = "left";
   const k = hover != null ? hover : n - 1;
-  g.fillText("成交額（十億美元）" + (dv[k] != null ? " " + fmt(dv[k], 2) + " · 50日均 " + fmt(da[k], 2) : ""), 6, top.d + 9);
+  g.fillText("成交額（十億美元）" + (dv[k] != null ? " " + fmt(dv[k], 2) + " · 前日50日均 " + fmt(da[k], 2) + (da[k] ? "（" + fmt(dv[k] / da[k], 2) + "×" + (dv[k] >= 2 * da[k] ? " 放量" : "") + "）" : "") : ""), 6, top.d + 9);
   g.fillText("RSI 14 " + fmt(r[k], 1), 6, top.r + 9);
   g.fillText("ATRx50 " + (ax[k] != null ? fmt(ax[k], 2) + "×" : "—"), 6, top.a + 9);
   g.strokeStyle = "#d9dde5"; [top.d, top.r, top.a].forEach(y => { g.beginPath(); g.moveTo(0, y - gap / 2 + .5); g.lineTo(w, y - gap / 2 + .5); g.stroke(); });
@@ -337,7 +337,7 @@ function openDetail(it) {
     ["52W 低 AVWAP", it.lav ? fmt(it.lav, pd(it.lav)) + "（" + pct(rel(it.close, it.lav)) + "）" : "—"],
     ["距 52W 高", pct(it.d52h)], ["EMA 9", it.ema9 ? fmt(it.ema9, pd(it.ema9)) + "（" + pct(rel(it.close, it.ema9)) + "）" : "—"], ["EMA 21", it.ema21 ? fmt(it.ema21, pd(it.ema21)) + "（" + pct(rel(it.close, it.ema21)) + "）" : "—"],
     ["SMA 50", it.sma50 ? fmt(it.sma50, pd(it.sma50)) + "（" + pct(rel(it.close, it.sma50)) + "）" : "—"], ["SMA 200", it.sma200 ? fmt(it.sma200, pd(it.sma200)) + "（" + pct(rel(it.close, it.sma200)) + "）" : "—"],
-    ["RSI 14", fmt(it.rsi, 1)], ["成交額", it.dv == null ? "—" : "$" + fmt(it.dv, 2) + "B（50日均 $" + fmt(it.dvAvg, 2) + "B，" + fmt(it.vr, 2) + "×）"], ["ATR%", pct(it.atrp)],
+    ["RSI 14", fmt(it.rsi, 1)], ["成交額", it.dv == null ? "—" : "$" + fmt(it.dv, 2) + "B（前日50日均 $" + fmt(it.dvAvg, 2) + "B，" + fmt(it.vr, 2) + "×）"], ["ATR%", pct(it.atrp)],
     ["ATRx50（距 SMA50% ÷ ATR%）", it.atrx == null ? "—" : fmt(it.atrx, 2) + "×" + (it.dist50 != null && it.atrp != null ? "（" + pct(it.dist50) + " ÷ " + fmt(it.atrp, 2) + "%）" : "")], ["20 日回報", pct(it.perf20)]
   ];
   const st = $("dStats"); st.replaceChildren(...rows.map(([k, v]) => { const d = el("div"); d.append(el("span", null, k), el("span", "num", v)); return d; }));
