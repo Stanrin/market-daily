@@ -54,6 +54,7 @@ h3{font-size:13.5px;font-weight:600;margin:0 0 8px}
 .chips .pos{flex-basis:100%;font-size:12px;line-height:1.55}
 .chips .pos.up{color:var(--up)} .chips .pos.down{color:var(--down)}
 .chips .pos .pm{font-size:10px} .chips .pos .yl{color:var(--accent);font-weight:600}
+.chips .pos span{white-space:nowrap}
 .chip{font-size:11.5px;padding:1px 7px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
 .chip.up{background:var(--up-soft);border-color:transparent;color:var(--up)}
 .chip.down{background:var(--down-soft);border-color:transparent;color:var(--down)}
@@ -199,7 +200,7 @@ function statusChips(box, it) {
   // 價格喺邊啲線之上／之下：合併做兩行（▲ 之上、▼ 之下），之後係訊號同 RSI
   const above = [], below = [], y = rel(it.close, it.yav);
   if (y != null) (y >= 0 ? above : below).push([y >= 0 ? "yl" : null, (it.prior ? "上年" : "") + "年線 " + pct(y)]);
-  [["hav", "52W高AVWAP"], ["lav", "52W低AVWAP"], ["ema21", "EMA21"], ["sma50", "SMA50"], ["sma200", "SMA200"]].forEach(([k, l]) => { const r = rel(it.close, it[k]); if (r != null) (r >= 0 ? above : below).push([null, l]); });
+  [["hav", "52W高AVWAP"], ["lav", "52W低AVWAP"], ["ema9", "EMA9"], ["ema21", "EMA21"], ["sma50", "SMA50"], ["sma200", "SMA200"]].forEach(([k, l]) => { const r = rel(it.close, it[k]); if (r != null) (r >= 0 ? above : below).push([null, l]); });
   [[above, "up", "▲"], [below, "down", "▼"]].forEach(([arr, c, mark]) => {
     if (!arr.length) return;
     const row = el("div", "pos " + c); row.append(el("span", "pm", mark + " "));
