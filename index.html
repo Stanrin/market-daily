@@ -384,7 +384,7 @@ function renderFilter() {
     const td0 = el("td"); td0.append(el("span", "tk", tick(it.s)));
     if (added.has(it.s)) td0.append(el("span", "tag-new", "新"));
     const n = streak(it.s); if (n > 1) td0.append(el("span", "streak", "連續 " + n + " 日"));
-    tr.append(td0, el("td", "num", fmt(it.close, pd(it.close))), el("td", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 2)), el("td", "num " + ((it.perf20 || 0) >= 0 ? "up" : "down"), pct(it.perf20)), el("td", "num" + (it.d52h != null && it.d52h < -10 ? " bold" : ""), pct(it.d52h)));
+    tr.append(td0, el("td", "num", fmt(it.close, pd(it.close))), el("td", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 2)), el("td", "num " + ((it.perf20 || 0) >= 0 ? "up" : "down"), pct(it.perf20)), el("td", "num" + (it.d52h != null && it.d52h >= -10 && it.d52h <= 0 ? " bold" : ""), pct(it.d52h)));
     const y = rel(it.close, it.yav), h = rel(it.close, it.hav);
     tr.append(cond(y, y > 0), cond(h, h > 0), el("td", "num " + rsiCls(it.rsi), fmt(it.rsi, 0)), el("td", "num" + (it.vr != null && it.vr >= 2 ? " bold" : ""), it.dv == null ? "—" : "$" + fmt(it.dv, 2) + "B（" + fmt(it.vr, 2) + "×）"), el("td", "num" + (it.atrx != null && Math.abs(it.atrx) >= 3 ? " warnTxt" : ""), it.atrx == null ? "—" : fmt(it.atrx, 1) + "×"));
     body.append(tr);
