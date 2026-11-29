@@ -145,6 +145,7 @@ tr.grp .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-ri
   <section id="portfolio"><div class="sec-head"><h2>持倉</h2><span class="sub">Portfolio watchlist</span></div><div class="cards" id="pfCards"></div></section>
   <section id="filter">
     <div class="sec-head"><h2>Panel Filter 名單</h2><span class="sub" id="filterSub"></span></div>
+    <div class="panel" style="margin-bottom:12px"><h3>行業分佈</h3><div id="sectorBox" class="sector"></div><p class="sub" style="margin:10px 0 0">行業按 GICS 分類，由 Claude 判斷（TradingView 連接冇提供行業資料）。</p></div>
     <div class="tblbox"><table aria-label="Panel filter 名單">
       <thead><tr><th>代號</th><th>收市</th><th>日變</th><th>1 個月</th><th>距 52W 高</th><th>① 年線</th><th>③ 52W高 AVWAP</th><th>④ 52W低 AVWAP</th><th>RSI</th><th>成交額（÷前日50日均）</th><th>ATR%</th></tr></thead>
       <tbody id="filterBody"></tbody>
@@ -154,7 +155,6 @@ tr.grp .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-ri
       <div class="panel"><h3>同上一份名單比較</h3><div id="diffBox"></div></div>
       <div class="panel"><h3 id="liquidHead">Liquid watchlist</h3><div class="taglist" id="liquidBox"></div></div>
     </div>
-    <div class="panel" style="margin-top:12px"><h3>行業分佈</h3><div id="sectorBox" class="sector"></div><p class="sub" style="margin:10px 0 0">行業按 GICS 分類，由 Claude 判斷（TradingView 連接冇提供行業資料）。</p></div>
   </section>
   <section id="mag7"><div class="sec-head"><h2>Mag 7 強弱排名</h2><span class="sub">按 1 個月（20 個交易日）表現，由強到弱</span></div><div class="panel" style="padding:0" id="magList"></div></section>
   <section id="history"><div class="sec-head"><h2>歷史名單</h2><span class="sub">每個交易日嘅 Panel filter 名單</span></div><div class="hist" id="histBox"></div></section>
