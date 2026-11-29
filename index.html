@@ -64,6 +64,9 @@ th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:
 tbody tr{cursor:pointer}
 tbody tr:hover td{background:var(--bg)}
 tbody tr:last-child td{border-bottom:0}
+tbody tr.grp{cursor:default}
+tbody tr.grp td,tbody tr.grp:hover td{background:var(--bg);font-weight:600;font-size:12px;color:var(--ink);padding:6px 10px}
+tr.grp .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px;vertical-align:0}
 .dot{font-weight:600}
 .dot.y{color:var(--up)} .dot.n{color:var(--down)}
 .tag-new{font-size:10.5px;color:#fff;background:var(--accent);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body)}
@@ -143,7 +146,7 @@ tbody tr:last-child td{border-bottom:0}
   <section id="filter">
     <div class="sec-head"><h2>Panel Filter 名單</h2><span class="sub" id="filterSub"></span></div>
     <div class="tblbox"><table aria-label="Panel filter 名單">
-      <thead><tr><th>代號</th><th>收市</th><th>日變</th><th>距 52W 高</th><th>① 年線</th><th>③ 52W高 AVWAP</th><th>④ 52W低 AVWAP</th><th>RSI</th><th>成交額（÷前日50日均）</th><th>ATR%</th></tr></thead>
+      <thead><tr><th>代號</th><th>收市</th><th>日變</th><th>1 個月</th><th>距 52W 高</th><th>① 年線</th><th>③ 52W高 AVWAP</th><th>④ 52W低 AVWAP</th><th>RSI</th><th>成交額（÷前日50日均）</th><th>ATR%</th></tr></thead>
       <tbody id="filterBody"></tbody>
     </table></div>
     <div class="empty" id="filterMsg"></div>
@@ -153,9 +156,9 @@ tbody tr:last-child td{border-bottom:0}
     </div>
     <div class="panel" style="margin-top:12px"><h3>行業分佈</h3><div id="sectorBox" class="sector"></div><p class="sub" style="margin:10px 0 0">行業按 GICS 分類，由 Claude 判斷（TradingView 連接冇提供行業資料）。</p></div>
   </section>
-  <section id="mag7"><div class="sec-head"><h2>Mag 7 強弱排名</h2><span class="sub">按 20 個交易日回報，由強到弱</span></div><div class="panel" style="padding:0" id="magList"></div></section>
+  <section id="mag7"><div class="sec-head"><h2>Mag 7 強弱排名</h2><span class="sub">按 1 個月（20 個交易日）表現，由強到弱</span></div><div class="panel" style="padding:0" id="magList"></div></section>
   <section id="history"><div class="sec-head"><h2>歷史名單</h2><span class="sub">每個交易日嘅 Panel filter 名單</span></div><div class="hist" id="histBox"></div></section>
-  <p class="fine">每個美股交易日收市後自動更新。年線（Yearly AVWAP）、52W 高／低 AVWAP 計法同 TradingView「Panel」指標一致；成交額 = 價 × 量（十億美元），同 50 日平均比較。只作個人覆盤參考，唔係投資建議。</p>
+  <p class="fine">每個美股交易日收市後自動更新。年線（Yearly AVWAP）、52W 高／低 AVWAP 計法同 TradingView「Panel」指標一致；成交額 = 價 × 量（十億美元），同前一日嘅 50 日平均比較，≥ 2 倍為放量。RSI 高過 50 綠色、低過 45 紅色。Panel Filter 名單按行業分組，隻數最多嘅行業排最頂，組內按 1 個月表現由強到弱。只作個人覆盤參考，唔係投資建議。</p>
 </main>
 
 <div class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle">
@@ -195,7 +198,7 @@ function statusChips(box, it) {
   [["hav", "52W高AVWAP"], ["lav", "52W低AVWAP"]].forEach(([k, l]) => { const r = rel(it.close, it[k]); if (r != null) box.append(el("span", "chip " + (r >= 0 ? "up" : "down"), l + (r >= 0 ? " 上" : " 下"))); });
   [["ema21", "EMA21"], ["sma50", "SMA50"], ["sma200", "SMA200"]].forEach(([k, l]) => { const e = rel(it.close, it[k]); if (e != null) box.append(el("span", "chip " + (e >= 0 ? "up" : "down"), l + (e >= 0 ? " 上" : " 下"))); });
   flags(it).forEach(([t, s]) => box.append(el("span", "chip " + t, s)));
-  if (it.rsi != null) box.append(el("span", "chip", "RSI " + fmt(it.rsi, 0)));
+  if (it.rsi != null) box.append(el("span", "chip " + rsiCls(it.rsi), "RSI " + fmt(it.rsi, 0)));
 }
 function drawLines(cv, sp, opts) {
   if (!sp || !sp.c || sp.c.length < 2) return;
@@ -337,10 +340,10 @@ function openDetail(it) {
     ["52W 低 AVWAP", it.lav ? fmt(it.lav, pd(it.lav)) + "（" + pct(rel(it.close, it.lav)) + "）" : "—"],
     ["距 52W 高", pct(it.d52h)], ["EMA 9", it.ema9 ? fmt(it.ema9, pd(it.ema9)) + "（" + pct(rel(it.close, it.ema9)) + "）" : "—"], ["EMA 21", it.ema21 ? fmt(it.ema21, pd(it.ema21)) + "（" + pct(rel(it.close, it.ema21)) + "）" : "—"],
     ["SMA 50", it.sma50 ? fmt(it.sma50, pd(it.sma50)) + "（" + pct(rel(it.close, it.sma50)) + "）" : "—"], ["SMA 200", it.sma200 ? fmt(it.sma200, pd(it.sma200)) + "（" + pct(rel(it.close, it.sma200)) + "）" : "—"],
-    ["RSI 14", fmt(it.rsi, 1)], ["成交額", it.dv == null ? "—" : "$" + fmt(it.dv, 2) + "B（前日50日均 $" + fmt(it.dvAvg, 2) + "B，" + fmt(it.vr, 2) + "×）"], ["ATR%", pct(it.atrp)],
-    ["ATRx50（距 SMA50% ÷ ATR%）", it.atrx == null ? "—" : fmt(it.atrx, 2) + "×" + (it.dist50 != null && it.atrp != null ? "（" + pct(it.dist50) + " ÷ " + fmt(it.atrp, 2) + "%）" : "")], ["20 日回報", pct(it.perf20)]
+    ["RSI 14", fmt(it.rsi, 1), rsiCls(it.rsi)], ["成交額", it.dv == null ? "—" : "$" + fmt(it.dv, 2) + "B（前日50日均 $" + fmt(it.dvAvg, 2) + "B，" + fmt(it.vr, 2) + "×）"], ["ATR%", pct(it.atrp)],
+    ["ATRx50（距 SMA50% ÷ ATR%）", it.atrx == null ? "—" : fmt(it.atrx, 2) + "×" + (it.dist50 != null && it.atrp != null ? "（" + pct(it.dist50) + " ÷ " + fmt(it.atrp, 2) + "%）" : "")], ["1 個月（20 日）表現", pct(it.perf20), (it.perf20 || 0) >= 0 ? "up" : "down"]
   ];
-  const st = $("dStats"); st.replaceChildren(...rows.map(([k, v]) => { const d = el("div"); d.append(el("span", null, k), el("span", "num", v)); return d; }));
+  const st = $("dStats"); st.replaceChildren(...rows.map(([k, v, c]) => { const d = el("div"); d.append(el("span", null, k), el("span", "num" + (c ? " " + c : ""), v)); return d; }));
   const f = flags(it); if (f.length) { const c = el("div", "chips"); c.style.gridColumn = "1/-1"; c.style.border = "0"; f.forEach(([t, s]) => c.append(el("span", "chip " + t, s))); st.prepend(c); }
 }
 function closeDetail() { $("drawer").hidden = true; openIt = null; if (lastFocus) lastFocus.focus(); }
@@ -363,18 +366,26 @@ function cards(box, items, emptyText) {
 }
 function cond(v, ok) { const td = el("td", "num"); td.append(el("span", "dot " + (ok ? "y" : "n"), ok ? "✓ " : "✗ "), document.createTextNode(pct(v))); return td; }
 function streak(s) { let n = 0; for (const h of D.history || []) { if ((h.symbols || []).includes(s)) n++; else break; } return n; }
+function rsiCls(v) { return v == null ? "" : v > 50 ? "up" : v < 45 ? "down" : ""; }
 function renderFilter() {
-  const f = D.filter || {}, items = (f.items || []).slice().sort((a, b) => (b.d52h ?? -999) - (a.d52h ?? -999));
+  // 同行業放埋一齊：隻數最多嘅行業放最頂；行業內按 1 個月（20 日）表現由強到弱
+  const f = D.filter || {}, p20 = i => i.perf20 ?? -999, sec = i => i.sector || "未分類", gm = new Map();
+  (f.items || []).forEach(it => { if (!gm.has(sec(it))) gm.set(sec(it), []); gm.get(sec(it)).push(it); });
+  const groups = [...gm.entries()].map(([k, l]) => [k, l.sort((a, b) => p20(b) - p20(a))])
+    .sort((a, b) => b[1].length - a[1].length || p20(b[1][0]) - p20(a[1][0]));
+  const items = groups.flatMap(g => g[1]);
   $("filterSub").textContent = items.length + " 隻" + (f.updated ? " · 名單更新於 " + f.updated.slice(0, 10) : "");
   const added = new Set((D.diff && D.diff.added) || []); const body = $("filterBody"); body.replaceChildren();
+  const firstOf = new Map(groups.map(([k, l]) => [l[0], [k, l.length]]));
   items.forEach(it => {
+    if (firstOf.has(it)) { const [k, n] = firstOf.get(it), gr = el("tr", "grp"), gt = el("td"), sw = el("span", "sw"); gt.colSpan = 11; sw.style.background = SECTOR_COLORS[k] || "#9aa1b0"; gt.append(sw, document.createTextNode(k + " · " + n + " 隻")); gr.append(gt); body.append(gr); }
     const tr = el("tr"); clickable(tr, it);
     const td0 = el("td"); td0.append(el("span", "tk", tick(it.s)));
     if (added.has(it.s)) td0.append(el("span", "tag-new", "新"));
     const n = streak(it.s); if (n > 1) td0.append(el("span", "streak", "連續 " + n + " 日"));
-    tr.append(td0, el("td", "num", fmt(it.close, pd(it.close))), el("td", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 2)), el("td", "num", pct(it.d52h)));
+    tr.append(td0, el("td", "num", fmt(it.close, pd(it.close))), el("td", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 2)), el("td", "num " + ((it.perf20 || 0) >= 0 ? "up" : "down"), pct(it.perf20)), el("td", "num", pct(it.d52h)));
     const y = rel(it.close, it.yav), h = rel(it.close, it.hav), l = rel(it.close, it.lav);
-    tr.append(cond(y, y > 0), cond(h, h > 0), cond(l, l > 0), el("td", "num", fmt(it.rsi, 0)), el("td", "num", it.dv == null ? "—" : "$" + fmt(it.dv, 2) + "B（" + fmt(it.vr, 2) + "×）"), el("td", "num", pct(it.atrp)));
+    tr.append(cond(y, y > 0), cond(h, h > 0), cond(l, l > 0), el("td", "num " + rsiCls(it.rsi), fmt(it.rsi, 0)), el("td", "num", it.dv == null ? "—" : "$" + fmt(it.dv, 2) + "B（" + fmt(it.vr, 2) + "×）"), el("td", "num", pct(it.atrp)));
     body.append(tr);
   });
   $("filterMsg").textContent = items.length ? "撳任何一行睇詳情。" : "今日冇股票通過 Panel filter。";
