@@ -95,6 +95,15 @@ tbody tr:last-child td{border-bottom:0}
 .stats span:first-child{color:var(--muted)}
 .sheet a{color:var(--accent)}
 .fine{font-size:12px;color:var(--muted);margin-top:24px}
+.brief{padding:14px 16px}
+.brief .headline{font-size:16px;font-weight:500;line-height:1.6;margin:0 0 8px;max-width:70ch;text-wrap:pretty}
+.brief .points{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;max-width:75ch}
+.brief h3{margin:14px 0 6px}
+.brief .watch{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.brief .watch li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;align-items:baseline}
+.brief .more{margin-top:12px}
+.brief .more summary{cursor:pointer;color:var(--accent);font-size:13px}
+.brief .more .summary{margin-top:8px}
 .sector{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:20px;align-items:center}
 @media (max-width:600px){.sector{grid-template-columns:1fr}}
 .pie{width:100%;max-width:220px;margin:0 auto;display:block}
@@ -112,12 +121,19 @@ tbody tr:last-child td{border-bottom:0}
   <span class="stamp" id="stamp">載入緊…</span>
   <span class="spacer"></span>
   <nav class="jump" aria-label="跳去">
-    <a href="#market">大市</a><a href="#portfolio">持倉</a><a href="#filter">Filter</a><a href="#mag7">Mag 7</a><a href="#summary">總結</a><a href="#history">歷史</a>
+    <a href="#today">重點</a><a href="#market">大市</a><a href="#portfolio">持倉</a><a href="#filter">Filter</a><a href="#mag7">Mag 7</a><a href="#history">歷史</a>
   </nav>
 </div></header>
 
 <main class="wrap">
   <div id="pagemsg"></div>
+  <section id="today" style="padding-top:16px"><div class="panel brief">
+    <div class="sec-head" style="margin-bottom:6px"><h2>今日重點</h2><span class="sub" id="briefDate"></span></div>
+    <p class="headline" id="briefHead"></p>
+    <ul class="points" id="briefPoints"></ul>
+    <div id="watchWrap"><h3>最值得留意</h3><ul class="watch" id="briefWatch"></ul></div>
+    <details class="more"><summary>睇完整總結</summary><div id="sumBox" class="summary"></div></details>
+  </div></section>
   <section id="market"><div class="sec-head"><h2>大市</h2><span class="sub">QQQ · VOO · 黃金 · BTC</span></div><div class="cards" id="marketCards"></div></section>
   <section id="portfolio"><div class="sec-head"><h2>持倉</h2><span class="sub">Portfolio watchlist</span></div><div class="cards" id="pfCards"></div></section>
   <section id="filter">
@@ -134,7 +150,6 @@ tbody tr:last-child td{border-bottom:0}
     <div class="panel" style="margin-top:12px"><h3>行業分佈</h3><div id="sectorBox" class="sector"></div><p class="sub" style="margin:10px 0 0">行業按 GICS 分類，由 Claude 判斷（TradingView 連接冇提供行業資料）。</p></div>
   </section>
   <section id="mag7"><div class="sec-head"><h2>Mag 7 強弱排名</h2><span class="sub">按 20 個交易日回報，由強到弱</span></div><div class="panel" style="padding:0" id="magList"></div></section>
-  <section id="summary"><div class="sec-head"><h2>今日總結同共同主題</h2></div><div class="panel"><div id="sumBox" class="summary"></div></div></section>
   <section id="history"><div class="sec-head"><h2>歷史名單</h2><span class="sub">每個交易日嘅 Panel filter 名單</span></div><div class="hist" id="histBox"></div></section>
   <p class="fine">每個美股交易日收市後自動更新。Yearly AVWAP、52W 高／低 AVWAP 計法同 TradingView「Panel」指標一致。只作個人覆盤參考，唔係投資建議。</p>
 </main>
@@ -333,6 +348,23 @@ function renderSectors() {
   });
   box.append(svg, leg);
 }
+function renderBrief() {
+  const b = D.brief || null, head = $("briefHead"), pts = $("briefPoints"), w = $("briefWatch");
+  $("briefDate").textContent = D.tradingDate ? D.tradingDate + " 收市" : "";
+  pts.replaceChildren(); w.replaceChildren();
+  if (b) {
+    head.textContent = b.headline || "";
+    (b.points || []).forEach(p => pts.append(el("li", null, p)));
+    (b.watch || []).forEach(x => { const s = String(x), i = s.indexOf("："), li = el("li"); if (i > 0) li.append(el("span", "tk", s.slice(0, i)), el("span", null, s.slice(i + 1))); else li.append(el("span", null, s)); w.append(li); });
+  } else {
+    const m = (D.summary || "").match(/【整體】\s*([\s\S]*?)(?=【|$)/);
+    head.textContent = m ? m[1].trim() : (D.summary ? "" : "未有總結。");
+  }
+  pts.hidden = !pts.children.length;
+  $("watchWrap").hidden = !w.children.length;
+  const sb = $("sumBox"); sb.textContent = D.summary || "";
+  sb.closest("details").hidden = !D.summary;
+}
 function renderMag() {
   const box = $("magList"); box.replaceChildren();
   const items = (D.mag7 || []).slice().sort((a, b) => (b.perf20 ?? -999) - (a.perf20 ?? -999));
@@ -360,7 +392,7 @@ function render() {
   cards($("marketCards"), D.market, "未有數據");
   cards($("pfCards"), D.portfolio, "Portfolio watchlist 冇股票");
   renderFilter(); renderSectors(); renderMag(); renderHistory();
-  const sb = $("sumBox"); sb.textContent = D.summary || "未有總結。"; sb.classList.toggle("sub", !D.summary);
+  renderBrief();
 }
 fetch("data.json", { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(d => { D = d; render(); })
