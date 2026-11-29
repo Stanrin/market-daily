@@ -359,6 +359,7 @@ function cards(box, items, emptyText) {
     const c = el("div", "card"); c.setAttribute("role", "button"); clickable(c, it);
     const r1 = el("div", "row1"); r1.append(el("span", "tk", it.label || tick(it.s)), el("span", "nm", it.name || ""));
     const r2 = el("div", "row1"); r2.append(el("span", "px", fmt(it.close, pd(it.close))), el("span", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 2)));
+    if (it.barDate && it.barDate !== D.tradingDate) r2.append(el("span", "sub", "截至 " + it.barDate.slice(5) + " 收市"));
     const cv = el("canvas", "spark"); const ch = el("div", "chips"); statusChips(ch, it);
     c.append(r1, r2, cv, ch); box.append(c);
     getChart(it.s).then(P => requestAnimationFrame(() => sparkFromChart(cv, P))).catch(() => requestAnimationFrame(() => drawLines(cv, it.spark, {})));
