@@ -49,7 +49,9 @@ h3{font-size:13.5px;font-weight:600;margin:0 0 8px}
 .nm{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .px{font-family:var(--f-num);font-size:20px;font-weight:500}
 .up{color:var(--up)} .down{color:var(--down)} .warnTxt{color:var(--warn);font-weight:600} td.bold{font-weight:700;color:var(--ink)}
-.taglist .sep{flex-basis:100%;height:0;border-top:1px dashed var(--line);margin:4px 0}
+.taglist .lg{flex-basis:100%;font-size:12px;font-weight:600;color:var(--ink);margin:6px 0 0}
+.taglist .lg:first-child{margin-top:0}
+.taglist .lg .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
 .spark{width:100%;height:46px;display:block}
 .chips{display:flex;flex-wrap:wrap;gap:4px}
 .chip{font-size:11.5px;padding:1px 7px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
@@ -399,11 +401,18 @@ function renderFilter() {
   }
   const lb = $("liquidBox"); lb.replaceChildren(); const inF = new Set(items.map(i => i.s));
   $("liquidHead").textContent = "Liquid watchlist（" + (D.liquid || []).length + " 隻，紫色 = 通過 Panel）";
-  // 通過 Panel 嘅（紫色）排最前，次序同上面名單一樣；其餘按代號排
-  const rest = (D.liquid || []).filter(s => !inF.has(s)).sort((a, b) => tick(a).localeCompare(tick(b)));
-  items.forEach(it => lb.append(el("span", "chip av", tick(it.s))));
-  if (items.length && rest.length) lb.append(el("span", "sep"));
-  rest.forEach(s => lb.append(el("span", "chip", tick(s))));
+  // 按行業分組（次序同上面名單一樣）；每組入面通過 Panel 嘅（紫色）排先，次序同名單一樣，其餘按代號排
+  const liq = D.liquid || [], ls = D.liquidSectors || {}, secOf = s => ls[s] || (items.find(i => i.s === s) || {}).sector || "未分類";
+  const bySec = new Map();
+  liq.forEach(s => { const k = secOf(s); if (!bySec.has(k)) bySec.set(k, []); bySec.get(k).push(s); });
+  const order = groups.map(g => g[0]).filter(k => bySec.has(k));
+  [...bySec.keys()].filter(k => !order.includes(k)).sort((a, b) => (a === "未分類") - (b === "未分類") || bySec.get(b).length - bySec.get(a).length || a.localeCompare(b)).forEach(k => order.push(k));
+  order.forEach(k => {
+    const list = bySec.get(k), hd = el("div", "lg"), sw = el("span", "sw");
+    sw.style.background = SECTOR_COLORS[k] || "#9aa1b0"; hd.append(sw, document.createTextNode(k + " · " + list.length + " 隻")); lb.append(hd);
+    items.filter(it => secOf(it.s) === k && list.includes(it.s)).forEach(it => lb.append(el("span", "chip av", tick(it.s))));
+    list.filter(s => !inF.has(s)).sort((a, b) => tick(a).localeCompare(tick(b))).forEach(s => lb.append(el("span", "chip", tick(s))));
+  });
 }
 const SECTOR_COLORS = { "資訊科技": "#4f6bed", "金融": "#2e9e5b", "醫療保健": "#d0383c", "工業": "#c27c0e", "通訊服務": "#8b5cf6", "非必需消費": "#e8618c", "必需消費": "#0e9aa7", "能源": "#8a6a3b", "公用事業": "#7f9a2e", "房地產": "#64748b", "原材料": "#b8a00b" };
 function renderSectors() {
