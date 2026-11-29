@@ -114,6 +114,10 @@ tbody tr:last-child td{border-bottom:0}
 .sleg .row{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:4px 8px;align-items:center}
 .sleg .sw{width:12px;height:12px;border-radius:3px}
 .sleg .tks{grid-column:2/-1;color:var(--muted);font-size:12px;font-family:var(--f-num);overflow-wrap:anywhere}
+.cwrap{position:relative;margin-top:6px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+#cChart{display:block;width:100%;height:min(80vh,680px);min-height:520px;touch-action:pan-y}
+.cmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#fff;color:#5d6370}
+.cinfo{font-size:12px;color:var(--muted);min-height:18px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 
 <header class="top"><div class="wrap">
@@ -139,7 +143,7 @@ tbody tr:last-child td{border-bottom:0}
   <section id="filter">
     <div class="sec-head"><h2>Panel Filter 名單</h2><span class="sub" id="filterSub"></span></div>
     <div class="tblbox"><table aria-label="Panel filter 名單">
-      <thead><tr><th>代號</th><th>收市</th><th>日變</th><th>距 52W 高</th><th>① Yearly AVWAP</th><th>③ 52W高 AVWAP</th><th>④ 52W低 AVWAP</th><th>RSI</th><th>量比</th><th>ATR%</th></tr></thead>
+      <thead><tr><th>代號</th><th>收市</th><th>日變</th><th>距 52W 高</th><th>① 年線</th><th>③ 52W高 AVWAP</th><th>④ 52W低 AVWAP</th><th>RSI</th><th>成交額（50日均）</th><th>ATR%</th></tr></thead>
       <tbody id="filterBody"></tbody>
     </table></div>
     <div class="empty" id="filterMsg"></div>
@@ -151,16 +155,15 @@ tbody tr:last-child td{border-bottom:0}
   </section>
   <section id="mag7"><div class="sec-head"><h2>Mag 7 強弱排名</h2><span class="sub">按 20 個交易日回報，由強到弱</span></div><div class="panel" style="padding:0" id="magList"></div></section>
   <section id="history"><div class="sec-head"><h2>歷史名單</h2><span class="sub">每個交易日嘅 Panel filter 名單</span></div><div class="hist" id="histBox"></div></section>
-  <p class="fine">每個美股交易日收市後自動更新。Yearly AVWAP、52W 高／低 AVWAP 計法同 TradingView「Panel」指標一致。只作個人覆盤參考，唔係投資建議。</p>
+  <p class="fine">每個美股交易日收市後自動更新。年線（Yearly AVWAP）、52W 高／低 AVWAP 計法同 TradingView「Panel」指標一致；成交額 = 價 × 量（十億美元），同 50 日平均比較。只作個人覆盤參考，唔係投資建議。</p>
 </main>
 
 <div class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle">
   <div class="sheet">
     <div class="row1"><span><span class="tk" id="dTitle"></span> <span class="nm" id="dName"></span></span><button type="button" id="dClose">關閉</button></div>
-    <div class="legend" id="dLegend"><span><b style="background:var(--ink)"></b>收市</span><span><b style="background:var(--ema)"></b>EMA 9</span><span><b style="background:var(--warn)"></b>EMA 21</span><span><b style="background:var(--accent)"></b>Yearly AVWAP</span><span>最近 60 日</span></div>
-    <canvas id="dCanvas" hidden></canvas>
-    <div id="tvwrap"><div id="tvchart"></div></div>
-    <div class="legend" id="tvLegend">TradingView 圖表：EMA 9 · EMA 21 · SMA 50 · SMA 200 · 成交量 · RSI 14（第一次開要等十幾秒）。下面數字係收市計好嘅 Yearly AVWAP 同 52W 高／低 AVWAP。</div>
+    <div class="legend" id="dLegend"><span><b style="background:#2962FF"></b>EMA 9</span><span><b style="background:#43A047"></b>EMA 21</span><span><b style="background:#FF9800"></b>SMA 50</span><span><b style="background:#F23645"></b>SMA 200</span><span><b style="background:#7E57C2"></b>年線</span></div>
+    <div class="cinfo num" id="cInfo"></div>
+    <div class="cwrap"><canvas id="cChart"></canvas><div class="empty cmsg" id="cMsg" hidden></div></div>
     <div class="stats" id="dStats"></div>
     <p class="sub" style="margin:10px 0 0"><a id="dLink" href="https://www.tradingview.com/" target="_blank" rel="noopener">喺 TradingView 開圖表 ↗</a></p>
   </div>
@@ -181,16 +184,16 @@ let D = null;
 function flags(it) {
   const f = [];
   if (it.emaFlag === 1) f.push(["up", "收復 EMA9"]); else if (it.emaFlag === -1) f.push(["down", "跌穿 EMA9"]);
-  if (it.vr != null && it.vr >= 1.5) f.push(["warn", "爆量 " + fmt(it.vr, 1) + "×"]);
+  if (it.vr != null && it.vr >= 1.5) f.push(["warn", "成交額 " + fmt(it.vr, 1) + "× 50日均"]);
   if (it.rsiFlag === 1) f.push(["up", "RSI 升穿 50"]); else if (it.rsiFlag === -1) f.push(["down", "RSI 跌穿 50"]);
   if (it.atrx != null && Math.abs(it.atrx) >= 3) f.push([it.atrx > 0 ? "warn" : "down", "ATRx50 " + (it.atrx > 0 ? "+" : "−") + fmt(Math.abs(it.atrx), 1) + "×"]);
   return f;
 }
 function statusChips(box, it) {
   const y = rel(it.close, it.yav);
-  if (y != null) box.append(el("span", "chip " + (y >= 0 ? "av" : "down"), (it.prior ? "上年" : "") + "Yearly AVWAP " + (y >= 0 ? "上 " : "下 ") + pct(y)));
+  if (y != null) box.append(el("span", "chip " + (y >= 0 ? "av" : "down"), (it.prior ? "上年" : "") + "年線 " + (y >= 0 ? "上 " : "下 ") + pct(y)));
   [["hav", "52W高AVWAP"], ["lav", "52W低AVWAP"]].forEach(([k, l]) => { const r = rel(it.close, it[k]); if (r != null) box.append(el("span", "chip " + (r >= 0 ? "up" : "down"), l + (r >= 0 ? " 上" : " 下"))); });
-  { const e = rel(it.close, it.ema21); if (e != null) box.append(el("span", "chip " + (e >= 0 ? "up" : "down"), "EMA21 " + (e >= 0 ? "上" : "下"))); }
+  [["ema21", "EMA21"], ["sma50", "SMA50"], ["sma200", "SMA200"]].forEach(([k, l]) => { const e = rel(it.close, it[k]); if (e != null) box.append(el("span", "chip " + (e >= 0 ? "up" : "down"), l + (e >= 0 ? " 上" : " 下"))); });
   flags(it).forEach(([t, s]) => box.append(el("span", "chip " + t, s)));
   if (it.rsi != null) box.append(el("span", "chip", "RSI " + fmt(it.rsi, 0)));
 }
@@ -212,61 +215,129 @@ function drawLines(cv, sp, opts) {
   g.beginPath(); g.arc(X(n - 1), Y(sp.c[n - 1]), 3, 0, 7); g.fillStyle = css(up ? "--up" : "--down"); g.fill();
 }
 
-/* TradingView embedded chart (official free widget) */
-let tvLoading = null, tvShown = null;
-function loadTV() {
-  if (window.TradingView) return Promise.resolve();
-  if (!tvLoading) tvLoading = new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://s3.tradingview.com/tv.js"; s.onload = res; s.onerror = rej; document.head.append(s); });
-  return tvLoading;
+/* ---------- own daily chart: data from charts/<SYMBOL>.json (t,o,h,l,c,v) ---------- */
+const COL = { ema9: "#2962FF", ema21: "#43A047", sma50: "#FF9800", sma200: "#F23645", yav: "#7E57C2", ink: "#15171c", grid: "#eef0f4", axis: "#6b7280", up: "#26a69a", down: "#ef5350" };
+const etY = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" });
+const etDate = ms => etY.format(new Date(ms));
+function emaS(a, n) { const k = 2 / (n + 1), o = []; let e = null, seen = 0; a.forEach(x => { if (x == null) { o.push(null); return; } e = e == null ? x : x * k + e * (1 - k); seen++; o.push(seen >= n ? e : null); }); return o; }
+function smaS(a, n) { const o = []; let s = 0, cnt = 0; a.forEach((x, i) => { s += x == null ? 0 : x; cnt += x == null ? 0 : 1; if (i >= n) { const y = a[i - n]; s -= y == null ? 0 : y; cnt -= y == null ? 0 : 1; } o.push(i >= n - 1 && cnt === n ? s / n : null); }); return o; }
+function rsiS(c, n = 14) { const o = new Array(c.length).fill(null); let g = 0, l = 0; for (let i = 1; i < c.length; i++) { const d = c[i] - c[i - 1], u = Math.max(d, 0), w = Math.max(-d, 0); if (i <= n) { g += u; l += w; if (i === n) { g /= n; l /= n; o[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); } } else { g = (g * (n - 1) + u) / n; l = (l * (n - 1) + w) / n; o[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); } } return o; }
+function atrS(h, l, c, n = 14) { const tr = c.map((_, i) => i ? Math.max(h[i] - l[i], Math.abs(h[i] - c[i - 1]), Math.abs(l[i] - c[i - 1])) : h[i] - l[i]); const o = []; let a = null; tr.forEach((x, i) => { if (i < n - 1) o.push(null); else if (i === n - 1) { a = tr.slice(0, n).reduce((s, y) => s + y, 0) / n; o.push(a); } else { a = (a * (n - 1) + x) / n; o.push(a); } }); return o; }
+function prep(j) {
+  const t = j.t.map(x => x * 1000), o = j.o, h = j.h, l = j.l, c = j.c, v = j.v.map(x => x || 0), n = c.length;
+  const e9 = emaS(c, 9), e21 = emaS(c, 21), s50 = smaS(c, 50), s200 = smaS(c, 200), r = rsiS(c), a = atrS(h, l, c);
+  // 年線 = Yearly AVWAP (anchored at the first bar of each New York year; prior-year anchor for the first 4 bars)
+  const yav = []; let cpv = null, cv = 0, ppv = null, pv = 0, yb = 0, prevYear = null;
+  for (let i = 0; i < n; i++) {
+    const yr = etDate(t[i]).slice(0, 4), tp = (h[i] + l[i] + c[i]) / 3, vol = v[i] > 0 ? v[i] : 1;
+    if (yr !== prevYear) { ppv = cpv; pv = cv; cpv = 0; cv = 0; yb = 0; prevYear = yr; }
+    cpv += tp * vol; cv += vol; yb++;
+    if (ppv != null) { ppv += tp * vol; pv += vol; }
+    yav.push(yb < 5 && ppv != null ? ppv / pv : cpv / cv);
+  }
+  const dv = c.map((x, i) => v[i] > 0 ? x * v[i] / 1e9 : null), dvAvg = smaS(dv, 50);
+  const atrx = c.map((x, i) => (s50[i] && a[i]) ? ((x - s50[i]) / s50[i] * 100) / (a[i] / x * 100) : null);
+  return { t, o, h, l, c, v, n, e9, e21, s50, s200, r, yav, dv, dvAvg, atrx, firstYearIdx: t.findIndex(x => etDate(x).slice(0, 4) === etDate(t[0]).slice(0, 4)) };
 }
-function showTV(sym) {
-  if (tvShown === sym) return;
-  tvShown = sym;
-  const box = $("tvchart"); box.replaceChildren(el("div", "empty", "載入 TradingView 圖表緊…"));
-  loadTV().then(() => {
-    if (tvShown !== sym) return;
-    box.replaceChildren();
-    const ink = "#15171c";
-    new window.TradingView.widget({
-      container_id: "tvchart", autosize: true, symbol: sym, interval: "D", range: "8M",
-      timezone: "America/New_York", theme: "light", style: "1", locale: "zh_TW",
-      allow_symbol_change: false, hide_side_toolbar: true, hide_top_toolbar: false, save_image: false, withdateranges: true,
-      studies: [
-        { id: "MAExp@tv-basicstudies", inputs: { length: 9 } },
-        { id: "MAExp@tv-basicstudies", inputs: { length: 21 } },
-        { id: "MASimple@tv-basicstudies", inputs: { length: 50 } },
-        { id: "MASimple@tv-basicstudies", inputs: { length: 200 } },
-        { id: "RSI@tv-basicstudies", inputs: { length: 14 } }
-      ],
-      studies_overrides: {
-        "moving average exponential.plot.color": "#1f6feb", "moving average exponential.plot.linewidth": 2,
-        "moving average.plot.color": "#e11d48", "moving average.plot.linewidth": 2
-      },
-      overrides: {
-        "paneProperties.background": "#ffffff", "paneProperties.backgroundType": "solid",
-        "mainSeriesProperties.candleStyle.upColor": "#ffffff", "mainSeriesProperties.candleStyle.downColor": ink,
-        "mainSeriesProperties.candleStyle.borderUpColor": ink, "mainSeriesProperties.candleStyle.borderDownColor": ink,
-        "mainSeriesProperties.candleStyle.wickUpColor": ink, "mainSeriesProperties.candleStyle.wickDownColor": ink
-      }
-    });
-  }).catch(() => { tvShown = null; box.replaceChildren(el("div", "empty", "載入唔到 TradingView 圖表，撳下面 link 去 TradingView 睇。")); });
+const chartCache = new Map();
+const chartFile = s => "charts/" + String(s).replace(/[^A-Za-z0-9.]/g, "_") + ".json";
+function getChart(s) {
+  if (!chartCache.has(s)) chartCache.set(s, fetch(chartFile(s), { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(prep).catch(e => { chartCache.delete(s); throw e; }));
+  return chartCache.get(s);
 }
+function sizeCanvas(cv) { const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); return { g, w, h }; }
+function sparkFromChart(cv, P) {
+  const { g, w, h } = sizeCanvas(cv), n = Math.min(60, P.n), off = P.n - n, pad = 3;
+  const sl = k => P[k].slice(off), c = sl("c"), L = { yav: sl("yav"), sma200: sl("s200"), sma50: sl("s50"), ema21: sl("e21"), ema9: sl("e9") };
+  const vals = c.concat(...Object.values(L)).filter(x => x != null && isFinite(x)), mn = Math.min(...vals), mx = Math.max(...vals);
+  const X = i => pad + i * (w - 2 * pad) / (n - 1), Y = v => h - pad - (v - mn) / ((mx - mn) || 1) * (h - 2 * pad), up = c[n - 1] >= c[0];
+  g.beginPath(); c.forEach((v, i) => i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v))); g.lineTo(X(n - 1), h); g.lineTo(X(0), h); g.closePath(); g.fillStyle = css(up ? "--up-soft" : "--down-soft"); g.fill();
+  const line = (a, col, wd, dash) => { g.beginPath(); g.setLineDash(dash || []); let s = false; a.forEach((v, i) => { if (v == null) { s = false; return; } s ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)); s = true; }); g.strokeStyle = col; g.lineWidth = wd; g.stroke(); g.setLineDash([]); };
+  line(L.yav, COL.yav, 1.2, [3, 2]); line(L.sma200, COL.sma200, 1); line(L.sma50, COL.sma50, 1); line(L.ema21, COL.ema21, 1); line(L.ema9, COL.ema9, 1);
+  line(c, css(up ? "--up" : "--down"), 1.6);
+  g.beginPath(); g.arc(X(n - 1), Y(c[n - 1]), 3, 0, 7); g.fillStyle = css(up ? "--up" : "--down"); g.fill();
+}
+let chartState = null;
+function drawChart(cv, P, hover) {
+  const { g, w, h } = sizeCanvas(cv), R = 58, B = 18, plotW = w - R;
+  const n = Math.min(w < 560 ? 90 : 170, P.n), off = P.n - n, cw = plotW / n, X = i => (i + 0.5) * cw;
+  const H = h - B, gap = 6, hp = H * 0.52, hd = H * 0.15, hr = H * 0.17, ha = H - hp - hd - hr - gap * 3;
+  const top = { p: 0, d: hp + gap, r: hp + hd + gap * 2, a: hp + hd + hr + gap * 3 };
+  g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); g.font = "11px " + css("--f-num"); g.textBaseline = "middle";
+  const S = k => P[k].slice(off), o = S("o"), hi = S("h"), lo = S("l"), c = S("c"), t = S("t");
+  const lines = [["yav", COL.yav, 2], ["s200", COL.sma200, 1.6], ["s50", COL.sma50, 1.6], ["e21", COL.ema21, 1.4], ["e9", COL.ema9, 1.4]].map(([k, col, wd]) => [S(k), col, wd]);
+  // x grid: first bar of each month
+  g.strokeStyle = COL.grid; g.lineWidth = 1; g.fillStyle = COL.axis; g.textAlign = "center";
+  let lastM = null; t.forEach((ms, i) => { const m = etDate(ms).slice(5, 7); if (lastM !== null && m !== lastM) { const x = Math.round(X(i)) + .5; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); g.fillText(Number(m) + "月", x, H + B / 2); } lastM = m; });
+  g.textAlign = "left";
+  const yAxis = (y0, hh, mn, mx, ticks, f) => { const Y = v => y0 + 6 + (mx - v) / ((mx - mn) || 1) * (hh - 12); g.strokeStyle = COL.grid; g.fillStyle = COL.axis; ticks.forEach(v => { const y = Math.round(Y(v)) + .5; g.beginPath(); g.moveTo(0, y); g.lineTo(plotW, y); g.stroke(); g.fillText(f(v), plotW + 6, y); }); return Y; };
+  const nice = (mn, mx, k) => { const st = (mx - mn) / k, p = Math.pow(10, Math.floor(Math.log10(st || 1))), s = [1, 2, 2.5, 5, 10].map(m => m * p).find(m => m >= st) || st; const a = []; for (let v = Math.ceil(mn / s) * s; v <= mx; v += s) a.push(+v.toFixed(10)); return a; };
+  // price pane
+  const pv = hi.concat(lo).concat(...lines.map(L => L[0])).filter(x => x != null && isFinite(x)); let pmn = Math.min(...pv), pmx = Math.max(...pv); const pp = (pmx - pmn) * 0.03; pmn -= pp; pmx += pp;
+  const pd2 = v => fmt(v, pmx > 1000 ? 0 : 2), YP = yAxis(top.p, hp, pmn, pmx, nice(pmn, pmx, 5), pd2);
+  const bw = Math.max(1, Math.min(9, cw * 0.66));
+  for (let i = 0; i < n; i++) { const up = c[i] >= o[i], x = X(i); g.strokeStyle = COL.ink; g.beginPath(); g.moveTo(Math.round(x) + .5, YP(hi[i])); g.lineTo(Math.round(x) + .5, YP(lo[i])); g.stroke(); const y1 = YP(Math.max(o[i], c[i])), y2 = YP(Math.min(o[i], c[i])), bh = Math.max(1, y2 - y1); g.fillStyle = up ? "#fff" : COL.ink; g.fillRect(x - bw / 2, y1, bw, bh); g.strokeRect(Math.round(x - bw / 2) + .5, Math.round(y1) + .5, Math.max(1, Math.round(bw) - 1), Math.max(1, Math.round(bh) - 1)); }
+  const path = (arr, Y, col, wd) => { g.beginPath(); let s = false; arr.forEach((v, i) => { if (v == null || !isFinite(v)) { s = false; return; } s ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)); s = true; }); g.strokeStyle = col; g.lineWidth = wd; g.stroke(); g.lineWidth = 1; };
+  lines.forEach(([arr, col, wd]) => path(arr, YP, col, wd));
+  const lc = c[n - 1], ly = YP(lc); g.fillStyle = COL.ink; g.fillRect(plotW + 1, ly - 9, R - 2, 18); g.fillStyle = "#fff"; g.fillText(pd2(lc), plotW + 6, ly);
+  // dollar volume pane (十億美元) + 50 日平均
+  const dv = S("dv"), da = S("dvAvg"), dmx = Math.max(...dv.concat(da).filter(x => x != null), 0.000001);
+  const YD = yAxis(top.d, hd, 0, dmx, nice(0, dmx, 2).filter(v => v > 0), v => fmt(v, v < 1 ? 2 : 1));
+  for (let i = 0; i < n; i++) { if (dv[i] == null) continue; const spike = da[i] && dv[i] >= 2 * da[i]; g.fillStyle = spike ? "#e53935" : (c[i] >= o[i] ? "rgba(38,166,154,.55)" : "rgba(239,83,80,.55)"); const y = YD(dv[i]); g.fillRect(X(i) - bw / 2, y, bw, top.d + hd - 6 - y); }
+  path(da, YD, "#455a64", 1.3);
+  // RSI pane: 80 / 50 / 45
+  const r = S("r"), YR = v => top.r + 6 + (90 - Math.max(10, Math.min(90, v))) / 80 * (hr - 12);
+  g.fillStyle = "rgba(126,87,194,.08)"; g.fillRect(0, YR(80), plotW, YR(45) - YR(80));
+  const zone = (band, above, col) => { g.save(); g.beginPath(); if (above) g.rect(0, top.r, plotW, YR(band) - top.r); else g.rect(0, YR(band), plotW, top.r + hr - YR(band)); g.clip(); g.beginPath(); let s = false, first = null; r.forEach((v, i) => { if (v == null) return; if (!s) { g.moveTo(X(i), YR(band)); first = i; s = true; } g.lineTo(X(i), YR(v)); }); g.lineTo(X(n - 1), YR(band)); g.closePath(); g.fillStyle = col; g.fill(); g.restore(); };
+  zone(80, true, "rgba(76,175,80,.45)"); zone(45, false, "rgba(242,54,69,.40)");
+  [[80, "#9e9e9e", [4, 3]], [45, "#9e9e9e", [4, 3]], [50, "#26a69a", []]].forEach(([v, col, dash]) => { const y = Math.round(YR(v)) + .5; g.setLineDash(dash); g.strokeStyle = col; g.beginPath(); g.moveTo(0, y); g.lineTo(plotW, y); g.stroke(); g.setLineDash([]); g.fillStyle = COL.axis; g.fillText(String(v), plotW + 6, y); });
+  path(r, YR, "#15171c", 1.3);
+  // ATRx50 pane
+  const ax = S("atrx"), axv = ax.filter(x => x != null); const amx = Math.max(4, ...axv.map(Math.abs)) * 1.05;
+  const YA = yAxis(top.a, ha, -amx, amx, [-3, 0, 3], v => (v > 0 ? "+" : "") + v);
+  [3, -3].forEach(v => { const y = Math.round(YA(v)) + .5; g.setLineDash([4, 3]); g.strokeStyle = v > 0 ? "rgba(242,54,69,.6)" : "rgba(38,166,154,.7)"; g.beginPath(); g.moveTo(0, y); g.lineTo(plotW, y); g.stroke(); g.setLineDash([]); });
+  ax.forEach((v, i) => { if (v == null) return; g.fillStyle = v >= 3 ? "#F23645" : v <= -3 ? "#26a69a" : "#b8bec9"; const y0 = YA(0), y = YA(v); g.fillRect(X(i) - bw / 2, Math.min(y, y0), bw, Math.max(1, Math.abs(y - y0))); });
+  // pane titles + separators
+  g.fillStyle = COL.axis; g.textAlign = "left";
+  const k = hover != null ? hover : n - 1;
+  g.fillText("成交額（十億美元）" + (dv[k] != null ? " " + fmt(dv[k], 2) + " · 50日均 " + fmt(da[k], 2) : ""), 6, top.d + 9);
+  g.fillText("RSI 14 " + fmt(r[k], 1), 6, top.r + 9);
+  g.fillText("ATRx50 " + (ax[k] != null ? fmt(ax[k], 2) + "×" : "—"), 6, top.a + 9);
+  g.strokeStyle = "#d9dde5"; [top.d, top.r, top.a].forEach(y => { g.beginPath(); g.moveTo(0, y - gap / 2 + .5); g.lineTo(w, y - gap / 2 + .5); g.stroke(); });
+  if (hover != null) { const x = Math.round(X(hover)) + .5; g.strokeStyle = "rgba(21,23,28,.35)"; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); g.setLineDash([]); }
+  chartState = { P, n, off, cw, cv };
+  const i = k, G = off + i, lv = (key, d) => P[key][G] == null ? "—" : fmt(P[key][G], d);
+  $("cInfo").textContent = etDate(P.t[G]) + "  開 " + pd2(P.o[G]) + "  高 " + pd2(P.h[G]) + "  低 " + pd2(P.l[G]) + "  收 " + pd2(P.c[G]) + "  ·  EMA9 " + lv("e9", pmx > 1000 ? 0 : 2) + "  EMA21 " + lv("e21", pmx > 1000 ? 0 : 2) + "  SMA50 " + lv("s50", pmx > 1000 ? 0 : 2) + "  SMA200 " + lv("s200", pmx > 1000 ? 0 : 2) + "  年線 " + lv("yav", pmx > 1000 ? 0 : 2);
+}
+let chartSym = null;
+function showChart(sym) {
+  chartSym = sym; const cv = $("cChart"), msg = $("cMsg");
+  msg.hidden = false; msg.textContent = "載入圖表緊…"; $("cInfo").textContent = "";
+  getChart(sym).then(P => { if (chartSym !== sym) return; msg.hidden = true; drawChart(cv, P, null); })
+    .catch(() => { if (chartSym !== sym) return; msg.hidden = false; msg.textContent = "未有呢隻股票嘅圖表數據，下次收市更新後會有。"; });
+}
+(() => {
+  const cv = $("cChart");
+  const move = e => { if (!chartState) return; const rect = cv.getBoundingClientRect(), x = e.clientX - rect.left, i = Math.floor(x / chartState.cw); if (i < 0 || i >= chartState.n) return; drawChart(cv, chartState.P, i); };
+  cv.addEventListener("pointermove", move); cv.addEventListener("pointerdown", move);
+  cv.addEventListener("pointerleave", () => { if (chartState) drawChart(cv, chartState.P, null); });
+})();
 
 let lastFocus = null, openIt = null;
 function openDetail(it) {
   lastFocus = document.activeElement; openIt = it;
   $("dTitle").textContent = tick(it.s); $("dName").textContent = it.name || "";
   $("dLink").href = "https://www.tradingview.com/chart/?symbol=" + encodeURIComponent(it.s);
-  $("dLegend").hidden = true;
   $("drawer").hidden = false; $("dClose").focus();
-  showTV(it.s);
+  showChart(it.s);
   const rows = [
     ["收市", fmt(it.close, pd(it.close))], ["日變", pct(it.chg, 2)],
-    [it.prior ? "Yearly AVWAP（上年）" : "Yearly AVWAP", it.yav ? fmt(it.yav, pd(it.yav)) + "（" + pct(rel(it.close, it.yav)) + "）" : "—"],
+    [it.prior ? "年線（上年）" : "年線", it.yav ? fmt(it.yav, pd(it.yav)) + "（" + pct(rel(it.close, it.yav)) + "）" : "—"],
     ["52W 高 AVWAP", it.hav ? fmt(it.hav, pd(it.hav)) + "（" + pct(rel(it.close, it.hav)) + "）" : "—"],
     ["52W 低 AVWAP", it.lav ? fmt(it.lav, pd(it.lav)) + "（" + pct(rel(it.close, it.lav)) + "）" : "—"],
     ["距 52W 高", pct(it.d52h)], ["EMA 9", it.ema9 ? fmt(it.ema9, pd(it.ema9)) + "（" + pct(rel(it.close, it.ema9)) + "）" : "—"], ["EMA 21", it.ema21 ? fmt(it.ema21, pd(it.ema21)) + "（" + pct(rel(it.close, it.ema21)) + "）" : "—"],
-    ["RSI 14", fmt(it.rsi, 1)], ["量 ÷ 20日均", it.vr == null ? "—" : fmt(it.vr, 2) + "×"], ["ATR%", pct(it.atrp)],
+    ["SMA 50", it.sma50 ? fmt(it.sma50, pd(it.sma50)) + "（" + pct(rel(it.close, it.sma50)) + "）" : "—"], ["SMA 200", it.sma200 ? fmt(it.sma200, pd(it.sma200)) + "（" + pct(rel(it.close, it.sma200)) + "）" : "—"],
+    ["RSI 14", fmt(it.rsi, 1)], ["成交額", it.dv == null ? "—" : "$" + fmt(it.dv, 2) + "B（50日均 $" + fmt(it.dvAvg, 2) + "B，" + fmt(it.vr, 2) + "×）"], ["ATR%", pct(it.atrp)],
     ["ATRx50（距 SMA50% ÷ ATR%）", it.atrx == null ? "—" : fmt(it.atrx, 2) + "×" + (it.dist50 != null && it.atrp != null ? "（" + pct(it.dist50) + " ÷ " + fmt(it.atrp, 2) + "%）" : "")], ["20 日回報", pct(it.perf20)]
   ];
   const st = $("dStats"); st.replaceChildren(...rows.map(([k, v]) => { const d = el("div"); d.append(el("span", null, k), el("span", "num", v)); return d; }));
@@ -287,7 +358,7 @@ function cards(box, items, emptyText) {
     const r2 = el("div", "row1"); r2.append(el("span", "px", fmt(it.close, pd(it.close))), el("span", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 2)));
     const cv = el("canvas", "spark"); const ch = el("div", "chips"); statusChips(ch, it);
     c.append(r1, r2, cv, ch); box.append(c);
-    requestAnimationFrame(() => drawLines(cv, it.spark, {}));
+    getChart(it.s).then(P => requestAnimationFrame(() => sparkFromChart(cv, P))).catch(() => requestAnimationFrame(() => drawLines(cv, it.spark, {})));
   });
 }
 function cond(v, ok) { const td = el("td", "num"); td.append(el("span", "dot " + (ok ? "y" : "n"), ok ? "✓ " : "✗ "), document.createTextNode(pct(v))); return td; }
@@ -303,7 +374,7 @@ function renderFilter() {
     const n = streak(it.s); if (n > 1) td0.append(el("span", "streak", "連續 " + n + " 日"));
     tr.append(td0, el("td", "num", fmt(it.close, pd(it.close))), el("td", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 2)), el("td", "num", pct(it.d52h)));
     const y = rel(it.close, it.yav), h = rel(it.close, it.hav), l = rel(it.close, it.lav);
-    tr.append(cond(y, y > 0), cond(h, h > 0), cond(l, l > 0), el("td", "num", fmt(it.rsi, 0)), el("td", "num", it.vr == null ? "—" : fmt(it.vr, 2) + "×"), el("td", "num", pct(it.atrp)));
+    tr.append(cond(y, y > 0), cond(h, h > 0), cond(l, l > 0), el("td", "num", fmt(it.rsi, 0)), el("td", "num", it.dv == null ? "—" : "$" + fmt(it.dv, 2) + "B（" + fmt(it.vr, 2) + "×）"), el("td", "num", pct(it.atrp)));
     body.append(tr);
   });
   $("filterMsg").textContent = items.length ? "撳任何一行睇詳情。" : "今日冇股票通過 Panel filter。";
