@@ -214,7 +214,7 @@ tr.grp .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-ri
   </div></section>
   <section id="gauge" hidden><div class="sec-head"><h2>風險溫度計</h2><span class="sub" id="gDate"></span></div>
     <div class="panel">
-      <div class="gtop"><div class="gdots" id="gDots"></div><span class="gscore num" id="gScore"></span><span id="gLabel" class="chip"></span><span class="crit">6 條比率入面，有幾多條企喺自己 EMA20 之上（= 資金偏向進取嗰邊）</span></div>
+      <div class="gtop"><div class="gdots" id="gDots"></div><span class="gscore num" id="gScore"></span><span id="gLabel" class="chip"></span><span class="crit" id="gCrit">幾多條指標企喺資金進取嗰邊</span></div>
       <div class="glist" id="gRatios"></div>
     </div>
   </section>
@@ -587,7 +587,7 @@ function renderBrief() {
   // 最頂一行狀態：溫度計、廣度、派發日、指數支持位（數據冇就唔顯示）
   const strip = $("briefStrip"); strip.replaceChildren();
   const sc = (cls, k, v) => { const c = el("span", "chip " + cls, k); c.append(el("b", null, v)); strip.append(c); };
-  const g = D.gauge; if (g && g.score != null) sc(g.score >= 4 ? "up" : g.score <= 2 ? "down" : "", "溫度計", g.score + "/" + (g.of || 6) + " " + (g.label || ""));
+  const g = D.gauge; if (g && g.score != null) { const f = g.score / (g.of || 6); sc(f >= 0.6 ? "up" : f <= 0.4 ? "down" : "", "溫度計", g.score + "/" + (g.of || 6) + " " + (g.label || "")); }
   const br = D.breadth; if (br && br.pctE21 != null) sc(br.pctE21 >= 60 ? "up" : br.pctE21 < 40 ? "down" : "", "廣度", "企 EMA21 上 " + Math.round(br.pctE21) + "%" + (br.weekAgo && br.weekAgo.pctE21 != null ? "（一週前 " + Math.round(br.weekAgo.pctE21) + "%）" : ""));
   const ds = D.distribution; if (ds && ds.length) { const mx = Math.max(...ds.map(x => x.count)); sc(mx >= 5 ? "down" : mx >= 4 ? "warn" : "", "派發日", ds.map(x => x.label + " " + x.count + (x.today ? "↑" : "")).join(" · ")); }
   (D.keyLevels || []).forEach(k => { const s = k.support; sc(s ? "" : "down", k.label, s ? "支持 " + s.name + "（+" + fmt(s.dist, 1) + "%）" : "企喺所有線下面"); });
@@ -704,13 +704,14 @@ function renderGauge() {
   const dots = $("gDots"); dots.replaceChildren();
   g.ratios.forEach(r => dots.append(el("span", "gdot " + (r.on ? "on" : "off"))));
   $("gScore").textContent = g.score + " / " + g.of;
-  const lab = $("gLabel"); lab.textContent = g.label || ""; lab.className = "chip " + (g.score >= 4 ? "up" : g.score <= 2 ? "down" : "");
+  const gf = g.score / (g.of || 6), lab = $("gLabel"); lab.textContent = g.label || ""; lab.className = "chip " + (gf >= 0.6 ? "up" : gf <= 0.4 ? "down" : "");
+  $("gCrit").textContent = g.of + " 條指標入面，有幾多條企喺資金進取嗰邊：比率企喺 EMA20 上面；標住「反向」嘅（美元、債市波動）就要企喺 EMA20 下面";
   const box = $("gRatios"); box.replaceChildren();
   g.ratios.forEach(r => {
     const row = el("div", "grow");
-    const nm = el("div", "gname"); nm.append(el("b", null, r.name), el("span", "gmean", r.mean + " · " + r.pair));
+    const nm = el("div", "gname"); nm.append(el("b", null, r.name), el("span", "gmean", r.mean + " · " + r.pair + (r.inv ? " · 反向：企 EMA20 下面先係進取" : "")));
     const st = el("span", "chip " + (r.on ? "up" : "down"), (r.on ? "進取" : "防守") + " · 第 " + r.days + " 日");
-    const ch = el("span", "num gchg " + (r.chg20 >= 0 ? "up" : "down"), r.chg20 == null ? "—" : (r.chg20 > 0 ? "+" : "") + Number(r.chg20).toFixed(1) + "%");
+    const ch = el("span", "num gchg " + ((r.inv ? -r.chg20 : r.chg20) >= 0 ? "up" : "down"), r.chg20 == null ? "—" : (r.chg20 > 0 ? "+" : "") + Number(r.chg20).toFixed(1) + "%");
     ch.title = "20 日變化";
     row.append(nm, gSpark(r.r || [], r.ma || [], r.on), ch, st); box.append(row);
   });
