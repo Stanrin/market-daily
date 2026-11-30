@@ -151,7 +151,7 @@ tr.grp .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-ri
     <div class="sec-head"><h2>Panel Filter 名單</h2><span class="sub" id="filterSub"></span></div>
     <div class="panel" style="margin-bottom:12px"><h3>行業分佈</h3><div id="sectorBox" class="sector"></div><p class="sub" style="margin:10px 0 0">行業按 GICS 分類，由 Claude 判斷（TradingView 連接冇提供行業資料）。</p></div>
     <div class="tblbox"><table aria-label="Panel filter 名單">
-      <thead><tr><th>代號</th><th>收市</th><th>日變</th><th>1 個月</th><th>距 52W 高</th><th>① 年線</th><th>③ 52W高 AVWAP</th><th>RSI</th><th>成交額（÷前日50日均）</th><th>ATRx50</th></tr></thead>
+      <thead><tr><th>代號</th><th>收市</th><th>日變</th><th>1 個月</th><th>距 52W 高</th><th>① 年線</th><th>③ 52W高 AVWAP</th><th>RSI</th><th>成交額（÷前日50日均）</th><th>Extension</th></tr></thead>
       <tbody id="filterBody"></tbody>
     </table></div>
     <div class="empty" id="filterMsg"></div>
@@ -193,7 +193,7 @@ function flags(it) {
   if (it.emaFlag === 1) f.push(["up", "收復 EMA9"]); else if (it.emaFlag === -1) f.push(["down", "跌穿 EMA9"]);
   if (it.vr != null && it.vr >= 2) f.push(["warn", "放量 " + fmt(it.vr, 1) + "× 前日50日均"]);
   if (it.rsiFlag === 1) f.push(["up", "RSI 升穿 50"]); else if (it.rsiFlag === -1) f.push(["down", "RSI 跌穿 50"]);
-  if (it.atrx != null && Math.abs(it.atrx) >= 3) f.push([it.atrx > 0 ? "warn" : "down", "ATRx50 " + (it.atrx > 0 ? "+" : "−") + fmt(Math.abs(it.atrx), 1) + "×"]);
+  if (it.atrx != null && Math.abs(it.atrx) >= 3) f.push([it.atrx > 0 ? "warn" : "down", "Extension " + (it.atrx > 0 ? "+" : "") + fmt(it.atrx, 1)]);
   return f;
 }
 function statusChips(box, it) {
@@ -315,7 +315,7 @@ function drawChart(cv, P, hover) {
   const k = hover != null ? hover : n - 1;
   g.fillText("成交額（十億美元）" + (dv[k] != null ? " " + fmt(dv[k], 2) + " · 前日50日均 " + fmt(da[k], 2) + (da[k] ? "（" + fmt(dv[k] / da[k], 2) + "×" + (dv[k] >= 2 * da[k] ? " 放量" : "") + "）" : "") : ""), 6, top.d + 9);
   g.fillText("RSI 14 " + fmt(r[k], 1), 6, top.r + 9);
-  g.fillText("ATRx50 " + (ax[k] != null ? fmt(ax[k], 2) + "×" : "—"), 6, top.a + 9);
+  g.fillText("Extension " + (ax[k] != null ? fmt(ax[k], 2) : "—"), 6, top.a + 9);
   g.strokeStyle = "#d9dde5"; [top.d, top.r, top.a].forEach(y => { g.beginPath(); g.moveTo(0, y - gap / 2 + .5); g.lineTo(w, y - gap / 2 + .5); g.stroke(); });
   if (hover != null) { const x = Math.round(X(hover)) + .5; g.strokeStyle = "rgba(21,23,28,.35)"; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); g.setLineDash([]); }
   chartState = { P, n, off, cw, cv };
@@ -351,7 +351,7 @@ function openDetail(it) {
     ["距 52W 高", pct(it.d52h)], ["EMA 9", it.ema9 ? fmt(it.ema9, pd(it.ema9)) + "（" + pct(rel(it.close, it.ema9)) + "）" : "—"], ["EMA 21", it.ema21 ? fmt(it.ema21, pd(it.ema21)) + "（" + pct(rel(it.close, it.ema21)) + "）" : "—"],
     ["SMA 50", it.sma50 ? fmt(it.sma50, pd(it.sma50)) + "（" + pct(rel(it.close, it.sma50)) + "）" : "—"], ["SMA 200", it.sma200 ? fmt(it.sma200, pd(it.sma200)) + "（" + pct(rel(it.close, it.sma200)) + "）" : "—"],
     ["RSI 14", fmt(it.rsi, 1), rsiCls(it.rsi)], ["成交額", it.dv == null ? "—" : "$" + fmt(it.dv, 2) + "B（前日50日均 $" + fmt(it.dvAvg, 2) + "B，" + fmt(it.vr, 2) + "×）"], ["ATR%", pct(it.atrp)],
-    ["ATRx50（距 SMA50% ÷ ATR%）", it.atrx == null ? "—" : fmt(it.atrx, 2) + "×" + (it.dist50 != null && it.atrp != null ? "（" + pct(it.dist50) + " ÷ " + fmt(it.atrp, 2) + "%）" : "")], ["1 個月（20 日）表現", pct(it.perf20), (it.perf20 || 0) >= 0 ? "up" : "down"]
+    ["Extension", it.atrx == null ? "—" : fmt(it.atrx, 2)], ["1 個月（20 日）表現", pct(it.perf20), (it.perf20 || 0) >= 0 ? "up" : "down"]
   ];
   const st = $("dStats"); st.replaceChildren(...rows.map(([k, v, c]) => { const d = el("div"); d.append(el("span", null, k), el("span", "num" + (c ? " " + c : ""), v)); return d; }));
   const f = flags(it); if (f.length) { const c = el("div", "chips"); c.style.gridColumn = "1/-1"; c.style.border = "0"; f.forEach(([t, s]) => c.append(el("span", "chip " + t, s))); st.prepend(c); }
@@ -396,7 +396,7 @@ function renderFilter() {
     const n = streak(it.s); if (n > 1) td0.append(el("span", "streak", "連續 " + n + " 日"));
     tr.append(td0, el("td", "num", fmt(it.close, pd(it.close))), el("td", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 2)), el("td", "num " + ((it.perf20 || 0) >= 0 ? "up" : "down"), pct(it.perf20)), el("td", "num" + (it.d52h != null && it.d52h >= -10 && it.d52h <= 0 ? " bold" : ""), pct(it.d52h)));
     const y = rel(it.close, it.yav), h = rel(it.close, it.hav);
-    tr.append(cond(y, y > 0), cond(h, h > 0), el("td", "num " + rsiCls(it.rsi), fmt(it.rsi, 0)), el("td", "num" + (it.vr != null && it.vr >= 2 ? " bold" : ""), it.dv == null ? "—" : "$" + fmt(it.dv, 2) + "B（" + fmt(it.vr, 2) + "×）"), el("td", "num" + (it.atrx != null && Math.abs(it.atrx) >= 3 ? " warnTxt" : ""), it.atrx == null ? "—" : fmt(it.atrx, 1) + "×"));
+    tr.append(cond(y, y > 0), cond(h, h > 0), el("td", "num " + rsiCls(it.rsi), fmt(it.rsi, 0)), el("td", "num" + (it.vr != null && it.vr >= 2 ? " bold" : ""), it.dv == null ? "—" : "$" + fmt(it.dv, 2) + "B（" + fmt(it.vr, 2) + "×）"), el("td", "num" + (it.atrx != null && Math.abs(it.atrx) >= 3 ? " warnTxt" : ""), it.atrx == null ? "—" : fmt(it.atrx, 1)));
     body.append(tr);
   });
   $("filterMsg").textContent = items.length ? "撳任何一行睇詳情。" : "今日冇股票通過 Panel filter。";
