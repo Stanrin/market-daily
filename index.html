@@ -214,7 +214,7 @@ tr.grp .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-ri
   </section>
   <section id="mag7"><div class="sec-head"><h2>Mag 7 強弱排名</h2><span class="sub">按 1 個月（20 個交易日）表現，由強到弱</span></div><div class="panel" style="padding:0" id="magList"></div></section>
   <section id="history"><div class="sec-head"><h2>歷史名單</h2><span class="sub">每個交易日嘅 Panel filter 名單</span></div><div class="hist" id="histBox"></div></section>
-  <p class="fine">每個美股交易日收市後自動更新。年線（Yearly AVWAP）、52W 高／低 AVWAP 計法同 TradingView「Panel」指標一致；成交額 = 價 × 量（十億美元），同前一日嘅 50 日平均比較，≥ 2 倍為放量。RSI 高過 50 綠色、低過 45 紅色。Panel Filter 名單按行業分組，隻數最多嘅行業排最頂，組內按 1 個月表現由強到弱。只作個人覆盤參考，唔係投資建議。</p>
+  <p class="fine">每個美股交易日收市後自動更新。年線（Yearly AVWAP）、52W 高／低 AVWAP 計法同 TradingView「Panel」指標一致；成交額 = 價 × 量（十億美元），同前一日嘅 50 日平均比較，≥ 2 倍為放量。RSI 高過 50 綠色、低過 45 紅色。Panel Filter 名單按行業分組，隻數最多嘅行業排最頂，組內按距 52W 高排，最貼近嘅排最頂。只作個人覆盤參考，唔係投資建議。</p>
 </main>
 
 <div class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle">
@@ -450,8 +450,8 @@ function cond(v, ok) { const td = el("td", "num"); td.append(el("span", "dot " +
 function streak(s) { let n = 0; for (const h of D.history || []) { if ((h.symbols || []).includes(s)) n++; else break; } return n; }
 function rsiCls(v) { return v == null ? "" : v > 50 ? "up" : v < 45 ? "down" : ""; }
 function renderFilter() {
-  // 同行業放埋一齊：隻數最多嘅行業放最頂；行業內按 1 個月（20 日）表現由強到弱
-  const f = D.filter || {}, p20 = i => i.perf20 ?? -999, sec = i => i.sector || "未分類", gm = new Map();
+  // 同行業放埋一齊：隻數最多嘅行業放最頂（隻數一樣就睇組內最貼近 52W 高嗰隻）；行業內按距 52W 高，最貼近嘅排最頂
+  const f = D.filter || {}, p20 = i => i.d52h ?? -999, sec = i => i.sector || "未分類", gm = new Map();
   (f.items || []).forEach(it => { if (!gm.has(sec(it))) gm.set(sec(it), []); gm.get(sec(it)).push(it); });
   const groups = [...gm.entries()].map(([k, l]) => [k, l.sort((a, b) => p20(b) - p20(a))])
     .sort((a, b) => b[1].length - a[1].length || p20(b[1][0]) - p20(a[1][0]));
