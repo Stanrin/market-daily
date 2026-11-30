@@ -60,6 +60,7 @@ h3{font-size:13.5px;font-weight:600;margin:0 0 8px}
 .chip.down{background:var(--down-soft);border-color:transparent;color:var(--down)}
 .chip.warn{background:var(--warn-soft);border-color:transparent;color:var(--warn)}
 .chip.av{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.secsep{color:var(--muted);font-size:14px;line-height:1;padding:0 2px;opacity:.7;align-self:center}
 .tblbox{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
 table{border-collapse:collapse;width:100%;min-width:720px;font-size:13px}
 th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -408,14 +409,15 @@ function renderFilter() {
   }
   const lb = $("liquidBox"); lb.replaceChildren(); const inF = new Set(items.map(i => i.s));
   $("liquidHead").textContent = "Liquid watchlist（" + (D.liquid || []).length + " 隻，紫色 = 通過 Panel）";
-  // 同 TradingView Liquid watchlist 一樣次序（唔顯示行業標題）：行業次序同上面名單一樣；每個行業入面通過 Panel 嘅（紫色）排先，再到同行業未入選嘅（按代號）
+  // 同 TradingView Liquid watchlist 一樣次序（唔顯示行業標題，行業之間用 | 分隔）：行業次序同上面名單一樣；每個行業入面通過 Panel 嘅（紫色）排先，再到同行業未入選嘅（按代號）
   const liq = D.liquid || [], ls = D.liquidSectors || {}, secOf = s => ls[s] || (items.find(i => i.s === s) || {}).sector || "未分類";
   const bySec = new Map();
   liq.forEach(s => { const k = secOf(s); if (!bySec.has(k)) bySec.set(k, []); bySec.get(k).push(s); });
   const order = groups.map(g => g[0]).filter(k => bySec.has(k));
   [...bySec.keys()].filter(k => !order.includes(k)).sort((a, b) => (a === "未分類") - (b === "未分類") || bySec.get(b).length - bySec.get(a).length || a.localeCompare(b)).forEach(k => order.push(k));
-  order.forEach(k => {
+  order.forEach((k, gi) => {
     const list = bySec.get(k);
+    if (gi) lb.append(el("span", "secsep", "|"));
     items.filter(it => secOf(it.s) === k && list.includes(it.s)).forEach(it => lb.append(el("span", "chip av", tick(it.s))));
     list.filter(s => !inF.has(s)).sort((a, b) => tick(a).localeCompare(tick(b))).forEach(s => lb.append(el("span", "chip", tick(s))));
   });
