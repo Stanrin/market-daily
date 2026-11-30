@@ -129,11 +129,16 @@ tr.grp .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-ri
 @media (max-width:860px){.brief .bgrid{grid-template-columns:1fr}}
 .brief .bcol{border:1px solid var(--line);border-radius:10px;padding:10px 14px}
 .brief .bcol h3{margin:0 0 6px;font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.02em}
-.brief .bcol .headline{font-size:15px;margin-bottom:6px}
-.brief .bcol .points{font-size:14px;gap:3px;padding-left:18px}
-.brief .call{margin:0 0 6px;font-weight:500;line-height:1.5;font-size:14.5px}
+.brief .bcol .headline{font-size:14.5px;margin-bottom:6px}
+.brief .bcol .points{font-size:13.5px;gap:3px;padding-left:18px;line-height:1.5}
+.brief .call{margin:0 0 6px;font-weight:500;line-height:1.5;font-size:14px}
 .brief #readTags{margin-bottom:6px}
-.brief .reads{width:100%;min-width:0;border-collapse:collapse;font-size:13.5px;table-layout:fixed}
+.brief .strip{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.brief .strip .chip{font-size:12.5px;padding:2px 10px}
+.brief .strip .chip b{font-weight:600;margin-left:4px}
+.brief .rmore summary{cursor:pointer;color:var(--accent);font-size:12.5px;margin-top:2px}
+.brief .rmore[open] summary{margin-bottom:4px}
+.brief .reads{width:100%;min-width:0;border-collapse:collapse;font-size:13px;table-layout:fixed}
 .brief .bcol{min-width:0}
 .brief .reads th{text-align:left;vertical-align:top;white-space:nowrap;color:var(--muted);font-weight:500;padding:5px 10px 5px 0;width:4.8em}
 .brief .reads td{padding:5px 0;line-height:1.5;white-space:normal;text-align:left;font-family:inherit}
@@ -198,9 +203,10 @@ tr.grp .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-ri
   <div id="pagemsg"></div>
   <section id="today" style="padding-top:16px"><div class="panel brief">
     <div class="sec-head" style="margin-bottom:6px"><h2>今日重點</h2><span class="sub" id="briefDate"></span></div>
+    <div class="strip" id="briefStrip" hidden></div>
     <div class="bgrid">
       <div class="bcol"><h3>重點</h3><p class="headline" id="briefHead"></p><ul class="points" id="briefPoints"></ul></div>
-      <div class="bcol" id="readWrap"><h3>市場解讀</h3><p class="call" id="readCall"></p><div class="taglist" id="readTags"></div><table class="reads"><tbody id="readItems"></tbody></table></div>
+      <div class="bcol" id="readWrap"><h3>市場解讀</h3><p class="call" id="readCall"></p><div class="taglist" id="readTags"></div><details class="rmore" id="readMore"><summary id="readMoreSum">睇分析</summary><table class="reads"><tbody id="readItems"></tbody></table></details></div>
     </div>
     <div id="evWrap" hidden><h3>事件日曆 <span class="sub">美國重點數據 · 未來 30 日 · 香港時間</span></h3><div class="evlist" id="evBody"></div></div>
     <div id="watchWrap"><h3>持倉留意</h3><ul class="watch" id="briefWatch"></ul></div>
@@ -576,7 +582,16 @@ function renderBrief() {
     (rd.items || []).forEach(x => { if (x && x.text) { const tr = el("tr"); tr.append(el("th", null, x.title || ""), el("td", null, x.text)); ri.append(tr); } });
   }
   rt.hidden = !rt.children.length;
+  $("readMore").hidden = !ri.children.length; $("readMoreSum").textContent = "睇 " + ri.children.length + " 項分析";
   $("readWrap").hidden = !(rc.textContent || ri.children.length);
+  // 最頂一行狀態：溫度計、廣度、派發日、指數支持位（數據冇就唔顯示）
+  const strip = $("briefStrip"); strip.replaceChildren();
+  const sc = (cls, k, v) => { const c = el("span", "chip " + cls, k); c.append(el("b", null, v)); strip.append(c); };
+  const g = D.gauge; if (g && g.score != null) sc(g.score >= 4 ? "up" : g.score <= 2 ? "down" : "", "溫度計", g.score + "/" + (g.of || 6) + " " + (g.label || ""));
+  const br = D.breadth; if (br && br.pctE21 != null) sc(br.pctE21 >= 60 ? "up" : br.pctE21 < 40 ? "down" : "", "廣度", "企 EMA21 上 " + Math.round(br.pctE21) + "%" + (br.weekAgo && br.weekAgo.pctE21 != null ? "（一週前 " + Math.round(br.weekAgo.pctE21) + "%）" : ""));
+  const ds = D.distribution; if (ds && ds.length) { const mx = Math.max(...ds.map(x => x.count)); sc(mx >= 5 ? "down" : mx >= 4 ? "warn" : "", "派發日", ds.map(x => x.label + " " + x.count + (x.today ? "↑" : "")).join(" · ")); }
+  (D.keyLevels || []).forEach(k => { const s = k.support; sc(s ? "" : "down", k.label, s ? "支持 " + s.name + "（+" + fmt(s.dist, 1) + "%）" : "企喺所有線下面"); });
+  strip.hidden = !strip.children.length;
   if (b) {
     head.textContent = b.headline || "";
     (b.points || []).forEach(p => pts.append(el("li", null, p)));
