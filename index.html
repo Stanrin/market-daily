@@ -7,17 +7,17 @@
 :root{
   --bg:#f4f5f8; --surface:#ffffff; --ink:#15171c; --muted:#5d6370; --line:#dde0e7; --hl:#0b57d0;
   --accent:#7b3fe4; --accent-soft:#efe8fd;
-  --up:#0f8a5f; --down:#d0383c; --warn:#b86e00; --up-soft:#e3f4ec; --down-soft:#fbe7e7; --warn-soft:#fbf0dc; --ema:#1f6feb;
+  --up:#0f8a5f; --down:#d0383c; --warn:#b86e00; --up-soft:#e3f4ec; --down-soft:#fbe7e7; --warn-soft:#fbf0dc; --tight:#3f5a7a; --tight-soft:#e3ebf5; --ema:#1f6feb;
   --f-display:"IBM Plex Sans Condensed","Noto Sans HK",system-ui,sans-serif;
   --f-body:"Noto Sans HK","IBM Plex Sans",system-ui,sans-serif;
   --f-num:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --hl:#ffd54a; --bg:#0f1115; --surface:#171a21; --ink:#e8eaf0; --muted:#9aa1b0; --line:#2a2f3a; --accent:#a07cf5; --accent-soft:#2a2140;
-  --up:#3cc48d; --down:#f06a6d; --warn:#e5a23a; --up-soft:#15302a; --down-soft:#3a1c1e; --warn-soft:#3a2c14; --ema:#5b9dff; color-scheme:dark}}
+  --up:#3cc48d; --down:#f06a6d; --warn:#e5a23a; --up-soft:#15302a; --down-soft:#3a1c1e; --warn-soft:#3a2c14; --tight:#9db9dc; --tight-soft:#1d2a3a; --ema:#5b9dff; color-scheme:dark}}
 :root[data-theme="dark"]{
   --hl:#ffd54a; --bg:#0f1115; --surface:#171a21; --ink:#e8eaf0; --muted:#9aa1b0; --line:#2a2f3a; --accent:#a07cf5; --accent-soft:#2a2140;
-  --up:#3cc48d; --down:#f06a6d; --warn:#e5a23a; --up-soft:#15302a; --down-soft:#3a1c1e; --warn-soft:#3a2c14; --ema:#5b9dff; color-scheme:dark}
+  --up:#3cc48d; --down:#f06a6d; --warn:#e5a23a; --up-soft:#15302a; --down-soft:#3a1c1e; --warn-soft:#3a2c14; --tight:#9db9dc; --tight-soft:#1d2a3a; --ema:#5b9dff; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
@@ -83,6 +83,8 @@ tr.grp .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-ri
 .dot.y{color:var(--up)} .dot.n{color:var(--down)}
 .tag-new{font-size:10.5px;color:#fff;background:var(--accent);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body)}
 .tag-earn{font-size:10.5px;color:var(--warn);background:var(--warn-soft);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}
+.tag-tight{font-size:10.5px;color:var(--tight);background:var(--tight-soft);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}
+.chip.tight{background:var(--tight-soft);border-color:transparent;color:var(--tight)}
 .streak{color:var(--muted);font-size:11.5px;margin-left:6px;font-family:var(--f-body)}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
 @media (max-width:760px){.split{grid-template-columns:1fr}}
@@ -233,7 +235,7 @@ tr.grp .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-ri
 <div class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle">
   <div class="sheet">
     <div class="row1"><span><span class="tk" id="dTitle"></span> <span class="nm" id="dName"></span></span><button type="button" id="dClose">關閉</button></div>
-    <div class="legend" id="dLegend"><span><b style="background:#2962FF"></b>EMA 9</span><span><b style="background:#43A047"></b>EMA 21</span><span><b style="background:#FF9800"></b>SMA 50</span><span><b style="background:#F23645"></b>SMA 200</span><span><b style="background:#7E57C2"></b>年線</span><span><b style="background:#8A8F98"></b>30 週線</span><span><b style="background:#26A69A"></b>MO</span><span><b style="background:#E91E63"></b>QO</span><span><b style="background:#673AB7"></b>YO</span><span><b style="background:#8D6E63"></b>上週高／低</span></div>
+    <div class="legend" id="dLegend"><span><b style="background:#2962FF"></b>EMA 9</span><span><b style="background:#43A047"></b>EMA 21</span><span><b style="background:#FF9800"></b>SMA 50</span><span><b style="background:#F23645"></b>SMA 200</span><span><b style="background:#7E57C2"></b>年線</span><span><b style="background:#8A8F98"></b>30 週線</span><span><b style="background:#26A69A"></b>MO</span><span><b style="background:#E91E63"></b>QO</span><span><b style="background:#673AB7"></b>YO</span><span><b style="background:#8D6E63"></b>PWH／PWL</span></div>
     <div class="cinfo num" id="cInfo"></div>
     <div class="cwrap"><canvas id="cChart"></canvas><div class="empty cmsg" id="cMsg" hidden></div></div>
     <div class="stats" id="dStats"></div>
@@ -261,6 +263,7 @@ function earnTxt(it) {
 }
 function flags(it) {
   const f = [], et = earnTxt(it); if (et) f.push(["warn", et]);
+  if (it.tight) f.push(["tight", "收窄 " + fmt(it.tr, 2)]);
   if (it.emaFlag === 1) f.push(["up", "收復 EMA9"]); else if (it.emaFlag === -1) f.push(["down", "跌穿 EMA9"]);
   if (it.vr != null && it.vr >= 2) f.push(["warn", "放量 " + fmt(it.vr, 1) + "× 前日50日均"]);
   if (it.rsiFlag === 1) f.push(["up", "RSI 升穿 50"]); else if (it.rsiFlag === -1) f.push(["down", "RSI 跌穿 50"]);
@@ -361,7 +364,7 @@ function sparkFromChart(cv, P) {
 let chartState = null;
 function drawChart(cv, P, hover) {
   const { g, w, h } = sizeCanvas(cv), R = 58, B = 18, plotW = w - R;
-  const n = Math.min(w < 560 ? 90 : 170, P.n), off = P.n - n, cw = plotW / n, X = i => (i + 0.5) * cw;
+  const n = Math.min(w < 560 ? 90 : 170, P.n), off = P.n - n, cw = (plotW - 36) / n, X = i => (i + 0.5) * cw; // 右邊留 36px 空位放 MO／QO／YO／PWH／PWL 標籤，唔遮 K 線
   const H = h - B, gap = 6, hp = H * 0.52, hd = H * 0.15, hr = H * 0.17, ha = H - hp - hd - hr - gap * 3;
   const top = { p: 0, d: hp + gap, r: hp + hd + gap * 2, a: hp + hd + hr + gap * 3 };
   g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); g.font = "11px " + css("--f-num"); g.textBaseline = "middle";
@@ -381,21 +384,23 @@ function drawChart(cv, P, hover) {
   const bw = Math.max(1, Math.min(9, cw * 0.66));
   for (let i = 0; i < n; i++) { const up = c[i] >= o[i], x = X(i); g.strokeStyle = COL.ink; g.beginPath(); g.moveTo(Math.round(x) + .5, YP(hi[i])); g.lineTo(Math.round(x) + .5, YP(lo[i])); g.stroke(); const y1 = YP(Math.max(o[i], c[i])), y2 = YP(Math.min(o[i], c[i])), bh = Math.max(1, y2 - y1); g.fillStyle = up ? "#fff" : COL.ink; g.fillRect(x - bw / 2, y1, bw, bh); g.strokeRect(Math.round(x - bw / 2) + .5, Math.round(y1) + .5, Math.max(1, Math.round(bw) - 1), Math.max(1, Math.round(bh) - 1)); }
   const path = (arr, Y, col, wd) => { g.beginPath(); let s = false; arr.forEach((v, i) => { if (v == null || !isFinite(v)) { s = false; return; } s ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)); s = true; }); g.strokeStyle = col; g.lineWidth = wd; g.stroke(); g.lineWidth = 1; };
-  // MO / QO / YO：只畫最新一段（本月／本季／本年開市價），由期間第一支 K 線畫到右邊，右邊標名
+  // MO / QO / YO / PWH / PWL：只畫最新一段實線，由期間第一支 K 線畫到右邊；名稱標喺右邊，太近就上下錯開，唔會疊埋
+  const tags = [];
+  const hline = (lv, st, col, lb) => {
+    const y = Math.round(YP(lv)) + .5;
+    g.strokeStyle = col; g.lineWidth = 1.3; g.beginPath(); g.moveTo(Math.max(0, st) * cw, y); g.lineTo(plotW, y); g.stroke(); g.lineWidth = 1;
+    tags.push({ y, col, lb });
+  };
   opens.forEach(([arr, col, lb]) => {
     const lv = arr[n - 1]; if (lv == null) return;
     let st = n - 1; while (st > 0 && arr[st - 1] === lv) st--;
-    const y = Math.round(YP(lv)) + .5;
-    g.strokeStyle = col; g.lineWidth = 1.3; g.beginPath(); g.moveTo(st * cw, y); g.lineTo(plotW, y); g.stroke(); g.lineWidth = 1;
-    g.fillStyle = col; g.textAlign = "right"; g.fillText(lb, plotW - 3, y - 7); g.textAlign = "left";
+    hline(lv, st, col, lb);
   });
-  // 上週高低位：同 MO／QO／YO 一樣實線，由嗰個星期第一支 K 線畫到右邊
-  if (pw) [[pw.h, "上週高", -7], [pw.l, "上週低", 8]].forEach(([lv, lb, dy]) => {
-    const y = Math.round(YP(lv)) + .5;
-    g.strokeStyle = COL.pw; g.lineWidth = 1.3; g.beginPath(); g.moveTo((pw.st - off) * cw, y); g.lineTo(plotW, y); g.stroke(); g.lineWidth = 1;
-    g.fillStyle = COL.pw; g.textAlign = "right"; g.fillText(lb, plotW - 3, y + dy); g.textAlign = "left";
-  });
+  if (pw) { hline(pw.h, pw.st - off, COL.pw, "PWH"); hline(pw.l, pw.st - off, COL.pw, "PWL"); }
   lines.forEach(([arr, col, wd]) => path(arr, YP, col, wd));
+  // 右邊標籤：由上至下排，每個最少相隔 13px，白底令佢企喺線上面都睇得清
+  tags.sort((a, b) => a.y - b.y); let prevY = -1e9;
+  tags.forEach(tg => { const ty = Math.max(tg.y, prevY + 13); prevY = ty; const tw = g.measureText(tg.lb).width + 6; g.fillStyle = "rgba(255,255,255,.9)"; g.fillRect(plotW - tw - 2, ty - 6.5, tw, 13); g.fillStyle = tg.col; g.textAlign = "right"; g.fillText(tg.lb, plotW - 5, ty); g.textAlign = "left"; });
   const lc = c[n - 1], ly = YP(lc); g.fillStyle = COL.ink; g.fillRect(plotW + 1, ly - 9, R - 2, 18); g.fillStyle = "#fff"; g.fillText(pd2(lc), plotW + 6, ly);
   // dollar volume pane (十億美元) + 50 日平均
   const dv = S("dv"), da = S("dvAvg"), dmx = Math.max(...dv.concat(da).filter(x => x != null), 0.000001);
@@ -424,7 +429,7 @@ function drawChart(cv, P, hover) {
   if (hover != null) { const x = Math.round(X(hover)) + .5; g.strokeStyle = "rgba(21,23,28,.35)"; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); g.setLineDash([]); }
   chartState = { P, n, off, cw, cv };
   const i = k, G = off + i, lv = (key, d) => P[key][G] == null ? "—" : fmt(P[key][G], d);
-  $("cInfo").textContent = etDate(P.t[G]) + "  開 " + pd2(P.o[G]) + "  高 " + pd2(P.h[G]) + "  低 " + pd2(P.l[G]) + "  收 " + pd2(P.c[G]) + "  ·  EMA9 " + lv("e9", pmx > 1000 ? 0 : 2) + "  EMA21 " + lv("e21", pmx > 1000 ? 0 : 2) + "  SMA50 " + lv("s50", pmx > 1000 ? 0 : 2) + "  SMA200 " + lv("s200", pmx > 1000 ? 0 : 2) + "  年線 " + lv("yav", pmx > 1000 ? 0 : 2) + "  30週線 " + lv("w30", pmx > 1000 ? 0 : 2) + "  MO " + lv("mo", pmx > 1000 ? 0 : 2) + "  QO " + lv("qo", pmx > 1000 ? 0 : 2) + "  YO " + lv("yo", pmx > 1000 ? 0 : 2) + (P.pw ? "  上週高 " + pd2(P.pw.h) + "  上週低 " + pd2(P.pw.l) : "");
+  $("cInfo").textContent = etDate(P.t[G]) + "  開 " + pd2(P.o[G]) + "  高 " + pd2(P.h[G]) + "  低 " + pd2(P.l[G]) + "  收 " + pd2(P.c[G]) + "  ·  EMA9 " + lv("e9", pmx > 1000 ? 0 : 2) + "  EMA21 " + lv("e21", pmx > 1000 ? 0 : 2) + "  SMA50 " + lv("s50", pmx > 1000 ? 0 : 2) + "  SMA200 " + lv("s200", pmx > 1000 ? 0 : 2) + "  年線 " + lv("yav", pmx > 1000 ? 0 : 2) + "  30週線 " + lv("w30", pmx > 1000 ? 0 : 2) + "  MO " + lv("mo", pmx > 1000 ? 0 : 2) + "  QO " + lv("qo", pmx > 1000 ? 0 : 2) + "  YO " + lv("yo", pmx > 1000 ? 0 : 2) + (P.pw ? "  PWH " + pd2(P.pw.h) + "  PWL " + pd2(P.pw.l) : "");
 }
 let chartSym = null;
 function showChart(sym) {
@@ -455,7 +460,8 @@ function openDetail(it) {
     ["距 52W 高", pct(it.d52h)], ["EMA 9", it.ema9 ? fmt(it.ema9, pd(it.ema9)) + "（" + pct(rel(it.close, it.ema9)) + "）" : "—"], ["EMA 21", it.ema21 ? fmt(it.ema21, pd(it.ema21)) + "（" + pct(rel(it.close, it.ema21)) + "）" : "—"],
     ["SMA 50", it.sma50 ? fmt(it.sma50, pd(it.sma50)) + "（" + pct(rel(it.close, it.sma50)) + "）" : "—"], ["SMA 200", it.sma200 ? fmt(it.sma200, pd(it.sma200)) + "（" + pct(rel(it.close, it.sma200)) + "）" : "—"],
     ["RSI 14", fmt(it.rsi, 1), rsiCls(it.rsi)], ["成交額", it.dv == null ? "—" : "$" + fmt(it.dv, 2) + "B（前日50日均 $" + fmt(it.dvAvg, 2) + "B，" + fmt(it.vr, 2) + "×）"], ["ATR%", pct(it.atrp)],
-    ["Extension", it.atrx == null ? "—" : fmt(it.atrx, 2)], ["1 個月（20 日）表現", pct(it.perf20), (it.perf20 || 0) >= 0 ? "up" : "down"]
+    ["Extension", it.atrx == null ? "—" : fmt(it.atrx, 2)],
+    ["收窄程度", it.tr == null ? "—" : "5日波幅係50日嘅 " + fmt(it.tr, 2) + " 倍 · 10日幅度 " + fmt(it.rng10, 1) + " 個 ATR" + (it.tight ? "（收窄）" : "")], ["1 個月（20 日）表現", pct(it.perf20), (it.perf20 || 0) >= 0 ? "up" : "down"]
   ];
   const st = $("dStats"); st.replaceChildren(...rows.map(([k, v, c]) => { const d = el("div"); d.append(el("span", null, k), el("span", "num" + (c ? " " + c : ""), v)); return d; }));
   const f = flags(it); if (f.length) { const c = el("div", "chips"); c.style.gridColumn = "1/-1"; c.style.border = "0"; f.forEach(([t, s]) => c.append(el("span", "chip " + t, s))); st.prepend(c); }
@@ -498,6 +504,7 @@ function renderFilter() {
     const td0 = el("td"); td0.append(el("span", "tk", tick(it.s)));
     if (added.has(it.s)) td0.append(el("span", "tag-new", "新"));
     const et = earnTxt(it); if (et) td0.append(el("span", "tag-earn", et.replace("個交易日後", "日後")));
+    if (it.tight) td0.append(el("span", "tag-tight", "收窄"));
     const n = streak(it.s); if (n > 1) td0.append(el("span", "streak", "連續 " + n + " 日"));
     tr.append(td0, el("td", "num", fmt(it.close, pd(it.close))), el("td", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 2)), el("td", "num " + ((it.perf20 || 0) >= 0 ? "up" : "down"), pct(it.perf20)), el("td", "num" + (it.d52h != null && it.d52h >= -10 && it.d52h <= 0 ? " bold" : ""), pct(it.d52h)));
     const y = rel(it.close, it.yav), h = rel(it.close, it.hav);
