@@ -130,6 +130,17 @@ tr.grp .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-ri
 .sleg .row{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:4px 8px;align-items:center}
 .sleg .sw{width:12px;height:12px;border-radius:3px}
 .sleg .tks{grid-column:2/-1;color:var(--muted);font-size:12px;font-family:var(--f-num);overflow-wrap:anywhere}
+.flowstory{background:var(--accent-soft,rgba(126,87,194,.08));border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.flowstory b{display:block;margin-bottom:4px}
+.flowstory p,.flowtoday{margin:0;line-height:1.6}
+.flowtoday{margin:6px 0 4px}
+.flowgrp{margin-top:10px}
+.flowh{font-size:13px;color:var(--muted);margin-bottom:4px}
+.flowlist{display:flex;flex-direction:column;gap:4px}
+.flowrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.flowlog{margin-top:12px}
+.flowlog summary{cursor:pointer;color:var(--accent);font-size:13px}
+.flowday{display:grid;grid-template-columns:6.5em 5em minmax(0,1fr);gap:8px;padding:6px 0;border-top:1px dashed var(--line);font-size:13px;line-height:1.5}
 .gtop{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:10px}
 .gdots{display:flex;gap:4px}
 .gdot{width:12px;height:12px;border-radius:50%;background:var(--down-soft);border:1.5px solid var(--down)}
@@ -189,7 +200,7 @@ tr.grp .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-ri
     </table></div>
     <div class="empty" id="filterMsg"></div>
     <div class="split">
-      <div class="panel"><h3>同上一份名單比較</h3><div id="diffBox"></div></div>
+      <div class="panel"><h3>名單變化背後嘅故事</h3><div id="diffBox"></div></div>
       <div class="panel"><h3 id="liquidHead">Liquid watchlist</h3><div class="crit">條件：美股主要上市 · 市值 ≥ 50 億美元 · 30 日平均成交額 > 5 億美元 · 收市高過 SMA200 · ADR ≥ 1% · ATR(14) ≥ 1% · 營收按年增長（季度）> 10% · EPS（最近一季）> 0</div><div class="taglist" id="liquidBox"></div></div>
     </div>
   </section>
@@ -201,7 +212,7 @@ tr.grp .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-ri
 <div class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle">
   <div class="sheet">
     <div class="row1"><span><span class="tk" id="dTitle"></span> <span class="nm" id="dName"></span></span><button type="button" id="dClose">關閉</button></div>
-    <div class="legend" id="dLegend"><span><b style="background:#2962FF"></b>EMA 9</span><span><b style="background:#43A047"></b>EMA 21</span><span><b style="background:#FF9800"></b>SMA 50</span><span><b style="background:#F23645"></b>SMA 200</span><span><b style="background:#7E57C2"></b>年線</span><span><b style="background:#009688"></b>30 週線</span><span><b style="background:#5C6BC0"></b>MO</span><span><b style="background:#8D6E63"></b>QO</span><span><b style="background:#EC407A"></b>YO</span></div>
+    <div class="legend" id="dLegend"><span><b style="background:#2962FF"></b>EMA 9</span><span><b style="background:#43A047"></b>EMA 21</span><span><b style="background:#FF9800"></b>SMA 50</span><span><b style="background:#F23645"></b>SMA 200</span><span><b style="background:#7E57C2"></b>年線</span><span><b style="background:#8A8F98"></b>30 週線</span><span><b style="background:#5C6BC0"></b>MO</span><span><b style="background:#8D6E63"></b>QO</span><span><b style="background:#EC407A"></b>YO</span></div>
     <div class="cinfo num" id="cInfo"></div>
     <div class="cwrap"><canvas id="cChart"></canvas><div class="empty cmsg" id="cMsg" hidden></div></div>
     <div class="stats" id="dStats"></div>
@@ -262,7 +273,7 @@ function drawLines(cv, sp, opts) {
 }
 
 /* ---------- own daily chart: data from charts/<SYMBOL>.json (t,o,h,l,c,v) ---------- */
-const COL = { w30: "#009688", mo: "#5C6BC0", qo: "#8D6E63", yo: "#EC407A", ema9: "#2962FF", ema21: "#43A047", sma50: "#FF9800", sma200: "#F23645", yav: "#7E57C2", ink: "#15171c", grid: "#eef0f4", axis: "#6b7280", up: "#26a69a", down: "#ef5350" };
+const COL = { w30: "#8A8F98", mo: "#5C6BC0", qo: "#8D6E63", yo: "#EC407A", ema9: "#2962FF", ema21: "#43A047", sma50: "#FF9800", sma200: "#F23645", yav: "#7E57C2", ink: "#15171c", grid: "#eef0f4", axis: "#6b7280", up: "#26a69a", down: "#ef5350" };
 const etY = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" });
 const etDate = ms => etY.format(new Date(ms));
 function emaS(a, n) { const k = 2 / (n + 1), o = []; let e = null, seen = 0; a.forEach(x => { if (x == null) { o.push(null); return; } e = e == null ? x : x * k + e * (1 - k); seen++; o.push(seen >= n ? e : null); }); return o; }
@@ -330,17 +341,18 @@ function drawChart(cv, P, hover) {
   const yAxis = (y0, hh, mn, mx, ticks, f) => { const Y = v => y0 + 6 + (mx - v) / ((mx - mn) || 1) * (hh - 12); g.strokeStyle = COL.grid; g.fillStyle = COL.axis; ticks.forEach(v => { const y = Math.round(Y(v)) + .5; g.beginPath(); g.moveTo(0, y); g.lineTo(plotW, y); g.stroke(); g.fillText(f(v), plotW + 6, y); }); return Y; };
   const nice = (mn, mx, k) => { const st = (mx - mn) / k, p = Math.pow(10, Math.floor(Math.log10(st || 1))), s = [1, 2, 2.5, 5, 10].map(m => m * p).find(m => m >= st) || st; const a = []; for (let v = Math.ceil(mn / s) * s; v <= mx; v += s) a.push(+v.toFixed(10)); return a; };
   // price pane
-  const pv = hi.concat(lo).concat(...lines.map(L => L[0]), ...opens.map(L => L[0])).filter(x => x != null && isFinite(x)); let pmn = Math.min(...pv), pmx = Math.max(...pv); const pp = (pmx - pmn) * 0.03; pmn -= pp; pmx += pp;
+  const pv = hi.concat(lo).concat(...lines.map(L => L[0]), opens.map(L => L[0][n - 1])).filter(x => x != null && isFinite(x)); let pmn = Math.min(...pv), pmx = Math.max(...pv); const pp = (pmx - pmn) * 0.03; pmn -= pp; pmx += pp;
   const pd2 = v => fmt(v, pmx > 1000 ? 0 : 2), YP = yAxis(top.p, hp, pmn, pmx, nice(pmn, pmx, 5), pd2);
   const bw = Math.max(1, Math.min(9, cw * 0.66));
   for (let i = 0; i < n; i++) { const up = c[i] >= o[i], x = X(i); g.strokeStyle = COL.ink; g.beginPath(); g.moveTo(Math.round(x) + .5, YP(hi[i])); g.lineTo(Math.round(x) + .5, YP(lo[i])); g.stroke(); const y1 = YP(Math.max(o[i], c[i])), y2 = YP(Math.min(o[i], c[i])), bh = Math.max(1, y2 - y1); g.fillStyle = up ? "#fff" : COL.ink; g.fillRect(x - bw / 2, y1, bw, bh); g.strokeRect(Math.round(x - bw / 2) + .5, Math.round(y1) + .5, Math.max(1, Math.round(bw) - 1), Math.max(1, Math.round(bh) - 1)); }
   const path = (arr, Y, col, wd) => { g.beginPath(); let s = false; arr.forEach((v, i) => { if (v == null || !isFinite(v)) { s = false; return; } s ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)); s = true; }); g.strokeStyle = col; g.lineWidth = wd; g.stroke(); g.lineWidth = 1; };
-  // MO / QO / YO：每段期間一條橫線（期間轉換時斷開），右邊標名
+  // MO / QO / YO：只畫最新一段（本月／本季／本年開市價），由期間第一支 K 線畫到右邊，右邊標名
   opens.forEach(([arr, col, lb]) => {
-    g.setLineDash([5, 3]); g.strokeStyle = col; g.lineWidth = 1.2; g.beginPath();
-    arr.forEach((v, i) => { if (v == null) return; const x0 = i * cw, x1 = (i + 1) * cw, y = Math.round(YP(v)) + .5; if (i && arr[i - 1] === v) g.lineTo(x1, y); else { g.moveTo(x0, y); g.lineTo(x1, y); } });
-    g.stroke(); g.setLineDash([]); g.lineWidth = 1;
-    const lv = arr[n - 1]; if (lv != null) { g.fillStyle = col; g.textAlign = "right"; g.fillText(lb, plotW - 3, YP(lv) - 7); g.textAlign = "left"; }
+    const lv = arr[n - 1]; if (lv == null) return;
+    let st = n - 1; while (st > 0 && arr[st - 1] === lv) st--;
+    const y = Math.round(YP(lv)) + .5;
+    g.setLineDash([5, 3]); g.strokeStyle = col; g.lineWidth = 1.2; g.beginPath(); g.moveTo(st * cw, y); g.lineTo(plotW, y); g.stroke(); g.setLineDash([]); g.lineWidth = 1;
+    g.fillStyle = col; g.textAlign = "right"; g.fillText(lb, plotW - 3, y - 7); g.textAlign = "left";
   });
   lines.forEach(([arr, col, wd]) => path(arr, YP, col, wd));
   const lc = c[n - 1], ly = YP(lc); g.fillStyle = COL.ink; g.fillRect(plotW + 1, ly - 9, R - 2, 18); g.fillStyle = "#fff"; g.fillText(pd2(lc), plotW + 6, ly);
@@ -451,12 +463,7 @@ function renderFilter() {
     body.append(tr);
   });
   $("filterMsg").textContent = items.length ? "撳任何一行睇詳情。" : "今日冇股票通過 Panel filter。";
-  const db = $("diffBox"); db.replaceChildren();
-  if (!D.diff) db.append(el("div", "empty", "未有上一份名單可以比較。"));
-  else {
-    db.append(el("div", "sub", "對比 " + D.diff.prevDate));
-    [["新加入", D.diff.added, "up"], ["跌出名單", D.diff.removed, "down"]].forEach(([t, l, c]) => { const d = el("div"); d.style.marginTop = "8px"; d.append(el("div", null, t + "（" + (l || []).length + "）")); const tl = el("div", "taglist"); (l || []).forEach(s => tl.append(el("span", "chip " + c, tick(s)))); if (!(l || []).length) tl.append(el("span", "sub", "冇")); d.append(tl); db.append(d); });
-  }
+  renderFlows();
   const lb = $("liquidBox"); lb.replaceChildren(); const inF = new Set(items.map(i => i.s));
   $("liquidHead").textContent = "Liquid watchlist（" + (D.liquid || []).length + " 隻，" + (D.liquid || []).filter(s => inF.has(s)).length + " 隻紫色 = 通過 Panel）";
   // 同 TradingView Liquid watchlist 一樣次序（唔顯示行業標題，行業之間用 | 分隔）：行業次序同上面名單一樣；每個行業入面通過 Panel 嘅（紫色）排先，再到同行業未入選嘅（按代號）
@@ -544,6 +551,41 @@ function renderMag() {
     row.append(el("span", "num sub", String(i + 1)), el("span", "tk", tick(it.s)), mid, el("span", "num " + ((it.perf20 || 0) >= 0 ? "up" : "down"), pct(it.perf20)));
     box.append(row);
   });
+}
+// 名單變化：flowStory（近排嘅故事線）+ 今日新加入／跌出（跌出附原因）+ 每日一句故事嘅紀錄
+const BROKE = { "年線": "跌穿年線", "52W高": "距 52W 高超過 20%", "52W高AVWAP": "跌穿 52W 高位 AVWAP", "52W低AVWAP": "跌穿 52W 低位 AVWAP", "EMA9": "跌穿 EMA9", "Liquid": "跌出 Liquid" };
+function flowChips(box, title, list, cls) {
+  const d = el("div", "flowgrp"); d.append(el("div", "flowh", title + "（" + list.length + "）"));
+  const tl = el("div", "flowlist");
+  list.forEach(x => {
+    const o = typeof x === "string" ? { s: x } : x, row = el("div", "flowrow");
+    row.append(el("span", "chip " + cls, tick(o.s)));
+    const why = (o.broke || []).map(k => BROKE[k] || k).join("、");
+    const meta = [o.sector, why].filter(Boolean).join(" · "); if (meta) row.append(el("span", "sub", meta));
+    tl.append(row);
+  });
+  if (!list.length) tl.append(el("span", "sub", "冇"));
+  d.append(tl); box.append(d);
+}
+function renderFlows() {
+  const db = $("diffBox"); db.replaceChildren();
+  const fl = D.flows || [], fs = D.flowStory, today = fl[0] && fl[0].date === D.tradingDate ? fl[0] : null;
+  if (fs && fs.text) { const s = el("div", "flowstory"); if (fs.title) s.append(el("b", null, fs.title)); s.append(el("p", null, fs.text)); db.append(s); }
+  if (today) {
+    db.append(el("div", "sub", D.tradingDate + " 對比 " + (today.prevDate || "上一份")));
+    if (today.story) db.append(el("p", "flowtoday", today.story));
+    flowChips(db, "新加入", today.added || [], "up"); flowChips(db, "跌出名單", today.removed || [], "down");
+  } else if (D.diff) {
+    db.append(el("div", "sub", "對比 " + D.diff.prevDate));
+    flowChips(db, "新加入", D.diff.added || [], "up"); flowChips(db, "跌出名單", D.diff.removed || [], "down");
+  } else db.append(el("div", "empty", "未有上一份名單可以比較。"));
+  const past = fl.filter(f => f !== today);
+  if (past.length) {
+    const d = el("details", "flowlog"); d.append(el("summary", null, "之前嘅變化（" + past.length + " 日）"));
+    past.forEach(f => { const r = el("div", "flowday"); r.append(el("span", "num", f.date), el("span", "num", "+" + (f.added || []).length + " / −" + (f.removed || []).length), el("span", null, f.story || ((f.added || []).map(x => tick(x.s || x)).join(" ") || ""))); d.append(r); });
+    db.append(d);
+  }
+  if (!fl.length && !fs) db.append(el("p", "sub", "由下一次收市更新開始，每日會記低邊啲股票入選、跌出、跌出原因，同埋背後嘅故事。"));
 }
 function renderHistory() {
   const box = $("histBox"); box.replaceChildren();
