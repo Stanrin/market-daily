@@ -111,6 +111,12 @@ tr.grp .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-ri
 .brief h3{margin:14px 0 6px}
 .brief .watch{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
 .brief .watch li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;align-items:baseline}
+.brief .call{margin:0 0 6px;font-weight:500;line-height:1.6;max-width:75ch}
+.brief #readTags{margin-bottom:8px}
+.brief .reads{margin:0;display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:6px 12px;max-width:80ch}
+.brief .reads dt{color:var(--muted);font-size:13px}
+.brief .reads dd{margin:0;line-height:1.6}
+@media (max-width:560px){.brief .reads{grid-template-columns:1fr;gap:2px}.brief .reads dd{margin-bottom:6px}}
 .brief .more{margin-top:12px}
 .brief .more summary{cursor:pointer;color:var(--accent);font-size:13px}
 .brief .more .summary{margin-top:8px}
@@ -145,6 +151,7 @@ tr.grp .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-ri
     <div class="sec-head" style="margin-bottom:6px"><h2>今日重點</h2><span class="sub" id="briefDate"></span></div>
     <p class="headline" id="briefHead"></p>
     <ul class="points" id="briefPoints"></ul>
+    <div id="readWrap"><h3>市場解讀</h3><p class="call" id="readCall"></p><div class="taglist" id="readTags"></div><dl class="reads" id="readItems"></dl></div>
     <div id="watchWrap"><h3>持倉留意</h3><ul class="watch" id="briefWatch"></ul></div>
     <details class="more"><summary>睇完整總結</summary><div id="sumBox" class="summary"></div></details>
   </div></section>
@@ -461,6 +468,15 @@ function renderBrief() {
   const b = D.brief || null, head = $("briefHead"), pts = $("briefPoints"), w = $("briefWatch");
   $("briefDate").textContent = D.tradingDate ? D.tradingDate + " 收市" : "";
   pts.replaceChildren(); w.replaceChildren();
+  const rc = $("readCall"), rt = $("readTags"), ri = $("readItems"); rc.textContent = ""; rt.replaceChildren(); ri.replaceChildren();
+  const rd = b && b.read;
+  if (rd) {
+    rc.textContent = rd.call || "";
+    (rd.tags || []).forEach(t => rt.append(el("span", "chip av", t)));
+    (rd.items || []).forEach(x => { if (x && x.text) ri.append(el("dt", null, x.title || ""), el("dd", null, x.text)); });
+  }
+  rt.hidden = !rt.children.length;
+  $("readWrap").hidden = !(rc.textContent || ri.children.length);
   if (b) {
     head.textContent = b.headline || "";
     (b.points || []).forEach(p => pts.append(el("li", null, p)));
