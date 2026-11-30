@@ -35,6 +35,8 @@ button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line
 button:focus-visible,a:focus-visible,tr:focus-visible,.card:focus-visible,.rank:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 section{padding-top:26px;scroll-margin-top:96px}
 .sec-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin-bottom:12px}
+.crit{font-size:11.5px;color:var(--muted);opacity:.6}
+.panel>.crit{margin:-4px 0 8px}
 h2{font-family:var(--f-display);font-size:19px;font-weight:600;margin:0;text-wrap:balance}
 h3{font-size:13.5px;font-weight:600;margin:0 0 8px}
 .sub{color:var(--muted);font-size:13px}
@@ -149,7 +151,7 @@ tr.grp .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-ri
   <section id="market"><div class="sec-head"><h2>大市</h2><span class="sub">QQQ · VOO · 黃金 · BTC</span></div><div class="cards" id="marketCards"></div></section>
   <section id="portfolio"><div class="sec-head"><h2>持倉</h2><span class="sub">Portfolio watchlist</span></div><div class="cards" id="pfCards"></div></section>
   <section id="filter">
-    <div class="sec-head"><h2>Panel Filter 名單</h2><span class="sub" id="filterSub"></span></div>
+    <div class="sec-head"><h2>Panel Filter 名單</h2><span class="sub" id="filterSub"></span><span class="crit">條件：① 高過年線 · ② 距 52W 高 -20% 至 0% · ③ 高過 52W 高位 AVWAP · ④ 高過 52W 低位 AVWAP</span></div>
     <div class="panel" style="margin-bottom:12px"><h3>行業分佈</h3><div id="sectorBox" class="sector"></div><p class="sub" style="margin:10px 0 0">行業按 GICS 分類，由 Claude 判斷（TradingView 連接冇提供行業資料）。</p></div>
     <div class="tblbox"><table aria-label="Panel filter 名單">
       <thead><tr><th>代號</th><th>收市</th><th>日變</th><th>1 個月</th><th>距 52W 高</th><th>① 年線</th><th>③ 52W高 AVWAP</th><th>RSI</th><th>成交額（÷前日50日均）</th><th>Extension</th></tr></thead>
@@ -158,7 +160,7 @@ tr.grp .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-ri
     <div class="empty" id="filterMsg"></div>
     <div class="split">
       <div class="panel"><h3>同上一份名單比較</h3><div id="diffBox"></div></div>
-      <div class="panel"><h3 id="liquidHead">Liquid watchlist</h3><div class="taglist" id="liquidBox"></div></div>
+      <div class="panel"><h3 id="liquidHead">Liquid watchlist</h3><div class="crit">條件：美股主要上市 · 市值 ≥ 50 億美元 · 30 日平均成交額 > 5 億美元 · 收市高過 SMA200 · ADR ≥ 1% · ATR(14) ≥ 1% · 營收按年增長（季度）> 10% · EPS（最近一季）> 0</div><div class="taglist" id="liquidBox"></div></div>
     </div>
   </section>
   <section id="mag7"><div class="sec-head"><h2>Mag 7 強弱排名</h2><span class="sub">按 1 個月（20 個交易日）表現，由強到弱</span></div><div class="panel" style="padding:0" id="magList"></div></section>
@@ -408,7 +410,7 @@ function renderFilter() {
     [["新加入", D.diff.added, "up"], ["跌出名單", D.diff.removed, "down"]].forEach(([t, l, c]) => { const d = el("div"); d.style.marginTop = "8px"; d.append(el("div", null, t + "（" + (l || []).length + "）")); const tl = el("div", "taglist"); (l || []).forEach(s => tl.append(el("span", "chip " + c, tick(s)))); if (!(l || []).length) tl.append(el("span", "sub", "冇")); d.append(tl); db.append(d); });
   }
   const lb = $("liquidBox"); lb.replaceChildren(); const inF = new Set(items.map(i => i.s));
-  $("liquidHead").textContent = "Liquid watchlist（" + (D.liquid || []).length + " 隻，紫色 = 通過 Panel）";
+  $("liquidHead").textContent = "Liquid watchlist（" + (D.liquid || []).length + " 隻，" + (D.liquid || []).filter(s => inF.has(s)).length + " 隻紫色 = 通過 Panel）";
   // 同 TradingView Liquid watchlist 一樣次序（唔顯示行業標題，行業之間用 | 分隔）：行業次序同上面名單一樣；每個行業入面通過 Panel 嘅（紫色）排先，再到同行業未入選嘅（按代號）
   const liq = D.liquid || [], ls = D.liquidSectors || {}, secOf = s => ls[s] || (items.find(i => i.s === s) || {}).sector || "未分類";
   const bySec = new Map();
