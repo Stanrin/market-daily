@@ -62,7 +62,12 @@ h3{font-size:13.5px;font-weight:600;margin:0 0 8px}
 .chip.down{background:var(--down-soft);border-color:transparent;color:var(--down)}
 .chip.warn{background:var(--warn-soft);border-color:transparent;color:var(--warn)}
 .chip.av{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
-.secsep{color:var(--muted);font-size:14px;line-height:1;padding:0 2px;opacity:.7;align-self:center}
+.lqbox{display:flex;flex-direction:column}
+.lqrow{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;align-items:start;padding:6px 0;border-top:1px dashed var(--line)}
+.lqrow:first-child{border-top:0}
+.lqsec{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--muted);padding-top:4px;flex-wrap:wrap}
+.lqsec .sw{width:9px;height:9px;border-radius:2px;display:inline-block}
+.lqsec .lqn{font-size:11.5px;opacity:.8}
 .tblbox{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
 table{border-collapse:collapse;width:100%;min-width:720px;font-size:13px}
 th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -216,7 +221,7 @@ tr.grp .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-ri
     <div class="empty" id="filterMsg"></div>
     <div class="split">
       <div class="panel"><h3>名單變化背後嘅故事</h3><div id="diffBox"></div></div>
-      <div class="panel"><h3 id="liquidHead">Liquid watchlist</h3><div class="crit">條件：美股主要上市 · 市值 ≥ 50 億美元 · 30 日平均成交額 > 5 億美元 · 收市高過 SMA200 · ADR ≥ 1% · ATR(14) ≥ 1% · 營收按年增長（季度）> 10% · EPS（最近一季）> 0</div><div class="taglist" id="liquidBox"></div></div>
+      <div class="panel"><h3 id="liquidHead">Liquid watchlist</h3><div class="crit">條件：美股主要上市 · 市值 ≥ 50 億美元 · 30 日平均成交額 > 5 億美元 · 收市高過 SMA200 · ADR ≥ 1% · ATR(14) ≥ 1% · 營收按年增長（季度）> 10% · EPS（最近一季）> 0</div><div class="lqbox" id="liquidBox"></div></div>
     </div>
   </section>
   <section id="mag7"><div class="sec-head"><h2>Mag 7 強弱排名</h2><span class="sub">按 1 個月（20 個交易日）表現，由強到弱</span></div><div class="panel" style="padding:0" id="magList"></div></section>
@@ -481,17 +486,20 @@ function renderFilter() {
   renderFlows();
   const lb = $("liquidBox"); lb.replaceChildren(); const inF = new Set(items.map(i => i.s));
   $("liquidHead").textContent = "Liquid watchlist（" + (D.liquid || []).length + " 隻，" + (D.liquid || []).filter(s => inF.has(s)).length + " 隻紫色 = 通過 Panel）";
-  // 同 TradingView Liquid watchlist 一樣次序（唔顯示行業標題，行業之間用 | 分隔）：行業次序同上面名單一樣；每個行業入面通過 Panel 嘅（紫色）排先，再到同行業未入選嘅（按代號）
+  // 同 TradingView Liquid watchlist 一樣次序；每個行業一行，左邊寫行業名（色點 + 名 + 入選/總數）：行業次序同上面名單一樣；每個行業入面通過 Panel 嘅（紫色）排先，再到同行業未入選嘅（按代號）
   const liq = D.liquid || [], ls = D.liquidSectors || {}, secOf = s => ls[s] || (items.find(i => i.s === s) || {}).sector || "未分類";
   const bySec = new Map();
   liq.forEach(s => { const k = secOf(s); if (!bySec.has(k)) bySec.set(k, []); bySec.get(k).push(s); });
   const order = groups.map(g => g[0]).filter(k => bySec.has(k));
   [...bySec.keys()].filter(k => !order.includes(k)).sort((a, b) => (a === "未分類") - (b === "未分類") || bySec.get(b).length - bySec.get(a).length || a.localeCompare(b)).forEach(k => order.push(k));
-  order.forEach((k, gi) => {
-    const list = bySec.get(k);
-    if (gi) lb.append(el("span", "secsep", "|"));
-    items.filter(it => secOf(it.s) === k && list.includes(it.s)).forEach(it => lb.append(el("span", "chip av", tick(it.s))));
-    list.filter(s => !inF.has(s)).sort((a, b) => tick(a).localeCompare(tick(b))).forEach(s => lb.append(el("span", "chip", tick(s))));
+  order.forEach(k => {
+    const list = bySec.get(k), row = el("div", "lqrow"), lab = el("div", "lqsec"), sw = el("span", "sw"), chips = el("div", "taglist");
+    const nIn = list.filter(s => inF.has(s)).length;
+    sw.style.background = SECTOR_COLORS[k] || "#9aa1b0";
+    lab.append(sw, el("span", null, k), el("span", "lqn num", nIn + "/" + list.length));
+    items.filter(it => secOf(it.s) === k && list.includes(it.s)).forEach(it => chips.append(el("span", "chip av", tick(it.s))));
+    list.filter(s => !inF.has(s)).sort((a, b) => tick(a).localeCompare(tick(b))).forEach(s => chips.append(el("span", "chip", tick(s))));
+    row.append(lab, chips); lb.append(row);
   });
 }
 const SECTOR_COLORS = { "資訊科技": "#4f6bed", "金融": "#2e9e5b", "醫療保健": "#d0383c", "工業": "#c27c0e", "通訊服務": "#8b5cf6", "非必需消費": "#e8618c", "必需消費": "#0e9aa7", "能源": "#8a6a3b", "公用事業": "#7f9a2e", "房地產": "#64748b", "原材料": "#b8a00b" };
