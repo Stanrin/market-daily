@@ -111,6 +111,14 @@ tr.grp .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-ri
 .brief h3{margin:14px 0 6px}
 .brief .watch{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
 .brief .watch li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;align-items:baseline}
+.brief #evWrap h3 .sub{font-weight:400;font-size:12px}
+.brief .evbox{overflow-x:auto}
+.brief .evtbl{width:100%;min-width:0;border-collapse:collapse;font-size:13px}
+.brief .evtbl th{text-align:left;color:var(--muted);font-weight:500;padding:4px 10px 4px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+.brief .evtbl td{padding:5px 10px 5px 0;border-bottom:1px dashed var(--line);text-align:left;white-space:normal}
+.brief .evtbl td.num{white-space:nowrap}
+.brief .evtbl .evsub{color:var(--muted);font-size:12px}
+.brief .evtbl tr.evtoday td{background:var(--warn-soft)}
 .brief .bgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
 @media (max-width:860px){.brief .bgrid{grid-template-columns:1fr}}
 .brief .bcol{border:1px solid var(--line);border-radius:10px;padding:10px 14px}
@@ -188,6 +196,7 @@ tr.grp .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-ri
       <div class="bcol"><h3>重點</h3><p class="headline" id="briefHead"></p><ul class="points" id="briefPoints"></ul></div>
       <div class="bcol" id="readWrap"><h3>市場解讀</h3><p class="call" id="readCall"></p><div class="taglist" id="readTags"></div><table class="reads"><tbody id="readItems"></tbody></table></div>
     </div>
+    <div id="evWrap" hidden><h3>事件日曆 <span class="sub">美國重點數據（FOMC、非農、CPI、PPI 等）· 未來 30 日 · 香港時間</span></h3><div class="evbox"><table class="evtbl"><thead><tr><th>時間</th><th>事件</th><th>預期</th><th>前值</th><th>實際</th></tr></thead><tbody id="evBody"></tbody></table></div></div>
     <div id="watchWrap"><h3>持倉留意</h3><ul class="watch" id="briefWatch"></ul></div>
     <details class="more"><summary>睇完整總結</summary><div id="sumBox" class="summary"></div></details>
   </div></section>
@@ -608,7 +617,23 @@ function render() {
   cards($("marketCards"), D.market, "未有數據");
   cards($("pfCards"), D.portfolio, "Portfolio watchlist 冇股票");
   renderFilter(); renderSectors(); renderMag(); renderHistory();
-  renderBrief(); renderGauge();
+  renderBrief(); renderGauge(); renderEvents();
+}
+// 事件日曆：美國高重要性經濟數據（香港時間），已公佈嘅顯示實際數字
+const evFmt = new Intl.DateTimeFormat("zh-HK", { timeZone: "Asia/Hong_Kong", month: "numeric", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false });
+const evDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Hong_Kong", year: "numeric", month: "2-digit", day: "2-digit" });
+function evVal(v, x) { if (v == null || v === "") return "—"; const n = Number(v); return (isFinite(n) ? n.toLocaleString("en-US", { maximumFractionDigits: 3 }) : String(v)) + (x.scale || "") + (x.unit || ""); }
+function renderEvents() {
+  const ev = D.events, items = (ev && ev.items) || [], body = $("evBody"); body.replaceChildren();
+  $("evWrap").hidden = !items.length; if (!items.length) return;
+  const today = evDay.format(new Date());
+  items.forEach(x => {
+    const d = new Date(x.date), tr = el("tr"), done = x.actual != null && x.actual !== "";
+    if (evDay.format(d) === today) tr.className = "evtoday"; if (done) tr.classList.add("evdone");
+    const nm = el("td"); nm.append(el("span", null, x.zh || x.title || "")); if (x.zh && x.title) nm.append(el("span", "evsub", " " + x.title + (x.period ? " · " + x.period : "")));
+    tr.append(el("td", "num evt", isNaN(d) ? "" : evFmt.format(d)), nm, el("td", "num", evVal(x.forecast, x)), el("td", "num", evVal(x.previous, x)), el("td", "num" + (done ? " bold" : ""), done ? evVal(x.actual, x) : "未公佈"));
+    body.append(tr);
+  });
 }
 function svgEl(t, a) { const e = document.createElementNS("http://www.w3.org/2000/svg", t); for (const k in a) e.setAttribute(k, a[k]); return e; }
 function gSpark(r, ma, on) {
