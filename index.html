@@ -513,7 +513,7 @@ function renderFilter() {
     if (added.has(it.s)) td0.append(el("span", "tag-new", "新"));
     const et = earnTxt(it); if (et) td0.append(el("span", "tag-earn", et.replace("個交易日後", "日後")));
     if (it.tight) td0.append(el("span", "tag-tight", "收窄"));
-    if (it.grace) { const g = el("span", "tag-grace", "回調中"); g.title = "跌穿 52W 高位 AVWAP 或 EMA9，但未連續 2 日收市喺下面兼低過 1%，暫時留喺名單"; td0.append(g); }
+    if (it.grace) { const g = el("span", "tag-grace", "回調中"); g.title = "跌穿 52W 高位 AVWAP 或 EMA9，暫時留喺名單；連續 2 日收市喺下面兼低過 1%，或者連續 3 日喺下面，就會剔走"; td0.append(g); }
     const n = streak(it.s); if (n > 1) td0.append(el("span", "streak", "連續 " + n + " 日"));
     tr.append(td0, el("td", "num", fmt(it.close, pd(it.close))), el("td", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 2)), el("td", "num " + ((it.perf20 || 0) >= 0 ? "up" : "down"), pct(it.perf20)), el("td", "num" + (it.d52h != null && it.d52h >= -10 && it.d52h <= 0 ? " bold" : ""), pct(it.d52h)));
     const y = rel(it.close, it.yav), h = rel(it.close, it.hav);
