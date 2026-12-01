@@ -589,7 +589,16 @@ function renderBrief() {
   const sc = (cls, k, v) => { const c = el("span", "chip " + cls, k); c.append(el("b", null, v)); strip.append(c); };
   const g = D.gauge; if (g && g.score != null) { const f = g.score / (g.of || 6); sc(f >= 0.6 ? "up" : f <= 0.4 ? "down" : "", "溫度計", g.score + "/" + (g.of || 6) + " " + (g.label || "")); }
   const br = D.breadth; if (br && br.pctE21 != null) sc(br.pctE21 >= 60 ? "up" : br.pctE21 < 40 ? "down" : "", "廣度", "企 EMA21 上 " + Math.round(br.pctE21) + "%" + (br.weekAgo && br.weekAgo.pctE21 != null ? "（一週前 " + Math.round(br.weekAgo.pctE21) + "%）" : ""));
-  const ds = D.distribution; if (ds && ds.length) { const mx = Math.max(...ds.map(x => x.count)); sc(mx >= 5 ? "down" : mx >= 4 ? "warn" : "", "派發日", ds.map(x => x.label + " " + x.count + (x.today ? "↑" : "")).join(" · ")); }
+  // 大市狀態（QQQ）：調整中就顯示反彈第幾日、有冇跟進日；升市就顯示派發日數
+  const msq = (D.marketState || []).find(x => x.label === "QQQ");
+  if (msq) {
+    const md = s => s ? Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)) : "";
+    if (msq.state === "調整中") sc("down", "QQQ 調整中", msq.rallyDay ? "反彈第 " + msq.rallyDay + " 日（由 " + md(msq.lowDate) + " 低位）· 未有跟進日" : "未開始反彈");
+    else if (msq.state === "升市受壓") sc("warn", "QQQ 升市受壓", "派發日 " + msq.dist + " · 留意風險");
+    else sc("up", "QQQ 升市", (msq.ftdToday ? "今日跟進日 · " : "") + "派發日 " + msq.dist);
+  } else {
+    const ds = D.distribution; if (ds && ds.length) { const mx = Math.max(...ds.map(x => x.count)); sc(mx >= 5 ? "down" : mx >= 4 ? "warn" : "", "派發日", ds.map(x => x.label + " " + x.count + (x.today ? "↑" : "")).join(" · ")); }
+  }
   (D.keyLevels || []).forEach(k => { const s = k.support; sc(s ? "" : "down", k.label, s ? "支持 " + s.name + "（+" + fmt(s.dist, 1) + "%）" : "企喺所有線下面"); });
   strip.hidden = !strip.children.length;
   if (b) {
