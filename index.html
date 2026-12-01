@@ -85,6 +85,7 @@ tr.grp .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-ri
 .tag-earn{font-size:10.5px;color:var(--warn);background:var(--warn-soft);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}
 .tag-tight{font-size:10.5px;color:var(--tight);background:var(--tight-soft);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}
 .chip.tight{background:var(--tight-soft);border-color:transparent;color:var(--tight)}
+.tag-grace{font-size:10.5px;color:var(--down);background:var(--down-soft);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}
 .streak{color:var(--muted);font-size:11.5px;margin-left:6px;font-family:var(--f-body)}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
 @media (max-width:760px){.split{grid-template-columns:1fr}}
@@ -270,6 +271,7 @@ function earnTxt(it) {
 function flags(it) {
   const f = [], et = earnTxt(it); if (et) f.push(["warn", et]);
   if (it.tight) f.push(["tight", "收窄 " + fmt(it.tr, 2)]);
+  if (it.grace) f.push(["down", "回調中（寬限期）"]);
   if (it.emaFlag === 1) f.push(["up", "收復 EMA9"]); else if (it.emaFlag === -1) f.push(["down", "跌穿 EMA9"]);
   if (it.vr != null && it.vr >= 2) f.push(["warn", "放量 " + fmt(it.vr, 1) + "× 前日50日均"]);
   if (it.rsiFlag === 1) f.push(["up", "RSI 升穿 50"]); else if (it.rsiFlag === -1) f.push(["down", "RSI 跌穿 50"]);
@@ -511,6 +513,7 @@ function renderFilter() {
     if (added.has(it.s)) td0.append(el("span", "tag-new", "新"));
     const et = earnTxt(it); if (et) td0.append(el("span", "tag-earn", et.replace("個交易日後", "日後")));
     if (it.tight) td0.append(el("span", "tag-tight", "收窄"));
+    if (it.grace) { const g = el("span", "tag-grace", "回調中"); g.title = "跌穿 52W 高位 AVWAP 或 EMA9，但未連續 2 日收市喺下面兼低過 1%，暫時留喺名單"; td0.append(g); }
     const n = streak(it.s); if (n > 1) td0.append(el("span", "streak", "連續 " + n + " 日"));
     tr.append(td0, el("td", "num", fmt(it.close, pd(it.close))), el("td", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 2)), el("td", "num " + ((it.perf20 || 0) >= 0 ? "up" : "down"), pct(it.perf20)), el("td", "num" + (it.d52h != null && it.d52h >= -10 && it.d52h <= 0 ? " bold" : ""), pct(it.d52h)));
     const y = rel(it.close, it.yav), h = rel(it.close, it.hav);
