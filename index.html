@@ -724,17 +724,17 @@ function gSpark(r, ma, on) {
 function renderGauge() {
   const g = D.gauge, wrap = $("gauge");
   if (!g || !(g.ratios || []).length) { wrap.hidden = true; return; } wrap.hidden = false;
-  $("gDate").textContent = (g.asOf ? g.asOf + " 收市 · " : "") + "每條線同自己嘅 EMA20 比較（虛線）";
+  $("gDate").textContent = (g.asOf ? g.asOf + " 收市 · " : "") + "每條線同自己嘅 EMA21 比較（虛線）";
   const dots = $("gDots"); dots.replaceChildren();
   g.ratios.forEach(r => dots.append(el("span", "gdot " + (r.on ? "on" : "off"))));
   $("gScore").textContent = g.score + " / " + g.of;
   const gf = g.score / (g.of || 6), lab = $("gLabel"); lab.textContent = g.label || ""; lab.className = "chip " + (gf >= 0.6 ? "up" : gf <= 0.4 ? "down" : "");
-  $("gCrit").textContent = g.of + " 條指標入面，有幾多條企喺資金進取嗰邊：比率企喺 EMA20 上面；標住「反向」嘅（美元、債市波動）就要企喺 EMA20 下面";
+  $("gCrit").textContent = g.of + " 條指標入面，有幾多條企喺資金進取嗰邊：比率企喺 EMA21 上面；標住「反向」嘅（美元、債市波動）就要企喺 EMA21 下面";
   const gs = $("gStory"); gs.textContent = typeof D.gaugeStory === "string" ? D.gaugeStory : ""; gs.hidden = !gs.textContent;
   const box = $("gRatios"); box.replaceChildren();
   g.ratios.forEach(r => {
     const row = el("div", "grow");
-    const nm = el("div", "gname"); nm.append(el("b", null, r.name), el("span", "gmean", r.mean + " · " + r.pair + (r.inv ? " · 反向：企 EMA20 下面先係進取" : "")));
+    const nm = el("div", "gname"); nm.append(el("b", null, r.name), el("span", "gmean", r.mean + " · " + r.pair + (r.inv ? " · 反向：企 EMA21 下面先係進取" : "")));
     const st = el("span", "chip " + (r.on ? "up" : "down"), (r.on ? "進取" : "防守") + " · 第 " + r.days + " 日");
     const ch = el("span", "num gchg " + ((r.inv ? -r.chg20 : r.chg20) >= 0 ? "up" : "down"), r.chg20 == null ? "—" : (r.chg20 > 0 ? "+" : "") + Number(r.chg20).toFixed(1) + "%");
     ch.title = "20 日變化";
