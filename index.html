@@ -135,7 +135,7 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .brief .bcol .headline{font-size:14.5px;margin-bottom:6px}
 .brief .bcol .points{font-size:13.5px;gap:3px;padding-left:18px;line-height:1.5}
 .brief .call{margin:0 0 6px;font-weight:500;line-height:1.5;font-size:14px}
-.gstory{margin:4px 0 10px;line-height:1.6;font-size:14px;max-width:75ch}
+.gstory{margin:8px 0 12px;padding:9px 14px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;line-height:1.65;font-size:14px;text-wrap:pretty}
 .stance{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin:0 0 10px;font-size:14px;line-height:1.55}
 .stance .chip{font-size:13px;font-weight:600;padding:2px 10px}
 .brief #readTags{margin-bottom:6px}
@@ -241,7 +241,7 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
       <div class="panel"><h3 id="liquidHead">Liquid watchlist</h3><div class="crit">條件：美股主要上市 · 市值 ≥ 50 億美元 · 30 日平均成交額 > 5 億美元 · 收市高過 SMA200 · ADR ≥ 1% · ATR(14) ≥ 1% · 營收按年增長（季度）> 10% · EPS（最近一季）> 0</div><div class="lqbox" id="liquidBox"></div></div>
     </div>
   </section>
-  <section id="mag7"><div class="sec-head"><h2>Mag 7 強弱排名</h2><span class="sub">按 1 個月（20 個交易日）表現，由強到弱</span></div><div class="panel" style="padding:0" id="magList"></div></section>
+  <section id="mag7"><div class="sec-head"><h2>Mag 7 強弱排名</h2><span class="sub">按距 52W 高排，最貼近排最頂（右邊數字）；色條係 1 個月表現</span></div><div class="panel" style="padding:0" id="magList"></div></section>
   <section id="history"><div class="sec-head"><h2>歷史名單</h2><span class="sub">每個交易日嘅 Panel filter 名單</span></div><div class="hist" id="histBox"></div></section>
   <p class="fine">每個美股交易日收市後自動更新。年線（Yearly AVWAP）、52W 高／低 AVWAP 計法同 TradingView「Panel」指標一致；成交額 = 價 × 量（十億美元），同前一日嘅 50 日平均比較，≥ 2 倍為放量。RSI 高過 50 綠色、低過 45 紅色。Panel Filter 名單按行業分組，隻數最多嘅行業排最頂，組內按距 52W 高排，最貼近嘅排最頂。只作個人覆盤參考，唔係投資建議。</p>
 </main>
@@ -630,7 +630,7 @@ function renderBrief() {
 }
 function renderMag() {
   const box = $("magList"); box.replaceChildren();
-  const items = (D.mag7 || []).slice().sort((a, b) => (b.perf20 ?? -999) - (a.perf20 ?? -999));
+  const items = (D.mag7 || []).slice().sort((a, b) => (b.d52h ?? -999) - (a.d52h ?? -999));
   if (!items.length) { box.append(el("div", "empty", "未有數據")); box.firstChild.style.padding = "10px 12px"; return; }
   const mx = Math.max(...items.map(i => Math.abs(i.perf20 || 0)), 1);
   items.forEach((it, i) => {
@@ -638,7 +638,8 @@ function renderMag() {
     const bar = el("div", "bar"), fi = el("i"), w = Math.abs(it.perf20 || 0) / mx * 50;
     fi.style.left = (it.perf20 || 0) >= 0 ? "50%" : (50 - w) + "%"; fi.style.width = w + "%"; fi.style.background = css((it.perf20 || 0) >= 0 ? "--up" : "--down"); bar.append(fi);
     const mid = el("div"); mid.style.minWidth = "0"; const ch = el("div", "chips"); ch.style.marginTop = "4px"; statusChips(ch, it); mid.append(bar, ch);
-    row.append(el("span", "num sub", String(i + 1)), el("span", "tk", tick(it.s)), mid, el("span", "num " + ((it.perf20 || 0) >= 0 ? "up" : "down"), pct(it.perf20)));
+    bar.title = "1 個月表現 " + pct(it.perf20);
+    row.append(el("span", "num sub", String(i + 1)), el("span", "tk", tick(it.s)), mid, el("span", "num" + (it.d52h != null && it.d52h >= -10 ? " bold" : ""), pct(it.d52h)));
     box.append(row);
   });
 }
