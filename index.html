@@ -79,6 +79,8 @@ tbody tr:last-child td{border-bottom:0}
 tbody tr.grp{cursor:default}
 tbody tr.grp td,tbody tr.grp:hover td{background:var(--bg);font-weight:600;font-size:12px;color:var(--ink);padding:6px 10px}
 tr.grp .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px;vertical-align:0}
+tbody tr.grp td{position:static}
+tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .dot{font-weight:600}
 .dot.y{color:var(--up)} .dot.n{color:var(--down)}
 .tag-new{font-size:10.5px;color:#fff;background:var(--accent);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body)}
@@ -211,7 +213,7 @@ tr.grp .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-ri
     <div class="strip" id="briefStrip" hidden></div>
     <div class="bgrid">
       <div class="bcol"><h3>重點</h3><p class="headline" id="briefHead"></p><ul class="points" id="briefPoints"></ul></div>
-      <div class="bcol" id="readWrap"><h3>市場解讀</h3><p class="call" id="readCall"></p><div class="taglist" id="readTags"></div><details class="rmore" id="readMore"><summary id="readMoreSum">睇分析</summary><table class="reads"><tbody id="readItems"></tbody></table></details></div>
+      <div class="bcol" id="readWrap"><h3>當日市場解讀</h3><p class="call" id="readCall"></p><div class="taglist" id="readTags"></div><details class="rmore" id="readMore"><summary id="readMoreSum">睇分析</summary><table class="reads"><tbody id="readItems"></tbody></table></details></div>
     </div>
     <div id="evWrap" hidden><h3>事件日曆 <span class="sub">美國重點數據 · 未來 30 日 · 香港時間</span></h3><div class="evlist" id="evBody"></div></div>
     <div id="watchWrap"><h3>持倉留意</h3><ul class="watch" id="briefWatch"></ul></div>
@@ -512,7 +514,7 @@ function renderFilter() {
   const added = new Set((D.diff && D.diff.added) || []); const body = $("filterBody"); body.replaceChildren();
   const firstOf = new Map(groups.map(([k, l]) => [l[0], [k, l.length]]));
   items.forEach(it => {
-    if (firstOf.has(it)) { const [k, n] = firstOf.get(it), gr = el("tr", "grp"), gt = el("td"), sw = el("span", "sw"); gt.colSpan = 7; sw.style.background = SECTOR_COLORS[k] || "#9aa1b0"; gt.append(sw, document.createTextNode(k + " · " + n + " 隻")); gr.append(gt); body.append(gr); }
+    if (firstOf.has(it)) { const [k, n] = firstOf.get(it), gr = el("tr", "grp"), gt = el("td"), sw = el("span", "sw"); gt.colSpan = 7; sw.style.background = SECTOR_COLORS[k] || "#9aa1b0"; const gl = el("span", "grpl"); gl.append(sw, document.createTextNode(k + " · " + n + " 隻")); gt.append(gl); gr.append(gt); body.append(gr); }
     const tr = el("tr"); clickable(tr, it);
     const td0 = el("td"); td0.append(el("span", "tk", tick(it.s)));
     if (added.has(it.s)) td0.append(el("span", "tag-new", "新"));
