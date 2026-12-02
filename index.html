@@ -133,6 +133,7 @@ tr.grp .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-ri
 .brief .bcol .headline{font-size:14.5px;margin-bottom:6px}
 .brief .bcol .points{font-size:13.5px;gap:3px;padding-left:18px;line-height:1.5}
 .brief .call{margin:0 0 6px;font-weight:500;line-height:1.5;font-size:14px}
+.gstory{margin:4px 0 10px;line-height:1.6;font-size:14px;max-width:75ch}
 .brief #readTags{margin-bottom:6px}
 .brief .strip{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .brief .strip .chip{font-size:12.5px;padding:2px 10px}
@@ -216,6 +217,7 @@ tr.grp .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-ri
   <section id="gauge" hidden><div class="sec-head"><h2>風險溫度計</h2><span class="sub" id="gDate"></span></div>
     <div class="panel">
       <div class="gtop"><div class="gdots" id="gDots"></div><span class="gscore num" id="gScore"></span><span id="gLabel" class="chip"></span><span class="crit" id="gCrit">幾多條指標企喺資金進取嗰邊</span></div>
+      <p class="gstory" id="gStory" hidden></p>
       <div class="glist" id="gRatios"></div>
     </div>
   </section>
@@ -718,6 +720,7 @@ function renderGauge() {
   $("gScore").textContent = g.score + " / " + g.of;
   const gf = g.score / (g.of || 6), lab = $("gLabel"); lab.textContent = g.label || ""; lab.className = "chip " + (gf >= 0.6 ? "up" : gf <= 0.4 ? "down" : "");
   $("gCrit").textContent = g.of + " 條指標入面，有幾多條企喺資金進取嗰邊：比率企喺 EMA20 上面；標住「反向」嘅（美元、債市波動）就要企喺 EMA20 下面";
+  const gs = $("gStory"); gs.textContent = typeof D.gaugeStory === "string" ? D.gaugeStory : ""; gs.hidden = !gs.textContent;
   const box = $("gRatios"); box.replaceChildren();
   g.ratios.forEach(r => {
     const row = el("div", "grow");
