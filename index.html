@@ -134,6 +134,8 @@ tr.grp .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-ri
 .brief .bcol .points{font-size:13.5px;gap:3px;padding-left:18px;line-height:1.5}
 .brief .call{margin:0 0 6px;font-weight:500;line-height:1.5;font-size:14px}
 .gstory{margin:4px 0 10px;line-height:1.6;font-size:14px;max-width:75ch}
+.stance{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin:0 0 10px;font-size:14px;line-height:1.55}
+.stance .chip{font-size:13px;font-weight:600;padding:2px 10px}
 .brief #readTags{margin-bottom:6px}
 .brief .strip{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .brief .strip .chip{font-size:12.5px;padding:2px 10px}
@@ -205,6 +207,7 @@ tr.grp .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-ri
   <div id="pagemsg"></div>
   <section id="today" style="padding-top:16px"><div class="panel brief">
     <div class="sec-head" style="margin-bottom:6px"><h2>今日重點</h2><span class="sub" id="briefDate"></span></div>
+    <div class="stance" id="briefStance" hidden></div>
     <div class="strip" id="briefStrip" hidden></div>
     <div class="bgrid">
       <div class="bcol"><h3>重點</h3><p class="headline" id="briefHead"></p><ul class="points" id="briefPoints"></ul></div>
@@ -589,6 +592,10 @@ function renderBrief() {
   rt.hidden = !rt.children.length;
   $("readMore").hidden = !ri.children.length; $("readMoreSum").textContent = "睇 " + ri.children.length + " 項分析";
   $("readWrap").hidden = !(rc.textContent || ri.children.length);
+  // 環境分級（Opus 判斷：進取／試探／防守 + 關鍵證據同觸發點）
+  const stEl = $("briefStance"); stEl.replaceChildren(); const stv = b && b.stance;
+  if (stv && stv.level) { stEl.append(el("span", "chip " + (stv.level === "進取" ? "up" : stv.level === "防守" ? "down" : "warn"), "環境分級：" + stv.level)); if (stv.text) stEl.append(el("span", null, stv.text)); }
+  stEl.hidden = !stEl.children.length;
   // 最頂一行狀態：溫度計、廣度、派發日、指數支持位（數據冇就唔顯示）
   const strip = $("briefStrip"); strip.replaceChildren();
   const sc = (cls, k, v) => { const c = el("span", "chip " + cls, k); c.append(el("b", null, v)); strip.append(c); };
