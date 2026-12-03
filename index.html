@@ -94,9 +94,8 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
 .taglist{display:flex;flex-wrap:wrap;gap:6px}
 .summary{white-space:pre-wrap;line-height:1.75;max-width:72ch}
-.rank{display:grid;grid-template-columns:24px 64px minmax(0,1fr) 68px;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+.rank{display:grid;grid-template-columns:24px 64px minmax(0,1fr) 68px;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line)}
 .rank:last-child{border-bottom:0}
-.rank:hover{background:var(--bg)}
 .bar{height:8px;border-radius:4px;background:var(--line);position:relative;overflow:hidden}
 .bar i{position:absolute;top:0;bottom:0;border-radius:4px}
 .hist{display:flex;flex-direction:column;gap:8px}
@@ -639,7 +638,7 @@ function renderMag() {
   if (!items.length) { box.append(el("div", "empty", "未有數據")); box.firstChild.style.padding = "10px 12px"; return; }
   const mx = Math.max(...items.map(i => Math.abs(i.perf20 || 0)), 1);
   items.forEach((it, i) => {
-    const row = el("div", "rank"); row.setAttribute("role", "button"); clickable(row, it);
+    const row = el("div", "rank"); // Mag 7 只睇排名，唔可以撳入去（冇圖表、冇詳情，慳 token）
     const bar = el("div", "bar"), fi = el("i"), w = Math.abs(it.perf20 || 0) / mx * 50;
     fi.style.left = (it.perf20 || 0) >= 0 ? "50%" : (50 - w) + "%"; fi.style.width = w + "%"; fi.style.background = css((it.perf20 || 0) >= 0 ? "--up" : "--down"); bar.append(fi);
     const mid = el("div"); mid.style.minWidth = "0"; const ch = el("div", "chips"); ch.style.marginTop = "4px"; statusChips(ch, it); mid.append(bar, ch);
