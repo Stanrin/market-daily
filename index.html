@@ -136,6 +136,11 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .brief .bcol .points{font-size:13.5px;gap:3px;padding-left:18px;line-height:1.5}
 .brief .call{margin:0 0 6px;font-weight:500;line-height:1.5;font-size:14px}
 .gstory{margin:8px 0 12px;padding:9px 14px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;line-height:1.65;font-size:14px;text-wrap:pretty}
+table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
+.sptbl th,.sptbl td{padding:4px 4px;text-align:right;white-space:nowrap}
+.sptbl th{white-space:normal;vertical-align:bottom;font-weight:500;color:var(--muted)}
+.sptbl th:first-child,.sptbl td:first-child{text-align:left;position:static}
+.sptbl .sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
 .stance{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin:0 0 10px;font-size:14px;line-height:1.55}
 .stance .chip{font-size:13px;font-weight:600;padding:2px 10px}
 .brief #readTags{margin-bottom:6px}
@@ -237,7 +242,7 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
     </table></div>
     <div class="empty" id="filterMsg"></div>
     <div class="split">
-      <div class="panel"><h3>名單變化背後嘅故事</h3><div id="diffBox"></div></div>
+      <div class="panel"><h3>名單變化背後嘅故事</h3><div id="secPerf"></div><div id="diffBox"></div></div>
       <div class="panel"><h3 id="liquidHead">Liquid watchlist</h3><div class="crit">條件：美股主要上市 · 市值 ≥ 50 億美元 · 30 日平均成交額 > 5 億美元 · 收市高過 SMA200 · ADR ≥ 1% · ATR(14) ≥ 1% · 營收按年增長（季度）> 10% · EPS（最近一季）> 0</div><div class="lqbox" id="liquidBox"></div></div>
     </div>
   </section>
@@ -659,6 +664,26 @@ function flowChips(box, title, list, cls) {
   d.append(tl); box.append(d);
 }
 function renderFlows() {
+  // 板塊強弱：Liquid 成份股（3 隻或以上嘅板塊）嘅中位數，同 QQQ 比
+  const sp = $("secPerf"); sp.replaceChildren();
+  const sps = (D.sectorPerf || []).filter(x => x && x.n >= 3);
+  if (sps.length) {
+    const t = el("table", "sptbl"), th = el("thead"), hr = el("tr"), tb = el("tbody");
+    ["板塊（入選/全部）", "今日", "20 日對 QQQ", "企 EMA21（一週前）"].forEach(h => hr.append(el("th", null, h)));
+    th.append(hr);
+    const cls = v => "num" + (v == null ? "" : v >= 0 ? " up" : " down");
+    const sg = (v, d) => v == null ? "—" : (v > 0 ? "+" : "") + fmt(v, d) + "%";
+    sps.forEach(x => {
+      const r = el("tr"), c0 = el("td"), sw = el("span", "sw");
+      sw.style.background = SECTOR_COLORS[x.sector] || "#9aa1b0";
+      c0.append(sw, document.createTextNode(x.sector + " " + x.inFilter + "/" + x.n));
+      r.append(c0, el("td", cls(x.chg), sg(x.chg, 2)), el("td", cls(x.vsQqq20), sg(x.vsQqq20, 1)),
+        el("td", "num", x.pctE21 == null ? "—" : Math.round(x.pctE21) + "%" + (x.pctE21WeekAgo != null ? "（" + Math.round(x.pctE21WeekAgo) + "%）" : "")));
+      tb.append(r);
+    });
+    t.append(th, tb);
+    sp.append(el("div", "flowh", "板塊強弱（Liquid 成份股中位數）"), t);
+  }
   const db = $("diffBox"); db.replaceChildren();
   const fl = D.flows || [], fs = D.flowStory, today = fl[0] && fl[0].date === D.tradingDate ? fl[0] : null;
   if (fs && fs.text) { const s = el("div", "flowstory"); if (fs.title) s.append(el("b", null, fs.title)); s.append(el("p", null, fs.text)); db.append(s); }
