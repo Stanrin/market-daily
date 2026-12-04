@@ -88,6 +88,15 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .tag-tight{font-size:10.5px;color:var(--tight);background:var(--tight-soft);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}
 .chip.tight{background:var(--tight-soft);border-color:transparent;color:var(--tight)}
 .tag-grace{font-size:10.5px;color:var(--down);background:var(--down-soft);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}
+.tag-sub{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}
+.tag-lead{font-size:10.5px;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}
+.tag-rs{font-size:10.5px;color:var(--up);background:var(--up-soft);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}
+.tag-weak{font-size:10.5px;color:var(--warn);background:var(--warn-soft);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}
+.grp .subs{color:var(--muted);font-size:11.5px;font-weight:400;margin-left:6px}
+.imp{display:inline-flex;gap:2px;align-items:center}
+.imp i{width:7px;height:7px;border-radius:50%;background:var(--line);display:inline-block}
+.imp.hi i.on{background:var(--down)}
+.imp.mid i.on{background:var(--warn)}
 .streak{color:var(--muted);font-size:11.5px;margin-left:6px;font-family:var(--f-body)}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
 @media (max-width:760px){.split{grid-template-columns:1fr}}
@@ -230,7 +239,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
       <div class="bcol"><h3>重點</h3><p class="headline" id="briefHead"></p><ul class="points" id="briefPoints"></ul></div>
       <div class="bcol" id="readWrap"><h3>當日市場解讀</h3><p class="call" id="readCall"></p><div class="taglist" id="readTags"></div><details class="rmore" id="readMore"><summary id="readMoreSum">睇分析</summary><table class="reads"><tbody id="readItems"></tbody></table></details></div>
     </div>
-    <div id="evWrap" hidden><h3>事件日曆 <span class="sub">美國重點數據 · 未來 30 日 · 香港時間</span></h3><div class="evlist" id="evBody"></div></div>
+    <div id="evWrap" hidden><h3>事件日曆 <span class="sub">美國重點數據 · 未來 30 日 · 香港時間 · 圓點 = 影響（5 粒最大）</span></h3><div class="evlist" id="evBody"></div></div>
     <div id="watchWrap"><h3>持倉留意</h3><ul class="watch" id="briefWatch"></ul></div>
     <details class="more"><summary>睇完整總結</summary><div id="sumBox" class="summary"></div></details>
   </div></section>
@@ -497,8 +506,11 @@ function openDetail(it) {
     ["Extension", it.atrx == null ? "—" : fmt(it.atrx, 2)],
     ["收窄程度", it.tr == null ? "—" : "5日波幅係50日嘅 " + fmt(it.tr, 2) + " 倍 · 10日幅度 " + fmt(it.rng10, 1) + " 個 ATR" + (it.tight ? "（收窄）" : "")], ["1 個月（20 日）表現", pct(it.perf20), (it.perf20 || 0) >= 0 ? "up" : "down"]
   ];
+  const sub = subOf(it.s), r = rsOf(it.s);
+  if (sub) rows.unshift(["細分行業", (it.sector ? it.sector + " · " : "") + sub]);
+  if (r && r.rs20 != null) rows.push(["相對 QQQ（20 日／60 日）", (r.rs20 > 0 ? "+" : "") + fmt(r.rs20, 1) + "% ／ " + (r.rs60 > 0 ? "+" : "") + fmt(r.rs60, 1) + "%", r.rs60 >= 0 ? "up" : "down"]);
   const st = $("dStats"); st.replaceChildren(...rows.map(([k, v, c]) => { const d = el("div"); d.append(el("span", null, k), el("span", "num" + (c ? " " + c : ""), v)); return d; }));
-  const f = flags(it); if (f.length) { const c = el("div", "chips"); c.style.gridColumn = "1/-1"; c.style.border = "0"; f.forEach(([t, s]) => c.append(el("span", "chip " + t, s))); st.prepend(c); }
+  const f = flags(it).concat(rsTags(it.s).map(([c, t]) => [c === "tag-weak" ? "warn" : c === "tag-tight" ? "tight" : c === "tag-lead" ? "av" : "up", t])); if (f.length) { const c = el("div", "chips"); c.style.gridColumn = "1/-1"; c.style.border = "0"; f.forEach(([t, s]) => c.append(el("span", "chip " + t, s))); st.prepend(c); }
 }
 function closeDetail() { $("drawer").hidden = true; openIt = null; if (lastFocus) lastFocus.focus(); }
 $("dClose").addEventListener("click", closeDetail);
@@ -514,7 +526,9 @@ function cards(box, items, emptyText) {
     const r1 = el("div", "row1"); r1.append(el("span", "tk", it.label || tick(it.s)), el("span", "nm", it.name || ""));
     const r2 = el("div", "row1"); r2.append(el("span", "px", fmt(it.close, pd(it.close))), el("span", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 2)));
     if (it.barDate && it.barDate !== D.tradingDate) r2.append(el("span", "sub", "截至 " + it.barDate.slice(5) + " 收市"));
-    const cv = el("canvas", "spark"); const ch = el("div", "chips"); statusChips(ch, it);
+    const cv = el("canvas", "spark"); const ch = el("div", "chips");
+    const sub = subOf(it.s); if (sub) r1.append(el("span", "tag-sub", sub));
+    statusChips(ch, it);
     c.append(r1, r2, cv, ch); box.append(c);
     getChart(it.s).then(P => requestAnimationFrame(() => sparkFromChart(cv, P))).catch(() => requestAnimationFrame(() => drawLines(cv, it.spark, {})));
   });
@@ -522,6 +536,26 @@ function cards(box, items, emptyText) {
 function cond(v, ok) { const td = el("td", "num"); td.append(el("span", "dot " + (ok ? "y" : "n"), ok ? "✓ " : "✗ "), document.createTextNode(pct(v))); return td; }
 function streak(s) { let n = 0; for (const h of D.history || []) { if ((h.symbols || []).includes(s)) n++; else break; } return n; }
 function rsiCls(v) { return v == null ? "" : v > 50 ? "up" : v < 45 ? "down" : ""; }
+// tags.json（寫文字嘅任務每日寫）：sub = 細分行業；rs = 相對 QQQ 強弱同領導股測試（只用同一個交易日嘅）
+let TG = null, tgKey = "";
+function subOf(s) { return TG && TG.sub ? TG.sub[s] || "" : ""; }
+function rsOf(s) { return TG && TG.rs && D && TG.date === D.tradingDate ? TG.rs[s] || null : null; }
+function rsTags(s) {
+  const r = rsOf(s), out = []; if (!r) return out;
+  if (r.leader) out.push(["tag-lead", "領導股", "60 日跑贏 QQQ 最多嘅 10 隻之一"]);
+  if (r.rsLeads) out.push(["tag-rs", "RS 領先", "相對 QQQ 強弱線創新高，但股價仲未返到 52 週高位"]);
+  else if (r.rsNewHigh) out.push(["tag-rs", "RS 新高", "相對 QQQ 強弱線創 250 日新高"]);
+  if (r.bo != null) out.push(r.bo >= 1.4 ? ["tag-rs", "有量突破", "近 10 日破 52 週高嗰日成交量係 50 日均嘅 " + fmt(r.bo, 1) + " 倍"] : r.bo < 1 ? ["tag-weak", "冇量突破", "近 10 日破 52 週高嗰日成交量只係 50 日均嘅 " + fmt(r.bo, 1) + " 倍"] : null);
+  if (r.dry != null && r.dry <= 0.7) out.push(["tag-tight", "量縮", "收窄期間成交量係之前 50 日均嘅 " + fmt(r.dry, 2) + " 倍"]);
+  return out.filter(Boolean);
+}
+function loadTags() {
+  fetch("tags.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => {
+    if (t === tgKey) return; tgKey = t;
+    try { TG = t ? JSON.parse(t) : null; } catch (e) { TG = null; }
+    if (D) { cards($("pfCards"), D.portfolio, "Portfolio watchlist 冇股票"); renderFilter(); }
+  }).catch(() => {});
+}
 function renderFilter() {
   // 同行業放埋一齊：隻數最多嘅行業放最頂（隻數一樣就睇組內最貼近 52W 高嗰隻）；行業內按距 52W 高，最貼近嘅排最頂
   const f = D.filter || {}, p20 = i => i.d52h ?? -999, sec = i => i.sector || "未分類", gm = new Map();
@@ -533,9 +567,17 @@ function renderFilter() {
   const added = new Set((D.diff && D.diff.added) || []); const body = $("filterBody"); body.replaceChildren();
   const firstOf = new Map(groups.map(([k, l]) => [l[0], [k, l.length]]));
   items.forEach(it => {
-    if (firstOf.has(it)) { const [k, n] = firstOf.get(it), gr = el("tr", "grp"), gt = el("td"), sw = el("span", "sw"); gt.colSpan = 7; sw.style.background = SECTOR_COLORS[k] || "#9aa1b0"; const gl = el("span", "grpl"); gl.append(sw, document.createTextNode(k + " · " + n + " 隻")); gt.append(gl); gr.append(gt); body.append(gr); }
+    if (firstOf.has(it)) {
+      const [k, n] = firstOf.get(it), gr = el("tr", "grp"), gt = el("td"), sw = el("span", "sw"); gt.colSpan = 7; sw.style.background = SECTOR_COLORS[k] || "#9aa1b0";
+      const gl = el("span", "grpl"); gl.append(sw, document.createTextNode(k + " · " + n + " 隻"));
+      const sc = new Map(); gm.get(k).forEach(x => { const u = subOf(x.s); if (u) sc.set(u, (sc.get(u) || 0) + 1); });
+      if (sc.size) gl.append(el("span", "subs", "（" + [...sc.entries()].sort((a, b) => b[1] - a[1]).map(([u, c]) => u + " " + c).join("、") + "）"));
+      gt.append(gl); gr.append(gt); body.append(gr);
+    }
     const tr = el("tr"); clickable(tr, it);
     const td0 = el("td"); td0.append(el("span", "tk", tick(it.s)));
+    const sub = subOf(it.s); if (sub) td0.append(el("span", "tag-sub", sub));
+    rsTags(it.s).forEach(([c, t, tip]) => { const g = el("span", c, t); if (tip) g.title = tip; td0.append(g); });
     if (added.has(it.s)) td0.append(el("span", "tag-new", "新"));
     const et = earnTxt(it); if (et) td0.append(el("span", "tag-earn", et.replace("個交易日後", "日後")));
     if (it.tight) td0.append(el("span", "tag-tight", "收窄"));
@@ -801,6 +843,9 @@ function loadReview() {
 // 事件日曆：美國高重要性經濟數據（香港時間），已公佈嘅顯示實際數字
 const evFmt = new Intl.DateTimeFormat("zh-HK", { timeZone: "Asia/Hong_Kong", month: "numeric", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false });
 const evDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Hong_Kong", year: "numeric", month: "2-digit", day: "2-digit" });
+// 影響分數（固定分級，5 = 最大）：同一時間幾項就取最高
+const IMPACT = [["FOMC 議息", 5], ["核心 CPI", 5], ["CPI", 5], ["非農", 5], ["核心 PCE", 4], ["失業率", 4], ["PPI", 3], ["零售", 3], ["GDP", 3], ["會議紀錄", 3]];
+function impactOf(n) { const m = IMPACT.find(([k]) => n.includes(k)); return m ? m[1] : 0; }
 // 只當 alert：同一時間嘅事件合埋一行；已過去嘅唔顯示；今日／聽日加標記
 function renderEvents() {
   const ev = D.events, now = Date.now(), body = $("evBody"); body.replaceChildren();
@@ -811,6 +856,8 @@ function renderEvents() {
   groups.forEach((names, k) => {
     const d = new Date(k), day = evDay.format(d), row = el("div", "evrow" + (day === today ? " evtoday" : ""));
     row.append(el("span", "num evt", evFmt.format(d)));
+    const sc = Math.max(0, ...names.map(impactOf));
+    if (sc) { const im = el("span", "imp " + (sc >= 4 ? "hi" : "mid")); for (let i = 1; i <= 5; i++) im.append(el("i", i <= sc ? "on" : null)); im.title = "影響分數 " + sc + "/5（固定分級：議息、CPI、非農 5；核心 PCE、失業率 4；PPI、零售、GDP、會議紀錄 3）"; im.setAttribute("aria-label", "影響 " + sc + "/5"); row.append(im); }
     if (day === today) row.append(el("span", "chip warn", "今日")); else if (day === tmr) row.append(el("span", "chip", "聽日"));
     row.append(el("span", "evname", names.join("、")));
     body.append(row);
@@ -850,7 +897,7 @@ function renderGauge() {
 let loading = false, lastCheck = 0;
 function load(first) {
   if (loading) return; loading = true; lastCheck = Date.now();
-  loadReview();
+  loadReview(); loadTags();
   fetch("data.json?t=" + Date.now(), { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(d => {
       if (!first && D && d.generatedAt === D.generatedAt && d.textBy === D.textBy) return;
