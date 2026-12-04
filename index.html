@@ -932,6 +932,27 @@ function renderGauge() {
     ch.title = "20 日變化";
     row.append(nm, gSpark(r.r || [], r.ma || [], r.on), ch, st); box.append(row);
   });
+  gTech(box, g);
+}
+// 最頂加一項：QQQ / VOO 同自己 EMA21 比（網頁用 charts 檔自己計；唔計入上面分數，未回測）
+// 企 EMA21 上 = 納指 100（大型科技、成長）跑贏標普 500；再同「等權重 vs 市值加權」一齊睇：兩個都企上 = 廣泛進取；只有 QQQ/VOO 企上 = 靠少數科技大股撐
+function gTech(box, g) {
+  Promise.all([getChart("NASDAQ:QQQ"), getChart("AMEX:VOO")]).then(([Q, V]) => {
+    if (box.querySelector(".gtech")) return;
+    const vm = new Map(V.t.map((t, i) => [t, V.c[i]])), r = [];
+    Q.t.forEach((t, i) => { const v = vm.get(t); if (v && Q.c[i]) r.push(Q.c[i] / v); });
+    if (r.length < 60) return;
+    const k = 2 / 22, ema = []; let e = null; r.forEach(x => { e = e == null ? x : x * k + e * (1 - k); ema.push(e); });
+    const i = r.length - 1, on = r[i] > ema[i]; let days = 1; while (i - days >= 0 && (r[i - days] > ema[i - days]) === on) days++;
+    const chg = (r[i] / r[i - 20] - 1) * 100, N = 45, base = r[r.length - N];
+    const rsp = (g.ratios || []).find(x => x.pair === "RSP / SPY");
+    const read = rsp == null ? "" : on && rsp.on ? "同等權重一齊企上：升勢夠闊" : on ? "等權重企下：靠少數科技大股撐" : rsp.on ? "等權重企上：資金去咗科技以外" : "兩個都企下：科技同大市都弱";
+    const row = el("div", "grow gtech"), nm = el("div", "gname");
+    nm.append(el("b", null, "科技 vs 大市"), el("span", "gmean", "資金偏科技大型股定整體大市 · QQQ / VOO · 唔計入分數" + (read ? " · " + read : "")));
+    const ch = el("span", "num gchg " + (chg >= 0 ? "up" : "down"), (chg > 0 ? "+" : "") + chg.toFixed(1) + "%"); ch.title = "20 日變化";
+    row.append(nm, gSpark(r.slice(-N).map(x => x / base * 100), ema.slice(-N).map(x => x / base * 100), on), ch, el("span", "chip " + (on ? "up" : "down"), (on ? "偏科技" : "偏大市") + " · 第 " + days + " 日"));
+    box.prepend(row);
+  }).catch(() => {});
 }
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 let loading = false, lastCheck = 0;
