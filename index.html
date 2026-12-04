@@ -92,7 +92,13 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .tag-lead{font-size:10.5px;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}
 .tag-rs{font-size:10.5px;color:var(--up);background:var(--up-soft);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}
 .tag-weak{font-size:10.5px;color:var(--warn);background:var(--warn-soft);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}
-.sleg .tks .subn{color:var(--ink);font-family:var(--f-body);font-weight:500;margin-right:8px}
+.sleg .tks .subn{color:var(--ink);font-family:var(--f-body);font-weight:500;margin-right:6px}
+.sleg .tks{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.tkb{cursor:pointer;padding:2px 6px;border:1px solid var(--line);border-radius:6px;color:var(--ink);line-height:1.5}
+.tkb:hover,.tkb:focus-visible{border-color:var(--accent,#4f6bed);outline:none}
+.msc{font-family:var(--f-num);font-size:11px;color:var(--muted);margin-top:3px}
+.mscore{text-align:right;line-height:1.15}.mscore b{display:block;font-size:17px;font-family:var(--f-num)}.mscore span{font-size:11px;color:var(--muted);font-family:var(--f-num)}
+.magsum{padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}.magsum b{color:var(--ink);font-family:var(--f-num);font-size:16px;margin-right:6px}
 #filterBody td:first-child{white-space:normal;min-width:8.5em;max-width:15em}
 .tgs{display:flex;flex-wrap:wrap;gap:3px 4px;margin-top:3px}
 .tgs>span{margin-left:0}
@@ -103,6 +109,11 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .streak{color:var(--muted);font-size:11.5px;margin-left:6px;font-family:var(--f-body)}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
 @media (max-width:760px){.split{grid-template-columns:1fr}}
+/* 手機：頂部跳去一行打橫掃（唔再兩行食位）；Mag 7 每行改做上下兩層，詳情用返全寬 */
+@media (max-width:600px){
+  nav.jump{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}nav.jump::-webkit-scrollbar{display:none}nav.jump a{flex:none}
+  .rank{grid-template-columns:20px minmax(0,1fr) auto;row-gap:6px}.rank>div:nth-child(3){grid-column:1/-1;grid-row:2}
+}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
 .taglist{display:flex;flex-wrap:wrap;gap:6px}
 .summary{white-space:pre-wrap;line-height:1.75;max-width:72ch}
@@ -272,7 +283,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
       <div class="panel"><h3 id="liquidHead">Liquid watchlist</h3><div class="crit">條件：美股主要上市 · 市值 ≥ 50 億美元 · 30 日平均成交額 > 5 億美元 · 收市高過 SMA200 · ADR ≥ 1% · ATR(14) ≥ 1% · 營收按年增長（季度）> 10% · EPS（最近一季）> 0</div><div class="lqbox" id="liquidBox"></div></div>
     </div>
   </section>
-  <section id="mag7"><div class="sec-head"><h2>Mag 7 強弱排名</h2><span class="sub">按距 52W 高排，最貼近排最頂（右邊數字）；色條係 1 個月表現</span></div><div class="panel" style="padding:0" id="magList"></div></section>
+  <section id="mag7"><div class="sec-head"><h2>Mag 7 強弱排名</h2><span class="sub">按綜合分數排（右邊大數字，100 分 = 均線位置 40 + 距 52W 高 20 + 1 個月對 QQQ 20 + RSI 20）；色條係 1 個月表現</span></div><div class="panel" style="padding:0" id="magList"></div></section>
   <section id="history"><div class="sec-head"><h2>歷史名單</h2><span class="sub">每個交易日嘅 Panel filter 名單</span></div><div class="hist" id="histBox"></div></section>
   <p class="fine">每個美股交易日收市後自動更新。年線（Yearly AVWAP）、52W 高／低均線（由 52 週高位／低位嗰日起計嘅成交量加權平均價，即 AVWAP）計法同 TradingView「Panel」指標一致；成交額 = 價 × 量（十億美元），同前一日嘅 50 日平均比較，≥ 2 倍為放量。RSI 高過 50 綠色、低過 45 紅色。Panel Filter 名單按行業分組，隻數最多嘅行業排最頂，組內按距 52W 高排，最貼近嘅排最頂。只作個人覆盤參考，唔係投資建議。</p>
 </main>
@@ -641,10 +652,12 @@ function renderSectors() {
     const row = el("div", "row"), sw = el("span", "sw"); sw.style.background = SECTOR_COLORS[name] || "#9aa1b0";
     row.append(sw, el("span", null, name), el("span", "num", t.length + " 隻 · " + Math.round(t.length / total * 100) + "%"));
     // 有細分行業就按細分行業分行顯示（隻數多嘅排先），冇就照舊一行代號
+    // 每個代號都撳得：打開同 filter 表一樣嘅詳情（圖表 + 數字）
+    const tkBtns = ts => ts.map(tk => { const it = items.find(i => tick(i.s) === tk), b = el("span", "tkb", tk); if (it) { b.setAttribute("role", "button"); clickable(b, it); } return b; });
     const bySub = new Map(); t.forEach(tk => { const s = items.find(i => tick(i.s) === tk); const u = s ? subOf(s.s) : ""; if (!bySub.has(u)) bySub.set(u, []); bySub.get(u).push(tk); });
-    if (bySub.size === 1 && bySub.has("")) row.append(el("span", "tks", t.join(" · ")));
+    if (bySub.size === 1 && bySub.has("")) { const line = el("span", "tks"); line.append(...tkBtns(t)); row.append(line); }
     else [...bySub.entries()].sort((a, b) => b[1].length - a[1].length || (a[0] ? 0 : 1) - (b[0] ? 0 : 1)).forEach(([u, ts]) => {
-      const line = el("span", "tks"); line.append(el("b", "subn", (u || "其他") + " " + ts.length), document.createTextNode(ts.join(" · "))); row.append(line);
+      const line = el("span", "tks"); line.append(el("b", "subn", (u || "其他") + " " + ts.length), ...tkBtns(ts)); row.append(line);
     });
     leg.append(row);
   });
@@ -730,18 +743,40 @@ function renderSummaryText(box, text) {
     box.append(sec);
   });
 }
+// Mag 7 綜合分數（100 分，全部用 data.json 已有數字）：
+//   均線位置 40：收市企喺 EMA9 4、EMA21 5、SMA50 7、SMA200 8、年線 6、52W 高均線 5、52W 低均線 5 上面就攞分
+//   距 52W 高 20：0% 攞滿分，-25% 或更差 0 分，中間按比例
+//   1 個月對 QQQ 20：20 日表現減 QQQ 20 日表現；+10% 或以上滿分，-10% 或更差 0 分，打和 10 分
+//   RSI 20：30 或以下 0 分，55 或以上滿分，中間按比例
+function magScore(it) {
+  const cl = (v, a, b) => Math.max(a, Math.min(b, v));
+  const W = [["ema9", 4], ["ema21", 5], ["sma50", 7], ["sma200", 8], ["yav", 6], ["hav", 5], ["lav", 5]];
+  const ma = W.reduce((s, [k, w]) => s + (rel(it.close, it[k]) > 0 ? w : 0), 0);
+  const hi = it.d52h == null ? 0 : Math.round(cl((it.d52h + 25) / 25, 0, 1) * 20);
+  const q = (D.market || []).find(m => m.s === "NASDAQ:QQQ"), d = it.perf20 == null || !q || q.perf20 == null ? null : it.perf20 - q.perf20;
+  const rs = d == null ? 10 : Math.round(cl((d + 10) / 20, 0, 1) * 20);
+  const rsi = it.rsi == null ? 0 : Math.round(cl((it.rsi - 30) / 25, 0, 1) * 20);
+  return { ma, hi, rs, rsi, total: ma + hi + rs + rsi };
+}
 function renderMag() {
   const box = $("magList"); box.replaceChildren();
-  const items = (D.mag7 || []).slice().sort((a, b) => (b.d52h ?? -999) - (a.d52h ?? -999));
+  const items = (D.mag7 || []).map(it => Object.assign({}, it, { _sc: magScore(it) })).sort((a, b) => b._sc.total - a._sc.total || (b.d52h ?? -999) - (a.d52h ?? -999));
   if (!items.length) { box.append(el("div", "empty", "未有數據")); box.firstChild.style.padding = "10px 12px"; return; }
   const mx = Math.max(...items.map(i => Math.abs(i.perf20 || 0)), 1);
+  // 成組綜合分數 = 所有隻嘅平均；加埋幾多隻企 SMA50 / SMA200 上
+  const avg = Math.round(items.reduce((s, i) => s + i._sc.total, 0) / items.length);
+  const n50 = items.filter(i => rel(i.close, i.sma50) > 0).length, n200 = items.filter(i => rel(i.close, i.sma200) > 0).length;
+  const sum = el("div", "magsum"); sum.append(el("b", "num " + (avg >= 60 ? "up" : avg < 40 ? "down" : ""), avg + "/100"), document.createTextNode("成組平均 · " + items.length + " 隻入面 " + n50 + " 隻企 SMA50 上、" + n200 + " 隻企 SMA200 上"));
+  box.append(sum);
   items.forEach((it, i) => {
     const row = el("div", "rank"); // Mag 7 只睇排名，唔可以撳入去（冇圖表、冇詳情，慳 token）
     const bar = el("div", "bar"), fi = el("i"), w = Math.abs(it.perf20 || 0) / mx * 50;
     fi.style.left = (it.perf20 || 0) >= 0 ? "50%" : (50 - w) + "%"; fi.style.width = w + "%"; fi.style.background = css((it.perf20 || 0) >= 0 ? "--up" : "--down"); bar.append(fi);
-    const mid = el("div"); mid.style.minWidth = "0"; const ch = el("div", "chips"); ch.style.marginTop = "4px"; statusChips(ch, it); mid.append(bar, ch);
+    const sc = it._sc, msc = el("div", "msc", "均線 " + sc.ma + "/40 · 距高 " + sc.hi + "/20 · 對 QQQ " + sc.rs + "/20 · RSI " + sc.rsi + "/20");
+    const mid = el("div"); mid.style.minWidth = "0"; const ch = el("div", "chips"); ch.style.marginTop = "4px"; statusChips(ch, it); mid.append(bar, msc, ch);
     bar.title = "1 個月表現 " + pct(it.perf20);
-    row.append(el("span", "num sub", String(i + 1)), el("span", "tk", tick(it.s)), mid, el("span", "num" + (it.d52h != null && it.d52h >= -10 ? " bold" : ""), pct(it.d52h)));
+    const right = el("div", "mscore"); right.append(el("b", sc.total >= 60 ? "up" : sc.total < 40 ? "down" : "", String(sc.total)), el("span", null, "距高 " + pct(it.d52h)));
+    row.append(el("span", "num sub", String(i + 1)), el("span", "tk", tick(it.s)), mid, right);
     box.append(row);
   });
 }
