@@ -160,6 +160,10 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 .brief .reads th{text-align:left;vertical-align:top;white-space:nowrap;color:var(--muted);font-weight:500;padding:5px 10px 5px 0;width:4.8em}
 .brief .reads td{padding:5px 0;line-height:1.5;white-space:normal;text-align:left;font-family:inherit}
 .brief .reads tr+tr th,.brief .reads tr+tr td{border-top:1px dashed var(--line)}
+.rv+.rv:not([hidden]){margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.rv summary{cursor:pointer;font-size:16px;font-weight:600}
+.rv summary .sub{font-weight:400;margin-left:4px}
+.rv .rvt{margin:8px 0 10px;font-weight:600;color:var(--accent)}
 .brief .more{margin-top:12px}
 .brief .more summary{cursor:pointer;color:var(--accent);font-size:13px}
 .brief .more .summary{margin-top:8px}
@@ -212,7 +216,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
   <span class="stamp" id="stamp">載入緊…</span>
   <span class="spacer"></span>
   <nav class="jump" aria-label="跳去">
-    <a href="#today">重點</a><a href="#gauge">溫度計</a><a href="#market">大市</a><a href="#portfolio">持倉</a><a href="#filter">Filter</a><a href="#mag7">Mag 7</a><a href="#history">歷史</a>
+    <a href="#today">重點</a><a href="#review" id="navReview" hidden>週結</a><a href="#gauge">溫度計</a><a href="#market">大市</a><a href="#portfolio">持倉</a><a href="#filter">Filter</a><a href="#mag7">Mag 7</a><a href="#history">歷史</a>
   </nav>
 </div></header>
 
@@ -229,6 +233,10 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
     <div id="evWrap" hidden><h3>事件日曆 <span class="sub">美國重點數據 · 未來 30 日 · 香港時間</span></h3><div class="evlist" id="evBody"></div></div>
     <div id="watchWrap"><h3>持倉留意</h3><ul class="watch" id="briefWatch"></ul></div>
     <details class="more"><summary>睇完整總結</summary><div id="sumBox" class="summary"></div></details>
+  </div></section>
+  <section id="review" hidden><div class="panel">
+    <details class="rv" id="rvWeek" hidden><summary><span class="rvh"></span> <span class="sub" id="rvWeekSub"></span></summary><p class="rvt" id="rvWeekTitle"></p><div class="summary" id="rvWeekBody"></div></details>
+    <details class="rv" id="rvMonth" hidden><summary><span class="rvh"></span> <span class="sub" id="rvMonthSub"></span></summary><p class="rvt" id="rvMonthTitle"></p><div class="summary" id="rvMonthBody"></div></details>
   </div></section>
   <section id="gauge" hidden><div class="sec-head"><h2>風險溫度計</h2><span class="sub" id="gDate"></span></div>
     <div class="panel">
@@ -754,7 +762,41 @@ function render() {
   cards($("marketCards"), D.market, "未有數據");
   cards($("pfCards"), D.portfolio, "Portfolio watchlist 冇股票");
   renderFilter(); renderSectors(); renderMag(); renderHistory();
-  renderBrief(); renderGauge(); renderEvents();
+  renderBrief(); renderGauge(); renderEvents(); renderReview();
+}
+// 每週／每月總結（review.json，由寫文字嘅任務喺每週／每月最後一個交易日寫）；當日寫嘅預設打開，之後收埋
+let RV = null, rvKey = "";
+const rvDate = s => s ? +s.slice(5, 7) + "/" + +s.slice(8, 10) : "";
+function renderReview() {
+  const has = k => RV && RV[k] && Array.isArray(RV[k].sections) && RV[k].sections.length;
+  const any = has("weekly") || has("monthly");
+  $("review").hidden = !any; $("navReview").hidden = !any; if (!any) return;
+  [["weekly", "rvWeek", "每週總結", "上週總結"], ["monthly", "rvMonth", "每月總結", "上月總結"]].forEach(([k, id, freshName, oldName]) => {
+    const box = $(id); box.hidden = !has(k); if (box.hidden) return;
+    const r = RV[k], fresh = !!D && r.date === D.tradingDate;
+    box.querySelector(".rvh").textContent = fresh ? freshName : oldName;
+    $(id + "Sub").textContent = rvDate(r.from) + " – " + rvDate(r.to);
+    $(id + "Title").textContent = r.title || "";
+    const body = $(id + "Body"); body.replaceChildren();
+    r.sections.forEach(s => {
+      const sec = el("div", "sumsec"), items = (s.items || []).filter(Boolean); sec.append(el("h4", null, s.h || ""));
+      if (items.length === 1 && !/^[^，。：；\s]{1,10}：/.test(items[0])) sec.append(el("p", null, items[0]));
+      else {
+        const ul = el("ul");
+        items.forEach(t => { const li = el("li"), m = String(t).match(/^([^，。：；\s]{1,10}：)([\s\S]*)$/); if (m) li.append(el("b", null, m[1]), document.createTextNode(m[2])); else li.textContent = t; ul.append(li); });
+        sec.append(ul);
+      }
+      body.append(sec);
+    });
+    const st = k + r.date + fresh; if (box.dataset.st !== st) { box.open = fresh; box.dataset.st = st; }
+  });
+}
+function loadReview() {
+  fetch("review.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => {
+    if (t === rvKey) return; rvKey = t;
+    try { RV = t ? JSON.parse(t) : null; } catch (e) { RV = null; }
+    if (D) renderReview();
+  }).catch(() => {});
 }
 // 事件日曆：美國高重要性經濟數據（香港時間），已公佈嘅顯示實際數字
 const evFmt = new Intl.DateTimeFormat("zh-HK", { timeZone: "Asia/Hong_Kong", month: "numeric", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false });
@@ -808,9 +850,10 @@ function renderGauge() {
 let loading = false, lastCheck = 0;
 function load(first) {
   if (loading) return; loading = true; lastCheck = Date.now();
+  loadReview();
   fetch("data.json?t=" + Date.now(), { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(d => {
-      if (!first && D && d.generatedAt === D.generatedAt) return;
+      if (!first && D && d.generatedAt === D.generatedAt && d.textBy === D.textBy) return;
       const y = window.scrollY; D = d; chartCache.clear(); render();
       if (!first) { window.scrollTo(0, y); if (openIt) { const s = openIt.s, all = [].concat(D.market || [], D.portfolio || [], D.mag7 || [], (D.filter || {}).items || []); const n = all.find(i => i.s === s); if (n) openDetail(n); else closeDetail(); } }
     })
