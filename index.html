@@ -94,6 +94,13 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
 .taglist{display:flex;flex-wrap:wrap;gap:6px}
 .summary{white-space:pre-wrap;line-height:1.75;max-width:72ch}
+.summary .sumsec{white-space:normal;margin-top:14px}
+.summary .sumsec:first-child{margin-top:0}
+.summary .sumsec h4{margin:0 0 4px;font-size:14px;color:var(--accent)}
+.summary .sumsec p{margin:0}
+.summary .sumsec ul{margin:0;padding-left:18px}
+.summary .sumsec li{margin:3px 0}
+.summary .sumsec li b{font-weight:600}
 .rank{display:grid;grid-template-columns:24px 64px minmax(0,1fr) 68px;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line)}
 .rank:last-child{border-bottom:0}
 .bar{height:8px;border-radius:4px;background:var(--line);position:relative;overflow:hidden}
@@ -233,10 +240,10 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
   <section id="market"><div class="sec-head"><h2>大市</h2><span class="sub">QQQ · VOO · 黃金 · BTC</span></div><div class="cards" id="marketCards"></div></section>
   <section id="portfolio"><div class="sec-head"><h2>持倉</h2><span class="sub">Portfolio watchlist</span></div><div class="cards" id="pfCards"></div></section>
   <section id="filter">
-    <div class="sec-head"><h2>Panel Filter 名單</h2><span class="sub" id="filterSub"></span><span class="crit">條件：① 高過年線 · ② 距 52W 高 -20% 至 0% · ③ 高過 52W 高位 AVWAP · ④ 高過 52W 低位 AVWAP · ⑤ 高過 EMA9 · ⑥ RSI ≥ 40</span></div>
+    <div class="sec-head"><h2>Panel Filter 名單</h2><span class="sub" id="filterSub"></span><span class="crit">條件：① 高過年線 · ② 距 52W 高 -20% 至 0% · ③ 高過 52W 高均線 · ④ 高過 52W 低均線 · ⑤ 高過 EMA9 · ⑥ RSI ≥ 40</span></div>
     <div class="panel" style="margin-bottom:12px"><h3>行業分佈</h3><div id="sectorBox" class="sector"></div><p class="sub" style="margin:10px 0 0">行業按 GICS 分類，由 Claude 判斷（TradingView 連接冇提供行業資料）。</p></div>
     <div class="tblbox"><table aria-label="Panel filter 名單">
-      <thead><tr><th>代號</th><th>日變</th><th>距 52W 高</th><th>⑤ EMA9</th><th>③ 52W高 AVWAP</th><th>成交額（÷前日50日均）</th><th>Extension</th></tr></thead>
+      <thead><tr><th>代號</th><th>日變</th><th>距 52W 高</th><th>⑤ EMA9</th><th>③ 52W高均線</th><th>成交額（÷前日50日均）</th><th>Extension</th></tr></thead>
       <tbody id="filterBody"></tbody>
     </table></div>
     <div class="empty" id="filterMsg"></div>
@@ -247,7 +254,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
   </section>
   <section id="mag7"><div class="sec-head"><h2>Mag 7 強弱排名</h2><span class="sub">按距 52W 高排，最貼近排最頂（右邊數字）；色條係 1 個月表現</span></div><div class="panel" style="padding:0" id="magList"></div></section>
   <section id="history"><div class="sec-head"><h2>歷史名單</h2><span class="sub">每個交易日嘅 Panel filter 名單</span></div><div class="hist" id="histBox"></div></section>
-  <p class="fine">每個美股交易日收市後自動更新。年線（Yearly AVWAP）、52W 高／低 AVWAP 計法同 TradingView「Panel」指標一致；成交額 = 價 × 量（十億美元），同前一日嘅 50 日平均比較，≥ 2 倍為放量。RSI 高過 50 綠色、低過 45 紅色。Panel Filter 名單按行業分組，隻數最多嘅行業排最頂，組內按距 52W 高排，最貼近嘅排最頂。只作個人覆盤參考，唔係投資建議。</p>
+  <p class="fine">每個美股交易日收市後自動更新。年線（Yearly AVWAP）、52W 高／低均線（由 52 週高位／低位嗰日起計嘅成交量加權平均價，即 AVWAP）計法同 TradingView「Panel」指標一致；成交額 = 價 × 量（十億美元），同前一日嘅 50 日平均比較，≥ 2 倍為放量。RSI 高過 50 綠色、低過 45 紅色。Panel Filter 名單按行業分組，隻數最多嘅行業排最頂，組內按距 52W 高排，最貼近嘅排最頂。只作個人覆盤參考，唔係投資建議。</p>
 </main>
 
 <div class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle">
@@ -293,7 +300,7 @@ function statusChips(box, it) {
   // 價格喺邊啲線之上／之下：合併做兩行（▲ 之上、▼ 之下），之後係訊號同 RSI
   const above = [], below = [], y = rel(it.close, it.yav);
   if (y != null) (y >= 0 ? above : below).push([y >= 0 ? "yl" : null, (it.prior ? "上年" : "") + "年線 " + pct(y)]);
-  [["hav", "52W高AVWAP"], ["lav", "52W低AVWAP"], ["ema9", "EMA9"], ["ema21", "EMA21"], ["sma50", "SMA50"], ["sma200", "SMA200"]].forEach(([k, l]) => { const r = rel(it.close, it[k]); if (r != null) (r >= 0 ? above : below).push([null, l]); });
+  [["hav", "52W高均線"], ["lav", "52W低均線"], ["ema9", "EMA9"], ["ema21", "EMA21"], ["sma50", "SMA50"], ["sma200", "SMA200"]].forEach(([k, l]) => { const r = rel(it.close, it[k]); if (r != null) (r >= 0 ? above : below).push([null, l]); });
   [[above, "up", "▲"], [below, "down", "▼"]].forEach(([arr, c, mark]) => {
     if (!arr.length) return;
     const row = el("div", "pos " + c); row.append(el("span", "pm", mark + " "));
@@ -474,8 +481,8 @@ function openDetail(it) {
   const rows = [
     ["收市", fmt(it.close, pd(it.close))], ["日變", pct(it.chg, 2)],
     [it.prior ? "年線（上年）" : "年線", it.yav ? fmt(it.yav, pd(it.yav)) + "（" + pct(rel(it.close, it.yav)) + "）" : "—"],
-    ["52W 高 AVWAP", it.hav ? fmt(it.hav, pd(it.hav)) + "（" + pct(rel(it.close, it.hav)) + "）" : "—"],
-    ["52W 低 AVWAP", it.lav ? fmt(it.lav, pd(it.lav)) + "（" + pct(rel(it.close, it.lav)) + "）" : "—"],
+    ["52W 高均線", it.hav ? fmt(it.hav, pd(it.hav)) + "（" + pct(rel(it.close, it.hav)) + "）" : "—"],
+    ["52W 低均線", it.lav ? fmt(it.lav, pd(it.lav)) + "（" + pct(rel(it.close, it.lav)) + "）" : "—"],
     ["距 52W 高", pct(it.d52h)], ["EMA 9", it.ema9 ? fmt(it.ema9, pd(it.ema9)) + "（" + pct(rel(it.close, it.ema9)) + "）" : "—"], ["EMA 21", it.ema21 ? fmt(it.ema21, pd(it.ema21)) + "（" + pct(rel(it.close, it.ema21)) + "）" : "—"],
     ["SMA 50", it.sma50 ? fmt(it.sma50, pd(it.sma50)) + "（" + pct(rel(it.close, it.sma50)) + "）" : "—"], ["SMA 200", it.sma200 ? fmt(it.sma200, pd(it.sma200)) + "（" + pct(rel(it.close, it.sma200)) + "）" : "—"],
     ["RSI 14", fmt(it.rsi, 1), rsiCls(it.rsi)], ["成交額", it.dv == null ? "—" : "$" + fmt(it.dv, 2) + "B（前日50日均 $" + fmt(it.dvAvg, 2) + "B，" + fmt(it.vr, 2) + "×）"], ["ATR%", pct(it.atrp)],
@@ -524,7 +531,7 @@ function renderFilter() {
     if (added.has(it.s)) td0.append(el("span", "tag-new", "新"));
     const et = earnTxt(it); if (et) td0.append(el("span", "tag-earn", et.replace("個交易日後", "日後")));
     if (it.tight) td0.append(el("span", "tag-tight", "收窄"));
-    if (it.grace) { const g = el("span", "tag-grace", "回調中"); g.title = "跌穿 52W 高位 AVWAP 或 EMA9，暫時留喺名單；連續 2 日收市喺下面兼低過 2%，或者連續 3 日喺下面，就會剔走"; td0.append(g); }
+    if (it.grace) { const g = el("span", "tag-grace", "回調中"); g.title = "跌穿 52W 高均線或 EMA9，暫時留喺名單；連續 2 日收市喺下面兼低過 2%，或者連續 3 日喺下面，就會剔走"; td0.append(g); }
     const n = streak(it.s); if (n > 1) td0.append(el("span", "streak", "連續 " + n + " 日"));
     tr.append(td0, el("td", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 2)), el("td", "num" + (it.d52h != null && it.d52h >= -10 && it.d52h <= 0 ? " bold" : ""), pct(it.d52h)));
     const e = rel(it.close, it.ema9), h = rel(it.close, it.hav);
@@ -629,8 +636,40 @@ function renderBrief() {
   }
   pts.hidden = !pts.children.length;
   $("watchWrap").hidden = !w.children.length;
-  const sb = $("sumBox"); sb.textContent = D.summary || "";
+  const sb = $("sumBox"); renderSummaryText(sb, D.summary || "");
   sb.closest("details").hidden = !D.summary;
+}
+// Full summary: one block per 【heading】; inside, "一、二、" lists and "標籤：" sentences become separate lines.
+function renderSummaryText(box, text) {
+  box.replaceChildren();
+  const secs = [...text.matchAll(/【([^】]+)】\s*([\s\S]*?)(?=【|$)/g)];
+  if (!secs.length) { box.textContent = text; return; }
+  secs.forEach(([, title, body]) => {
+    const sec = el("div", "sumsec"); sec.append(el("h4", null, title));
+    body = body.trim();
+    let items;
+    if (body.includes("\n")) {
+      items = body.split(/\n+/).map(s => s.trim()).filter(Boolean);
+    } else if (/[一二三四五六七八九十]、/.test(body)) {
+      items = body.split(/(?=[一二三四五六七八九十]、)/).map(s => s.trim()).filter(Boolean);
+    } else {
+      items = [];
+      (body.match(/[^。？]+[。？]?/g) || []).map(s => s.trim()).filter(Boolean).forEach(s => {
+        if (!items.length || /^[^，。：；\s]{1,10}：/.test(s)) items.push(s); else items[items.length - 1] += s;
+      });
+    }
+    if (items.length === 1 && !/^[^，。：；\s]{1,10}：/.test(items[0])) { sec.append(el("p", null, items[0])); }
+    else {
+      const ul = el("ul");
+      items.forEach(s => {
+        const li = el("li"), m = s.match(/^([一二三四五六七八九十]、)?([^，。：；\s]{1,10}：)?([\s\S]*)$/);
+        if (m && m[2]) li.append(document.createTextNode(m[1] || ""), el("b", null, m[2]), document.createTextNode(m[3])); else li.textContent = s;
+        ul.append(li);
+      });
+      sec.append(ul);
+    }
+    box.append(sec);
+  });
 }
 function renderMag() {
   const box = $("magList"); box.replaceChildren();
@@ -648,7 +687,7 @@ function renderMag() {
   });
 }
 // 名單變化：flowStory（近排嘅故事線）+ 今日新加入／跌出（跌出附原因）+ 每日一句故事嘅紀錄
-const BROKE = { "年線": "跌穿年線", "52W高": "距 52W 高超過 20%", "52W高AVWAP": "跌穿 52W 高位 AVWAP", "52W低AVWAP": "跌穿 52W 低位 AVWAP", "EMA9": "跌穿 EMA9", "RSI": "RSI 低過 40", "Liquid": "跌出 Liquid" };
+const BROKE = { "年線": "跌穿年線", "52W高": "距 52W 高超過 20%", "52W高AVWAP": "跌穿 52W 高均線", "52W低AVWAP": "跌穿 52W 低均線", "EMA9": "跌穿 EMA9", "RSI": "RSI 低過 40", "Liquid": "跌出 Liquid" };
 function flowChips(box, title, list, cls) {
   const d = el("div", "flowgrp"); d.append(el("div", "flowh", title + "（" + list.length + "）"));
   const tl = el("div", "flowlist");
