@@ -92,7 +92,10 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .tag-lead{font-size:10.5px;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}
 .tag-rs{font-size:10.5px;color:var(--up);background:var(--up-soft);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}
 .tag-weak{font-size:10.5px;color:var(--warn);background:var(--warn-soft);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}
-.grp .subs{color:var(--muted);font-size:11.5px;font-weight:400;margin-left:6px}
+.sleg .tks .subn{color:var(--ink);font-family:var(--f-body);font-weight:500;margin-right:8px}
+#filterBody td:first-child{white-space:normal;min-width:8.5em;max-width:15em}
+.tgs{display:flex;flex-wrap:wrap;gap:3px 4px;margin-top:3px}
+.tgs>span{margin-left:0}
 .imp{display:inline-flex;gap:2px;align-items:center}
 .imp i{width:7px;height:7px;border-radius:50%;background:var(--line);display:inline-block}
 .imp.hi i.on{background:var(--down)}
@@ -553,7 +556,7 @@ function loadTags() {
   fetch("tags.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => {
     if (t === tgKey) return; tgKey = t;
     try { TG = t ? JSON.parse(t) : null; } catch (e) { TG = null; }
-    if (D) { cards($("pfCards"), D.portfolio, "Portfolio watchlist 冇股票"); renderFilter(); }
+    if (D) { cards($("pfCards"), D.portfolio, "Portfolio watchlist 冇股票"); renderFilter(); renderSectors(); }
   }).catch(() => {});
 }
 function renderFilter() {
@@ -570,8 +573,6 @@ function renderFilter() {
     if (firstOf.has(it)) {
       const [k, n] = firstOf.get(it), gr = el("tr", "grp"), gt = el("td"), sw = el("span", "sw"); gt.colSpan = 7; sw.style.background = SECTOR_COLORS[k] || "#9aa1b0";
       const gl = el("span", "grpl"); gl.append(sw, document.createTextNode(k + " · " + n + " 隻"));
-      const sc = new Map(); gm.get(k).forEach(x => { const u = subOf(x.s); if (u) sc.set(u, (sc.get(u) || 0) + 1); });
-      if (sc.size) gl.append(el("span", "subs", "（" + [...sc.entries()].sort((a, b) => b[1] - a[1]).map(([u, c]) => u + " " + c).join("、") + "）"));
       gt.append(gl); gr.append(gt); body.append(gr);
     }
     const tr = el("tr"); clickable(tr, it);
@@ -583,6 +584,8 @@ function renderFilter() {
     if (it.tight) td0.append(el("span", "tag-tight", "收窄"));
     if (it.grace) { const g = el("span", "tag-grace", "回調中"); g.title = "跌穿 52W 高均線或 EMA9，暫時留喺名單；連續 2 日收市喺下面兼低過 2%，或者連續 3 日喺下面，就會剔走"; td0.append(g); }
     const n = streak(it.s); if (n > 1) td0.append(el("span", "streak", "連續 " + n + " 日"));
+    // 標籤放喺代號下面一行、可以換行，唔好將日變推到好遠
+    const tg = el("div", "tgs"); while (td0.childNodes.length > 1) tg.append(td0.childNodes[1]); if (tg.childNodes.length) td0.append(tg);
     tr.append(td0, el("td", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 2)), el("td", "num" + (it.d52h != null && it.d52h >= -10 && it.d52h <= 0 ? " bold" : ""), pct(it.d52h)));
     const e = rel(it.close, it.ema9), h = rel(it.close, it.hav);
     tr.append(cond(e, e > 0), cond(h, h > 0), el("td", "num" + (it.vr != null && it.vr >= 2 ? " bold" : ""), it.dv == null ? "—" : "$" + fmt(it.dv, 2) + "B（" + fmt(it.vr, 2) + "×）"), el("td", "num" + (it.atrx != null && Math.abs(it.atrx) >= 3 ? " warnTxt" : ""), it.atrx == null ? "—" : fmt(it.atrx, 1)));
@@ -636,7 +639,13 @@ function renderSectors() {
   const leg = el("div", "sleg");
   list.forEach(([name, t]) => {
     const row = el("div", "row"), sw = el("span", "sw"); sw.style.background = SECTOR_COLORS[name] || "#9aa1b0";
-    row.append(sw, el("span", null, name), el("span", "num", t.length + " 隻 · " + Math.round(t.length / total * 100) + "%"), el("span", "tks", t.join(" · ")));
+    row.append(sw, el("span", null, name), el("span", "num", t.length + " 隻 · " + Math.round(t.length / total * 100) + "%"));
+    // 有細分行業就按細分行業分行顯示（隻數多嘅排先），冇就照舊一行代號
+    const bySub = new Map(); t.forEach(tk => { const s = items.find(i => tick(i.s) === tk); const u = s ? subOf(s.s) : ""; if (!bySub.has(u)) bySub.set(u, []); bySub.get(u).push(tk); });
+    if (bySub.size === 1 && bySub.has("")) row.append(el("span", "tks", t.join(" · ")));
+    else [...bySub.entries()].sort((a, b) => b[1].length - a[1].length || (a[0] ? 0 : 1) - (b[0] ? 0 : 1)).forEach(([u, ts]) => {
+      const line = el("span", "tks"); line.append(el("b", "subn", (u || "其他") + " " + ts.length), document.createTextNode(ts.join(" · "))); row.append(line);
+    });
     leg.append(row);
   });
   box.append(svg, leg);
