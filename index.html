@@ -921,21 +921,24 @@ function renderGauge() {
   g.ratios.forEach(r => dots.append(el("span", "gdot " + (r.on ? "on" : "off"))));
   $("gScore").textContent = g.score + " / " + g.of;
   const gf = g.score / (g.of || 6), lab = $("gLabel"); lab.textContent = g.label || ""; lab.className = "chip " + (gf >= 0.6 ? "up" : gf <= 0.4 ? "down" : "");
-  $("gCrit").textContent = g.of + " 條指標入面，有幾多條企喺資金進取嗰邊：比率企喺 EMA21 上面；標住「反向」嘅（美元、債市波動）就要企喺 EMA21 下面";
+  $("gCrit").textContent = g.of + " 條指標入面，有幾多條企喺資金進取嗰邊，每條同等比重：比率企喺 EMA21 上面；標住「反向」嘅（美元、債市波動）就要企喺 EMA21 下面";
   const gs = $("gStory"); gs.textContent = typeof D.gaugeStory === "string" ? D.gaugeStory : ""; gs.hidden = !gs.textContent;
   const box = $("gRatios"); box.replaceChildren();
+  const rsp = g.ratios.find(x => x.pair === "RSP / SPY");
   g.ratios.forEach(r => {
-    const row = el("div", "grow");
-    const nm = el("div", "gname"); nm.append(el("b", null, r.name), el("span", "gmean", r.mean + " · " + r.pair + (r.inv ? " · 反向：企 EMA21 下面先係進取" : "")));
-    const st = el("span", "chip " + (r.on ? "up" : "down"), (r.on ? "進取" : "防守") + " · 第 " + r.days + " 日");
+    const tech = r.pair === "QQQ / VOO", row = el("div", "grow" + (tech ? " gtech" : ""));
+    const nm = el("div", "gname"); nm.append(el("b", null, r.name), el("span", "gmean", tech ? r.mean + (rsp ? " · " + gRead(r.on, rsp.on) : "") : r.mean + " · " + r.pair + (r.inv ? " · 反向：企 EMA21 下面先係進取" : "")));
+    const st = el("span", "chip " + (r.on ? "up" : "down"), (tech ? (r.on ? "利動力股" : "唔利動力股") : r.on ? "進取" : "防守") + " · 第 " + r.days + " 日");
     const ch = el("span", "num gchg " + ((r.inv ? -r.chg20 : r.chg20) >= 0 ? "up" : "down"), r.chg20 == null ? "—" : (r.chg20 > 0 ? "+" : "") + Number(r.chg20).toFixed(1) + "%");
     ch.title = "20 日變化";
     row.append(nm, gSpark(r.r || [], r.ma || [], r.on), ch, st); box.append(row);
   });
-  gTech(box, g);
+  if (!g.ratios.some(x => x.pair === "QQQ / VOO")) gTech(box, g);
 }
-// 最頂加一項：QQQ / VOO 同自己 EMA21 比（網頁用 charts 檔自己計；唔計入上面分數，未回測）
-// 企 EMA21 上 = 市況利好動力股交易（用戶 2026-12-04 定嘅讀法）；再同「等權重 vs 市值加權」一齊睇：兩個都企上 = 廣泛進取；只有 QQQ/VOO 企上 = 靠少數科技大股撐
+// 動力股環境：QQQ / VOO 企 EMA21 上 = 市況利好動力股交易（用戶 2026-12-04 定嘅讀法，回測支持，同日起計入分數，由收數排程計）
+// 再同「等權重 vs 市值加權」一齊睇：兩個都企上 = 升勢夠闊；只有 QQQ/VOO 企上 = 靠少數科技大股撐
+function gRead(on, rspOn) { return on && rspOn ? "等權重都企上：升勢夠闊" : on ? "等權重企下：集中喺少數科技大股" : rspOn ? "等權重企上：資金去咗科技以外" : "等權重都企下：科技同大市都弱"; }
+// 舊數據未有呢項時（2026-12-04 前）：網頁用 charts 檔自己計，唔計分
 function gTech(box, g) {
   Promise.all([getChart("NASDAQ:QQQ"), getChart("AMEX:VOO")]).then(([Q, V]) => {
     if (box.querySelector(".gtech")) return;
@@ -946,7 +949,7 @@ function gTech(box, g) {
     const i = r.length - 1, on = r[i] > ema[i]; let days = 1; while (i - days >= 0 && (r[i - days] > ema[i - days]) === on) days++;
     const chg = (r[i] / r[i - 20] - 1) * 100, N = 45, base = r[r.length - N];
     const rsp = (g.ratios || []).find(x => x.pair === "RSP / SPY");
-    const read = rsp == null ? "" : on && rsp.on ? "等權重都企上：升勢夠闊" : on ? "等權重企下：集中喺少數科技大股" : rsp.on ? "等權重企上：資金去咗科技以外" : "等權重都企下：科技同大市都弱";
+    const read = rsp == null ? "" : gRead(on, rsp.on);
     const row = el("div", "grow gtech"), nm = el("div", "gname");
     nm.append(el("b", null, "動力股環境"), el("span", "gmean", "QQQ / VOO 企 EMA21 上 = 市況利好動力股交易 · 唔計入分數" + (read ? " · " + read : "")));
     const ch = el("span", "num gchg " + (chg >= 0 ? "up" : "down"), (chg > 0 ? "+" : "") + chg.toFixed(1) + "%"); ch.title = "20 日變化";
