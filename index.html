@@ -519,7 +519,7 @@ function openDetail(it) {
     ["收窄程度", it.tr == null ? "—" : "5日波幅係50日嘅 " + fmt(it.tr, 2) + " 倍 · 10日幅度 " + fmt(it.rng10, 1) + " 個 ATR" + (it.tight ? "（收窄）" : "")], ["1 個月（20 日）表現", pct(it.perf20), (it.perf20 || 0) >= 0 ? "up" : "down"]
   ];
   const sub = subOf(it.s), r = rsOf(it.s);
-  if (sub) rows.unshift(["細分行業", (it.sector ? it.sector + " · " : "") + sub]);
+  if (sub) rows.unshift(["細分行業", (it.sector ? it.sector + " · " : "") + subLabel(sub)]);
   if (r && r.rs20 != null) rows.push(["相對 QQQ（20 日／60 日）", (r.rs20 > 0 ? "+" : "") + fmt(r.rs20, 1) + "% ／ " + (r.rs60 > 0 ? "+" : "") + fmt(r.rs60, 1) + "%", r.rs60 >= 0 ? "up" : "down"]);
   const st = $("dStats"); st.replaceChildren(...rows.map(([k, v, c]) => { const d = el("div"); d.append(el("span", null, k), el("span", "num" + (c ? " " + c : ""), v)); return d; }));
   const f = flags(it).concat(rsTags(it.s).map(([c, t]) => [c === "tag-weak" ? "warn" : c === "tag-tight" ? "tight" : c === "tag-lead" ? "av" : "up", t])); if (f.length) { const c = el("div", "chips"); c.style.gridColumn = "1/-1"; c.style.border = "0"; f.forEach(([t, s]) => c.append(el("span", "chip " + t, s))); st.prepend(c); }
@@ -539,7 +539,7 @@ function cards(box, items, emptyText) {
     const r2 = el("div", "row1"); r2.append(el("span", "px", fmt(it.close, pd(it.close))), el("span", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 2)));
     if (it.barDate && it.barDate !== D.tradingDate) r2.append(el("span", "sub", "截至 " + it.barDate.slice(5) + " 收市"));
     const cv = el("canvas", "spark"); const ch = el("div", "chips");
-    const sub = subOf(it.s); if (sub) r1.append(el("span", "tag-sub", sub));
+    const sub = subOf(it.s); if (sub) r1.append(el("span", "tag-sub", subLabel(sub)));
     statusChips(ch, it);
     c.append(r1, r2, cv, ch); box.append(c);
     getChart(it.s).then(P => requestAnimationFrame(() => sparkFromChart(cv, P))).catch(() => requestAnimationFrame(() => drawLines(cv, it.spark, {})));
@@ -551,6 +551,16 @@ function rsiCls(v) { return v == null ? "" : v > 50 ? "up" : v < 45 ? "down" : "
 // tags.json（寫文字嘅任務每日寫）：sub = 細分行業；rs = 相對 QQQ 強弱同領導股測試（只用同一個交易日嘅）
 let TG = null, tgKey = "";
 function subOf(s) { return TG && TG.sub ? TG.sub[s] || "" : ""; }
+// ⭐ 強勢細分行業：filter 入面 2 隻或以上成員、20 日升幅中位數跑贏 QQQ 10% 以上（用戶 2026-12-05 要求）
+function strongSubs() {
+  const items = (D.filter && D.filter.items) || [], subPerf = new Map();
+  items.forEach(i => { const u = subOf(i.s); if (u && i.perf20 != null) { if (!subPerf.has(u)) subPerf.set(u, []); subPerf.get(u).push(i.perf20); } });
+  const med = xs => { const s = [...xs].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  const qItem = (D.market || []).find(m => m.label === "QQQ"), qP = qItem && qItem.perf20 != null ? qItem.perf20 : null;
+  const strong = new Map(); if (qP != null) subPerf.forEach((xs, u) => { if (xs.length >= 2 && med(xs) - qP >= 10) strong.set(u, med(xs)); });
+  return { strong, qP };
+}
+function subLabel(u) { return u && strongSubs().strong.has(u) ? "⭐" + u : u; }
 function rsOf(s) { return TG && TG.rs && D && TG.date === D.tradingDate ? TG.rs[s] || null : null; }
 function rsTags(s) {
   const r = rsOf(s), out = []; if (!r) return out;
@@ -586,7 +596,7 @@ function renderFilter() {
     }
     const tr = el("tr"); clickable(tr, it);
     const td0 = el("td"); td0.append(el("span", "tk", tick(it.s)));
-    const sub = subOf(it.s); if (sub) td0.append(el("span", "tag-sub", sub));
+    const sub = subOf(it.s); if (sub) td0.append(el("span", "tag-sub", subLabel(sub)));
     rsTags(it.s).forEach(([c, t, tip]) => { const g = el("span", c, t); if (tip) g.title = tip; td0.append(g); });
     if (added.has(it.s)) td0.append(el("span", "tag-new", "新"));
     const et = earnTxt(it); if (et) td0.append(el("span", "tag-earn", et.replace("個交易日後", "日後")));
@@ -646,11 +656,8 @@ function renderSectors() {
   const t2 = document.createElementNS(NS, "text"); t2.setAttribute("x", "100"); t2.setAttribute("y", "122"); t2.setAttribute("text-anchor", "middle"); t2.setAttribute("font-size", "12"); t2.setAttribute("class", "lbl"); t2.textContent = list.length + " 個行業";
   svg.append(t1, t2);
   const leg = el("div", "sleg");
-  // ⭐ = 強勢細分行業：2 隻或以上成員、20 日升幅中位數跑贏 QQQ 10% 以上（用戶 2026-12-05 要求唔止最強一個）
-  const subPerf = new Map(); items.forEach(i => { const u = subOf(i.s); if (u && i.perf20 != null) { if (!subPerf.has(u)) subPerf.set(u, []); subPerf.get(u).push(i.perf20); } });
-  const med = xs => { const s = [...xs].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
-  const qItem = (D.market || []).find(m => m.label === "QQQ"), qP = qItem && qItem.perf20 != null ? qItem.perf20 : null;
-  const strong = new Map(); if (qP != null) subPerf.forEach((xs, u) => { if (xs.length >= 2 && med(xs) - qP >= 10) strong.set(u, med(xs)); });
+  // ⭐ = 強勢細分行業（strongSubs）
+  const { strong, qP } = strongSubs();
   const pct = v => (v >= 0 ? "+" : "") + v.toFixed(1) + "%";
   list.forEach(([name, t]) => {
     const row = el("div", "row"), sw = el("span", "sw"); sw.style.background = SECTOR_COLORS[name] || "#9aa1b0";
