@@ -278,7 +278,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
     <div class="empty" id="filterMsg"></div>
     <div class="split">
       <div class="panel"><h3>名單變化背後嘅故事</h3><div id="secPerf"></div><div id="diffBox"></div></div>
-      <div class="panel"><h3 id="liquidHead">Liquid watchlist</h3><div class="crit">條件：美股主要上市 · 市值 ≥ 50 億美元 · 30 日平均成交額 > 5 億美元 · 收市高過 SMA200 · ADR ≥ 1% · ATR(14) ≥ 1% · 營收按年增長（季度）> 10% · EPS（最近一季）> 0</div><div class="lqbox" id="liquidBox"></div></div>
+      <div class="panel"><h3 id="liquidHead">Liquid watchlist</h3><div class="crit">條件：美股主要上市 · 市值 ≥ 50 億美元 · 30 日平均成交額 > 5 億美元 · 收市高過 SMA200 · ADR ≥ 2% · ATR(14) ≥ 2% · 營收按年增長（季度）> 10% · EPS（最近一季）> 0</div><div class="lqbox" id="liquidBox"></div></div>
     </div>
   </section>
   <section id="mag7"><div class="sec-head"><h2>Mag 7 強弱排名</h2><span class="sub">按距 52W 高排，最貼近排最頂（右邊數字）；色條係 1 個月表現；成組分數 100 分 = 均線位置 40 + 距 52W 高 20 + 1 個月對 QQQ 20 + RSI 20，取所有隻平均</span></div><div class="panel" style="padding:0" id="magList"></div></section>
@@ -784,7 +784,7 @@ function flowChips(box, title, list, cls) {
   list.forEach(x => {
     const o = typeof x === "string" ? { s: x } : x, row = el("div", "flowrow");
     row.append(el("span", "chip " + cls, tick(o.s)));
-    const why = (o.broke || []).map(k => BROKE[k] || k).join("、");
+    const why = (o.broke || []).map(k => (BROKE[k] || k) + (k === "Liquid" && Array.isArray(o.liq) && o.liq.length ? "（" + o.liq.join("、") + "）" : "")).join("、");
     const meta = [o.sector, why].filter(Boolean).join(" · "); if (meta) row.append(el("span", "sub", meta));
     tl.append(row);
   });
