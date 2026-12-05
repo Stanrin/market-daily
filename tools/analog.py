@@ -5,16 +5,21 @@
 #   match: python3 tools/analog.py match <history csv> <YYYY-MM-DD> <out.json>
 #          describes that day as a set of conditions and lists every earlier episode since 2018-01-02 where the
 #          four core conditions (the user chose them on 2026-12-05) were all the same, with what QQQ did next.
+#   fetchlist: python3 tools/analog.py fetchlist   prints the TradingView symbols to fetch each day, one per line.
 # Forward returns only use bars that exist in the csv; nothing after the day is assumed.
 import csv, glob, json, os, sys, datetime, statistics as st
 
 SYMS = ["QQQ", "VOO", "SPY", "XLY", "XLP", "SPHB", "SPLV", "IWM", "RSP", "HYG", "IEF", "CPER", "GLD", "UUP", "MOVE",
-        "XLU", "XLV", "XLRE", "RSPT", "XSW", "XSD", "ARKK"]
-# growth = tech-related and not mega-cap weighted (the user, 2026-12-05: very large caps no longer count as growth
-# stocks; growth should be tech-related, defensive tech-unrelated)
+        "XLU", "XLV", "XLRE", "RSPT", "XSW", "XSD", "ARKK", "SMH", "SOXX", "CIBR", "IGV"]
+# growth = tech-related ETFs the market sees as growth (the user's final decision, 2026-12-05: crowd perception,
+# must be tech-related; cap-weighted ones such as SMH/SOXX/CIBR/IGV count). Defensive must be tech-unrelated.
 GROWTH = {"RSPT": "等權重科技 ETF RSPT", "XSW": "等權重軟件 ETF XSW", "XSD": "等權重半導體 ETF XSD",
-          "ARKK": "創新科技 ETF ARKK"}
+          "ARKK": "創新科技 ETF ARKK", "SMH": "半導體 ETF SMH", "SOXX": "半導體 ETF SOXX",
+          "CIBR": "資安 ETF CIBR", "IGV": "軟件 ETF IGV"}
 DEFENSIVE = ["XLP", "XLU", "XLV", "XLRE"]  # all tech-unrelated
+# the ETFs the website routine fetches each day for this check (the gauge symbols come from its own step 6B)
+FETCH = ["AMEX:XLU", "AMEX:XLV", "AMEX:XLRE", "AMEX:RSPT", "AMEX:XSW", "AMEX:XSD", "CBOE:ARKK",
+         "NASDAQ:SMH", "NASDAQ:SOXX", "NASDAQ:CIBR", "CBOE:IGV"]
 PAIRS = [("QQQ", "VOO", False), ("XLY", "XLP", False), ("SPHB", "SPLV", False), ("IWM", "SPY", False), ("RSP", "SPY", False),
          ("HYG", "IEF", False), ("CPER", "GLD", False), ("UUP", None, True), ("MOVE", None, True)]
 FFILL = {"MOVE", "CPER"}
@@ -145,4 +150,5 @@ def match(path, the_day, out):
 if __name__ == "__main__":
     if sys.argv[1] == "merge": merge(sys.argv[2], sys.argv[3], int(sys.argv[4]))
     elif sys.argv[1] == "match": match(sys.argv[2], sys.argv[3], sys.argv[4])
-    else: sys.exit("usage: analog.py merge|match ...")
+    elif sys.argv[1] == "fetchlist": print("\n".join(FETCH))
+    else: sys.exit("usage: analog.py merge|match|fetchlist ...")
