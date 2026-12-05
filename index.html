@@ -646,6 +646,10 @@ function renderSectors() {
   const t2 = document.createElementNS(NS, "text"); t2.setAttribute("x", "100"); t2.setAttribute("y", "122"); t2.setAttribute("text-anchor", "middle"); t2.setAttribute("font-size", "12"); t2.setAttribute("class", "lbl"); t2.textContent = list.length + " 個行業";
   svg.append(t1, t2);
   const leg = el("div", "sleg");
+  // ⭐ = 最強細分行業：2 隻或以上成員、20 日升幅中位數最高
+  const subPerf = new Map(); items.forEach(i => { const u = subOf(i.s); if (u && i.perf20 != null) { if (!subPerf.has(u)) subPerf.set(u, []); subPerf.get(u).push(i.perf20); } });
+  const med = xs => { const s = [...xs].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  let bestSub = "", bestMed = -Infinity; subPerf.forEach((xs, u) => { if (xs.length >= 2 && med(xs) > bestMed) { bestMed = med(xs); bestSub = u; } });
   list.forEach(([name, t]) => {
     const row = el("div", "row"), sw = el("span", "sw"); sw.style.background = SECTOR_COLORS[name] || "#9aa1b0";
     row.append(sw, el("span", null, name), el("span", "num", t.length + " 隻 · " + Math.round(t.length / total * 100) + "%"));
@@ -655,10 +659,11 @@ function renderSectors() {
     const bySub = new Map(); t.forEach(tk => { const s = items.find(i => tick(i.s) === tk); const u = s ? subOf(s.s) : ""; if (!bySub.has(u)) bySub.set(u, []); bySub.get(u).push(tk); });
     if (bySub.size === 1 && bySub.has("")) { const line = el("span", "tks"); line.append(...tkBtns(t)); row.append(line); }
     else [...bySub.entries()].sort((a, b) => b[1].length - a[1].length || (a[0] ? 0 : 1) - (b[0] ? 0 : 1)).forEach(([u, ts]) => {
-      const line = el("span", "tks"); line.append(el("b", "subn", (u || "其他") + " " + ts.length), ...tkBtns(ts)); row.append(line);
+      const line = el("span", "tks"); line.append(el("b", "subn", (u && u === bestSub ? "⭐" : "") + (u || "其他") + " " + ts.length), ...tkBtns(ts)); row.append(line);
     });
     leg.append(row);
   });
+  if (bestSub) leg.append(el("p", "sub", "⭐ 最強細分行業：" + bestSub + "（2 隻或以上成員入面，20 日升幅中位數最高，" + (bestMed >= 0 ? "+" : "") + bestMed.toFixed(1) + "%）"));
   box.append(svg, leg);
 }
 function renderBrief() {
