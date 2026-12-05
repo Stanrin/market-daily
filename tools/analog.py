@@ -10,16 +10,16 @@
 import csv, glob, json, os, sys, datetime, statistics as st
 
 SYMS = ["QQQ", "VOO", "SPY", "XLY", "XLP", "SPHB", "SPLV", "IWM", "RSP", "HYG", "IEF", "CPER", "GLD", "UUP", "MOVE",
-        "XLU", "XLV", "XLRE", "RSPT", "XSW", "XSD", "ARKK", "SMH", "SOXX", "CIBR", "IGV"]
+        "XLU", "XLV", "XLRE", "RSPT", "XSW", "XSD", "ARKK", "SMH", "SOXX", "CIBR", "IGV", "WCLD"]
 # growth = tech-related ETFs the market sees as growth (the user's final decision, 2026-12-05: crowd perception,
 # must be tech-related; cap-weighted ones such as SMH/SOXX/CIBR/IGV count). Defensive must be tech-unrelated.
 GROWTH = {"RSPT": "等權重科技 ETF RSPT", "XSW": "等權重軟件 ETF XSW", "XSD": "等權重半導體 ETF XSD",
           "ARKK": "創新科技 ETF ARKK", "SMH": "半導體 ETF SMH", "SOXX": "半導體 ETF SOXX",
-          "CIBR": "資安 ETF CIBR", "IGV": "軟件 ETF IGV"}
+          "CIBR": "資安 ETF CIBR", "IGV": "軟件 ETF IGV", "WCLD": "雲端 ETF WCLD"}
 DEFENSIVE = ["XLP", "XLU", "XLV", "XLRE"]  # all tech-unrelated
 # the ETFs the website routine fetches each day for this check (the gauge symbols come from its own step 6B)
 FETCH = ["AMEX:XLU", "AMEX:XLV", "AMEX:XLRE", "AMEX:RSPT", "AMEX:XSW", "AMEX:XSD", "CBOE:ARKK",
-         "NASDAQ:SMH", "NASDAQ:SOXX", "NASDAQ:CIBR", "CBOE:IGV"]
+         "NASDAQ:SMH", "NASDAQ:SOXX", "NASDAQ:CIBR", "CBOE:IGV", "NASDAQ:WCLD"]
 PAIRS = [("QQQ", "VOO", False), ("XLY", "XLP", False), ("SPHB", "SPLV", False), ("IWM", "SPY", False), ("RSP", "SPY", False),
          ("HYG", "IEF", False), ("CPER", "GLD", False), ("UUP", None, True), ("MOVE", None, True)]
 FFILL = {"MOVE", "CPER"}
