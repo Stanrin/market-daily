@@ -9,17 +9,18 @@
 import csv, glob, json, os, sys, datetime, statistics as st
 
 SYMS = ["QQQ", "VOO", "SPY", "XLY", "XLP", "SPHB", "SPLV", "IWM", "RSP", "HYG", "IEF", "CPER", "GLD", "UUP", "MOVE",
-        "XLU", "XLV", "XLRE", "IWP", "IWO", "RSPT", "ARKK", "XBI"]
-# growth = not mega-cap weighted (the user said very large caps no longer count as growth stocks)
-GROWTH = {"IWP": "中型成長股 ETF IWP", "IWO": "細價成長股 ETF IWO", "RSPT": "等權重科技 ETF RSPT",
-          "ARKK": "創新科技 ETF ARKK", "XBI": "等權重生物科技 ETF XBI"}
-DEFENSIVE = ["XLP", "XLU", "XLV", "XLRE"]
+        "XLU", "XLV", "XLRE", "RSPT", "XSW", "XSD", "ARKK"]
+# growth = tech-related and not mega-cap weighted (the user, 2026-12-05: very large caps no longer count as growth
+# stocks; growth should be tech-related, defensive tech-unrelated)
+GROWTH = {"RSPT": "等權重科技 ETF RSPT", "XSW": "等權重軟件 ETF XSW", "XSD": "等權重半導體 ETF XSD",
+          "ARKK": "創新科技 ETF ARKK"}
+DEFENSIVE = ["XLP", "XLU", "XLV", "XLRE"]  # all tech-unrelated
 PAIRS = [("QQQ", "VOO", False), ("XLY", "XLP", False), ("SPHB", "SPLV", False), ("IWM", "SPY", False), ("RSP", "SPY", False),
          ("HYG", "IEF", False), ("CPER", "GLD", False), ("UUP", None, True), ("MOVE", None, True)]
 FFILL = {"MOVE", "CPER"}
 START, GAP = "2018-01-02", 20
 F1, F2, F3, F4, F5, F6, F7 = ("QQQ 失守 SMA50", "QQQ 嘅 EMA21 低過 SMA50", "QQQ 離 52 週高位超過 8%",
-                              "細中型成長股 ETF 貼近 52 週高位（3% 內）", "防守板塊 20 日跑贏 SPY",
+                              "科技成長股 ETF 貼近 52 週高位（3% 內）", "防守板塊 20 日跑贏 SPY",
                               "溫度計 4 分或以下", "溫度計 3 日內跌 4 分或以上")
 CORE = [F1, F2, F4, F5]
 
