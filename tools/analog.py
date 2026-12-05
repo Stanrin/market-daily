@@ -122,13 +122,31 @@ def match(path, the_day, out):
             last = i
     if eps and m[T]: eps.pop()          # the episode today belongs to is now, not history
     rows = []
+    P = lambda x: None if x is None else round(x * 100, 2)
     for i in eps:
         d20 = min(q[i + 1:i + 21]) / q[i] - 1 if i + 20 < n else None
-        rows.append({"date": dates[i], "nearHigh": [GROWTH[k] for k in F[i][1]], "qqqFromHigh": round(F[i][2] * 100, 2),
-                     "gauge": score[i], "fwd20": None if ret(q, i, 20) is None else round(ret(q, i, 20) * 100, 2),
-                     "fwd60": None if ret(q, i, 60) is None else round(ret(q, i, 60) * 100, 2),
-                     "maxDrop20": None if d20 is None else round(d20 * 100, 2),
+        u20 = max(q[i + 1:i + 21]) / q[i] - 1 if i + 20 < n else None
+        rows.append({"date": dates[i], "nearHigh": [GROWTH[k] for k in F[i][1]], "nearHighCodes": F[i][1],
+                     "qqqFromHigh": round(F[i][2] * 100, 2), "gauge": score[i], "defensiveEx20": P(F[i][3]),
+                     "fwd5": P(ret(q, i, 5)), "fwd20": P(ret(q, i, 20)), "fwd60": P(ret(q, i, 60)),
+                     "maxDrop20": P(d20), "maxUp20": P(u20),
                      "sameOther": [k for k in (F3, F6, F7) if F[i][0][k] == f0[k]]})
+    # closest episode (the user asked on 2026-12-05 for the single most similar one): all four core conditions already
+    # match; rank by (1) most of the other three conditions the same as today, (2) most of today's near-high growth ETFs
+    # also near their high then, (3) smallest gap in QQQ's distance from its 52-week high, (4) smallest gauge gap.
+    def key(r):
+        return (-len(r["sameOther"]), -len(set(r["nearHighCodes"]) & set(near0)),
+                abs(r["qqqFromHigh"] - qd0 * 100), abs(r["gauge"] - score[T]))
+    closest = None
+    if rows:
+        c0 = dict(min(rows, key=key))
+        c0["sameNearHigh"] = [GROWTH[k] for k in c0["nearHighCodes"] if k in near0]
+        c0["qqqFromHighGap"] = round(qd0 * 100 - c0["qqqFromHigh"], 2)
+        c0["gaugeGap"] = score[T] - c0["gauge"]
+        c0["diffOther"] = [k for k in (F3, F6, F7) if k not in c0["sameOther"]]
+        c0["tiedOnConditions"] = sum(1 for r in rows if key(r)[:2] == key(c0)[:2])  # episodes as close on (1) and (2)
+        c0["rule"] = "其餘三個條件相同最多 → 同一批成長股 ETF 貼近高位最多 → QQQ 離高位最接近 → 溫度計最接近"
+        closest = c0
     def summ(key):
         xs = [(r["date"], r[key] / 100) for r in rows if r[key] is not None]
         if not xs: return None
@@ -140,12 +158,13 @@ def match(path, the_day, out):
     res = {"asOf": the_day, "since": START, "core": CORE, "today": {k: f0[k] for k in f0},
            "todayNearHigh": [GROWTH[k] for k in near0], "todayQqqFromHigh": round(qd0 * 100, 2), "todayGauge": score[T],
            "todayDefensiveEx20": None if dx0 is None else round(dx0 * 100, 2),
-           "coreAllTrue": all(f0[k] for k in CORE), "n": len(rows), "episodes": rows,
+           "coreAllTrue": all(f0[k] for k in CORE), "n": len(rows), "episodes": rows, "closest": closest,
            "fwd20": summ("fwd20"), "fwd60": summ("fwd60"),
            "drop5in20": {"n": len(dd), "k": sum(x < -5 for x in dd), "worst": min(dd) if dd else None},
            "deepestQqqFromHigh": min((r["qqqFromHigh"] for r in rows), default=None)}
     json.dump(res, open(out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    print("analog match", the_day, "core", [int(f0[k]) for k in CORE], "episodes", len(rows))
+    print("analog match", the_day, "core", [int(f0[k]) for k in CORE], "episodes", len(rows),
+          "closest", closest and (closest["date"], closest["fwd20"], closest["fwd60"], closest["maxDrop20"]))
 
 if __name__ == "__main__":
     if sys.argv[1] == "merge": merge(sys.argv[2], sys.argv[3], int(sys.argv[4]))
