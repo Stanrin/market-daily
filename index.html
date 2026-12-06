@@ -179,7 +179,11 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 .brief .reads{width:100%;min-width:0;border-collapse:collapse;font-size:13px;table-layout:fixed}
 .brief .bcol{min-width:0}
 .brief .bstack{display:flex;flex-direction:column;gap:12px;min-width:0}
-.rot svg{display:block;width:100%;height:auto}
+.rot svg{display:block;width:100%;height:auto;touch-action:pan-y}
+#rotChart{position:relative}
+.rot .hv{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 2}
+.rot .rottip{position:absolute;top:2px;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:12px;line-height:1.45;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.rot .rottip b{font-weight:600}
 .rot .ax{stroke:var(--line);stroke-width:1;stroke-dasharray:3 3}
 .rot .lt{fill:none;stroke:var(--ema);stroke-width:2.2;stroke-linejoin:round}
 .rot .ld{fill:none;stroke:var(--warn);stroke-width:2.2;stroke-linejoin:round}
@@ -1039,7 +1043,32 @@ function drawRotation(dates, t, d) {
   if (Math.abs(at - ad) < 13) { const mid = (at + ad) / 2, up = at <= ad ? -1 : 1; at = mid + up * 6.5; ad = mid - up * 6.5; }
   s.append(svgEl("circle", { cx: X(n - 1), cy: yd, r: 3, class: "dt-d" }), svgEl("circle", { cx: X(n - 1), cy: yt, r: 3, class: "dt-t" }));
   s.append(tx(X(n - 1) + 6, at + 4, "科技 " + pct(t[n - 1]), { class: "vt" }), tx(X(n - 1) + 6, ad + 4, "防守 " + pct(d[n - 1]), { class: "vd" }));
-  box.append(s);
+  // 揈過／撳落個圖：顯示嗰日日期、兩邊累積升跌同相差
+  const hv = svgEl("line", { y1: T, y2: H - B, class: "hv", visibility: "hidden" });
+  const ht = svgEl("circle", { r: 3.5, class: "dt-t", visibility: "hidden" }), hd = svgEl("circle", { r: 3.5, class: "dt-d", visibility: "hidden" });
+  const hit = svgEl("rect", { x: L, y: 0, width: W - L - R, height: H, fill: "transparent" });
+  s.append(hv, hd, ht, hit);
+  const tip = el("div", "rottip"); tip.hidden = true;
+  const WK = "日一二三四五六";
+  const show = ev => {
+    const bb = s.getBoundingClientRect(), vx = (ev.clientX - bb.left) * W / bb.width;
+    const i = Math.max(0, Math.min(n - 1, Math.round((vx - L) / (W - L - R) * (n - 1))));
+    for (const e of [hv, ht, hd]) e.setAttribute("visibility", "visible");
+    hv.setAttribute("x1", X(i)); hv.setAttribute("x2", X(i));
+    if (t[i] != null) { ht.setAttribute("cx", X(i)); ht.setAttribute("cy", Y(t[i])); } else ht.setAttribute("visibility", "hidden");
+    if (d[i] != null) { hd.setAttribute("cx", X(i)); hd.setAttribute("cy", Y(d[i])); } else hd.setAttribute("visibility", "hidden");
+    const dt = new Date(dates[i] + "T12:00:00Z");
+    tip.textContent = "";
+    tip.append(el("b", null, md(dates[i]) + "（週" + WK[dt.getUTCDay()] + "）" + (i === 0 ? " 起點" : "")), el("br"),
+      el("span", "kt", "科技 " + pct(t[i])), "　", el("span", "kd", "防守 " + pct(d[i])));
+    if (i > 0 && t[i] != null && d[i] != null) { const g = t[i] - d[i]; tip.append(el("br"), Math.abs(g) < 0.05 ? "兩邊打和" : (g > 0 ? "科技" : "防守") + "領先 " + fmt(Math.abs(g), 1) + " 個百分點"); }
+    tip.hidden = false;
+    const px = X(i) * bb.width / W, tw = tip.offsetWidth;
+    tip.style.left = Math.max(0, Math.min(bb.width - tw, px + (px > bb.width / 2 ? -tw - 10 : 10))) + "px";
+  };
+  const hide = ev => { if (ev && ev.pointerType === "touch") return; tip.hidden = true; for (const e of [hv, ht, hd]) e.setAttribute("visibility", "hidden"); };
+  hit.addEventListener("pointermove", show); hit.addEventListener("pointerdown", show); hit.addEventListener("pointerleave", hide);
+  box.append(s, tip);
   const gap = t[n - 1] - d[n - 1], sum = $("rotSum"); sum.textContent = "";
   sum.append(md(dates[0]) + " 收市至 " + md(dates[n - 1]) + "（" + (n - 1) + " 個交易日）：", el("span", "kt", "科技 " + pct(t[n - 1])), "，", el("span", "kd", "防守 " + pct(d[n - 1])), "。");
   sum.append(Math.abs(gap) < 1 ? "兩邊差唔多，相差 " + fmt(Math.abs(gap), 1) + " 個百分點。" : (gap > 0 ? "科技" : "防守") + "跑贏 " + fmt(Math.abs(gap), 1) + " 個百分點。");
