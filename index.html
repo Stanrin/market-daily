@@ -50,7 +50,7 @@ h3{font-size:13.5px;font-weight:600;margin:0 0 8px}
 .tk{font-family:var(--f-num);font-weight:600;font-size:15px}
 .nm{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .px{font-family:var(--f-num);font-size:20px;font-weight:500}
-.up{color:var(--up)} .down{color:var(--down)} .warnTxt{color:var(--warn);font-weight:600} td.bold{font-weight:700;color:var(--hl)}
+.up{color:var(--up)} .down{color:var(--down)} .warnTxt{color:var(--warn);font-weight:600} td.bold{font-weight:700;color:var(--hl)} td.bold.warnTxt{color:var(--warn)}
 .spark{width:100%;height:46px;display:block}
 .chips{display:flex;flex-wrap:wrap;gap:4px}
 .chips .pos{flex-basis:100%;font-size:12px;line-height:1.55}
@@ -610,7 +610,11 @@ function renderFilter() {
     // ATR/ADR% 範圍：兩個數細嗰個至大嗰個；ADR 未有就只顯示 ATR
     const vv = [it.atrp, it.adrp].filter(x => x != null).sort((a, b) => a - b);
     const vr = vv.length === 0 ? "—" : vv.length === 1 || vv[0].toFixed(2) === vv[1].toFixed(2) ? fmt(vv[0], 2) + "%" : fmt(vv[0], 2) + "–" + fmt(vv[1], 2) + "%";
-    tr.append(cond(e, e > 0), cond(h, h > 0), el("td", "num", vr), el("td", "num" + (it.vr != null && it.vr >= 2 ? " bold" : ""), it.dv == null ? "—" : "$" + fmt(it.dv, 2) + "B（" + fmt(it.vr, 2) + "×）"), el("td", "num" + (it.atrx != null && Math.abs(it.atrx) >= 3 ? " warnTxt" : ""), it.atrx == null ? "—" : fmt(it.atrx, 1)));
+    // 範圍上限 > 4% 加粗；> 5% 再加「波幅大」提示（2026-12-06 用戶要求）
+    const vtop = vv.length ? vv[vv.length - 1] : null;
+    const vtd = el("td", "num" + (vtop != null && vtop > 5 ? " bold warnTxt" : vtop != null && vtop > 4 ? " bold" : ""), vr);
+    if (vtop != null && vtop > 5) { vtd.title = "ATR/ADR 上限高過 5%：每日波幅大"; vtd.append(el("span", "tag-earn", "波幅大")); }
+    tr.append(cond(e, e > 0), cond(h, h > 0), vtd, el("td", "num" + (it.vr != null && it.vr >= 2 ? " bold" : ""), it.dv == null ? "—" : "$" + fmt(it.dv, 2) + "B（" + fmt(it.vr, 2) + "×）"), el("td", "num" + (it.atrx != null && Math.abs(it.atrx) >= 3 ? " warnTxt" : ""), it.atrx == null ? "—" : fmt(it.atrx, 1)));
     body.append(tr);
   });
   $("filterMsg").textContent = items.length ? "撳任何一行睇詳情。" : "今日冇股票通過 Panel filter。";
