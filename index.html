@@ -178,6 +178,16 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 .brief .rmore[open] summary{margin-bottom:4px}
 .brief .reads{width:100%;min-width:0;border-collapse:collapse;font-size:13px;table-layout:fixed}
 .brief .bcol{min-width:0}
+.brief .bstack{display:flex;flex-direction:column;gap:12px;min-width:0}
+.rot svg{display:block;width:100%;height:auto}
+.rot .ax{stroke:var(--line);stroke-width:1;stroke-dasharray:3 3}
+.rot .lt{fill:none;stroke:var(--ema);stroke-width:2.2;stroke-linejoin:round}
+.rot .ld{fill:none;stroke:var(--warn);stroke-width:2.2;stroke-linejoin:round}
+.rot .dt-t{fill:var(--ema)} .rot .dt-d{fill:var(--warn)}
+.rot text{font-size:11px;fill:var(--muted)} .rot text.vt{fill:var(--ema);font-weight:600} .rot text.vd{fill:var(--warn);font-weight:600}
+.rot .rotsum{font-size:13.5px;margin:6px 0 2px;line-height:1.5}
+.rot .rotnote{font-size:11.5px;color:var(--muted);margin:0;line-height:1.4}
+.rot .kt{color:var(--ema);font-weight:600} .rot .kd{color:var(--warn);font-weight:600}
 .brief .reads th{text-align:left;vertical-align:top;white-space:nowrap;color:var(--muted);font-weight:500;padding:5px 10px 5px 0;width:4.8em}
 .brief .reads td{padding:5px 0;line-height:1.5;white-space:normal;text-align:left;font-family:inherit}
 .brief .reads tr+tr th,.brief .reads tr+tr td{border-top:1px dashed var(--line)}
@@ -249,7 +259,10 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
     <div class="strip" id="briefStrip" hidden></div>
     <div class="bgrid">
       <div class="bcol"><h3>重點</h3><p class="headline" id="briefHead"></p><ul class="points" id="briefPoints"></ul></div>
+      <div class="bstack">
       <div class="bcol" id="readWrap"><h3>當日市場解讀</h3><p class="call" id="readCall"></p><div class="taglist" id="readTags"></div><details class="rmore" id="readMore"><summary id="readMoreSum">睇分析</summary><table class="reads"><tbody id="readItems"></tbody></table></details></div>
+      <div class="bcol rot" id="rotWrap" hidden><h3>過去 10 日：科技 vs 防守</h3><div id="rotChart"></div><p class="rotsum" id="rotSum"></p><p class="rotnote">科技 = RSPT、XSW、XSD、ARKK、SMH、SOXX、CIBR、IGV、WCLD 平均；防守 = XLP、XLU、XLV、XLRE 平均（同歷史對照同一批 ETF）</p></div>
+      </div>
     </div>
     <div id="evWrap" hidden><h3>事件日曆 <span class="sub">美國重點數據 · 未來 30 日 · 香港時間 · 圓點 = 影響（5 粒最大）</span></h3><div class="evlist" id="evBody"></div></div>
     <div id="watchWrap"><h3>持倉留意</h3><ul class="watch" id="briefWatch"></ul></div>
@@ -977,11 +990,66 @@ function gTech(box, g) {
     box.prepend(row);
   }).catch(() => {});
 }
+// 過去 10 日 科技 vs 防守（2026-12-07 用戶要求）：讀 history/etf_daily.csv（任務 2 每日加一行），
+// 每隻 ETF 由 10 個交易日前收市計累積升跌，再每組平均（同權重）。先試只攞檔尾，伺服器唔支援就攞成個檔。
+const ROT_T = ["RSPT", "XSW", "XSD", "ARKK", "SMH", "SOXX", "CIBR", "IGV", "WCLD"], ROT_D = ["XLP", "XLU", "XLV", "XLRE"];
+async function loadRotation() {
+  const url = "history/etf_daily.csv?t=" + Date.now();
+  let txt;
+  try {
+    const r = await fetch(url, { cache: "no-store", headers: { Range: "bytes=-8000" } });
+    if (!r.ok) return;
+    txt = await r.text();
+    if (r.status === 206) {
+      const h = await fetch(url, { cache: "no-store", headers: { Range: "bytes=0-1023" } });
+      if (!h.ok) return;
+      txt = (await h.text()).split("\n")[0] + "\n" + txt.slice(txt.indexOf("\n") + 1);
+    }
+  } catch (e) { return; }
+  const lines = txt.trim().split(/\r?\n/), cols = lines[0].split(",");
+  if (cols[0] !== "date") return;
+  const rows = lines.slice(1).map(l => l.split(",")).filter(r => /^\d{4}-\d{2}-\d{2}$/.test(r[0]));
+  const last = rows.slice(-11);
+  if (last.length < 3) return;
+  const grp = list => {
+    const idx = list.map(s => cols.indexOf(s)).filter(i => i > 0);
+    return last.map(r => {
+      const v = idx.map(i => { const a = +last[0][i], b = +r[i]; return a > 0 && b > 0 ? (b / a - 1) * 100 : null; }).filter(x => x != null);
+      return v.length ? v.reduce((p, q) => p + q, 0) / v.length : null;
+    });
+  };
+  drawRotation(last.map(r => r[0]), grp(ROT_T), grp(ROT_D));
+}
+function drawRotation(dates, t, d) {
+  const box = $("rotChart"); box.textContent = "";
+  const n = dates.length, all = t.concat(d).filter(x => x != null).concat([0]);
+  if (t[n - 1] == null || d[n - 1] == null) { $("rotWrap").hidden = true; return; }
+  let lo = Math.min(...all), hi = Math.max(...all); const pad = Math.max((hi - lo) * 0.12, 0.3); lo -= pad; hi += pad;
+  const W = 360, H = 160, L = 38, R = 84, T = 8, B = 20;
+  const X = i => L + (W - L - R) * i / (n - 1), Y = v => T + (H - T - B) * (hi - v) / (hi - lo);
+  const path = s => s.map((v, i) => v == null ? "" : (i && s[i - 1] != null ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1)).join("");
+  const s = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "過去 10 日科技同防守 ETF 累積升跌" });
+  s.append(svgEl("line", { x1: L, x2: W - R, y1: Y(0), y2: Y(0), class: "ax" }));
+  const tx = (x, y, str, a) => { const e = svgEl("text", Object.assign({ x, y }, a || {})); e.textContent = str; return e; };
+  s.append(tx(L - 4, Y(0) + 4, "0%", { "text-anchor": "end" }), tx(L - 4, T + 9, (hi > 0 ? "+" : "") + hi.toFixed(1) + "%", { "text-anchor": "end" }), tx(L - 4, H - B, lo.toFixed(1) + "%", { "text-anchor": "end" }));
+  const md = x => +x.slice(5, 7) + "/" + +x.slice(8, 10);
+  s.append(tx(L, H - 5, md(dates[0])), tx(W - R, H - 5, md(dates[n - 1]), { "text-anchor": "end" }));
+  s.append(svgEl("path", { d: path(d), class: "ld" }), svgEl("path", { d: path(t), class: "lt" }));
+  const yt = Y(t[n - 1]), yd = Y(d[n - 1]); let at = yt, ad = yd;
+  if (Math.abs(at - ad) < 13) { const mid = (at + ad) / 2, up = at <= ad ? -1 : 1; at = mid + up * 6.5; ad = mid - up * 6.5; }
+  s.append(svgEl("circle", { cx: X(n - 1), cy: yd, r: 3, class: "dt-d" }), svgEl("circle", { cx: X(n - 1), cy: yt, r: 3, class: "dt-t" }));
+  s.append(tx(X(n - 1) + 6, at + 4, "科技 " + pct(t[n - 1]), { class: "vt" }), tx(X(n - 1) + 6, ad + 4, "防守 " + pct(d[n - 1]), { class: "vd" }));
+  box.append(s);
+  const gap = t[n - 1] - d[n - 1], sum = $("rotSum"); sum.textContent = "";
+  sum.append(md(dates[0]) + " 收市至 " + md(dates[n - 1]) + "（" + (n - 1) + " 個交易日）：", el("span", "kt", "科技 " + pct(t[n - 1])), "，", el("span", "kd", "防守 " + pct(d[n - 1])), "。");
+  sum.append(Math.abs(gap) < 1 ? "兩邊差唔多，相差 " + fmt(Math.abs(gap), 1) + " 個百分點。" : (gap > 0 ? "科技" : "防守") + "跑贏 " + fmt(Math.abs(gap), 1) + " 個百分點。");
+  $("rotWrap").hidden = false;
+}
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 let loading = false, lastCheck = 0;
 function load(first) {
   if (loading) return; loading = true; lastCheck = Date.now();
-  loadReview(); loadTags();
+  loadReview(); loadTags(); loadRotation();
   fetch("data.json?t=" + Date.now(), { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(d => {
       if (!first && D && d.generatedAt === D.generatedAt && d.textBy === D.textBy) return;
