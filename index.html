@@ -272,13 +272,13 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
     <div class="sec-head"><h2>Panel Filter 名單</h2><span class="sub" id="filterSub"></span><span class="crit">條件：① 高過年線 · ② 距 52W 高 -20% 至 0% · ③ 高過 52W 高均線 · ④ 高過 52W 低均線 · ⑤ 高過 EMA9 · ⑥ RSI ≥ 40 · ⑦ 高過今年開市價（YO）· 每年頭 10 個交易日 ① 同 ⑦ 用上一年嘅年線同開市價</span></div>
     <div class="panel" style="margin-bottom:12px"><h3>行業分佈</h3><div id="sectorBox" class="sector"></div><p class="sub" style="margin:10px 0 0">行業按 GICS 分類，由 Claude 判斷（TradingView 連接冇提供行業資料）。</p></div>
     <div class="tblbox"><table aria-label="Panel filter 名單">
-      <thead><tr><th>代號</th><th>日變</th><th>距 52W 高</th><th>⑤ EMA9</th><th>③ 52W高均線</th><th>成交額（÷前日50日均）</th><th>Extension</th></tr></thead>
+      <thead><tr><th>代號</th><th>日變</th><th>距 52W 高</th><th>⑤ EMA9</th><th>③ 52W高均線</th><th title="ATR(14)% 同 ADR% 細嗰個至大嗰個（TradingView 數）">ATR/ADR%</th><th>成交額（÷前日50日均）</th><th>Extension</th></tr></thead>
       <tbody id="filterBody"></tbody>
     </table></div>
     <div class="empty" id="filterMsg"></div>
     <div class="split">
       <div class="panel"><h3>名單變化背後嘅故事</h3><div id="secPerf"></div><div id="diffBox"></div></div>
-      <div class="panel"><h3 id="liquidHead">Liquid watchlist</h3><div class="crit">條件：美股主要上市 · 市值 ≥ 50 億美元 · 30 日平均成交額 > 5 億美元 · 收市高過 SMA200、EMA200 同 30 週線 · ADR ≥ 2% · ATR(14) ≥ 2% · 營收按年增長（季度）> 10% · 經調整 EPS（最近一季）> 0 · 經調整 EPS 按年增長（同去年同季比）> 0%</div><div class="lqbox" id="liquidBox"></div></div>
+      <div class="panel"><h3 id="liquidHead">Liquid watchlist</h3><div class="crit">條件：美股主要上市 · 市值 ≥ 50 億美元 · 30 日平均成交額 > 5 億美元 · 收市高過 SMA200、EMA200 同 30 週線 · 週線 MACD ≥ 0 · ADR ≥ 2% · ATR(14) ≥ 2% · 營收按年增長（季度）> 10% · 經調整 EPS（最近一季）> 0 · 經調整 EPS 按年增長（同去年同季比）> 0%</div><div class="lqbox" id="liquidBox"></div></div>
     </div>
   </section>
   <section id="mag7"><div class="sec-head"><h2>Mag 7 強弱排名</h2><span class="sub">按距 52W 高排，最貼近排最頂（右邊數字）；色條係 1 個月表現；成組分數 100 分 = 均線位置 40 + 距 52W 高 20 + 1 個月對 QQQ 20 + RSI 20，取所有隻平均</span></div><div class="panel" style="padding:0" id="magList"></div></section>
@@ -514,7 +514,7 @@ function openDetail(it) {
     ["52W 低均線", it.lav ? fmt(it.lav, pd(it.lav)) + "（" + pct(rel(it.close, it.lav)) + "）" : "—"],
     ["距 52W 高", pct(it.d52h)], ["EMA 9", it.ema9 ? fmt(it.ema9, pd(it.ema9)) + "（" + pct(rel(it.close, it.ema9)) + "）" : "—"], ["EMA 21", it.ema21 ? fmt(it.ema21, pd(it.ema21)) + "（" + pct(rel(it.close, it.ema21)) + "）" : "—"],
     ["SMA 50", it.sma50 ? fmt(it.sma50, pd(it.sma50)) + "（" + pct(rel(it.close, it.sma50)) + "）" : "—"], ["SMA 200", it.sma200 ? fmt(it.sma200, pd(it.sma200)) + "（" + pct(rel(it.close, it.sma200)) + "）" : "—"],
-    ["RSI 14", fmt(it.rsi, 1), rsiCls(it.rsi)], ["成交額", it.dv == null ? "—" : "$" + fmt(it.dv, 2) + "B（前日50日均 $" + fmt(it.dvAvg, 2) + "B，" + fmt(it.vr, 2) + "×）"], ["ATR%", pct(it.atrp)],
+    ["RSI 14", fmt(it.rsi, 1), rsiCls(it.rsi)], ["成交額", it.dv == null ? "—" : "$" + fmt(it.dv, 2) + "B（前日50日均 $" + fmt(it.dvAvg, 2) + "B，" + fmt(it.vr, 2) + "×）"], ["ATR%", pct(it.atrp)], ...(it.adrp != null ? [["ADR%", pct(it.adrp)]] : []),
     ["Extension", it.atrx == null ? "—" : fmt(it.atrx, 2)],
     ["收窄程度", it.tr == null ? "—" : "5日波幅係50日嘅 " + fmt(it.tr, 2) + " 倍 · 10日幅度 " + fmt(it.rng10, 1) + " 個 ATR" + (it.tight ? "（收窄）" : "")], ["1 個月（20 日）表現", pct(it.perf20), (it.perf20 || 0) >= 0 ? "up" : "down"]
   ];
@@ -590,7 +590,7 @@ function renderFilter() {
   const firstOf = new Map(groups.map(([k, l]) => [l[0], [k, l.length]]));
   items.forEach(it => {
     if (firstOf.has(it)) {
-      const [k, n] = firstOf.get(it), gr = el("tr", "grp"), gt = el("td"), sw = el("span", "sw"); gt.colSpan = 7; sw.style.background = SECTOR_COLORS[k] || "#9aa1b0";
+      const [k, n] = firstOf.get(it), gr = el("tr", "grp"), gt = el("td"), sw = el("span", "sw"); gt.colSpan = 8; sw.style.background = SECTOR_COLORS[k] || "#9aa1b0";
       const gl = el("span", "grpl"); gl.append(sw, document.createTextNode(k + " · " + n + " 隻"));
       gt.append(gl); gr.append(gt); body.append(gr);
     }
@@ -607,7 +607,10 @@ function renderFilter() {
     const tg = el("div", "tgs"); while (td0.childNodes.length > 1) tg.append(td0.childNodes[1]); if (tg.childNodes.length) td0.append(tg);
     tr.append(td0, el("td", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 2)), el("td", "num" + (it.d52h != null && it.d52h >= -10 && it.d52h <= 0 ? " bold" : ""), pct(it.d52h)));
     const e = rel(it.close, it.ema9), h = rel(it.close, it.hav);
-    tr.append(cond(e, e > 0), cond(h, h > 0), el("td", "num" + (it.vr != null && it.vr >= 2 ? " bold" : ""), it.dv == null ? "—" : "$" + fmt(it.dv, 2) + "B（" + fmt(it.vr, 2) + "×）"), el("td", "num" + (it.atrx != null && Math.abs(it.atrx) >= 3 ? " warnTxt" : ""), it.atrx == null ? "—" : fmt(it.atrx, 1)));
+    // ATR/ADR% 範圍：兩個數細嗰個至大嗰個；ADR 未有就只顯示 ATR
+    const vv = [it.atrp, it.adrp].filter(x => x != null).sort((a, b) => a - b);
+    const vr = vv.length === 0 ? "—" : vv.length === 1 || vv[0].toFixed(2) === vv[1].toFixed(2) ? fmt(vv[0], 2) + "%" : fmt(vv[0], 2) + "–" + fmt(vv[1], 2) + "%";
+    tr.append(cond(e, e > 0), cond(h, h > 0), el("td", "num", vr), el("td", "num" + (it.vr != null && it.vr >= 2 ? " bold" : ""), it.dv == null ? "—" : "$" + fmt(it.dv, 2) + "B（" + fmt(it.vr, 2) + "×）"), el("td", "num" + (it.atrx != null && Math.abs(it.atrx) >= 3 ? " warnTxt" : ""), it.atrx == null ? "—" : fmt(it.atrx, 1)));
     body.append(tr);
   });
   $("filterMsg").textContent = items.length ? "撳任何一行睇詳情。" : "今日冇股票通過 Panel filter。";
