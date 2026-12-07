@@ -504,7 +504,7 @@ function drawChart(cv, P, hover) {
   // dollar volume pane (十億美元) + 50 日平均
   const dv = S("dv"), da = S("dvAvg"), dmx = Math.max(...dv.concat(da).filter(x => x != null), 0.000001);
   const YD = yAxis(top.d, hd, 0, dmx, nice(0, dmx, 2).filter(v => v > 0), v => fmt(v, v < 1 ? 2 : 1));
-  for (let i = 0; i < n; i++) { if (dv[i] == null) continue; const spike = da[i] && dv[i] >= 2 * da[i]; g.fillStyle = spike ? "#e53935" : (c[i] >= o[i] ? "rgba(38,166,154,.55)" : "rgba(239,83,80,.55)"); const y = YD(dv[i]); g.fillRect(X(i) - bw / 2, y, bw, top.d + hd - 6 - y); }
+  for (let i = 0; i < n; i++) { if (dv[i] == null) continue; const spike = da[i] && dv[i] >= 2 * da[i]; g.fillStyle = spike ? (c[i] >= o[i] ? "#089981" : "#e53935") : (c[i] >= o[i] ? "rgba(38,166,154,.55)" : "rgba(239,83,80,.55)"); /* 放量升實色綠、放量跌實色紅（2026-12-07 用戶要求） */ const y = YD(dv[i]); g.fillRect(X(i) - bw / 2, y, bw, top.d + hd - 6 - y); }
   path(da, YD, "#455a64", 1.3);
   // RSI pane: 80 / 50 / 45
   const r = S("r"), YR = v => top.r + 6 + (90 - Math.max(10, Math.min(90, v))) / 80 * (hr - 12);
@@ -615,7 +615,7 @@ $("fvTable").addEventListener("click", () => setFilterView(false)); $("fvGrid").
 // 細圖：最近半年 K 線 + EMA9（藍）、EMA21（綠）、SMA50（橙），底部成交量（2026-12-07 用戶改）；只畫睇得到嗰幾格，慳流量
 function miniCandles(cv, P) {
   const { g, w, h } = sizeCanvas(cv), n = Math.min(126, P.n), off = P.n - n, S = k => P[k].slice(off); // 約半年（126 個交易日，2026-12-07 用戶由 3 個月改）
-  const o = S("o"), hi = S("h"), lo = S("l"), c = S("c"), vol = S("v"), dv = S("dv"), da = S("dvAvg");
+  const o = S("o"), hi = S("h"), lo = S("l"), c = S("c"), dv = S("dv"), da = S("dvAvg");
   const L = [[S("s200"), COL.sma200, 1.2], [S("s50"), COL.sma50, 1.2], [S("e21"), COL.ema21, 1.2], [S("e9"), COL.ema9, 1.2]]; // SMA200 紅色（2026-12-07 用戶加）
   // 右邊留約 8% 空位、頂部留約 9% 空位（似 TradingView），最新幾支 K 線唔會黐住邊（2026-12-07 用戶要求）
   const vh = Math.round(h * 0.2), ph = h - vh - 3, padT = Math.max(6, Math.round(ph * 0.09)), padB = 4, rm = Math.max(10, Math.round(w * 0.08)), cw = (w - 2 - rm) / n, X = i => 1 + (i + 0.5) * cw;
@@ -624,9 +624,9 @@ function miniCandles(cv, P) {
   g.fillStyle = "#fff"; g.fillRect(0, 0, w, h);
   // 背景水印「代號, 1D」（好似 TradingView 咁，2026-12-07 用戶要求）：淺灰色、畫喺 K 線後面
   if (cv.dataset.s) { const txt = tick(cv.dataset.s) + ", 1D"; let fs = Math.round(w * 0.16); g.font = "600 " + fs + "px sans-serif"; const tw = g.measureText(txt).width; if (tw > w * 0.86) { fs = Math.floor(fs * w * 0.86 / tw); g.font = "600 " + fs + "px sans-serif"; } g.fillStyle = "rgba(120,123,134,.16)"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, w / 2, ph / 2); g.textAlign = "start"; g.textBaseline = "alphabetic"; }
-  // 成交量（股數）：升市日綠、跌市日紅（半透明）；放量（成交額 ≥ 前日 50 日均 2 倍）用實色紅
-  const vmx = Math.max(...vol.filter(x => x != null), 1e-9);
-  for (let i = 0; i < n; i++) { if (vol[i] == null) continue; const bh = vol[i] / vmx * (vh - 1), spike = da[i] && dv[i] >= 2 * da[i]; g.fillStyle = spike ? "#e53935" : c[i] >= o[i] ? "rgba(38,166,154,.5)" : "rgba(239,83,80,.45)"; g.fillRect(X(i) - Math.max(1, cw * 0.62) / 2, h - bh, Math.max(1, cw * 0.62), bh); }
+  // 成交額（價 × 量，同大圖一樣，2026-12-07 用戶要求）：升市日綠、跌市日紅（半透明）；放量（成交額 ≥ 前日 50 日均 2 倍）升市日實色綠、跌市日實色紅
+  const vmx = Math.max(...dv.filter(x => x != null), 1e-9);
+  for (let i = 0; i < n; i++) { if (dv[i] == null) continue; const bh = dv[i] / vmx * (vh - 1), spike = da[i] && dv[i] >= 2 * da[i]; g.fillStyle = spike ? (c[i] >= o[i] ? "#089981" : "#e53935") : c[i] >= o[i] ? "rgba(38,166,154,.5)" : "rgba(239,83,80,.45)"; g.fillRect(X(i) - Math.max(1, cw * 0.62) / 2, h - bh, Math.max(1, cw * 0.62), bh); }
   const bw = Math.max(1, cw * 0.62);
   for (let i = 0; i < n; i++) {
     const up = c[i] >= o[i], x = Math.round(X(i)) + .5; g.strokeStyle = up ? "#26a69a" : "#ef5350"; g.lineWidth = 1;
