@@ -612,9 +612,9 @@ function setFilterView(grid) {
   if (grid) requestAnimationFrame(drawGridVisible);
 }
 $("fvTable").addEventListener("click", () => setFilterView(false)); $("fvGrid").addEventListener("click", () => setFilterView(true));
-// 細圖：最近 3 個月 K 線 + EMA9（藍）、EMA21（綠）、SMA50（橙），底部成交量（2026-12-07 用戶改）；只畫睇得到嗰幾格，慳流量
+// 細圖：最近半年 K 線 + EMA9（藍）、EMA21（綠）、SMA50（橙），底部成交量（2026-12-07 用戶改）；只畫睇得到嗰幾格，慳流量
 function miniCandles(cv, P) {
-  const { g, w, h } = sizeCanvas(cv), n = Math.min(63, P.n), off = P.n - n, S = k => P[k].slice(off); // 約 3 個月（63 個交易日）
+  const { g, w, h } = sizeCanvas(cv), n = Math.min(126, P.n), off = P.n - n, S = k => P[k].slice(off); // 約半年（126 個交易日，2026-12-07 用戶由 3 個月改）
   const o = S("o"), hi = S("h"), lo = S("l"), c = S("c"), vol = S("v"), dv = S("dv"), da = S("dvAvg");
   const L = [[S("s50"), COL.sma50, 1.2], [S("e21"), COL.ema21, 1.2], [S("e9"), COL.ema9, 1.2]];
   const vh = Math.round(h * 0.2), ph = h - vh - 3, pad = 3, cw = (w - 2) / n, X = i => 1 + (i + 0.5) * cw;
