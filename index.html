@@ -72,8 +72,15 @@ h3{font-size:13.5px;font-weight:600;margin:0 0 8px}
 .fview button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 .fgrid[hidden]{display:none}
 .fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.fgrid .ghd{grid-column:1/-1;font-size:13px;font-weight:600;margin-top:6px;display:flex;align-items:center;gap:6px}
-.ftile{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 7px 4px;cursor:pointer;min-width:0}
+.fgrid .ghd{grid-column:1/-1;font-size:14px;font-weight:700;margin-top:14px;padding:7px 10px;display:flex;align-items:center;gap:8px;border-radius:6px;border-left:5px solid var(--sc,#9aa1b0);background:color-mix(in srgb,var(--sc,#9aa1b0) 16%,var(--surface))}
+.fgrid .ghd:first-child{margin-top:0}
+.ftile{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--sc,var(--line));border-radius:8px;padding:6px 7px 4px;cursor:pointer;min-width:0}
+.ftile .th .st{font-size:11px;margin-left:2px}
+.dsec{display:flex;align-items:center;gap:8px;margin:6px 0 2px;padding:5px 10px;border-radius:6px;font-size:13px;font-weight:600;border-left:5px solid var(--sc,#9aa1b0);background:color-mix(in srgb,var(--sc,#9aa1b0) 14%,var(--surface))}
+.dsec .sub{font-weight:400}
+.dsec .nw{margin-left:auto;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--sc,#9aa1b0);color:#fff}
+.dsec.flash{animation:dsecFlash 1.2s ease-out}
+@keyframes dsecFlash{0%{box-shadow:0 0 0 3px var(--sc,#9aa1b0)}100%{box-shadow:0 0 0 0 transparent}}
 .ftile:hover{border-color:var(--accent)}
 .ftile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ftile .th{display:flex;justify-content:space-between;align-items:baseline;gap:4px;font-size:12px;min-width:0}
@@ -324,6 +331,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 <div class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle">
   <div class="sheet">
     <div class="row1"><span><span class="tk" id="dTitle"></span> <span class="nm" id="dName"></span></span><span class="dnav"><button type="button" id="dPrev" aria-label="上一隻" hidden>‹ 上一隻</button><span class="sub num" id="dPos" hidden></span><button type="button" id="dNext" aria-label="下一隻" hidden>下一隻 ›</button><button type="button" id="dClose">關閉</button></span></div>
+    <div class="dsec" id="dSec" hidden></div>
     <div class="legend" id="dLegend"><span><b style="background:#2962FF"></b>EMA 9</span><span><b style="background:#43A047"></b>EMA 21</span><span><b style="background:#FF9800"></b>SMA 50</span><span><b style="background:#F23645"></b>SMA 200</span><span><b style="background:#26A69A"></b>MO</span><span><b style="background:#E91E63"></b>QO</span><span><b style="background:#673AB7"></b>YO</span><span><b style="background:#8D6E63"></b>PWH／PWL</span></div>
     <div class="cinfo num" id="cInfo"></div>
     <div class="cwrap"><canvas id="cChart"></canvas><div class="empty cmsg" id="cMsg" hidden></div></div>
@@ -544,6 +552,17 @@ function openDetail(it, list) {
   const pos = navList ? navList.indexOf(it) : -1;
   for (const id of ["dPrev", "dNext", "dPos"]) $(id).hidden = pos < 0;
   if (pos >= 0) { $("dPos").textContent = (pos + 1) + " / " + navList.length; $("dPrev").disabled = pos === 0; $("dNext").disabled = pos === navList.length - 1; }
+  // 行業條：顯示而家睇緊邊個行業、行業內第幾隻；用箭咀轉咗行業就閃一下兼標「新行業」（2026-12-07 用戶要求）
+  const ds = $("dSec"), prevSec = ds.dataset.sec;
+  ds.hidden = pos < 0;
+  if (pos >= 0) {
+    const sec = it.sector || "未分類", inSec = navList.filter(x => (x.sector || "未分類") === sec);
+    ds.style.setProperty("--sc", SECTOR_COLORS[sec] || "#9aa1b0");
+    ds.replaceChildren(document.createTextNode(sec), el("span", "sub num", "行業內第 " + (inSec.indexOf(it) + 1) + " / " + inSec.length + " 隻"));
+    const changed = !$("drawer").hidden && prevSec && prevSec !== sec;
+    if (changed) { ds.append(el("span", "nw", "新行業")); ds.classList.remove("flash"); void ds.offsetWidth; ds.classList.add("flash"); }
+    ds.dataset.sec = sec;
+  } else delete ds.dataset.sec;
   $("dTitle").textContent = tick(it.s); $("dName").textContent = it.name || "";
   $("dLink").href = "https://www.tradingview.com/chart/?symbol=" + encodeURIComponent(it.s);
   const wasOpen = !$("drawer").hidden;
@@ -583,10 +602,11 @@ document.addEventListener("keydown", e => {
   else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { if (navList) { e.preventDefault(); stepDetail(e.key === "ArrowRight" ? 1 : -1); } }
 });
 function clickable(node, it, list) { node.tabIndex = 0; node.addEventListener("click", () => openDetail(it, list)); node.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDetail(it, list); } }); }
-// Panel Filter 顯示方式：表格／3×N 細圖牆（記住上次揀邊個）
-const gridMode = () => { try { return localStorage.getItem("filterView") === "grid"; } catch (e) { return false; } };
+// Panel Filter 顯示方式：表格／3×N 細圖牆。一開頁預設細圖牆（2026-12-07 用戶要求）；撳咗表格只係今次有效
+let viewGrid = true;
+const gridMode = () => viewGrid;
 function setFilterView(grid) {
-  try { localStorage.setItem("filterView", grid ? "grid" : "table"); } catch (e) {}
+  viewGrid = grid;
   $("fvTable").setAttribute("aria-pressed", String(!grid)); $("fvGrid").setAttribute("aria-pressed", String(grid));
   $("filterTbl").hidden = grid; $("filterGrid").hidden = !grid;
   if (grid) requestAnimationFrame(drawGridVisible);
@@ -626,11 +646,16 @@ function drawGridVisible() {
 }
 function renderFilterGrid(groups, items, added) {
   const box = $("filterGrid"); box.replaceChildren();
-  const firstOf = new Map(groups.map(([k, l]) => [l[0], [k, l.length]]));
+  const firstOf = new Map(groups.map(([k, l]) => [l[0], [k, l.length]])), strong = strongSubs().strong;
   items.forEach(it => {
-    if (firstOf.has(it)) { const [k, n] = firstOf.get(it), hd = el("div", "ghd"), sw = el("span", "sw"); sw.style.background = SECTOR_COLORS[k] || "#9aa1b0"; hd.append(sw, document.createTextNode(k + " · " + n + " 隻")); box.append(hd); }
-    const t = el("div", "ftile"); t.setAttribute("role", "button"); t.dataset.s = it.s; clickable(t, it, items);
-    const th = el("div", "th"); th.append(el("span", "tk", tick(it.s) + (added.has(it.s) ? " 新" : "")), el("span", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 1)));
+    const sc = SECTOR_COLORS[it.sector || "未分類"] || "#9aa1b0";
+    if (firstOf.has(it)) { const [k, n] = firstOf.get(it), hd = el("div", "ghd"); hd.style.setProperty("--sc", sc); hd.append(document.createTextNode(k + " · " + n + " 隻")); box.append(hd); }
+    const t = el("div", "ftile"); t.style.setProperty("--sc", sc); t.setAttribute("role", "button"); t.dataset.s = it.s; clickable(t, it, items);
+    // ⭐ = 屬於強勢細分行業（同表格一樣嘅準則）
+    const sub = subOf(it.s), star = sub && strong.has(sub), tk = el("span", "tk", tick(it.s));
+    if (star) { const s = el("span", "st", "⭐"); s.title = "強勢細分行業：" + sub; tk.append(s); }
+    if (added.has(it.s)) tk.append(document.createTextNode(" 新"));
+    const th = el("div", "th"); th.append(tk, el("span", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 1)));
     const ts = el("div", "ts num", "距高 " + pct(it.d52h) + (it.tight ? " · 收窄" : "") + (it.grace ? " · 回調中" : ""));
     const cv = el("canvas"); cv.dataset.s = it.s; cv.setAttribute("aria-hidden", "true");
     t.append(th, cv, ts); box.append(t);
