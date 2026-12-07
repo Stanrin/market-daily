@@ -616,7 +616,7 @@ $("fvTable").addEventListener("click", () => setFilterView(false)); $("fvGrid").
 function miniCandles(cv, P) {
   const { g, w, h } = sizeCanvas(cv), n = Math.min(126, P.n), off = P.n - n, S = k => P[k].slice(off); // 約半年（126 個交易日，2026-12-07 用戶由 3 個月改）
   const o = S("o"), hi = S("h"), lo = S("l"), c = S("c"), vol = S("v"), dv = S("dv"), da = S("dvAvg");
-  const L = [[S("s50"), COL.sma50, 1.2], [S("e21"), COL.ema21, 1.2], [S("e9"), COL.ema9, 1.2]];
+  const L = [[S("s200"), COL.sma200, 1.2], [S("s50"), COL.sma50, 1.2], [S("e21"), COL.ema21, 1.2], [S("e9"), COL.ema9, 1.2]]; // SMA200 紅色（2026-12-07 用戶加）
   // 右邊留約 8% 空位、頂部留約 9% 空位（似 TradingView），最新幾支 K 線唔會黐住邊（2026-12-07 用戶要求）
   const vh = Math.round(h * 0.2), ph = h - vh - 3, padT = Math.max(6, Math.round(ph * 0.09)), padB = 4, rm = Math.max(10, Math.round(w * 0.08)), cw = (w - 2 - rm) / n, X = i => 1 + (i + 0.5) * cw;
   const vals = hi.concat(lo, ...L.map(x => x[0])).filter(x => x != null && isFinite(x)); let mn = Math.min(...vals), mx = Math.max(...vals);
