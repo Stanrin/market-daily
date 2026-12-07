@@ -617,9 +617,10 @@ function miniCandles(cv, P) {
   const { g, w, h } = sizeCanvas(cv), n = Math.min(126, P.n), off = P.n - n, S = k => P[k].slice(off); // 約半年（126 個交易日，2026-12-07 用戶由 3 個月改）
   const o = S("o"), hi = S("h"), lo = S("l"), c = S("c"), vol = S("v"), dv = S("dv"), da = S("dvAvg");
   const L = [[S("s50"), COL.sma50, 1.2], [S("e21"), COL.ema21, 1.2], [S("e9"), COL.ema9, 1.2]];
-  const vh = Math.round(h * 0.2), ph = h - vh - 3, pad = 3, cw = (w - 2) / n, X = i => 1 + (i + 0.5) * cw;
+  // 右邊留約 8% 空位、頂部留約 9% 空位（似 TradingView），最新幾支 K 線唔會黐住邊（2026-12-07 用戶要求）
+  const vh = Math.round(h * 0.2), ph = h - vh - 3, padT = Math.max(6, Math.round(ph * 0.09)), padB = 4, rm = Math.max(10, Math.round(w * 0.08)), cw = (w - 2 - rm) / n, X = i => 1 + (i + 0.5) * cw;
   const vals = hi.concat(lo, ...L.map(x => x[0])).filter(x => x != null && isFinite(x)); let mn = Math.min(...vals), mx = Math.max(...vals);
-  const Y = v => pad + (mx - v) / ((mx - mn) || 1) * (ph - 2 * pad);
+  const Y = v => padT + (mx - v) / ((mx - mn) || 1) * (ph - padT - padB);
   g.fillStyle = "#fff"; g.fillRect(0, 0, w, h);
   // 背景水印「代號, 1D」（好似 TradingView 咁，2026-12-07 用戶要求）：淺灰色、畫喺 K 線後面
   if (cv.dataset.s) { const txt = tick(cv.dataset.s) + ", 1D"; let fs = Math.round(w * 0.16); g.font = "600 " + fs + "px sans-serif"; const tw = g.measureText(txt).width; if (tw > w * 0.86) { fs = Math.floor(fs * w * 0.86 / tw); g.font = "600 " + fs + "px sans-serif"; } g.fillStyle = "rgba(120,123,134,.16)"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, w / 2, ph / 2); g.textAlign = "start"; g.textBaseline = "alphabetic"; }
