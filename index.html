@@ -79,9 +79,9 @@ h3{font-size:13.5px;font-weight:600;margin:0 0 8px}
 .ftile .th{display:flex;justify-content:space-between;align-items:baseline;gap:4px;font-size:12px;min-width:0}
 .ftile .th .tk{font-size:13px}
 .ftile .ts{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ftile canvas{width:100%;height:110px;display:block;margin-top:3px;border-radius:4px}
+.ftile canvas{width:100%;height:auto;aspect-ratio:4/3;display:block;margin-top:3px;border-radius:4px}
 .dnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-@media (max-width:520px){.sheet>.row1{flex-wrap:wrap}.dnav{width:100%;flex-wrap:nowrap;justify-content:space-between;margin-top:6px}.ftile canvas{height:84px}.ftile{padding:5px 5px 3px}.ftile .th{font-size:11px}.ftile .th .tk{font-size:12px}}
+@media (max-width:520px){.sheet>.row1{flex-wrap:wrap}.dnav{width:100%;flex-wrap:nowrap;justify-content:space-between;margin-top:6px}.ftile{padding:5px 5px 3px}.ftile .th{font-size:11px}.ftile .th .tk{font-size:12px}}
 .tblbox{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
 table{border-collapse:collapse;width:100%;min-width:720px;font-size:13px}
 th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -324,7 +324,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 <div class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle">
   <div class="sheet">
     <div class="row1"><span><span class="tk" id="dTitle"></span> <span class="nm" id="dName"></span></span><span class="dnav"><button type="button" id="dPrev" aria-label="上一隻" hidden>‹ 上一隻</button><span class="sub num" id="dPos" hidden></span><button type="button" id="dNext" aria-label="下一隻" hidden>下一隻 ›</button><button type="button" id="dClose">關閉</button></span></div>
-    <div class="legend" id="dLegend"><span><b style="background:#2962FF"></b>EMA 9</span><span><b style="background:#43A047"></b>EMA 21</span><span><b style="background:#FF9800"></b>SMA 50</span><span><b style="background:#F23645"></b>SMA 200</span><span><b style="background:#7E57C2"></b>年線</span><span><b style="background:#8A8F98"></b>30 週線</span><span><b style="background:#26A69A"></b>MO</span><span><b style="background:#E91E63"></b>QO</span><span><b style="background:#673AB7"></b>YO</span><span><b style="background:#8D6E63"></b>PWH／PWL</span></div>
+    <div class="legend" id="dLegend"><span><b style="background:#2962FF"></b>EMA 9</span><span><b style="background:#43A047"></b>EMA 21</span><span><b style="background:#FF9800"></b>SMA 50</span><span><b style="background:#F23645"></b>SMA 200</span><span><b style="background:#26A69A"></b>MO</span><span><b style="background:#E91E63"></b>QO</span><span><b style="background:#673AB7"></b>YO</span><span><b style="background:#8D6E63"></b>PWH／PWL</span></div>
     <div class="cinfo num" id="cInfo"></div>
     <div class="cwrap"><canvas id="cChart"></canvas><div class="empty cmsg" id="cMsg" hidden></div></div>
     <div class="stats" id="dStats"></div>
@@ -459,7 +459,8 @@ function drawChart(cv, P, hover) {
   const top = { p: 0, d: hp + gap, r: hp + hd + gap * 2, a: hp + hd + hr + gap * 3 };
   g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); g.font = "11px " + css("--f-num"); g.textBaseline = "middle";
   const S = k => P[k].slice(off), o = S("o"), hi = S("h"), lo = S("l"), c = S("c"), t = S("t");
-  const lines = [["w30", COL.w30, 2], ["yav", COL.yav, 2], ["s200", COL.sma200, 1.6], ["s50", COL.sma50, 1.6], ["e21", COL.ema21, 1.4], ["e9", COL.ema9, 1.4]].map(([k, col, wd]) => [S(k), col, wd]);
+  // 2026-12-07 用戶要求：大圖唔再畫 30 週線同年線
+  const lines = [["s200", COL.sma200, 1.6], ["s50", COL.sma50, 1.6], ["e21", COL.ema21, 1.4], ["e9", COL.ema9, 1.4]].map(([k, col, wd]) => [S(k), col, wd]);
   const opens = [["yo", COL.yo, "YO"], ["qo", COL.qo, "QO"], ["mo", COL.mo, "MO"]].map(([k, col, lb]) => [S(k), col, lb]);
   // x grid: first bar of each month
   g.strokeStyle = COL.grid; g.lineWidth = 1; g.fillStyle = COL.axis; g.textAlign = "center";
@@ -519,7 +520,7 @@ function drawChart(cv, P, hover) {
   if (hover != null) { const x = Math.round(X(hover)) + .5; g.strokeStyle = "rgba(21,23,28,.35)"; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); g.setLineDash([]); }
   chartState = { P, n, off, cw, cv };
   const i = k, G = off + i, lv = (key, d) => P[key][G] == null ? "—" : fmt(P[key][G], d);
-  $("cInfo").textContent = etDate(P.t[G]) + "  開 " + pd2(P.o[G]) + "  高 " + pd2(P.h[G]) + "  低 " + pd2(P.l[G]) + "  收 " + pd2(P.c[G]) + "  ·  EMA9 " + lv("e9", pmx > 1000 ? 0 : 2) + "  EMA21 " + lv("e21", pmx > 1000 ? 0 : 2) + "  SMA50 " + lv("s50", pmx > 1000 ? 0 : 2) + "  SMA200 " + lv("s200", pmx > 1000 ? 0 : 2) + "  年線 " + lv("yav", pmx > 1000 ? 0 : 2) + "  30週線 " + lv("w30", pmx > 1000 ? 0 : 2) + "  MO " + lv("mo", pmx > 1000 ? 0 : 2) + "  QO " + lv("qo", pmx > 1000 ? 0 : 2) + "  YO " + lv("yo", pmx > 1000 ? 0 : 2) + (P.pw ? "  PWH " + pd2(P.pw.h) + "  PWL " + pd2(P.pw.l) : "");
+  $("cInfo").textContent = etDate(P.t[G]) + "  開 " + pd2(P.o[G]) + "  高 " + pd2(P.h[G]) + "  低 " + pd2(P.l[G]) + "  收 " + pd2(P.c[G]) + "  ·  EMA9 " + lv("e9", pmx > 1000 ? 0 : 2) + "  EMA21 " + lv("e21", pmx > 1000 ? 0 : 2) + "  SMA50 " + lv("s50", pmx > 1000 ? 0 : 2) + "  SMA200 " + lv("s200", pmx > 1000 ? 0 : 2) + "  MO " + lv("mo", pmx > 1000 ? 0 : 2) + "  QO " + lv("qo", pmx > 1000 ? 0 : 2) + "  YO " + lv("yo", pmx > 1000 ? 0 : 2) + (P.pw ? "  PWH " + pd2(P.pw.h) + "  PWL " + pd2(P.pw.l) : "");
 }
 let chartSym = null;
 function showChart(sym) {
@@ -591,17 +592,18 @@ function setFilterView(grid) {
   if (grid) requestAnimationFrame(drawGridVisible);
 }
 $("fvTable").addEventListener("click", () => setFilterView(false)); $("fvGrid").addEventListener("click", () => setFilterView(true));
-// 細圖：最近 60 日 K 線 + EMA21、SMA50、年線，底部成交額（放量紅色）；只畫睇得到嗰幾格，慳流量
+// 細圖：最近 3 個月 K 線 + EMA9（藍）、EMA21（綠）、SMA50（橙），底部成交量（2026-12-07 用戶改）；只畫睇得到嗰幾格，慳流量
 function miniCandles(cv, P) {
-  const { g, w, h } = sizeCanvas(cv), n = Math.min(60, P.n), off = P.n - n, S = k => P[k].slice(off);
-  const o = S("o"), hi = S("h"), lo = S("l"), c = S("c"), dv = S("dv"), da = S("dvAvg");
-  const L = [[S("yav"), COL.yav, 1.1, [3, 2]], [S("s50"), COL.sma50, 1.1], [S("e21"), COL.ema21, 1.1]];
-  const vh = Math.round(h * 0.18), ph = h - vh - 2, pad = 3, cw = (w - 2) / n, X = i => 1 + (i + 0.5) * cw;
+  const { g, w, h } = sizeCanvas(cv), n = Math.min(63, P.n), off = P.n - n, S = k => P[k].slice(off); // 約 3 個月（63 個交易日）
+  const o = S("o"), hi = S("h"), lo = S("l"), c = S("c"), vol = S("v"), dv = S("dv"), da = S("dvAvg");
+  const L = [[S("s50"), COL.sma50, 1.2], [S("e21"), COL.ema21, 1.2], [S("e9"), COL.ema9, 1.2]];
+  const vh = Math.round(h * 0.2), ph = h - vh - 3, pad = 3, cw = (w - 2) / n, X = i => 1 + (i + 0.5) * cw;
   const vals = hi.concat(lo, ...L.map(x => x[0])).filter(x => x != null && isFinite(x)); let mn = Math.min(...vals), mx = Math.max(...vals);
   const Y = v => pad + (mx - v) / ((mx - mn) || 1) * (ph - 2 * pad);
   g.fillStyle = "#fff"; g.fillRect(0, 0, w, h);
-  const dmx = Math.max(...dv.filter(x => x != null), 1e-9);
-  for (let i = 0; i < n; i++) { if (dv[i] == null) continue; const bh = dv[i] / dmx * (vh - 1); g.fillStyle = da[i] && dv[i] >= 2 * da[i] ? "#e53935" : "rgba(120,128,140,.45)"; g.fillRect(X(i) - Math.max(1, cw * 0.6) / 2, h - bh, Math.max(1, cw * 0.6), bh); }
+  // 成交量（股數）：升市日綠、跌市日紅（半透明）；放量（成交額 ≥ 前日 50 日均 2 倍）用實色紅
+  const vmx = Math.max(...vol.filter(x => x != null), 1e-9);
+  for (let i = 0; i < n; i++) { if (vol[i] == null) continue; const bh = vol[i] / vmx * (vh - 1), spike = da[i] && dv[i] >= 2 * da[i]; g.fillStyle = spike ? "#e53935" : c[i] >= o[i] ? "rgba(38,166,154,.5)" : "rgba(239,83,80,.45)"; g.fillRect(X(i) - Math.max(1, cw * 0.62) / 2, h - bh, Math.max(1, cw * 0.62), bh); }
   const bw = Math.max(1, cw * 0.62);
   for (let i = 0; i < n; i++) {
     const up = c[i] >= o[i], x = Math.round(X(i)) + .5; g.strokeStyle = up ? "#26a69a" : "#ef5350"; g.lineWidth = 1;
