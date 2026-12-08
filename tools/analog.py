@@ -10,7 +10,8 @@
 import csv, glob, json, os, sys, datetime, statistics as st
 
 SYMS = ["QQQ", "VOO", "SPY", "XLY", "XLP", "SPHB", "SPLV", "IWM", "RSP", "HYG", "IEF", "CPER", "GLD", "UUP", "MOVE",
-        "XLU", "XLV", "XLRE", "RSPT", "XSW", "XSD", "ARKK", "SMH", "SOXX", "CIBR", "IGV", "WCLD"]
+        "XLU", "XLV", "XLRE", "RSPT", "XSW", "XSD", "ARKK", "SMH", "SOXX", "CIBR", "IGV", "WCLD",
+        "VIX", "VIX3M", "US10Y", "S5FI"]  # 2026-12-08: gauge VIX/VIX3M, US10Y alert, S5FI breadth (fetched in step 6B)
 # growth = tech-related ETFs the market sees as growth (the user's final decision, 2026-12-05: crowd perception,
 # must be tech-related; cap-weighted ones such as SMH/SOXX/CIBR/IGV count). Defensive must be tech-unrelated.
 GROWTH = {"RSPT": "等權重科技 ETF RSPT", "XSW": "等權重軟件 ETF XSW", "XSD": "等權重半導體 ETF XSD",
@@ -44,7 +45,8 @@ def merge(src, path, last_t):
         j = json.load(open(f, encoding="utf-8")); b = j.get("bars", j)
         for t, c in zip(b["t"], b["c"]):
             if c is None or int(t) > int(last_t): continue
-            d = day(t); rows.setdefault(d, {"date": d})[k] = repr(round(float(c), 4))
+            # +2h: TVC:US10Y daily bars start at 00:00 or 23:00 UTC of the day before; stock bars (13:30/14:30 UTC) keep their date
+            d = day(int(t) + 7200); rows.setdefault(d, {"date": d})[k] = repr(round(float(c), 4))
         got.append(k)
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=["date"] + SYMS, extrasaction="ignore", lineterminator="\n")
