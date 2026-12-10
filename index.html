@@ -86,6 +86,7 @@ h3{font-size:13.5px;font-weight:600;margin:0 0 8px}
 .ftile .th{display:flex;justify-content:space-between;align-items:baseline;gap:4px;font-size:12px;min-width:0}
 .ftile .th .tk{font-size:13px}
 .ftile .ts{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ftile .ts .near{font-size:12.5px;font-weight:800;color:var(--ink)}
 .ftile canvas{width:100%;height:auto;aspect-ratio:4/3;display:block;margin-top:3px;border-radius:4px}
 .dnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 @media (max-width:520px){.sheet>.row1{flex-wrap:wrap}.dnav{width:100%;flex-wrap:nowrap;justify-content:space-between;margin-top:6px}.ftile{padding:5px 5px 3px}.ftile .th{font-size:11px}.ftile .th .tk{font-size:12px}}
@@ -117,7 +118,7 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .sleg .tks{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
 .tkb{cursor:pointer;padding:2px 6px;border:1px solid var(--line);border-radius:6px;color:var(--ink);line-height:1.5}
 .tkb:hover,.tkb:focus-visible{border-color:var(--accent,#4f6bed);outline:none}
-.magsum{padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}.magsum b{color:var(--ink);font-family:var(--f-num);font-size:16px;margin-right:6px}
+.magsum{padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}.magsum .magscore{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:2px}.magsum b{color:var(--ink);font-family:var(--f-num);font-size:22px}
 #filterBody td:first-child{white-space:normal;min-width:8.5em;max-width:15em}
 .tgs{display:flex;flex-wrap:wrap;gap:3px 4px;margin-top:3px}
 .tgs>span{margin-left:0}
@@ -170,6 +171,12 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .brief h3{margin:14px 0 6px}
 .brief .watch{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
 .brief .watch li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;align-items:baseline}
+#watchWrap{margin-top:14px;padding:10px 14px 12px;border:1px solid var(--accent);border-left-width:4px;border-radius:10px;background:var(--accent-soft)}
+#watchWrap h3{margin:0 0 8px;font-size:16px;color:var(--accent)}
+#watchWrap .watch li{font-size:14px;line-height:1.55}
+#watchWrap .watch .tk{font-weight:700;font-size:15px;color:var(--ink)}
+#watchWrap .watch .chip{font-size:12px;font-weight:600;padding:1px 8px;margin-right:4px}
+#watchWrap .chip.warn{color:var(--warn);background:var(--warn-soft);border-color:transparent}
 .brief #evWrap h3 .sub{font-weight:400;font-size:12px}
 .brief .evlist{display:flex;flex-direction:column;gap:2px;font-size:13.5px}
 .brief .evrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:4px 8px;border-radius:6px}
@@ -243,6 +250,8 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 .galert{margin:12px 0 4px;padding:6px 12px 4px;border:1px dashed var(--line);border-radius:10px}
 .galert .glayer{margin-top:4px}
 .galert .grow{border-top:0}
+.ggroup{margin:12px 0;padding:2px 12px 2px;border:1px solid var(--line);border-radius:10px}
+.ggroup .glayer{margin:8px 0 6px;font-size:14px}
 .gdots{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
 .gdots .sep{width:10px}
 .gdot{width:12px;height:12px;border-radius:50%;background:var(--down-soft);border:1.5px solid var(--down)}
@@ -659,7 +668,10 @@ function renderFilterGrid(groups, items, added) {
     if (star) { const s = el("span", "st", "⭐"); s.title = "強勢細分行業：" + sub; tk.append(s); }
     if (added.has(it.s)) tk.append(document.createTextNode(" 新"));
     const th = el("div", "th"); th.append(tk, el("span", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 1)));
-    const ts = el("div", "ts num", "距高 " + pct(it.d52h) + (it.tight ? " · 收窄" : "") + (it.grace ? " · 回調中" : ""));
+    // 2026-12-10：距 52 週高 0–10% 嘅加粗
+    const ts = el("div", "ts num"), dh = el(it.d52h != null && Math.abs(it.d52h) <= 10 ? "b" : "span", null, "距高 " + pct(it.d52h));
+    if (dh.tagName === "B") dh.className = "near";
+    ts.append(dh, document.createTextNode((it.tight ? " · 收窄" : "") + (it.grace ? " · 回調中" : "")));
     const cv = el("canvas"); cv.dataset.s = it.s; cv.setAttribute("aria-hidden", "true");
     t.append(th, cv, ts); box.append(t);
   });
@@ -866,7 +878,18 @@ function renderBrief() {
   if (b) {
     head.textContent = b.headline || "";
     (b.points || []).forEach(p => pts.append(el("li", null, p)));
-    (b.watch || []).forEach(x => { const s = String(x), i = s.indexOf("："), li = el("li"); if (i > 0) li.append(el("span", "tk", s.slice(0, i)), el("span", null, s.slice(i + 1))); else li.append(el("span", null, s)); w.append(li); });
+    // 2026-12-10：持倉留意改做有底色嘅框，評語做顏色標籤
+    const VC = { "表現正常": "up", "開始轉弱": "warn", "走勢受損": "down" };
+    (b.watch || []).forEach(x => {
+      const s = String(x), i = s.indexOf("："), li = el("li");
+      if (i > 0) {
+        const rest = s.slice(i + 1), v = Object.keys(VC).find(k => rest.startsWith(k)), body = el("span");
+        if (v) body.append(el("span", "chip " + VC[v], v), document.createTextNode(rest.slice(v.length).replace(/^[，,]\s*/, " ")));
+        else body.textContent = rest;
+        li.append(el("span", "tk", s.slice(0, i)), body);
+      } else li.append(el("span", null, s));
+      w.append(li);
+    });
   } else {
     const m = (D.summary || "").match(/【整體】\s*([\s\S]*?)(?=【|$)/);
     head.textContent = m ? m[1].trim() : (D.summary ? "" : "未有總結。");
@@ -932,7 +955,10 @@ function renderMag() {
   const avg = Math.round(items.reduce((s, i) => s + i._sc.total, 0) / items.length);
   const n50 = items.filter(i => rel(i.close, i.sma50) > 0).length, n200 = items.filter(i => rel(i.close, i.sma200) > 0).length;
   // 2026-12-10 用戶指定格式：綜合評分：41/100 8 隻入面 2 隻企 SMA50 上、4 隻企 SMA200 上
-  const sum = el("div", "magsum"); sum.append(document.createTextNode("綜合評分："), el("b", "num " + (avg >= 60 ? "up" : avg < 40 ? "down" : ""), avg + "/100"), document.createTextNode(items.length + " 隻入面 " + n50 + " 隻企 SMA50 上、" + n200 + " 隻企 SMA200 上"));
+  // 2026-12-10（第二次）：綜合評分獨立一行、放大
+  const sum = el("div", "magsum"), l1 = el("div", "magscore");
+  l1.append(document.createTextNode("綜合評分："), el("b", "num " + (avg >= 60 ? "up" : avg < 40 ? "down" : ""), avg + "/100"));
+  sum.append(l1, el("div", null, items.length + " 隻入面 " + n50 + " 隻企 SMA50 上、" + n200 + " 隻企 SMA200 上"));
   box.append(sum);
   items.forEach((it, i) => {
     const row = el("div", "rank"); // Mag 7 只睇排名，唔可以撳入去（冇圖表、冇詳情，慳 token）
@@ -1149,12 +1175,14 @@ function renderGauge() {
       row.append(nm, r.length > 1 ? gSpark(r, [], !u.alert) : el("span"), ch, st);
       card.append(h, row); box.append(card);
     }
+    // 2026-12-10（第二次）：每層用獨立框包住，層名放喺框頂，唔會似係上一項（VIX）嘅說明
     G_LAYERS.forEach(([k, name, note]) => {
-      const L = (g.layers || {})[k], h = el("div", "glayer");
+      const L = (g.layers || {})[k], grp = el("div", "ggroup"), h = el("div", "glayer");
       h.append(el("span", null, name), el("span", "sub", note));
       if (L) h.append(el("span", "chip " + (L.net > 0 ? "up" : L.net < 0 ? "down" : ""), "進攻 " + L.up + "・防守 " + L.dn + (L.chop ? "・震盪 " + L.chop : "") + " → " + gSign(L.net * L.w) + " 分"));
-      box.append(h);
-      g.ratios.filter(r => r.layer === k).forEach(r => box.append(gRow(r)));
+      grp.append(h);
+      g.ratios.filter(r => r.layer === k).forEach(r => grp.append(gRow(r)));
+      box.append(grp);
     });
   } else g.ratios.forEach(r => box.append(gRow(r)));
 }
