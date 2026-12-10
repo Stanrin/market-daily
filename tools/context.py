@@ -208,12 +208,18 @@ try:
     for x in srows:
         x["vsQqq1"] = R(x["chg"] - qc) if x["chg"] is not None and qc is not None else None
         x["vsQqq20"] = R(x["perf20"] - qp) if x["perf20"] is not None and qp is not None else None
+        # 2026-12-10 user: high-volatility sectors (tech) naturally show bigger 20-day gaps; vol-adjusted = median over members
+        # of (member 20-day % - QQQ 20-day %) / member ATR%, i.e. how many of its own average daily ranges it beat QQQ by
+        z = [(liq[s]["perf20"] - qp) / liq[s]["atrp"] for s in groups[x["sector"]] if qp is not None and liq[s].get("perf20") is not None and (liq[s].get("atrp") or 0) > 0]
+        x["rsAdj20"] = R(med(z)) if z else None
+        x["atrp"] = R(med([liq[s].get("atrp") for s in groups[x["sector"]]]))
         last5 = [h["s"].get(x["sector"]) for h in shist[:5]]
         x["chg5"] = R(sum(v[0] for v in last5)) if len(last5) == 5 and all(v and v[0] is not None for v in last5) else None
         wk = shist[5]["s"].get(x["sector"]) if len(shist) > 5 else None
         x["pctE21WeekAgo"] = wk[2] if wk else None
-    d["sectorPerf"] = sorted(srows, key=lambda x: -(x["vsQqq20"] if x["vsQqq20"] is not None else -999))
-    print("sectorPerf", [(x["sector"], x["n"], x["chg"], x["vsQqq20"], x["pctE21"]) for x in d["sectorPerf"]])
+    sk = lambda x: x["rsAdj20"] if x.get("rsAdj20") is not None else (x["vsQqq20"] / 3 if x["vsQqq20"] is not None else -999)
+    d["sectorPerf"] = sorted(srows, key=lambda x: -sk(x))
+    print("sectorPerf", [(x["sector"], x["n"], x["chg"], x["vsQqq20"], x["rsAdj20"], x["atrp"], x["pctE21"]) for x in d["sectorPerf"]])
 except Exception as ex:
     print("sectorPerf error (left out):", ex)
 

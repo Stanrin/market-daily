@@ -197,6 +197,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 .sptbl th{white-space:normal;vertical-align:bottom;font-weight:500;color:var(--muted)}
 .sptbl th:first-child,.sptbl td:first-child{text-align:left;position:static}
 .sptbl .sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+@media (max-width:520px){table.sptbl{font-size:11.5px}.sptbl th,.sptbl td{padding:4px 2px}.sptbl td:first-child{white-space:normal}.sptbl .sw{margin-right:3px}}
 .stance{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin:0 0 10px;font-size:14px;line-height:1.55}
 .stance .chip{font-size:13px;font-weight:600;padding:2px 10px}
 .brief #readTags{margin-bottom:6px}
@@ -998,7 +999,9 @@ function renderFlows() {
   const sps = (D.sectorPerf || []).filter(x => x && x.n >= 3);
   if (sps.length) {
     const t = el("table", "sptbl"), th = el("thead"), hr = el("tr"), tb = el("tbody");
-    ["板塊（入選/全部）", "今日", "20 日對 QQQ", "企 EMA21（一週前）"].forEach(h => hr.append(el("th", null, h)));
+    // 2026-12-10 用戶要求：科技波幅大，20 日差距自然大 → 加「波幅調整」：成份股（20 日表現 − QQQ）÷ 自己 ATR% 嘅中位數，排序用佢
+    const hasAdj = sps.some(x => x.rsAdj20 != null);
+    ["板塊（入選/全部）", "今日", "20 日對 QQQ", ...(hasAdj ? ["波幅調整"] : []), "企 EMA21（一週前）"].forEach(h => hr.append(el("th", null, h)));
     th.append(hr);
     const cls = v => "num" + (v == null ? "" : v >= 0 ? " up" : " down");
     const sg = (v, d) => v == null ? "—" : (v > 0 ? "+" : "") + fmt(v, d) + "%";
@@ -1006,12 +1009,14 @@ function renderFlows() {
       const r = el("tr"), c0 = el("td"), sw = el("span", "sw");
       sw.style.background = SECTOR_COLORS[x.sector] || "#9aa1b0";
       c0.append(sw, document.createTextNode(x.sector + " " + x.inFilter + "/" + x.n));
-      r.append(c0, el("td", cls(x.chg), sg(x.chg, 2)), el("td", cls(x.vsQqq20), sg(x.vsQqq20, 1)),
-        el("td", "num", x.pctE21 == null ? "—" : Math.round(x.pctE21) + "%" + (x.pctE21WeekAgo != null ? "（" + Math.round(x.pctE21WeekAgo) + "%）" : "")));
+      r.append(c0, el("td", cls(x.chg), sg(x.chg, 2)), el("td", cls(x.vsQqq20), sg(x.vsQqq20, 1)));
+      if (hasAdj) { const a = el("td", cls(x.rsAdj20), x.rsAdj20 == null ? "—" : (x.rsAdj20 > 0 ? "+" : "") + fmt(x.rsAdj20, 1)); if (x.atrp != null) a.title = "成份股日均波幅中位數 " + fmt(x.atrp, 1) + "%"; r.append(a); }
+      r.append(el("td", "num", x.pctE21 == null ? "—" : Math.round(x.pctE21) + "%" + (x.pctE21WeekAgo != null ? "（" + Math.round(x.pctE21WeekAgo) + "%）" : "")));
       tb.append(r);
     });
     t.append(th, tb);
     sp.append(el("div", "flowh", "板塊強弱（Liquid 成份股中位數）"), t);
+    if (hasAdj) sp.append(el("div", "sub", "波幅調整 = 每隻成份股 20 日跑贏 QQQ 幾多個自己嘅日均波幅（ATR%），再取中位數；科技股波幅大，用呢個比較先公平。+1 即係跑贏一個日均波幅。按呢欄排"));
   }
   const db = $("diffBox"); db.replaceChildren();
   const fl = D.flows || [], fs = D.flowStory, today = fl[0] && fl[0].date === D.tradingDate ? fl[0] : null;
