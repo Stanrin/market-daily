@@ -1,0 +1,232 @@
+import json, sys, os, datetime
+# usage: python3 context.py <data.json> <liq.json> <old data.json or -> <charts folder>
+dpath, lpath, opath, cdir = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+d = json.load(open(dpath, encoding="utf-8"))
+liq = json.load(open(lpath, encoding="utf-8"))
+old = json.load(open(opath, encoding="utf-8")) if opath != "-" and os.path.exists(opath) else {}
+td = d["tradingDate"]
+R = lambda x: None if x is None else round(x, 2)
+
+def pct(a, b):
+    return None if a is None or b in (None, 0) else (a / b - 1) * 100
+
+# 1. index key levels (QQQ, VOO)
+levels = []
+for it in d.get("market", []):
+    if it.get("label") not in ("QQQ", "VOO"): continue
+    c = it.get("close")
+    lines = [("EMA9", it.get("ema9")), ("EMA21", it.get("ema21")), ("SMA50", it.get("sma50")), ("SMA200", it.get("sma200")), ("年線", it.get("yav"))]
+    fn = os.path.join(cdir, "".join(ch if ch.isalnum() or ch == "." else "_" for ch in it["s"]) + ".json")
+    if os.path.exists(fn):
+        ch = json.load(open(fn, encoding="utf-8"))
+        days = [datetime.datetime.fromtimestamp(t, datetime.timezone.utc).date() for t in ch["t"]]
+        last = days[-1]
+        mo = next((o for dd, o in zip(days, ch["o"]) if (dd.year, dd.month) == (last.year, last.month)), None)
+        qo = next((o for dd, o in zip(days, ch["o"]) if (dd.year, (dd.month - 1) // 3) == (last.year, (last.month - 1) // 3)), None)
+        lines += [("MO", mo), ("QO", qo)]
+    rows = [{"name": n, "v": round(v, 4), "dist": R(pct(c, v))} for n, v in lines if v is not None and c is not None]
+    below = [x for x in rows if x["v"] <= c]
+    above = [x for x in rows if x["v"] > c]
+    levels.append({"s": it["s"], "label": it["label"], "close": c, "lines": sorted(rows, key=lambda x: -x["v"]),
+                   "support": max(below, key=lambda x: x["v"]) if below else None,
+                   "resistance": min(above, key=lambda x: x["v"]) if above else None,
+                   "supportsBelow": len(below), "linesAbove": len(above)})
+d["keyLevels"] = levels
+
+# 2. breadth (領導股廣度). Since 2026-12-10 (the user) on a rolling list: every stock in the Liquid list on any of the last
+#    20 trading days (/tmp/liqseen.json from ROLL), so names that drop out of Liquid still count for 20 days; names no longer in
+#    Liquid take close, EMA21 and SMA50 from the STEP 4D screener file. If any of them is missing, fall back to today's Liquid list.
+import os
+seen = json.load(open("/tmp/liqseen.json", encoding="utf-8")) if os.path.exists("/tmp/liqseen.json") else {}
+bpx = {s: liq[s] for s in d.get("liquid", []) if s in liq}
+spath = "/tmp/tv/screener/name_close_EMA21_SMA50.json"
+if os.path.exists(spath):
+    for r in json.load(open(spath, encoding="utf-8"))["data"]["rows"]:
+        if r.get("symbol") in seen and r["symbol"] not in bpx:
+            bpx[r["symbol"]] = {"close": r.get("close"), "ema21": r.get("EMA21"), "sma50": r.get("SMA50")}
+liqn = len([s for s in d.get("liquid", []) if s in liq])
+if seen and all(s in bpx for s in seen):
+    uni, basis = list(seen), "roll20"
+    d["liqSeen"] = seen
+else:
+    uni, basis = [s for s in d.get("liquid", []) if s in liq], "liquid"
+    if seen: print("breadth: rolling list incomplete, missing", [s for s in seen if s not in bpx])
+    if old.get("liqSeen"): d["liqSeen"] = old["liqSeen"]
+e21 = [s for s in uni if bpx[s].get("close") is not None and bpx[s].get("ema21") is not None]
+s50 = [s for s in uni if bpx[s].get("close") is not None and bpx[s].get("sma50") is not None]
+ae = sum(1 for s in e21 if bpx[s]["close"] > bpx[s]["ema21"])
+asm = sum(1 for s in s50 if bpx[s]["close"] > bpx[s]["sma50"])
+today = {"date": td, "basis": basis, "n": len(uni), "liqN": liqn, "e21": ae, "e21n": len(e21), "s50": asm, "s50n": len(s50),
+         "pctE21": R(ae / len(e21) * 100) if e21 else None, "pctS50": R(asm / len(s50) * 100) if s50 else None}
+s5 = (d.get("gauge") or {}).get("s5fi") or {}  # 全市場廣度 INDEX:S5FI (2026-12-08)
+today["s5fi"] = s5.get("v")
+hist = [today] + [h for h in old.get("breadthHist", []) if h.get("date") != td]
+hist = hist[:60]
+d["breadthHist"] = hist
+wk = hist[5] if len(hist) > 5 and hist[5].get("basis", "liquid") == basis else None  # never compare across the two bases
+d["breadth"] = dict(today, weekAgo=({"date": wk["date"], "pctE21": wk["pctE21"], "pctS50": wk["pctS50"], "n": wk["n"], "liqN": wk.get("liqN", wk["n"])} if wk else None),
+                    missing=len(d.get("liquid", [])) - liqn)
+d["breadth"]["s5fiWeekAgo"] = s5.get("wk")
+
+# 3. setup success
+h = [set(x["symbols"]) for x in d.get("history", [])]
+hd = [x["date"] for x in d.get("history", [])]
+
+def stats(start, win=10):
+    if len(h) < start + 2: return None
+    ent = keep = fast = 0
+    for i in range(start, min(start + win, len(h) - 1)):
+        for s in h[i] - h[i + 1]:
+            ent += 1
+            keep += s in h[start]
+            fast += any(s not in h[j] for j in range(max(start, i - 3), i))
+    return {"asOf": hd[start], "days": min(win, len(h) - 1 - start), "entered": ent, "stillIn": keep, "failedFast": fast,
+            "rate": R(keep / ent * 100) if ent else None}
+
+filt = set(x["s"] for x in d.get("filter", {}).get("items", []))
+rh = [s for s in d.get("liquid", []) if s in liq and liq[s].get("barsSinceHigh") is not None and liq[s]["barsSinceHigh"] <= 20]
+pb = set(x["s"] for x in d.get("pullbacks", []))
+d["setups"] = {"recent": stats(0), "weekAgo": stats(5) if len(h) >= 7 else None,
+               "recentHighs": len(rh), "holding": sum(1 for s in rh if s in filt),
+               "pulledBack": sum(1 for s in rh if s in pb),
+               "otherMiss": sum(1 for s in rh if s not in filt and s not in pb)}
+# 4. earnings: NYSE trading days after tradingDate up to the earnings date
+HOL = {"2026-01-01","2026-01-19","2026-02-16","2026-04-03","2026-05-25","2026-06-19","2026-07-03","2026-09-07","2026-11-26","2026-12-25",
+       "2027-01-01","2027-01-18","2027-02-15","2027-03-26","2027-05-31","2027-06-18","2027-07-05","2027-09-06","2027-11-25","2027-12-24",
+       "2028-01-17","2028-02-21","2028-04-14","2028-05-29","2028-06-19","2028-07-04","2028-09-04","2028-11-23","2028-12-25"}
+def tdays(a, b):
+    a, b = datetime.date.fromisoformat(a), datetime.date.fromisoformat(b)
+    if b <= a: return 0
+    n, x = 0, a
+    while x < b:
+        x += datetime.timedelta(days=1)
+        if x.weekday() < 5 and x.isoformat() not in HOL: n += 1
+    return n
+for grp in (d.get("market", []), d.get("portfolio", []), d.get("mag7", []), d.get("filter", {}).get("items", [])):
+    for it in grp:
+        it["earnTD"] = tdays(td, it["earn"]) if it.get("earn") else None
+        it["tight"] = it.get("tr") is not None and it.get("rng10") is not None and it["tr"] <= 0.75 and it["rng10"] <= 3
+for it in d.get("filter", {}).get("items", []):
+    c = it.get("close")
+    it["grace"] = c is not None and ((it.get("hav") is not None and c <= it["hav"]) or (it.get("ema9") is not None and c <= it["ema9"]))
+
+# 5. distribution days (QQQ and VOO from their chart files)
+def dist(t, c, v, label):
+    t, c, v = t[-26:], c[-26:], v[-26:]
+    days = []
+    for i in range(1, len(c)):
+        if c[i - 1] and v[i] and v[i - 1] and c[i] / c[i - 1] - 1 <= -0.002 and v[i] > v[i - 1]:
+            if not any(x >= c[i] * 1.05 for x in c[i + 1:]):
+                days.append(datetime.datetime.fromtimestamp(t[i], datetime.timezone.utc).strftime("%Y-%m-%d"))
+    last = datetime.datetime.fromtimestamp(t[-1], datetime.timezone.utc).strftime("%Y-%m-%d")
+    return {"label": label, "count": len(days), "today": bool(days) and days[-1] == last, "dates": days, "asOf": last}
+dd = []
+for fn, label in (("NASDAQ_QQQ.json", "QQQ"), ("AMEX_VOO.json", "VOO")):
+    f = os.path.join(cdir, fn)
+    if os.path.exists(f):
+        q = json.load(open(f, encoding="utf-8")); dd.append(dist(q["t"], q["c"], q["v"], label))
+d["distribution"] = dd
+
+# 6. rank moves: rank = place in the filter list by distance to the 52W high (closest = 1), today vs the OLD data.json
+def ranks(items):
+    xs = sorted([x for x in items if x.get("d52h") is not None], key=lambda x: -x["d52h"])
+    return {x["s"]: (i + 1, x["d52h"]) for i, x in enumerate(xs)}
+nowR = ranks(d.get("filter", {}).get("items", []))
+oldR = ranks(old.get("filter", {}).get("items", [])) if old.get("tradingDate") != td else {}
+mv = [{"s": k, "from": oldR[k][0], "to": v[0], "move": oldR[k][0] - v[0], "d52hFrom": R(oldR[k][1]), "d52hTo": R(v[1])}
+      for k, v in nowR.items() if k in oldR]
+d["rankMoves"] = {"n": len(nowR), "prevDate": old.get("tradingDate") if oldR else None,
+                  "up": sorted([x for x in mv if x["move"] >= 5], key=lambda x: -x["move"])[:3],
+                  "down": sorted([x for x in mv if x["move"] <= -5], key=lambda x: x["move"])[:3]}
+# 7. market state (backtested 2007-2026 on QQQ): 升市 / 升市受壓 / 調整中 (rally attempt + follow-through day)
+def mstate(t, c, l, v, label):
+    n = len(c)
+    if n < 300: return None
+    def sma(x, p): return [sum(x[i - p + 1:i + 1]) / p if i >= p - 1 else None for i in range(len(x))]
+    s50, e21, e = sma(c, 50), [], None
+    for x in c: e = x if e is None else x * 2 / 22 + e * 20 / 22; e21.append(e)
+    def dc(i):
+        k = 0
+        for j in range(max(1, i - 24), i + 1):
+            if c[j] / c[j - 1] - 1 <= -0.002 and v[j] and v[j - 1] and v[j] > v[j - 1] and max(c[j + 1:i + 1] or [0]) < c[j] * 1.05: k += 1
+        return k
+    D = lambda i: datetime.datetime.fromtimestamp(t[i], datetime.timezone.utc).strftime("%Y-%m-%d")
+    st, low, rd, since, ftd, why = "升市", None, 0, None, None, None
+    for i in range(n - 260, n):
+        bad = c[i] < s50[i] and e21[i] < s50[i]
+        dd = c[i] / max(c[max(0, i - 251):i + 1]) - 1
+        if st in ("升市", "升市受壓"):
+            if bad or dd <= -0.08:
+                st, low, rd, since, ftd = "調整中", i, 0, i, None
+                why = "跌穿 SMA50" if bad else "由 52 週高位跌 8%"
+            else:
+                st = "升市受壓" if dc(i) >= 6 else "升市"
+        else:
+            if l[i] < l[low]: low, rd = i, 0
+            elif rd == 0 and c[i] > c[i - 1]: rd = 1
+            elif rd > 0: rd += 1
+            if rd >= 4 and c[i] / c[i - 1] - 1 >= 0.0125 and v[i] and v[i - 1] and v[i] > v[i - 1]:
+                st, rd, since, ftd = "升市", 0, i, i
+            elif c[i] > s50[i] and e21[i] > s50[i]:
+                st, rd, since, ftd = "升市", 0, i, None
+    i = n - 1
+    return {"label": label, "state": st, "since": D(since) if since is not None else None,
+            "why": why if st == "調整中" else None,
+            "low": round(l[low], 4) if st == "調整中" else None, "lowDate": D(low) if st == "調整中" else None,
+            "rallyDay": rd if st == "調整中" else None, "ftdToday": ftd == i, "ftdDate": D(ftd) if ftd is not None else None,
+            "dist": dc(i), "distToday": c[i] / c[i - 1] - 1 <= -0.002 and bool(v[i]) and bool(v[i - 1]) and v[i] > v[i - 1],
+            "vsSma50": R((c[i] / s50[i] - 1) * 100), "ema21AboveSma50": e21[i] > s50[i], "chg": R((c[i] / c[i - 1] - 1) * 100)}
+ms = []
+for fn, label in (("NASDAQ_QQQ.json", "QQQ"), ("AMEX_VOO.json", "VOO")):
+    f = os.path.join(cdir, fn)
+    if os.path.exists(f):
+        q = json.load(open(f, encoding="utf-8")); m = mstate(q["t"], q["c"], q["l"], q["v"], label)
+        if m: ms.append(m)
+d["marketState"] = ms
+
+# 9. sector strength across today's Liquid list (median of the members of each sector), vs QQQ, with history; never breaks the rest
+try:
+    lsec = d.get("liquidSectors", {})
+    qi = next((x for x in d.get("market", []) if x.get("label") == "QQQ"), {})
+    def med(v):
+        v = sorted(x for x in v if x is not None)
+        n = len(v)
+        return None if not n else (v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2)
+    groups = {}
+    for s in uni:
+        groups.setdefault(lsec.get(s) or "未分類", []).append(s)
+    srows = []
+    for k, ss in groups.items():
+        e = [s for s in ss if liq[s].get("close") is not None and liq[s].get("ema21") is not None]
+        srows.append({"sector": k, "n": len(ss), "inFilter": sum(1 for s in ss if s in filt),
+                      "chg": R(med([liq[s].get("chg") for s in ss])), "perf20": R(med([liq[s].get("perf20") for s in ss])),
+                      "pctE21": R(sum(1 for s in e if liq[s]["close"] > liq[s]["ema21"]) / len(e) * 100) if e else None})
+    qc, qp = qi.get("chg"), qi.get("perf20")
+    shist = [{"date": td, "s": {x["sector"]: [x["chg"], x["perf20"], x["pctE21"]] for x in srows}}] + [h for h in old.get("sectorHist", []) if h.get("date") != td]
+    shist = shist[:60]
+    d["sectorHist"] = shist
+    for x in srows:
+        x["vsQqq1"] = R(x["chg"] - qc) if x["chg"] is not None and qc is not None else None
+        x["vsQqq20"] = R(x["perf20"] - qp) if x["perf20"] is not None and qp is not None else None
+        last5 = [h["s"].get(x["sector"]) for h in shist[:5]]
+        x["chg5"] = R(sum(v[0] for v in last5)) if len(last5) == 5 and all(v and v[0] is not None for v in last5) else None
+        wk = shist[5]["s"].get(x["sector"]) if len(shist) > 5 else None
+        x["pctE21WeekAgo"] = wk[2] if wk else None
+    d["sectorPerf"] = sorted(srows, key=lambda x: -(x["vsQqq20"] if x["vsQqq20"] is not None else -999))
+    print("sectorPerf", [(x["sector"], x["n"], x["chg"], x["vsQqq20"], x["pctE21"]) for x in d["sectorPerf"]])
+except Exception as ex:
+    print("sectorPerf error (left out):", ex)
+
+# 8. daily record for later testing (exit tolerance etc.): every Liquid name's values today
+os.makedirs("records", exist_ok=True)
+rec = {"date": td, "filter": sorted(filt), "liquid": d.get("liquid", []),
+       "market": {m["label"]: m["state"] for m in ms},
+       "rows": {s: {k: liq[s].get(k) for k in ("close", "ema9", "ema21", "sma50", "yav", "hav", "lav", "d52h", "barsSinceHigh", "atrp")} for s in uni}}
+json.dump(rec, open(os.path.join("records", td + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+json.dump(d, open(dpath, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+print("marketState", ms)
+print("distribution", [(x["label"], x["count"], x["today"]) for x in dd])
+print("rankMoves", d["rankMoves"])
+print("context", [(x["label"], x["support"], x["resistance"]) for x in levels])
+print("breadth", d["breadth"])
+print("setups", d["setups"])

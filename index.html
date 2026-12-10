@@ -844,7 +844,11 @@ function renderBrief() {
   if (gt && gt.alert) sc("down", "異常警報", "US10Y " + gt.alert.alert);
   // 廣度（2026-12-08 用戶要求）：領導股廣度 = Liquid 名單企 EMA21 上嘅比例；全市場廣度 = S&P 500 企 50 日線上嘅比例（S5FI）
   const br = D.breadth, pc = v => v >= 60 ? "up" : v < 40 ? "down" : "";
-  if (br && br.pctE21 != null) sc(pc(br.pctE21), "領導股廣度", "企 EMA21 上 " + Math.round(br.pctE21) + "%" + (br.weekAgo && br.weekAgo.pctE21 != null ? "（一週前 " + Math.round(br.weekAgo.pctE21) + "%）" : ""));
+  // 2026-12-10 用戶要求：改用滾動名單（近 20 個交易日曾入 Liquid），跌出名單嘅弱股照計，避免名單縮細令比例虛高
+  if (br && br.pctE21 != null) {
+    const roll = br.basis === "roll20";
+    sc(pc(br.pctE21), "領導股廣度", "企 EMA21 上 " + Math.round(br.pctE21) + "%" + (roll ? "（" + br.e21 + "/" + br.e21n + " 隻，近 20 日曾入 Liquid）" : "") + (br.weekAgo && br.weekAgo.pctE21 != null ? "（一週前 " + Math.round(br.weekAgo.pctE21) + "%）" : roll ? "（新計法，一週後先有對比）" : ""));
+  }
   const s5 = br && br.s5fi != null ? { v: br.s5fi, wk: br.s5fiWeekAgo } : g && g.s5fi ? { v: g.s5fi.v, wk: g.s5fi.wk } : null;
   if (s5) sc(pc(s5.v), "全市場廣度", "S&P 500 企 50 日線上 " + Math.round(s5.v) + "%" + (s5.wk != null ? "（一週前 " + Math.round(s5.wk) + "%）" : ""));
   // 大市狀態（QQQ）：調整中就顯示反彈第幾日、有冇跟進日；升市就顯示派發日數

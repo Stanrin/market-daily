@@ -1,0 +1,130 @@
+import json, sys, os, datetime
+# usage: python3 gauge.py <folder with <TICKER>.json get_ohlcv responses> <lastClosedT of QQQ> <out.json>
+src, last_t, out = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+# 2026-12-08 (the user's design; backtests/2026-12-08-gauge11-layered.md): readings in two layers,
+# 底層結構 (slow, weight 1.5) and 表層風險偏好 (fast, weight 1).
+# 2026-12-10 (user; backtests/2026-12-10-gauge12-qqq-persist.md): QQQ/VOO back in the surface layer (11 readings), and a trend now
+# holds until 5 trading days in a row on the other side of its EMA21 (a short dip no longer resets it to 震盪). Each reading is 進攻
+# or 防守; tdays = trading days since that trend began; against = days in a row it now sits on the wrong side (0 if none).
+# net = 1.5 x (base 進攻 - base 防守) + (surface 進攻 - surface 防守); 進攻 when net >= 7, 防守 when net <= -7, else 中性.
+# (a, b, name, meaning, inverted, layer): b None = the series itself; inverted = below its EMA21 counts as 進取
+PAIRS = [("HYG","IEF","垃圾債 vs 國債","信貸市場有冇擔心",False,"base"),
+         ("CPER","GLD","銅 vs 金","經濟增長 vs 避險",False,"base"),
+         ("UUP",None,"美元","美元強＝資金避險",True,"base"),
+         ("MOVE",None,"債市波動 MOVE","國債市場驚唔驚",True,"base"),
+         ("VIX","VIX3M","VIX 期限結構","短期恐慌高過 3 個月＝市場驚",True,"base"),
+         ("XLY","XLP","非必需 vs 必需消費","消費者肯唔肯花錢",False,"surf"),
+         ("SPHB","SPLV","高 beta vs 低波幅","資金追唔追高風險股",False,"surf"),
+         ("IWM","SPY","細價股 vs 大型股","風險胃口有幾闊",False,"surf"),
+         ("RSP","SPY","等權重 vs 市值加權","升跌係咪靠少數大股",False,"surf"),
+         ("TECHDEF",None,"科技 vs 防守","波幅調整後，科技 ETF 跑贏防守 ETF = 資金肯冒險",False,"surf"),
+         ("QQQ","VOO","動力股環境","QQQ 跑贏 VOO = 資金追科技成長",False,"surf")]
+W = {"base": 1.5, "surf": 1.0}
+TH, DAYS = 7, 5
+# TECHDEF = equal-weight daily return of each side, scaled to 1% daily volatility by the stdev of its previous 20 daily returns,
+# compounded into an index; the reading is tech index / defensive index
+VOLADJ = {"TECHDEF": (["RSPT", "SMH", "IGV"], ["XLP", "XLV", "XLU"])}
+PAIRLBL = {"TECHDEF": "RSPT+SMH+IGV / XLP+XLV+XLU"}
+FFILL = {"MOVE"}  # published late some days: carry its last value forward at most 2 bars
+EXTRA = ["US10Y", "S5FI"]  # not scored: US10Y anomaly alert, S5FI market breadth; carried forward at most 2 bars
+def day(t): return datetime.datetime.fromtimestamp(t + 7200, datetime.timezone.utc).strftime("%Y-%m-%d")
+# every series is keyed by its session date, not its raw bar time: CBOE:VIX/VIX3M, TVC:US10Y and some indices
+# stamp their daily bars at a different time of day from the ETFs (fixed 2026-12-09 after the 12/8 run failed)
+def load(k):
+    j = json.load(open(os.path.join(src, k + ".json"), encoding="utf-8"))
+    bars = j.get("bars", j)
+    return {day(t): c for t, c in zip(bars["t"], bars["c"]) if day(t) <= day(last_t) and c is not None}
+px = {}
+for a, b, _, _, _, _ in PAIRS:
+    for k in ((a, b) if a not in VOLADJ else tuple(VOLADJ[a][0] + VOLADJ[a][1])):
+        if k is None or k in px: continue
+        if k in FFILL and not os.path.exists(os.path.join(src, k + ".json")): continue
+        px[k] = load(k)
+common = sorted(set.intersection(*[set(v) for k, v in px.items() if k not in FFILL]))[-120:]
+if len(common) < 70 or common[-1] != day(last_t): sys.exit("gauge: not enough aligned bars or last bar mismatch")
+def ffill(raw):
+    o, lastv, gap = {}, None, 99
+    for t in common:
+        if t in raw: lastv, gap = raw[t], 0
+        else: gap += 1
+        if lastv is not None and gap <= 2: o[t] = lastv
+    return o
+for k in FFILL:
+    if k not in px:
+        PAIRS = [x for x in PAIRS if x[0] != k]
+        continue
+    px[k] = ffill(px[k])
+    if common[-1] not in px[k]:
+        print("gauge: " + k + " is more than 2 bars stale, left out today")
+        PAIRS = [x for x in PAIRS if x[0] != k]
+def voladj(keys, n=20, tgt=0.01):
+    r = [0.0] + [sum(px[k][common[i]] / px[k][common[i - 1]] - 1 for k in keys) / len(keys) for i in range(1, len(common))]
+    x, o = 100.0, {}
+    for i, t in enumerate(common):
+        if i > n:
+            w = r[i - n:i]; m = sum(w) / n; s = (sum((y - m) ** 2 for y in w) / n) ** 0.5
+            if s > 0: x *= 1 + r[i] * tgt / s
+        o[t] = x
+    return o
+for k, (ta, da) in VOLADJ.items():
+    ia, ib = voladj(ta), voladj(da)
+    px[k] = {t: ia[t] / ib[t] for t in common}
+N = 45
+ratios = []
+lay = {"base": {"up": 0, "dn": 0, "chop": 0}, "surf": {"up": 0, "dn": 0, "chop": 0}}
+for a, b, name, mean, inv, layer in PAIRS:
+    r = [px[a][t] / px[b][t] if b else px[a][t] for t in common if t in px[a]]
+    k, e, ema = 2 / 22, None, []
+    for x in r:
+        e = x if e is None else x * k + e * (1 - k)
+        ema.append(e)
+    above = [x > m for x, m in zip(r, ema)]
+    i = len(r) - 1
+    good = [(not x) if inv else x for x in above]  # True = on the risk-on side today
+    on = good[i]
+    days = 1
+    while i - days >= 0 and good[i - days] == good[i]: days += 1
+    trend, start = None, None
+    for j in range(DAYS - 1, len(good)):
+        w = good[j - DAYS + 1:j + 1]
+        nt = True if all(w) else False if not any(w) else trend
+        if nt is not None and nt != trend: trend, start = nt, j - DAYS + 1
+    st = "震盪" if trend is None else "進攻" if trend else "防守"
+    tdays = None if start is None else i - start + 1
+    against = 0 if trend is None or on == trend else days
+    lay[layer]["up" if st == "進攻" else "dn" if st == "防守" else "chop"] += 1
+    base = r[-N]
+    ratios.append({"pair": PAIRLBL.get(a, a + (" / " + b if b else "")), "name": name, "mean": mean, "on": on, "inv": inv, "days": days,
+                   "tdays": tdays, "against": against, "layer": layer, "w": W[layer], "st": st,
+                   "chg20": round((r[i] / r[i - 20] - 1) * 100, 2),
+                   "r": [round(x / base * 100, 2) for x in r[-N:]],
+                   "ma": [round(x / base * 100, 2) for x in ema[-N:]]})
+for L in lay: lay[L].update(net=lay[L]["up"] - lay[L]["dn"], w=W[L], n=sum(1 for x in ratios if x["layer"] == L))
+net = round(sum(W[L] * lay[L]["net"] for L in lay), 1)
+of = round(sum(W[L] * lay[L]["n"] for L in lay), 1)
+env = "進攻" if net >= TH else "防守" if net <= -TH else "中性"
+g = {"asOf": day(last_t), "v": 3, "rule": "hyst5", "score": net, "net": net, "of": of, "th": TH, "env": env, "label": env, "layers": lay, "ratios": ratios,
+     "us10y": None, "s5fi": None}
+# US10Y anomaly alert (not scored): 5-day change in the yield against its normal swing = stdev of the previous 60 daily changes x sqrt(5)
+# z >= 2 = 失控急升, z <= -2 = 恐慌急插 (backtests/2026-12-08-gauge11-layered.md)
+try:
+    y = ffill(load("US10Y"))
+    ys = [y.get(t) for t in common]
+    if None in ys[-66:]: raise ValueError("gap")
+    d = [ys[j] - ys[j - 1] for j in range(len(ys) - 61, len(ys) - 1)]
+    m = sum(d) / len(d); sd = (sum((x - m) ** 2 for x in d) / len(d)) ** 0.5
+    ch5 = ys[-1] - ys[-6]; z = ch5 / (sd * 5 ** 0.5) if sd > 0 else None
+    g["us10y"] = {"v": round(ys[-1], 3), "chg5bp": round(ch5 * 100, 1), "z": None if z is None else round(z, 2), "th": 2,
+                  "alert": None if z is None else "失控急升" if z >= 2 else "恐慌急插" if z <= -2 else None,
+                  "r": [round(x, 3) for x in ys[-N:]]}
+except Exception as ex:
+    print("gauge: US10Y left out:", ex)
+try:
+    s = ffill(load("S5FI"))
+    if common[-1] not in s or common[-6] not in s: raise ValueError("stale")
+    g["s5fi"] = {"v": round(s[common[-1]], 2), "wk": round(s[common[-6]], 2)}
+except Exception as ex:
+    print("gauge: S5FI left out:", ex)
+json.dump(g, open(out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+print("gauge", g["asOf"], "net", net, "of", of, env, "base", lay["base"], "surf", lay["surf"], "us10y", g["us10y"] and {k: g["us10y"][k] for k in ("v", "chg5bp", "z", "alert")}, "s5fi", g["s5fi"],
+      [(x["name"], x["st"], x["tdays"], x["against"]) for x in ratios])
