@@ -240,6 +240,9 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 .gbox>.crit{margin:6px 0 4px}
 .glayer{margin:14px 0 2px;font-size:13px;font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .glayer .sub{font-weight:400}
+.galert{margin:12px 0 4px;padding:6px 12px 4px;border:1px dashed var(--line);border-radius:10px}
+.galert .glayer{margin-top:4px}
+.galert .grow{border-top:0}
 .gdots{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
 .gdots .sep{width:10px}
 .gdot{width:12px;height:12px;border-radius:50%;background:var(--down-soft);border:1.5px solid var(--down)}
@@ -924,7 +927,8 @@ function renderMag() {
   // 成組綜合分數 = 所有隻嘅平均；加埋幾多隻企 SMA50 / SMA200 上
   const avg = Math.round(items.reduce((s, i) => s + i._sc.total, 0) / items.length);
   const n50 = items.filter(i => rel(i.close, i.sma50) > 0).length, n200 = items.filter(i => rel(i.close, i.sma200) > 0).length;
-  const sum = el("div", "magsum"); sum.append(el("b", "num " + (avg >= 60 ? "up" : avg < 40 ? "down" : ""), avg + "/100"), document.createTextNode("成組平均 · " + items.length + " 隻入面 " + n50 + " 隻企 SMA50 上、" + n200 + " 隻企 SMA200 上"));
+  // 2026-12-10 用戶指定格式：綜合評分：41/100 8 隻入面 2 隻企 SMA50 上、4 隻企 SMA200 上
+  const sum = el("div", "magsum"); sum.append(document.createTextNode("綜合評分："), el("b", "num " + (avg >= 60 ? "up" : avg < 40 ? "down" : ""), avg + "/100"), document.createTextNode(items.length + " 隻入面 " + n50 + " 隻企 SMA50 上、" + n200 + " 隻企 SMA200 上"));
   box.append(sum);
   items.forEach((it, i) => {
     const row = el("div", "rank"); // Mag 7 只睇排名，唔可以撳入去（冇圖表、冇詳情，慳 token）
@@ -1078,6 +1082,8 @@ function gSpark(r, ma, on) {
 // 底層結構每項 1.5 分、表層風險偏好每項 1 分，總分 ≥ +6 進攻、≤ -6 防守、其餘中性。QQQ/VOO 已抽走。
 // US10Y 唔計分，係異常警報（5 日變動 z ≥ 2 失控急升、≤ -2 恐慌急插）。
 // 舊格式數據（冇 env）照舊規則：同等比重，進攻減防守 ≥4 進攻、≤-4 防守。
+// 2026-12-10（用戶，回測見 backtests/2026-12-10-gauge12-qqq-persist.md）：加返 QQQ/VOO（動力股環境，表層），
+// 改用「反向連續 5 日先轉勢」：短暫跌穿唔會打返做震盪（gauge.rule = "hyst5"，tdays = 趨勢第幾日，against = 今日連續企錯邊幾日），門檻 ±7。
 const G_DAYS = 5;
 function gState(r) { return r.st || (r.days >= G_DAYS ? (r.on ? "進攻" : "防守") : "震盪"); }
 const gSign = x => (x > 0 ? "+" : "") + (Math.round(x * 10) / 10).toFixed(Number.isInteger(x) ? 0 : 1);
@@ -1095,7 +1101,10 @@ function gRow(r) {
   const row = el("div", "grow"), nm = el("div", "gname");
   nm.append(el("b", null, r.name), el("span", "gmean", r.mean + " · " + r.pair + (r.inv ? " · 反向：企 EMA21 下面先係進取" : "")));
   const s0 = gState(r), side = r.on ? "企進取邊" : "企防守邊";
-  const st = el("span", "chip " + (s0 === "進攻" ? "up" : s0 === "防守" ? "down" : ""), s0 + " · " + side + "第 " + r.days + " 日");
+  const txt = r.tdays != null
+    ? s0 + " · 第 " + r.tdays + " 日" + (r.against ? "（企錯邊第 " + r.against + " 日，再 " + (G_DAYS - r.against) + " 日轉勢）" : "")
+    : s0 + " · " + side + "第 " + r.days + " 日";
+  const st = el("span", "chip " + (s0 === "進攻" ? "up" : s0 === "防守" ? "down" : ""), txt);
   const ch = el("span", "num gchg " + ((r.inv ? -r.chg20 : r.chg20) >= 0 ? "up" : "down"), r.chg20 == null ? "—" : (r.chg20 > 0 ? "+" : "") + Number(r.chg20).toFixed(1) + "%");
   ch.title = "20 日變化";
   row.append(nm, gSpark(r.r || [], r.ma || [], r.on), ch, st);
@@ -1114,33 +1123,38 @@ function renderGauge() {
   const dot = r => el("span", "gdot " + (gState(r) === "進攻" ? "on" : gState(r) === "防守" ? "off" : "chop"));
   if (gt.layered) G_LAYERS.forEach(([k], i) => { if (i) dots.append(el("span", "sep")); g.ratios.filter(r => r.layer === k).forEach(r => dots.append(dot(r))); });
   else g.ratios.forEach(r => dots.append(dot(r)));
-  $("gCrit").textContent = gt.layered
+  const hy = g.rule === "hyst5";
+  $("gCrit").textContent = hy
+    ? "每條指標連續 " + G_DAYS + " 個交易日企喺 EMA21 進取嗰邊就轉做進攻，連續 " + G_DAYS + " 日企另一邊先轉做防守；中間短暫跌穿唔會改變趨勢。底層結構每項 1.5 分、表層風險偏好每項 1 分，進攻加分、防守減分，總分 ≥ +" + gt.th + " = 進攻環境，≤ -" + gt.th + " = 防守環境，其餘 = 中性（滿分 ±" + gt.of + "）。標住「反向」嘅企 EMA21 下面先係進取"
+    : gt.layered
     ? "每條指標要連續 " + G_DAYS + " 個交易日企喺 EMA21 同一邊先算趨勢：企進取嗰邊 = 進攻，企另一邊 = 防守，未夠 " + G_DAYS + " 日 = 震盪。底層結構每項 1.5 分、表層風險偏好每項 1 分，進攻加分、防守減分，總分 ≥ +" + gt.th + " = 進攻環境，≤ -" + gt.th + " = 防守環境，其餘 = 中性（滿分 ±" + gt.of + "）。標住「反向」嘅企 EMA21 下面先係進取"
     : "每條指標要連續 " + G_DAYS + " 個交易日企喺 EMA21 同一邊先算趨勢。進攻減防守 ≥ +4 = 進攻環境，≤ -4 = 防守環境，其餘 = 中性";
   const gs = $("gStory"); gs.textContent = typeof D.gaugeStory === "string" ? D.gaugeStory : ""; gs.hidden = !gs.textContent;
   const box = $("gRatios"); box.replaceChildren();
   if (gt.layered) {
+    // 2026-12-10 用戶話 US10Y 擺喺科技 vs 防守下面好易誤會係計分項：改放喺計分指標之前，獨立虛線框
+    const u = g.us10y;
+    if (u) {
+      const card = el("div", "galert"), h = el("div", "glayer");
+      h.append(el("span", null, "異常警報（唔計入總分）"), el("span", "sub", "只係提醒債息有冇失控，同上面總分無關"));
+      const row = el("div", "grow"), nm = el("div", "gname");
+      nm.append(el("b", null, "美國 10 年債息 US10Y"), el("span", "gmean", "5 日變動對比近 60 日正常波動：超過 " + u.th + " 倍 = 異常 · 而家 " + Number(u.v).toFixed(2) + "%"));
+      const ch = el("span", "num gchg " + (u.alert ? "down" : ""), (u.chg5bp > 0 ? "+" : "") + Number(u.chg5bp).toFixed(0) + "bp"); ch.title = "5 日變化";
+      const st = el("span", "chip " + (u.alert ? "down" : ""), u.alert ? u.alert + " · " + Number(u.z).toFixed(1) + " 倍" : "正常 · " + (u.z == null ? "—" : Number(u.z).toFixed(1) + " 倍"));
+      const r = u.r || [];
+      row.append(nm, r.length > 1 ? gSpark(r, [], !u.alert) : el("span"), ch, st);
+      card.append(h, row); box.append(card);
+    }
     G_LAYERS.forEach(([k, name, note]) => {
       const L = (g.layers || {})[k], h = el("div", "glayer");
       h.append(el("span", null, name), el("span", "sub", note));
-      if (L) h.append(el("span", "chip " + (L.net > 0 ? "up" : L.net < 0 ? "down" : ""), "進攻 " + L.up + "・防守 " + L.dn + "・震盪 " + L.chop + " → " + gSign(L.net * L.w) + " 分"));
+      if (L) h.append(el("span", "chip " + (L.net > 0 ? "up" : L.net < 0 ? "down" : ""), "進攻 " + L.up + "・防守 " + L.dn + (L.chop ? "・震盪 " + L.chop : "") + " → " + gSign(L.net * L.w) + " 分"));
       box.append(h);
       g.ratios.filter(r => r.layer === k).forEach(r => box.append(gRow(r)));
     });
-    const u = g.us10y;
-    if (u) {
-      const h = el("div", "glayer"); h.append(el("span", null, "異常警報"), el("span", "sub", "唔計分"));
-      box.append(h);
-      const row = el("div", "grow"), nm = el("div", "gname");
-      nm.append(el("b", null, "美國 10 年債息 US10Y"), el("span", "gmean", "5 日變動對比近 60 日正常波動：超過 " + u.th + " 倍 = 異常 · 而家 " + Number(u.v).toFixed(2) + "%"));
-      const ch = el("span", "num gchg " + (u.alert ? "down" : ""),(u.chg5bp > 0 ? "+" : "") + Number(u.chg5bp).toFixed(0) + "bp"); ch.title = "5 日變化";
-      const st = el("span", "chip " + (u.alert ? "down" : ""), u.alert ? u.alert + " · " + Number(u.z).toFixed(1) + " 倍" : "正常 · " + (u.z == null ? "—" : Number(u.z).toFixed(1) + " 倍"));
-      const r = u.r || [], ma = [];
-      row.append(nm, r.length > 1 ? gSpark(r, ma, !u.alert) : el("span"), ch, st); box.append(row);
-    }
   } else g.ratios.forEach(r => box.append(gRow(r)));
 }
-// 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
+// 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 let loading = false, lastCheck = 0;
 function load(first) {
