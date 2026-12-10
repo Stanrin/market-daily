@@ -87,9 +87,10 @@ h3{font-size:13.5px;font-weight:600;margin:0 0 8px}
 .ftile .th .tk{font-size:13px}
 .ftile .ts{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ftile .ts .near{font-size:12.5px;font-weight:800;color:var(--ink)}
+.ftile .tgs{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}.ftile .tgs span{margin-left:0;font-size:10px;padding:0 4px}
 .ftile canvas{width:100%;height:auto;aspect-ratio:4/3;display:block;margin-top:3px;border-radius:4px}
 .dnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-@media (max-width:520px){.sheet>.row1{flex-wrap:wrap}.dnav{width:100%;flex-wrap:nowrap;justify-content:space-between;margin-top:6px}.ftile{padding:5px 5px 3px}.ftile .th{font-size:11px}.ftile .th .tk{font-size:12px}}
+@media (max-width:520px){.sheet>.row1{flex-wrap:wrap}.dnav{width:100%;flex-wrap:nowrap;justify-content:space-between;margin-top:6px}.ftile{padding:5px 5px 3px}.ftile .th{font-size:12px}.ftile .th .tk{font-size:13.5px}.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.ftile .ts{font-size:11.5px}}
 .tblbox{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
 table{border-collapse:collapse;width:100%;min-width:720px;font-size:13px}
 th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -118,7 +119,7 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .sleg .tks{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
 .tkb{cursor:pointer;padding:2px 6px;border:1px solid var(--line);border-radius:6px;color:var(--ink);line-height:1.5}
 .tkb:hover,.tkb:focus-visible{border-color:var(--accent,#4f6bed);outline:none}
-.magsum{padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}.magsum .magscore{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:2px}.magsum b{color:var(--ink);font-family:var(--f-num);font-size:22px}
+.magsum{padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}.magsum .magscore{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:2px}.magsum b{color:var(--ink);font-family:var(--f-num);font-size:22px}.magsum .magscore .chip{margin-left:8px;vertical-align:4px}.magsum .maghint{font-size:11.5px;margin-top:3px}
 #filterBody td:first-child{white-space:normal;min-width:8.5em;max-width:15em}
 .tgs{display:flex;flex-wrap:wrap;gap:3px 4px;margin-top:3px}
 .tgs>span{margin-left:0}
@@ -490,7 +491,8 @@ function drawChart(cv, P, hover) {
   const pv = hi.concat(lo).concat(...lines.map(L => L[0]), opens.map(L => L[0][n - 1]), pw ? [pw.h, pw.l] : []).filter(x => x != null && isFinite(x)); let pmn = Math.min(...pv), pmx = Math.max(...pv); const pp = (pmx - pmn) * 0.03; pmn -= pp; pmx += pp;
   const pd2 = v => fmt(v, pmx > 1000 ? 0 : 2), YP = yAxis(top.p, hp, pmn, pmx, nice(pmn, pmx, 5), pd2);
   const bw = Math.max(1, Math.min(9, cw * 0.66));
-  for (let i = 0; i < n; i++) { const up = c[i] >= o[i], x = X(i); g.strokeStyle = COL.ink; g.beginPath(); g.moveTo(Math.round(x) + .5, YP(hi[i])); g.lineTo(Math.round(x) + .5, YP(lo[i])); g.stroke(); const y1 = YP(Math.max(o[i], c[i])), y2 = YP(Math.min(o[i], c[i])), bh = Math.max(1, y2 - y1); g.fillStyle = up ? "#fff" : COL.ink; g.fillRect(x - bw / 2, y1, bw, bh); g.strokeRect(Math.round(x - bw / 2) + .5, Math.round(y1) + .5, Math.max(1, Math.round(bw) - 1), Math.max(1, Math.round(bh) - 1)); }
+  // 2026-12-10 用戶要求：大圖 K 線用返升綠跌紅（同細圖一樣），唔再黑白
+  for (let i = 0; i < n; i++) { const up = c[i] >= o[i], x = X(i), col = up ? "#26a69a" : "#ef5350"; g.strokeStyle = col; g.beginPath(); g.moveTo(Math.round(x) + .5, YP(hi[i])); g.lineTo(Math.round(x) + .5, YP(lo[i])); g.stroke(); const y1 = YP(Math.max(o[i], c[i])), y2 = YP(Math.min(o[i], c[i])), bh = Math.max(1, y2 - y1); g.fillStyle = col; g.fillRect(x - bw / 2, y1, bw, bh); }
   const path = (arr, Y, col, wd) => { g.beginPath(); let s = false; arr.forEach((v, i) => { if (v == null || !isFinite(v)) { s = false; return; } s ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)); s = true; }); g.strokeStyle = col; g.lineWidth = wd; g.stroke(); g.lineWidth = 1; };
   // MO / QO / YO / PWH / PWL：只畫最新一段實線，由期間第一支 K 線畫到右邊；名稱標喺右邊，太近就上下錯開，唔會疊埋
   const tags = [];
@@ -531,7 +533,6 @@ function drawChart(cv, P, hover) {
   g.fillStyle = COL.axis; g.textAlign = "left";
   const k = hover != null ? hover : n - 1;
   g.fillText("成交額（十億美元）" + (dv[k] != null ? " " + fmt(dv[k], 2) + " · 前日50日均 " + fmt(da[k], 2) + (da[k] ? "（" + fmt(dv[k] / da[k], 2) + "×" + (dv[k] >= 2 * da[k] ? " 放量" : "") + "）" : "") : ""), 6, top.d + 9);
-  g.fillText("RSI 14 " + fmt(r[k], 1), 6, top.r + 9);
   g.fillText("Extension " + (ax[k] != null ? fmt(ax[k], 2) : "—"), 6, top.a + 9);
   g.strokeStyle = "#d9dde5"; [top.d, top.r, top.a].forEach(y => { g.beginPath(); g.moveTo(0, y - gap / 2 + .5); g.lineTo(w, y - gap / 2 + .5); g.stroke(); });
   if (hover != null) { const x = Math.round(X(hover)) + .5; g.strokeStyle = "rgba(21,23,28,.35)"; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); g.setLineDash([]); }
@@ -673,7 +674,10 @@ function renderFilterGrid(groups, items, added) {
     if (dh.tagName === "B") dh.className = "near";
     ts.append(dh, document.createTextNode((it.tight ? " · 收窄" : "") + (it.grace ? " · 回調中" : "")));
     const cv = el("canvas"); cv.dataset.s = it.s; cv.setAttribute("aria-hidden", "true");
-    t.append(th, cv, ts); box.append(t);
+    t.append(th, cv, ts);
+    // 2026-12-10 用戶要求：「距高」下面一行加返領導股／有量突破／冇量突破等標籤
+    const rt = rsTags(it.s); if (rt.length) { const tg = el("div", "tgs"); rt.forEach(([c, lb, tip]) => { const s = el("span", c, lb); s.title = tip; tg.append(s); }); t.append(tg); }
+    box.append(t);
   });
   if (gridMode()) requestAnimationFrame(drawGridVisible);
 }
@@ -957,8 +961,11 @@ function renderMag() {
   // 2026-12-10 用戶指定格式：綜合評分：41/100 8 隻入面 2 隻企 SMA50 上、4 隻企 SMA200 上
   // 2026-12-10（第二次）：綜合評分獨立一行、放大
   const sum = el("div", "magsum"), l1 = el("div", "magscore");
-  l1.append(document.createTextNode("綜合評分："), el("b", "num " + (avg >= 60 ? "up" : avg < 40 ? "down" : ""), avg + "/100"));
-  sum.append(l1, el("div", null, items.length + " 隻入面 " + n50 + " 隻企 SMA50 上、" + n200 + " 隻企 SMA200 上"));
+  // 2026-12-10 回測（backtests/2026-12-10-mag7-score.md，7 隻舊 Mag 7，2018 起）：≥60 健康、50–59 中性、<50 受壓
+  const lv = avg >= 60 ? ["up", "健康"] : avg >= 50 ? ["warn", "中性"] : ["down", "受壓"];
+  l1.append(document.createTextNode("綜合評分："), el("b", "num " + (lv[0] === "warn" ? "" : lv[0]), avg + "/100"), el("span", "chip " + lv[0], lv[1]));
+  sum.append(l1, el("div", null, items.length + " 隻入面 " + n50 + " 隻企 SMA50 上、" + n200 + " 隻企 SMA200 上"),
+    el("div", "maghint", "回測 2018 年起：60 分或以上 = 健康，之後 20 日 QQQ 跌超過 5% 嘅機會約 2 成；50–59 = 中性，約 3 成；低過 50 = 受壓，約 4 成半"));
   box.append(sum);
   items.forEach((it, i) => {
     const row = el("div", "rank"); // Mag 7 只睇排名，唔可以撳入去（冇圖表、冇詳情，慳 token）
