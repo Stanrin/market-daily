@@ -52,6 +52,9 @@ else:
     uni, basis = [s for s in d.get("liquid", []) if s in liq], "liquid"
     if seen: print("breadth: rolling list incomplete, missing", [s for s in seen if s not in bpx])
     if old.get("liqSeen"): d["liqSeen"] = old["liqSeen"]
+# 2026-12-11 fix: uni (rolling list) is ONLY for breadth; names that left Liquid have no liq.json values, so sector strength
+# and the daily record use today's Liquid list (luni). Using uni there raised KeyError NASDAQ:ENTG on the first roll20 day.
+luni = [s for s in d.get("liquid", []) if s in liq]
 e21 = [s for s in uni if bpx[s].get("close") is not None and bpx[s].get("ema21") is not None]
 s50 = [s for s in uni if bpx[s].get("close") is not None and bpx[s].get("sma50") is not None]
 ae = sum(1 for s in e21 if bpx[s]["close"] > bpx[s]["ema21"])
@@ -193,7 +196,7 @@ try:
         n = len(v)
         return None if not n else (v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2)
     groups = {}
-    for s in uni:
+    for s in luni:
         groups.setdefault(lsec.get(s) or "未分類", []).append(s)
     srows = []
     for k, ss in groups.items():
@@ -227,7 +230,7 @@ except Exception as ex:
 os.makedirs("records", exist_ok=True)
 rec = {"date": td, "filter": sorted(filt), "liquid": d.get("liquid", []),
        "market": {m["label"]: m["state"] for m in ms},
-       "rows": {s: {k: liq[s].get(k) for k in ("close", "ema9", "ema21", "sma50", "yav", "hav", "lav", "d52h", "barsSinceHigh", "atrp")} for s in uni}}
+       "rows": {s: {k: liq[s].get(k) for k in ("close", "ema9", "ema21", "sma50", "yav", "hav", "lav", "d52h", "barsSinceHigh", "atrp")} for s in luni}}
 json.dump(rec, open(os.path.join("records", td + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 json.dump(d, open(dpath, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print("marketState", ms)
