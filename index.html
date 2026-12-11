@@ -193,6 +193,7 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .brief .call{margin:0 0 6px;font-weight:500;line-height:1.5;font-size:14px}
 .gstory{margin:8px 0 12px;padding:9px 14px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;line-height:1.65;font-size:14px;text-wrap:pretty}
 table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
+.sptbl .adj{font-weight:700;font-size:1.12em;background:rgba(124,92,255,.10)}.sptbl th.adj{color:var(--ink)}
 .sptbl th,.sptbl td{padding:4px 4px;text-align:right;white-space:nowrap}
 .sptbl th{white-space:normal;vertical-align:bottom;font-weight:500;color:var(--muted)}
 .sptbl th:first-child,.sptbl td:first-child{text-align:left;position:static}
@@ -325,7 +326,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
     <div class="fview" role="group" aria-label="名單顯示方式"><button type="button" id="fvGrid" aria-pressed="true">Thumbnails</button><button type="button" id="fvTable" aria-pressed="false">表格</button><span class="sub">撳任何一隻開大圖；開咗之後用「上一隻／下一隻」掣或者鍵盤 ← →，Esc 關圖</span></div>
     <div class="fgrid" id="filterGrid" hidden></div>
     <div class="tblbox" id="filterTbl"><table aria-label="Panel filter 名單">
-      <thead><tr><th>代號</th><th>日變</th><th>距 52W 高</th><th>⑤ EMA9</th><th>③ 52W高均線</th><th title="ATR(14)% 同 ADR% 細嗰個至大嗰個（TradingView 數）">ATR/ADR%</th><th>成交額（÷前日50日均）</th><th>Extension</th></tr></thead>
+      <thead><tr><th>代號</th><th>日變</th><th>距 52W 高</th><th>⑤ EMA9</th><th>③ 52W高均線</th><th title="ATR(14)% 同 ADR% 細嗰個至大嗰個（TradingView 數）">ATR/ADR%</th><th>成交額（÷前日50日均）</th><th>延伸程度</th></tr></thead>
       <tbody id="filterBody"></tbody>
     </table></div>
     <div class="empty" id="filterMsg"></div>
@@ -371,12 +372,12 @@ function earnTxt(it) {
 }
 function flags(it) {
   const f = [], et = earnTxt(it); if (et) f.push(["warn", et]);
-  if (it.tight) f.push(["tight", "收窄 " + fmt(it.tr, 2)]);
+  if (it.tight) f.push(["tight", "收窄波幅 " + fmt(it.tr, 2)]);
   if (it.grace) f.push(["down", "回調中（寬限期）"]);
   if (it.emaFlag === 1) f.push(["up", "收復 EMA9"]); else if (it.emaFlag === -1) f.push(["down", "跌穿 EMA9"]);
   if (it.vr != null && it.vr >= 2) f.push(["warn", "放量 " + fmt(it.vr, 1) + "× 前日50日均"]);
   if (it.rsiFlag === 1) f.push(["up", "RSI 升穿 50"]); else if (it.rsiFlag === -1) f.push(["down", "RSI 跌穿 50"]);
-  if (it.atrx != null && Math.abs(it.atrx) >= 3) f.push([it.atrx > 0 ? "warn" : "down", "Extension " + (it.atrx > 0 ? "+" : "") + fmt(it.atrx, 1)]);
+  if (it.atrx != null && Math.abs(it.atrx) >= 3) f.push([it.atrx > 0 ? "warn" : "down", "延伸程度 " + (it.atrx > 0 ? "+" : "") + fmt(it.atrx, 1)]);
   return f;
 }
 function statusChips(box, it) {
@@ -391,7 +392,6 @@ function statusChips(box, it) {
     box.append(row);
   });
   flags(it).forEach(([t, s]) => box.append(el("span", "chip " + t, s)));
-  if (it.rsi != null) box.append(el("span", "chip " + rsiCls(it.rsi), "RSI " + fmt(it.rsi, 0)));
 }
 function drawLines(cv, sp, opts) {
   if (!sp || !sp.c || sp.c.length < 2) return;
@@ -534,7 +534,7 @@ function drawChart(cv, P, hover) {
   g.fillStyle = COL.axis; g.textAlign = "left";
   const k = hover != null ? hover : n - 1;
   g.fillText("成交額（十億美元）" + (dv[k] != null ? " " + fmt(dv[k], 2) + " · 前日50日均 " + fmt(da[k], 2) + (da[k] ? "（" + fmt(dv[k] / da[k], 2) + "×" + (dv[k] >= 2 * da[k] ? " 放量" : "") + "）" : "") : ""), 6, top.d + 9);
-  g.fillText("Extension " + (ax[k] != null ? fmt(ax[k], 2) : "—"), 6, top.a + 9);
+  g.fillText("延伸程度 " + (ax[k] != null ? fmt(ax[k], 2) : "—"), 6, top.a + 9);
   g.strokeStyle = "#d9dde5"; [top.d, top.r, top.a].forEach(y => { g.beginPath(); g.moveTo(0, y - gap / 2 + .5); g.lineTo(w, y - gap / 2 + .5); g.stroke(); });
   if (hover != null) { const x = Math.round(X(hover)) + .5; g.strokeStyle = "rgba(21,23,28,.35)"; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); g.setLineDash([]); }
   chartState = { P, n, off, cw, cv };
@@ -587,8 +587,8 @@ function openDetail(it, list) {
     ["距 52W 高", pct(it.d52h)], ["EMA 9", it.ema9 ? fmt(it.ema9, pd(it.ema9)) + "（" + pct(rel(it.close, it.ema9)) + "）" : "—"], ["EMA 21", it.ema21 ? fmt(it.ema21, pd(it.ema21)) + "（" + pct(rel(it.close, it.ema21)) + "）" : "—"],
     ["SMA 50", it.sma50 ? fmt(it.sma50, pd(it.sma50)) + "（" + pct(rel(it.close, it.sma50)) + "）" : "—"], ["SMA 200", it.sma200 ? fmt(it.sma200, pd(it.sma200)) + "（" + pct(rel(it.close, it.sma200)) + "）" : "—"],
     ["RSI 14", fmt(it.rsi, 1), rsiCls(it.rsi)], ["成交額", it.dv == null ? "—" : "$" + fmt(it.dv, 2) + "B（前日50日均 $" + fmt(it.dvAvg, 2) + "B，" + fmt(it.vr, 2) + "×）"], ["ATR%", pct(it.atrp)], ...(it.adrp != null ? [["ADR%", pct(it.adrp)]] : []),
-    ["Extension", it.atrx == null ? "—" : fmt(it.atrx, 2)],
-    ["收窄程度", it.tr == null ? "—" : "5日波幅係50日嘅 " + fmt(it.tr, 2) + " 倍 · 10日幅度 " + fmt(it.rng10, 1) + " 個 ATR" + (it.tight ? "（收窄）" : "")], ["1 個月（20 日）表現", pct(it.perf20), (it.perf20 || 0) >= 0 ? "up" : "down"]
+    ["延伸程度", it.atrx == null ? "—" : fmt(it.atrx, 2)],
+    ["波幅收窄程度", it.tr == null ? "—" : "5日波幅係50日嘅 " + fmt(it.tr, 2) + " 倍 · 10日幅度 " + fmt(it.rng10, 1) + " 個 ATR" + (it.tight ? "（收窄波幅）" : "")], ["1 個月（20 日）表現", pct(it.perf20), (it.perf20 || 0) >= 0 ? "up" : "down"]
   ];
   const sub = subOf(it.s), r = rsOf(it.s);
   if (sub) rows.unshift(["細分行業", (it.sector ? it.sector + " · " : "") + subLabel(sub)]);
@@ -673,7 +673,7 @@ function renderFilterGrid(groups, items, added) {
     // 2026-12-10：距 52 週高 0–10% 嘅加粗
     const ts = el("div", "ts num"), dh = el(it.d52h != null && Math.abs(it.d52h) <= 10 ? "b" : "span", null, "距高 " + pct(it.d52h));
     if (dh.tagName === "B") dh.className = "near";
-    ts.append(dh, document.createTextNode((it.tight ? " · 收窄" : "") + (it.grace ? " · 回調中" : "")));
+    ts.append(dh, document.createTextNode((it.tight ? " · 收窄波幅" : "") + (it.grace ? " · 回調中" : "")));
     const cv = el("canvas"); cv.dataset.s = it.s; cv.setAttribute("aria-hidden", "true");
     t.append(th, cv, ts);
     // 2026-12-10 用戶要求：「距高」下面一行加返領導股／有量突破／冇量突破等標籤
@@ -721,7 +721,7 @@ function rsTags(s) {
   if (r.rsLeads) out.push(["tag-rs", "RS 領先", "相對 QQQ 強弱線創新高，但股價仲未返到 52 週高位"]);
   else if (r.rsNewHigh) out.push(["tag-rs", "RS 新高", "相對 QQQ 強弱線創 250 日新高"]);
   if (r.bo != null) out.push(r.bo >= 1.4 ? ["tag-rs", "有量突破", "近 10 日破 52 週高嗰日成交量係 50 日均嘅 " + fmt(r.bo, 1) + " 倍"] : r.bo < 1 ? ["tag-weak", "冇量突破", "近 10 日破 52 週高嗰日成交量只係 50 日均嘅 " + fmt(r.bo, 1) + " 倍"] : null);
-  if (r.dry != null && r.dry <= 0.7) out.push(["tag-tight", "量縮", "收窄期間成交量係之前 50 日均嘅 " + fmt(r.dry, 2) + " 倍"]);
+  if (r.dry != null && r.dry <= 0.7) out.push(["tag-tight", "量縮", "收窄波幅期間成交量係之前 50 日均嘅 " + fmt(r.dry, 2) + " 倍"]);
   return out.filter(Boolean);
 }
 function loadTags() {
@@ -753,7 +753,7 @@ function renderFilter() {
     rsTags(it.s).forEach(([c, t, tip]) => { const g = el("span", c, t); if (tip) g.title = tip; td0.append(g); });
     if (added.has(it.s)) td0.append(el("span", "tag-new", "新"));
     const et = earnTxt(it); if (et) td0.append(el("span", "tag-earn", et.replace("個交易日後", "日後")));
-    if (it.tight) td0.append(el("span", "tag-tight", "收窄"));
+    if (it.tight) td0.append(el("span", "tag-tight", "收窄波幅"));
     if (it.grace) { const g = el("span", "tag-grace", "回調中"); g.title = "跌穿 52W 高均線或 EMA9，暫時留喺名單；連續 2 日收市喺下面兼低過 2%，或者連續 3 日喺下面，就會剔走"; td0.append(g); }
     const n = streak(it.s); if (n > 1) td0.append(el("span", "streak", "連續 " + n + " 日"));
     // 標籤放喺代號下面一行、可以換行，唔好將日變推到好遠
@@ -867,7 +867,8 @@ function renderBrief() {
     sc(pc(br.pctE21), "領導股廣度", "企 EMA21 上 " + Math.round(br.pctE21) + "%" + (roll ? "（" + br.e21 + "/" + br.e21n + " 隻，近 20 日曾入 Liquid）" : "") + (br.weekAgo && br.weekAgo.pctE21 != null ? "（一週前 " + Math.round(br.weekAgo.pctE21) + "%）" : roll ? "（新計法，一週後先有對比）" : ""));
   }
   const s5 = br && br.s5fi != null ? { v: br.s5fi, wk: br.s5fiWeekAgo } : g && g.s5fi ? { v: g.s5fi.v, wk: g.s5fi.wk } : null;
-  if (s5) sc(pc(s5.v), "全市場廣度", "S&P 500 企 50 日線上 " + Math.round(s5.v) + "%" + (s5.wk != null ? "（一週前 " + Math.round(s5.wk) + "%）" : ""));
+  // 2026-12-12 用戶要求：回測（backtests/2026-12-12-s5fi-warn.md）低過 50% 之後 20 日 QQQ 跌超過 5% 嘅機會由約 2 成半升到 3–4 成 → 低過 50 轉紅
+  if (s5) sc(s5.v >= 60 ? "up" : s5.v < 50 ? "down" : "", "全市場廣度", "S&P 500 企 50 日線上 " + Math.round(s5.v) + "%" + (s5.wk != null ? "（一週前 " + Math.round(s5.wk) + "%）" : ""));
   // 大市狀態（QQQ）：調整中就顯示反彈第幾日、有冇跟進日；升市就顯示派發日數
   const msq = (D.marketState || []).find(x => x.label === "QQQ");
   if (msq) {
@@ -1001,7 +1002,7 @@ function renderFlows() {
     const t = el("table", "sptbl"), th = el("thead"), hr = el("tr"), tb = el("tbody");
     // 2026-12-10 用戶要求：科技波幅大，20 日差距自然大 → 加「波幅調整」：成份股（20 日表現 − QQQ）÷ 自己 ATR% 嘅中位數，排序用佢
     const hasAdj = sps.some(x => x.rsAdj20 != null);
-    ["板塊（入選/全部）", "今日", "20 日對 QQQ", ...(hasAdj ? ["波幅調整"] : []), "企 EMA21（一週前）"].forEach(h => hr.append(el("th", null, h)));
+    ["板塊（入選/全部）", "今日", "20 日對 QQQ", ...(hasAdj ? ["波幅調整"] : []), "企 EMA21（一週前）"].forEach(h => hr.append(el("th", h === "波幅調整" ? "adj" : null, h)));
     th.append(hr);
     const cls = v => "num" + (v == null ? "" : v >= 0 ? " up" : " down");
     const sg = (v, d) => v == null ? "—" : (v > 0 ? "+" : "") + fmt(v, d) + "%";
@@ -1010,8 +1011,9 @@ function renderFlows() {
       sw.style.background = SECTOR_COLORS[x.sector] || "#9aa1b0";
       c0.append(sw, document.createTextNode(x.sector + " " + x.inFilter + "/" + x.n));
       r.append(c0, el("td", cls(x.chg), sg(x.chg, 2)), el("td", cls(x.vsQqq20), sg(x.vsQqq20, 1)));
-      if (hasAdj) { const a = el("td", cls(x.rsAdj20), x.rsAdj20 == null ? "—" : (x.rsAdj20 > 0 ? "+" : "") + fmt(x.rsAdj20, 1)); if (x.atrp != null) a.title = "成份股日均波幅中位數 " + fmt(x.atrp, 1) + "%"; r.append(a); }
-      r.append(el("td", "num", x.pctE21 == null ? "—" : Math.round(x.pctE21) + "%" + (x.pctE21WeekAgo != null ? "（" + Math.round(x.pctE21WeekAgo) + "%）" : "")));
+      if (hasAdj) { const a = el("td", cls(x.rsAdj20), x.rsAdj20 == null ? "—" : (x.rsAdj20 > 0 ? "+" : "") + fmt(x.rsAdj20, 1)); a.classList.add("adj"); if (x.atrp != null) a.title = "成份股日均波幅中位數 " + fmt(x.atrp, 1) + "%"; r.append(a); }
+      // 2026-12-12 用戶要求：比一週前高就加粗個數字
+      const e = el("td", "num"); if (x.pctE21 == null) e.textContent = "—"; else { const up = x.pctE21WeekAgo != null && Math.round(x.pctE21) > Math.round(x.pctE21WeekAgo); e.append(up ? el("b", null, Math.round(x.pctE21) + "%") : document.createTextNode(Math.round(x.pctE21) + "%")); if (x.pctE21WeekAgo != null) e.append(document.createTextNode("（" + Math.round(x.pctE21WeekAgo) + "%）")); } r.append(e);
       tb.append(r);
     });
     t.append(th, tb);
