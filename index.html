@@ -206,6 +206,9 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 @media (max-width:520px){table.sptbl{font-size:11.5px}.sptbl th,.sptbl td{padding:4px 2px}.sptbl td:first-child{white-space:normal}.sptbl .sw{margin-right:3px}}
 .stance{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin:0 0 10px;font-size:14px;line-height:1.55}
 .stance .chip{font-size:13px;font-weight:600;padding:2px 10px}
+.stance .mines{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+.stance .mines .chip{font-weight:500;font-size:12px;padding:1px 8px}
+.stance .mines .mlab{font-weight:600}
 .brief #readTags{margin-bottom:6px}
 .brief .strip{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .brief .strip .chip{font-size:12.5px;padding:2px 10px}
@@ -353,7 +356,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
   <div class="sheet">
     <div class="row1"><span><span class="tk" id="dTitle"></span> <span class="nm" id="dName"></span></span><span class="dnav"><button type="button" id="dPrev" aria-label="上一隻" hidden>‹ 上一隻</button><span class="sub num" id="dPos" hidden></span><button type="button" id="dNext" aria-label="下一隻" hidden>下一隻 ›</button><button type="button" id="dClose">關閉</button></span></div>
     <div class="dsec" id="dSec" hidden></div>
-    <div class="legend" id="dLegend"><span><b style="background:#2962FF"></b>EMA 9</span><span><b style="background:#43A047"></b>EMA 21</span><span><b style="background:#FF9800"></b>SMA 50</span><span><b style="background:#F23645"></b>SMA 200</span><span><b style="background:#26A69A"></b>MO</span><span><b style="background:#E91E63"></b>QO</span><span><b style="background:#673AB7"></b>YO</span><span><b style="background:#8D6E63"></b>PWH／PWL</span></div>
+    <div class="legend" id="dLegend"><span><b style="background:#2962FF"></b>EMA 9</span><span><b style="background:#43A047"></b>EMA 21</span><span><b style="background:#FF9800"></b>SMA 50</span><span><b style="background:#F23645"></b>SMA 200</span><span><b style="background:#26A69A"></b>MO</span><span><b style="background:#E91E63"></b>QO</span><span><b style="background:#673AB7"></b>YO</span><span><b style="background:#8D6E63"></b>PWH／PWL</span><span title="最近一個波段高位（SH，實線）同波段低位（SL，虛線）開始計嘅成交量加權平均價；波段 = 前 10 支、後 5 支 K 線入面最高／最低，起點打個圈"><b style="background:#4FC3F7"></b>SH／SL 波段 AVWAP</span></div>
     <div class="cinfo num" id="cInfo"></div>
     <div class="cwrap"><canvas id="cChart"></canvas><div class="empty cmsg" id="cMsg" hidden></div></div>
     <div class="stats" id="dStats"></div>
@@ -421,7 +424,7 @@ function drawLines(cv, sp, opts) {
 }
 
 /* ---------- own daily chart: data from charts/<SYMBOL>.json (t,o,h,l,c,v) ---------- */
-const COL = { w30: "#8A8F98", pw: "#8D6E63", mo: "#26A69A", qo: "#E91E63", yo: "#673AB7", ema9: "#2962FF", ema21: "#43A047", sma50: "#FF9800", sma200: "#F23645", yav: "#7E57C2", ink: "#15171c", grid: "#eef0f4", axis: "#6b7280", up: "#26a69a", down: "#ef5350" };
+const COL = { swing: "#4FC3F7", w30: "#8A8F98", pw: "#8D6E63", mo: "#26A69A", qo: "#E91E63", yo: "#673AB7", ema9: "#2962FF", ema21: "#43A047", sma50: "#FF9800", sma200: "#F23645", yav: "#7E57C2", ink: "#15171c", grid: "#eef0f4", axis: "#6b7280", up: "#26a69a", down: "#ef5350" };
 const etY = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" });
 const etDate = ms => etY.format(new Date(ms));
 function emaS(a, n) { const k = 2 / (n + 1), o = []; let e = null, seen = 0; a.forEach(x => { if (x == null) { o.push(null); return; } e = e == null ? x : x * k + e * (1 - k); seen++; o.push(seen >= n ? e : null); }); return o; }
@@ -459,7 +462,19 @@ function prep(j) {
     let e = n - 1; if (!fri) { while (e >= 0 && weekKey(t[e]) === lastW) e--; }
     if (e >= 0) { const wkK = weekKey(t[e]); let s = e; while (s > 0 && weekKey(t[s - 1]) === wkK) s--; pw = { h: Math.max(...h.slice(s, e + 1)), l: Math.min(...l.slice(s, e + 1)), st: s }; }
   }
-  return { t, o, h, l, c, v, n, e9, e21, s50, s200, r, yav, dv, dvAvg, atrx, mo, qo, yo, w30, pw, firstYearIdx: t.findIndex(x => etDate(x).slice(0, 4) === etDate(t[0]).slice(0, 4)) };
+  // 2026-12-12 用戶要求：最近波段高位／低位嘅 Anchored VWAP。波段高位 = 嗰支 K 線最高價係前 10 支同後 5 支入面最高（右邊 5 支就確認，唔使等太耐），低位同理；由嗰支 K 線開始計成交量加權平均價（典型價 (高+低+收)/3）
+  const SWL = 10, SWR = 5, swing = isHi => {
+    for (let i = n - 1 - SWR; i >= SWL; i--) {
+      let ok = true; for (let k = i - SWL; k <= i + SWR && ok; k++) if (k !== i && (isHi ? h[k] > h[i] : l[k] < l[i])) ok = false;
+      if (!ok) continue;
+      const a = new Array(n).fill(null); let sp = 0, sv = 0;
+      for (let k = i; k < n; k++) { const vol = v[k] > 0 ? v[k] : 1; sp += (h[k] + l[k] + c[k]) / 3 * vol; sv += vol; a[k] = sp / sv; }
+      return { i, a };
+    }
+    return null;
+  };
+  const swH = swing(true), swL = swing(false);
+  return { t, o, h, l, c, v, n, e9, e21, s50, s200, r, yav, dv, dvAvg, atrx, mo, qo, yo, w30, pw, swH, swL, firstYearIdx: t.findIndex(x => etDate(x).slice(0, 4) === etDate(t[0]).slice(0, 4)) };
 }
 const chartCache = new Map();
 const chartFile = s => "charts/" + String(s).replace(/[^A-Za-z0-9.]/g, "_") + ".json";
@@ -498,7 +513,8 @@ function drawChart(cv, P, hover) {
   const nice = (mn, mx, k) => { const st = (mx - mn) / k, p = Math.pow(10, Math.floor(Math.log10(st || 1))), s = [1, 2, 2.5, 5, 10].map(m => m * p).find(m => m >= st) || st; const a = []; for (let v = Math.ceil(mn / s) * s; v <= mx; v += s) a.push(+v.toFixed(10)); return a; };
   // price pane
   const pw = P.pw && P.pw.st >= off ? P.pw : null;
-  const pv = hi.concat(lo).concat(...lines.map(L => L[0]), opens.map(L => L[0][n - 1]), pw ? [pw.h, pw.l] : []).filter(x => x != null && isFinite(x)); let pmn = Math.min(...pv), pmx = Math.max(...pv); const pp = (pmx - pmn) * 0.03; pmn -= pp; pmx += pp;
+  const sws = [[P.swH, "SH", []], [P.swL, "SL", [5, 3]]].filter(([x]) => x).map(([x, lb, dash]) => ({ a: x.a.slice(off), at: x.i - off, lb, dash }));
+  const pv = hi.concat(lo).concat(...lines.map(L => L[0]), ...sws.map(x => x.a), opens.map(L => L[0][n - 1]), pw ? [pw.h, pw.l] : []).filter(x => x != null && isFinite(x)); let pmn = Math.min(...pv), pmx = Math.max(...pv); const pp = (pmx - pmn) * 0.03; pmn -= pp; pmx += pp;
   const pd2 = v => fmt(v, pmx > 1000 ? 0 : 2), YP = yAxis(top.p, hp, pmn, pmx, nice(pmn, pmx, 5), pd2);
   const bw = Math.max(1, Math.min(9, cw * 0.66));
   // 2026-12-10 用戶要求：大圖 K 線用返升綠跌紅（同細圖一樣），唔再黑白
@@ -518,6 +534,8 @@ function drawChart(cv, P, hover) {
   });
   if (pw) { hline(pw.h, pw.st - off, COL.pw, "PWH"); hline(pw.l, pw.st - off, COL.pw, "PWL"); }
   lines.forEach(([arr, col, wd]) => path(arr, YP, col, wd));
+  // 波段高位／低位 AVWAP：淺藍，高位實線、低位虛線，起點打個圈，右邊標 SH／SL
+  sws.forEach(x => { g.setLineDash(x.dash); path(x.a, YP, COL.swing, 1.8); g.setLineDash([]); if (x.at >= 0) { g.beginPath(); g.arc(X(x.at), YP(x.a[x.at]), 3.5, 0, 7); g.fillStyle = COL.swing; g.fill(); } const lv = x.a[n - 1]; if (lv != null) tags.push({ y: Math.round(YP(lv)) + .5, col: "#0288D1", lb: x.lb }); });
   // 右邊標籤：由上至下排，每個最少相隔 13px，白底令佢企喺線上面都睇得清
   tags.sort((a, b) => a.y - b.y); let prevY = -1e9;
   tags.forEach(tg => { const ty = Math.max(tg.y, prevY + 13); prevY = ty; const tw = g.measureText(tg.lb).width + 6; g.fillStyle = "rgba(255,255,255,.9)"; g.fillRect(plotW - tw - 2, ty - 6.5, tw, 13); g.fillStyle = tg.col; g.textAlign = "right"; g.fillText(tg.lb, plotW - 5, ty); g.textAlign = "left"; });
@@ -548,7 +566,7 @@ function drawChart(cv, P, hover) {
   if (hover != null) { const x = Math.round(X(hover)) + .5; g.strokeStyle = "rgba(21,23,28,.35)"; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); g.setLineDash([]); }
   chartState = { P, n, off, cw, cv };
   const i = k, G = off + i, lv = (key, d) => P[key][G] == null ? "—" : fmt(P[key][G], d);
-  $("cInfo").textContent = etDate(P.t[G]) + "  開 " + pd2(P.o[G]) + "  高 " + pd2(P.h[G]) + "  低 " + pd2(P.l[G]) + "  收 " + pd2(P.c[G]) + "  ·  EMA9 " + lv("e9", pmx > 1000 ? 0 : 2) + "  EMA21 " + lv("e21", pmx > 1000 ? 0 : 2) + "  SMA50 " + lv("s50", pmx > 1000 ? 0 : 2) + "  SMA200 " + lv("s200", pmx > 1000 ? 0 : 2) + "  MO " + lv("mo", pmx > 1000 ? 0 : 2) + "  QO " + lv("qo", pmx > 1000 ? 0 : 2) + "  YO " + lv("yo", pmx > 1000 ? 0 : 2) + (P.pw ? "  PWH " + pd2(P.pw.h) + "  PWL " + pd2(P.pw.l) : "");
+  $("cInfo").textContent = etDate(P.t[G]) + "  開 " + pd2(P.o[G]) + "  高 " + pd2(P.h[G]) + "  低 " + pd2(P.l[G]) + "  收 " + pd2(P.c[G]) + "  ·  EMA9 " + lv("e9", pmx > 1000 ? 0 : 2) + "  EMA21 " + lv("e21", pmx > 1000 ? 0 : 2) + "  SMA50 " + lv("s50", pmx > 1000 ? 0 : 2) + "  SMA200 " + lv("s200", pmx > 1000 ? 0 : 2) + "  MO " + lv("mo", pmx > 1000 ? 0 : 2) + "  QO " + lv("qo", pmx > 1000 ? 0 : 2) + "  YO " + lv("yo", pmx > 1000 ? 0 : 2) + (P.pw ? "  PWH " + pd2(P.pw.h) + "  PWL " + pd2(P.pw.l) : "") + [[P.swH, "SH"], [P.swL, "SL"]].map(([x, lb]) => x && x.a[G] != null ? "  " + lb + " " + pd2(x.a[G]) + "（由 " + etDate(P.t[x.i]).slice(5).replace("-", "/") + " 起）" : "").join("");
 }
 let chartSym = null;
 function showChart(sym) {
@@ -874,6 +892,20 @@ function renderBrief() {
   // 環境分級（Opus 判斷：進取／試探／防守 + 關鍵證據同觸發點）
   const stEl = $("briefStance"); stEl.replaceChildren(); const stv = b && b.stance;
   if (stv && stv.level) { stEl.append(el("span", "chip " + (stv.level === "進取" ? "up" : stv.level === "防守" ? "down" : "warn"), (stv.level === "進取" ? "🟢 " : stv.level === "防守" ? "🔴 " : "🟡 ") + stv.level + "模式")); if (stv.text) stEl.append(el("span", null, stv.text)); }
+  // 2026-12-12 用戶要求：環境分級下面加「地雷」：未來 7 日影響 4–5 分嘅數據（FOMC、CPI、非農、核心 PCE、失業率）同持倉 10 個交易日內業績倒數
+  const mines = [], now = Date.now(), md = new Intl.DateTimeFormat("zh-HK", { timeZone: "Asia/Hong_Kong", month: "numeric", day: "numeric", weekday: "short" });
+  const seen = new Set();
+  ((D.events && D.events.items) || []).forEach(x => {
+    const tm = Date.parse(x.date), nm = x.zh || x.title || ""; if (!isFinite(tm) || tm < now - 3600e3 || tm > now + 7 * 864e5 || impactOf(nm) < 4) return;
+    const k = nm.replace(/ (按年|按月|按季年率)$/, "") + " " + md.format(new Date(tm)); if (seen.has(k)) return; seen.add(k); mines.push(["warn", k]);
+  });
+  (D.portfolio || []).filter(it => it.earnTD != null && it.earnTD >= 0 && it.earnTD <= 10).sort((a, b) => a.earnTD - b.earnTD)
+    .forEach(it => mines.push([it.earnTD <= 2 ? "down" : "warn", tick(it.s) + " 業績" + (it.earnTD === 0 ? "今日" : "倒數 " + it.earnTD + " 個交易日")]));
+  const mn = el("div", "mines"); mn.append(el("span", "mlab", "💣 地雷"));
+  if (mines.length) mines.forEach(([c, t2]) => mn.append(el("span", "chip " + c, t2)));
+  else mn.append(el("span", "sub", "未來 7 日冇重大數據，持倉 10 個交易日內冇業績"));
+  mn.title = "重大數據 = 影響 4–5 分（FOMC、CPI、非農、核心 PCE、失業率），香港日期；業績倒數用交易日計";
+  stEl.append(mn);
   stEl.hidden = !stEl.children.length;
   // 最頂一行狀態：溫度計、廣度、派發日、指數支持位（數據冇就唔顯示）
   const strip = $("briefStrip"); strip.replaceChildren();
