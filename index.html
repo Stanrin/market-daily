@@ -292,7 +292,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
   <span class="stamp" id="stamp">載入緊…</span>
   <span class="spacer"></span>
   <nav class="jump" aria-label="跳去">
-    <a href="#market">大市</a><a href="#today">重點</a><a href="#review" id="navReview" hidden>週結</a><a href="#gauge">溫度計</a><a href="#portfolio">持倉</a><a href="#filter">Filter</a><a href="#mag7">Mag 7</a><a href="#history">歷史</a>
+    <a href="#market">大市</a><a href="#today">重點</a><a href="#review" id="navReview" hidden>週結</a><a href="#gauge">溫度計</a><a href="#portfolio">持倉</a><a href="#filter">Filter</a><a href="#exlead" id="navEx" hidden>前領導</a><a href="#mag7">Mag 7</a><a href="#history">歷史</a>
   </nav>
 </div></header>
 
@@ -347,6 +347,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
       <div class="panel"><h3 id="liquidHead">Liquid watchlist</h3><div class="crit">條件：美股主要上市 · 市值 ≥ 50 億美元 · 30 日平均成交額 > 5 億美元 · 收市高過 SMA200、EMA200 同 30 週線 · 週線 MACD ≥ 0 · ADR ≥ 2% · ATR(14) ≥ 2% · 營收按年增長（季度）> 10% · 經調整 EPS（最近一季）> 0</div><div class="lqbox" id="liquidBox"></div></div>
     </div>
   </section>
+  <section id="exlead" hidden><div class="sec-head"><h2>前領導股觀察區</h2><span class="sub" id="exSub"></span></div><div class="panel" style="padding:0" id="exList"></div></section>
   <section id="mag7"><div class="sec-head"><h2>Mag 7 強弱排名</h2><span class="sub">按距 52W 高排，最貼近排最頂（右邊數字）；色條係 1 個月表現；成組分數 100 分 = 均線位置 40 + 距 52W 高 20 + 1 個月對 QQQ 20 + RSI 20，取所有隻平均</span></div><div class="panel" style="padding:0" id="magList"></div></section>
   <section id="history"><div class="sec-head"><h2>歷史名單</h2><span class="sub">每個交易日嘅 Panel filter 名單</span></div><div class="hist" id="histBox"></div></section>
   <p class="fine">每個美股交易日收市後自動更新。年線（Yearly AVWAP）、52W 高／低均線（由 52 週高位／低位嗰日起計嘅成交量加權平均價，即 AVWAP）計法同 TradingView「Panel」指標一致；成交額 = 價 × 量（十億美元），同前一日嘅 50 日平均比較，≥ 2 倍為放量。RSI 高過 50 綠色、低過 45 紅色。Panel Filter 名單按行業分組，隻數最多嘅行業排最頂，組內按距 52W 高排，最貼近嘅排最頂。只作個人覆盤參考，唔係投資建議。</p>
@@ -1047,6 +1048,39 @@ function renderMag() {
     box.append(row);
   });
 }
+// 2026-12-12 用戶要求：前領導股觀察區（tools/leaders.py → D.exLeaders）。QQQ 上次 252 日收市新高嗰陣嘅科技領導股，之後企唔企得穩。
+// 企穩 = 企 SMA50 上兼離自己高位 15% 以內；失守 = 跌穿 SMA200 或離高位超過 30%；其餘受壓。只係描述：回測（backtests/2026-12-12-group-sync.md 第二輪）持續度唔預測大市
+function renderExLeaders() {
+  const X = D.exLeaders, sec = $("exlead"), box = $("exList"), nav = $("navEx");
+  sec.hidden = nav.hidden = !X; if (!X) return;
+  box.replaceChildren();
+  const md = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10));
+  $("exSub").textContent = "QQQ " + md(X.peak) + " 高位時嘅領導股，之後企唔企得穩";
+  const sum = el("div", "magsum");
+  if (X.newList) sum.append(el("div", null, "QQQ " + md(X.peak) + " 創新高，換咗新名單，下個交易日開始追蹤"));
+  else {
+    const l1 = el("div", "magscore");
+    l1.append(document.createTextNode("企穩 "), el("b", "num up", X.hold + "/" + X.n), document.createTextNode("　失守 "), el("b", "num down", String(X.lost)));
+    sum.append(l1, el("div", null, "QQQ 由高位 " + pct(X.qqqVsPeak) + "；" + X.n + " 隻入面 " + X.s50 + " 隻企 SMA50 上，" + X.beatQqq + " 隻同期跌得少過 QQQ（或者升）"),
+      el("div", "maghint", "企穩 = 企 SMA50 上兼離自己高位 15% 以內；失守 = 跌穿 SMA200 或離高位超過 30%。回測：企穩嘅隻數唔預測之後大市，只係睇邊啲仲撐得住"));
+  }
+  box.append(sum);
+  (X.rows || []).forEach((r, i) => {
+    const row = el("div", "rank");
+    if (r.missing) { row.append(el("span", "num sub", String(i + 1)), el("span", "tk", tick(r.s)), el("span", "sub", "冇數據"), el("span")); box.append(row); return; }
+    const mid = el("div"), ch = el("div", "chips"); mid.style.minWidth = "0";
+    ch.append(el("span", "chip " + (r.status === "企穩" ? "up" : r.status === "失守" ? "down" : "warn"), r.status));
+    ch.append(el("span", "chip" + (r.s50 ? " up" : ""), r.s50 ? "企 SMA50 上" : "SMA50 下"));
+    if (!r.s200) ch.append(el("span", "chip down", "SMA200 下"));
+    if (r.rsHigh) ch.append(el("span", "chip av", "RS 新高"));
+    if (r.vsPeak != null) ch.append(el("span", "chip", "QQQ 高位後 " + pct(r.vsPeak)));
+    mid.append(ch);
+    row.append(el("span", "num sub", String(i + 1)), el("span", "tk", tick(r.s)), mid, el("span", "num" + (r.d52h >= -10 ? " bold" : ""), pct(r.d52h)));
+    row.lastChild.title = "離自己 52 週高位";
+    box.append(row);
+  });
+  box.append(el("div", "maghint", X.how || "")); box.lastChild.style.padding = "8px 12px";
+}
 // 名單變化：flowStory（近排嘅故事線）+ 今日新加入／跌出（跌出附原因）+ 每日一句故事嘅紀錄
 const BROKE = { "年線": "跌穿年線", "52W高": "距 52W 高超過 20%", "52W高AVWAP": "跌穿 52W 高均線", "52W低AVWAP": "跌穿 52W 低均線", "EMA9": "跌穿 EMA9", "RSI": "RSI 低過 40", "YO": "跌穿今年開市價", "Liquid": "跌出 Liquid" };
 function flowChips(box, title, list, cls) {
@@ -1119,7 +1153,7 @@ function render() {
   $("stamp").textContent = D.tradingDate ? D.tradingDate + " 收市 · 更新於 " + new Intl.DateTimeFormat("zh-HK", { timeZone: "Asia/Hong_Kong", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(D.generatedAt)) + " 香港時間" : "未有數據";
   renderMarketGrid();
   cards($("pfCards"), D.portfolio, "Portfolio watchlist 冇股票");
-  renderFilter(); renderSectors(); renderMag(); renderHistory();
+  renderFilter(); renderSectors(); renderExLeaders(); renderMag(); renderHistory();
   renderBrief(); renderGauge(); renderEvents(); renderReview();
 }
 // 每週／每月總結（review.json，由寫文字嘅任務喺每週／每月最後一個交易日寫）；當日寫嘅預設打開，之後收埋
