@@ -893,10 +893,7 @@ function renderBrief() {
   const s5 = br && br.s5fi != null ? { v: br.s5fi, wk: br.s5fiWeekAgo } : g && g.s5fi ? { v: g.s5fi.v, wk: g.s5fi.wk } : null;
   // 2026-12-12 用戶要求：回測（backtests/2026-12-12-s5fi-warn.md）低過 50% 之後 20 日 QQQ 跌超過 5% 嘅機會由約 2 成半升到 3–4 成 → 低過 50 轉紅
   if (s5) { sc(s5.v >= 60 ? "up" : s5.v < 50 ? "down" : "", "全市場廣度", Math.round(s5.v) + "%" + (s5.wk != null ? "（一週前 " + Math.round(s5.wk) + "%）" : "")); strip.lastChild.title = "S&P 500 企 50 日線上嘅比例（S5FI）；低過 50% 轉紅（backtests/2026-12-12-s5fi-warn.md）"; }
-  // 2026-12-12 用戶要求：名單換血率 = 5 日（新增 + 移除）÷ 名單隻數（用 6 個收市日嘅平均隻數，避免名單縮細令數字爆升）
-  const ch = churn5();
-  // 2026-12-12 回測（backtests/2026-12-12-churn.md）：換血率高低同之後 QQQ 大跌機會、名單跑贏 QQQ 都冇關係，所以用中性色，只標喺歷史嘅邊個位置
-  if (ch) { sc("", "名單換血率", Math.round(ch.v) + "%（5 日 +" + ch.a + "／−" + ch.r + "）" + (ch.v < 105 ? " 低過平時" : ch.v <= 205 ? " 平時範圍" : " 高過平時")); strip.lastChild.title = "5 日新增 " + ch.a + " 隻、移除 " + ch.r + " 隻，除以 6 個收市日平均 " + fmt(ch.avg, 1) + " 隻。2020 年起重建名單：一半日子介乎 105%–205%，中位約 150%。回測：換血率高或低，之後 20 日 QQQ 跌超過 5% 嘅機會同名單跑贏 QQQ 幾多都冇分別，所以唔當買賣訊號"; }
+  // 2026-12-12 用戶要求移除「名單換血率」：回測（backtests/2026-12-12-churn.md）同另外四種用法都分唔開之後升跌
   // 2026-12-12 用戶要求：留意廣度同 QQQ 背馳（QQQ 一週升但廣度一週跌）。回測（backtests/2026-12-12-breadth-divergence.md）背馳之後 QQQ 大跌機會冇高過平時，所以用中性顏色
   divChip(strip, br, s5);
   // 大市狀態（QQQ）：調整中就顯示反彈第幾日、有冇跟進日；升市就顯示派發日數
@@ -936,14 +933,6 @@ function renderBrief() {
   sb.closest("details").hidden = !D.summary;
 }
 // Full summary: one block per 【heading】; inside, "一、二、" lists and "標籤：" sentences become separate lines.
-function churn5() {
-  const h = (D.history || []).slice().sort((x, y) => x.date < y.date ? 1 : -1).slice(0, 6);
-  if (h.length < 6) return null;
-  let a = 0, r = 0;
-  for (let i = 0; i < 5; i++) { const now = new Set(h[i].symbols), prev = new Set(h[i + 1].symbols); now.forEach(x => { if (!prev.has(x)) a++; }); prev.forEach(x => { if (!now.has(x)) r++; }); }
-  const avg = h.reduce((t, x) => t + x.symbols.length, 0) / 6;
-  return avg ? { v: (a + r) / avg * 100, a, r, avg } : null;
-}
 function divChip(strip, br, s5) {
   const q = (D.market || []).find(x => x.label === "QQQ"); if (!q) return;
   getChart(q.s).then(P => {
