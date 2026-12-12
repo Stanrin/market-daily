@@ -1,12 +1,13 @@
 import json, os, re, sys, datetime
 # 前領導股觀察區 (2026-12-12, the user's request; rules picked by backtest, backtests/2026-12-12-exleaders.md).
 # Former leaders = names that were on the Panel filter list for 10 or more runs in a row and dropped off within the last 40 runs
-# (not on today's list). All of them (the user, 2026-12-12: show every former leader; was at most 8), longest streak first
-# (then the most recent drop). 反抽遇阻 is shown on the page as 轉勢失敗 (the user, 2026-12-12); the key stays "resist".
+# (not on today's list). All of them (the user, 2026-12-12: show every former leader; was at most 8). Rows are sorted by
+# distance to the 52-week high, closest first (the user, 2026-12-12; was longest streak first); d52h = last close vs the
+# highest high of the last 252 bars, so fetch each name with count 260. 反抽遇阻 is shown on the page as 轉勢失敗 (the user, 2026-12-12); the key stays "resist".
 # Membership = data.json "history" (real lists, from 2026-11-27) plus history/filter_seed.json (lists rebuilt with the
 # CHURN PIT script, only for dates before the real history starts).
 # usage:
-#   python3 tools/leaders.py fetchlist <data.json>                  -> prints the symbols, one per line (fetch each with count 80)
+#   python3 tools/leaders.py fetchlist <data.json>                  -> prints the symbols, one per line (fetch each with count 260)
 #   python3 tools/leaders.py build <ohlcv dir> <data.json> <lastClosedT>  -> writes data.json "exLeaders" in place
 # Per name (closes of the last closed bars): 底 = the lowest close since the drop; EMA10;
 #   反抽遇阻 = since the drop it has never closed above EMA10 and once closed 3% or more below it; on some day the previous close
@@ -15,7 +16,7 @@ import json, os, re, sys, datetime
 #   急跌未破底 = a day that fell 2x its 20-day average daily move or more but closed above the 底 so far (description only:
 #   backtest found 急跌唔破底 then back above EMA10 no better than simply back above EMA10).
 SEED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "history", "filter_seed.json")
-STREAK, WINDOW, CAP, N = 10, 40, None, 10  # CAP None = no limit
+STREAK, WINDOW, CAP, N, COUNT = 10, 40, None, 10, 260  # CAP None = no limit
 
 
 def safe(s): return re.sub(r"[^A-Za-z0-9.]", "_", s)
@@ -55,13 +56,14 @@ def candidates(data):
 
 
 def bars(folder, sym, last):
-    f = os.path.join(folder, safe(sym) + "__80.json")
+    f = os.path.join(folder, safe(sym) + "__%d.json" % COUNT)
     if not os.path.exists(f): return None
     j = json.load(open(f, encoding="utf-8"))
     b = j.get("bars", j)
     if isinstance(b, list):
-        b = {k: [x[k] for x in b] for k in ("t", "c")}
-    return [(day(t), c) for t, c in zip(b["t"], b["c"]) if c is not None and day(t) <= last]
+        b = {k: [x.get(k) for x in b] for k in ("t", "c", "h")}
+    hs = b.get("h") or b["c"]
+    return [(day(t), c, h if h is not None else c) for t, c, h in zip(b["t"], b["c"], hs) if c is not None and day(t) <= last]
 
 
 def ema(x, n):
@@ -72,7 +74,7 @@ def ema(x, n):
 
 
 def analyse(c0, b, last):
-    dates = [d for d, _ in b]; c = [x for _, x in b]; e = ema(c, N)
+    dates = [x[0] for x in b]; c = [x[1] for x in b]; hi = [x[2] for x in b]; e = ema(c, N)
     if dates[-1] != last: return dict(c0, missing=True)
     i0 = next((i for i, d in enumerate(dates) if d >= c0["dropped"]), None)
     if i0 is None or i0 < 21: return dict(c0, missing=True)
@@ -92,7 +94,8 @@ def analyse(c0, b, last):
     r = dict(c0, close=round(c[-1], 4), sinceDrop=round((c[-1] / c[i0 - 1] - 1) * 100, 2), low=round(low, 4), lowDate=lowD,
              vsLow=round((c[-1] / low - 1) * 100, 2), vsEma=round((c[-1] / e[-1] - 1) * 100, 2), aboveEma=c[-1] > e[-1],
              reclaimed=above, resist=dates[resist] if resist is not None and n - resist < 5 and not above else None,
-             crash=dates[crash] if crash is not None else None, days=n - i0 + 1, newLow=lowD == last and n - i0 >= 4)
+             crash=dates[crash] if crash is not None else None, days=n - i0 + 1, newLow=lowD == last and n - i0 >= 4,
+             d52h=round((c[-1] / max(hi[-252:]) - 1) * 100, 2))
     return r
 
 
@@ -108,8 +111,9 @@ def main():
     for c0 in cand:
         b = bars(folder, c0["s"], last)
         rows.append(dict(c0, missing=True) if not b else analyse(c0, b, last))
+    rows.sort(key=lambda r: -r["d52h"] if r.get("d52h") is not None else 1e9)
     ok = [r for r in rows if not r.get("missing")]
-    data["exLeaders"] = {"asOf": last, "total": total, "n": len(ok), "rule": {"streak": STREAK, "window": WINDOW, "ema": N},
+    data["exLeaders"] = {"asOf": last, "total": total, "n": len(ok), "rule": {"streak": STREAK, "window": WINDOW, "ema": N, "sort": "d52h"},
                          "resist": sum(bool(r["resist"]) for r in ok), "above": sum(r["aboveEma"] for r in ok), "rows": rows}
     json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print("leaders", last, "candidates", total, "shown", len(rows), "resist", data["exLeaders"]["resist"], "aboveEMA10", data["exLeaders"]["above"])

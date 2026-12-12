@@ -1066,7 +1066,7 @@ function renderExLeaders() {
   const sum = el("div", "magsum"), l1 = el("div", "magscore");
   l1.append(document.createTextNode("轉勢失敗 "), el("b", "num down", String(X.resist)), document.createTextNode("　企返 EMA10 上 "), el("b", "num up", String(X.above)));
   const ul = el("ul", "maghint"); ul.style.margin = "4px 0"; ul.style.paddingLeft = "18px";
-  ["之前連續最少 " + R.streak + " 日喺 Filter 名單上面，即係一段時間嘅強勢股", "近 " + R.window + " 個交易日內跌出咗名單", "連榜日數最長嘅排先"].forEach(t => ul.append(el("li", null, t)));
+  ["之前連續最少 " + R.streak + " 日喺 Filter 名單上面，即係一段時間嘅強勢股", "近 " + R.window + " 個交易日內跌出咗名單", R.sort === "d52h" ? "離 52 週高位最近嘅排先" : "連榜日數最長嘅排先", "最右邊 %：由最後一日喺名單嗰日收市計起，到而家跌咗幾多（正數即係升咗）"].forEach(t => ul.append(el("li", null, t)));
   sum.append(l1, ul, el("div", null, "共 " + X.total + " 隻；" + nl + " 隻今日收市創跌出後新低"),
     el("div", "maghint", "轉勢失敗 = 跌出後未收上過 EMA10、曾跌穿佢 3%，反抽到 EMA10 下 1% 以內就收低。回測 2020 年起：之後 20 日跌穿跌出後最低收市嘅機會約 75–100%（一般跌出榜嘅約 53–72%），但回報有升有跌。急跌未破底只係事實：回測搵唔到佢之後再企返 EMA10 有額外作用"));
   box.append(sum);
@@ -1082,6 +1082,7 @@ function renderExLeaders() {
     else if (r.days >= 5) ch.append(el("span", "chip", "離底 " + pct(r.vsLow)));
     else ch.append(el("span", "chip", "啱啱跌出（第 " + r.days + " 日）"));
     if (r.crash) ch.append(el("span", "chip warn", "急跌未破底 " + md(r.crash)));
+    if (r.d52h != null) ch.append(el("span", "chip", "距 52 週高 " + pct(r.d52h)));
     ch.append(el("span", "chip", "連榜 " + r.streak + " 日 · " + md(r.dropped) + " 跌出"));
     mid.append(ch);
     row.append(el("span", "num sub", String(i + 1)), el("span", "tk", tick(r.s)), mid, el("span", "num", pct(r.sinceDrop)));
