@@ -918,7 +918,7 @@ function renderBrief() {
   if (vt) {
     const md2 = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10));
     const rec = !vt.inv && vt.last && vt.last.since <= 40;
-    sc(vt.inv ? "down" : rec ? "up" : "", "VIX 期限結構", vt.inv ? "倒掛第 " + vt.invDays + " 日" : rec ? "倒掛 " + vt.last.invLen + " 日後 " + md2(vt.last.date) + " 回復" : "正常");
+    sc(vt.inv ? "down" : rec ? "up" : "", "VIX 期限結構", vt.inv ? "倒掛第 " + vt.invDays + " 日" : rec ? md2(vt.last.date) + " 回復正常（之前倒掛 " + vt.last.invLen + " 日）" : "正常"); // 2026-12-12 用戶要求改字：「倒掛 7 日後」會誤會做等咗 7 日
     strip.lastChild.title = "VIX " + vt.vix + "／VIX3M " + vt.vix3m + "；VIX 高過 VIX3M = 倒掛（短期恐慌高過 3 個月）。連續 3 日或以上倒掛之後回復，2018-12 起 10 次 40 日後 QQQ 都高過當日，2018 年 2 次唔係（backtests/2026-12-12-group-sync.md）";
   }
   // 2026-12-12 用戶要求移除「名單換血率」：回測（backtests/2026-12-12-churn.md）同另外四種用法都分唔開之後升跌
