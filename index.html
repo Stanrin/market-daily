@@ -347,7 +347,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
       <div class="panel"><h3 id="liquidHead">Liquid watchlist</h3><div class="crit">條件：美股主要上市 · 市值 ≥ 50 億美元 · 30 日平均成交額 > 5 億美元 · 收市高過 SMA200、EMA200 同 30 週線 · 週線 MACD ≥ 0 · ADR ≥ 2% · ATR(14) ≥ 2% · 營收按年增長（季度）> 10% · 經調整 EPS（最近一季）> 0</div><div class="lqbox" id="liquidBox"></div></div>
     </div>
   </section>
-  <section id="exlead" hidden><div class="sec-head"><h2>前領導股觀察區</h2><span class="sub" id="exSub"></span></div><div class="panel" style="padding:0" id="exList"></div></section>
+  <section id="exlead" hidden><div class="sec-head"><h2>Filter 前領導股觀察區</h2><span class="sub" id="exSub"></span></div><div class="panel" style="padding:0" id="exList"></div></section>
   <section id="mag7"><div class="sec-head"><h2>Mag 7 強弱排名</h2><span class="sub">按距 52W 高排，最貼近排最頂（右邊數字）；色條係 1 個月表現；成組分數 100 分 = 均線位置 40 + 距 52W 高 20 + 1 個月對 QQQ 20 + RSI 20，取所有隻平均</span></div><div class="panel" style="padding:0" id="magList"></div></section>
   <section id="history"><div class="sec-head"><h2>歷史名單</h2><span class="sub">每個交易日嘅 Panel filter 名單</span></div><div class="hist" id="histBox"></div></section>
   <p class="fine">每個美股交易日收市後自動更新。年線（Yearly AVWAP）、52W 高／低均線（由 52 週高位／低位嗰日起計嘅成交量加權平均價，即 AVWAP）計法同 TradingView「Panel」指標一致；成交額 = 價 × 量（十億美元），同前一日嘅 50 日平均比較，≥ 2 倍為放量。RSI 高過 50 綠色、低過 45 紅色。Panel Filter 名單按行業分組，隻數最多嘅行業排最頂，組內按距 52W 高排，最貼近嘅排最頂。只作個人覆盤參考，唔係投資建議。</p>
@@ -906,7 +906,7 @@ function renderBrief() {
   if (br && br.pctE21 != null) {
     const roll = br.basis === "roll20";
     // 2026-12-12 用戶話句子太長出界：淨係留 % 同一週前，細節放 title
-    sc(pc(br.pctE21), "領導股廣度", Math.round(br.pctE21) + "%" + (br.weekAgo && br.weekAgo.pctE21 != null ? "（一週前 " + Math.round(br.weekAgo.pctE21) + "%）" : ""));
+    sc(pc(br.pctE21), "Liquid 領導股廣度", Math.round(br.pctE21) + "%" + (br.weekAgo && br.weekAgo.pctE21 != null ? "（一週前 " + Math.round(br.weekAgo.pctE21) + "%）" : ""));
     strip.lastChild.title = "企 EMA21 上嘅比例" + (roll ? "：" + br.e21 + "/" + br.e21n + " 隻，近 20 個交易日曾入 Liquid 嘅股票都計" + (br.weekAgo ? "" : "；新計法，一週後先有對比") : "");
   }
   const s5 = br && br.s5fi != null ? { v: br.s5fi, wk: br.s5fiWeekAgo } : g && g.s5fi ? { v: g.s5fi.v, wk: g.s5fi.wk } : null;
@@ -971,7 +971,7 @@ function divChip(strip, br, s5) {
     const q5 = (P.c[n - 1] / P.c[n - 6] - 1) * 100; if (!(q5 > 0)) return;
     const bits = [];
     if (s5 && s5.wk != null && s5.v - s5.wk <= -5) bits.push("全市場廣度跌 " + Math.round(s5.wk - s5.v) + " 點");
-    if (br && br.weekAgo && br.weekAgo.pctE21 != null && br.pctE21 - br.weekAgo.pctE21 <= -10) bits.push("領導股廣度跌 " + Math.round(br.weekAgo.pctE21 - br.pctE21) + " 點");
+    if (br && br.weekAgo && br.weekAgo.pctE21 != null && br.pctE21 - br.weekAgo.pctE21 <= -10) bits.push("Liquid 領導股廣度跌 " + Math.round(br.weekAgo.pctE21 - br.pctE21) + " 點");
     if (!bits.length) return;
     const c = el("span", "chip", "背馳"); c.append(el("b", null, "QQQ 一週升 " + fmt(q5, 1) + "%，" + bits.join("、")));
     c.title = "回測 2018 年起：呢種背馳之後 20 日 QQQ 跌超過 5% 嘅機會冇高過平時（backtests/2026-12-12-breadth-divergence.md），只係提你留意升市由少數股撐";
@@ -1051,7 +1051,7 @@ function renderMag() {
     box.append(row);
   });
 }
-// 2026-12-12 用戶要求：前領導股觀察區（tools/leaders.py → D.exLeaders）。QQQ 上次 252 日收市新高嗰陣嘅科技領導股，之後企唔企得穩。
+// 2026-12-12 用戶要求：前領導股觀察區（標題 12/12 改「Filter 前領導股觀察區」、廣度改「Liquid 領導股廣度」，講明用邊張名單；tools/leaders.py → D.exLeaders）。QQQ 上次 252 日收市新高嗰陣嘅科技領導股，之後企唔企得穩。
 // 企穩 = 企 SMA50 上兼離自己高位 15% 以內；失守 = 跌穿 SMA200 或離高位超過 30%；其餘受壓。只係描述：回測（backtests/2026-12-12-group-sync.md 第二輪）持續度唔預測大市
 function renderExLeaders() {
   const X = D.exLeaders, sec = $("exlead"), box = $("exList"), nav = $("navEx");
