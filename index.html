@@ -356,7 +356,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
   <div class="sheet">
     <div class="row1"><span><span class="tk" id="dTitle"></span> <span class="nm" id="dName"></span></span><span class="dnav"><button type="button" id="dPrev" aria-label="上一隻" hidden>‹ 上一隻</button><span class="sub num" id="dPos" hidden></span><button type="button" id="dNext" aria-label="下一隻" hidden>下一隻 ›</button><button type="button" id="dClose">關閉</button></span></div>
     <div class="dsec" id="dSec" hidden></div>
-    <div class="legend" id="dLegend"><span><b style="background:#2962FF"></b>EMA 9</span><span><b style="background:#43A047"></b>EMA 21</span><span><b style="background:#FF9800"></b>SMA 50</span><span><b style="background:#F23645"></b>SMA 200</span><span><b style="background:#26A69A"></b>MO</span><span><b style="background:#E91E63"></b>QO</span><span><b style="background:#673AB7"></b>YO</span><span><b style="background:#8D6E63"></b>PWH／PWL</span><span title="最近一個波段高位（SH，實線）同波段低位（SL，虛線）開始計嘅成交量加權平均價；波段 = 前 10 支、後 5 支 K 線入面最高／最低，起點打個圈"><b style="background:#4FC3F7"></b>SH／SL 波段 AVWAP</span></div>
+    <div class="legend" id="dLegend"><span><b style="background:#2962FF"></b>EMA 9</span><span><b style="background:#43A047"></b>EMA 21</span><span><b style="background:#FF9800"></b>SMA 50</span><span><b style="background:#F23645"></b>SMA 200</span><span><b style="background:#26A69A"></b>MO</span><span><b style="background:#E91E63"></b>QO</span><span><b style="background:#673AB7"></b>YO</span><span><b style="background:#8D6E63"></b>PWH／PWL</span><span title="最近一個波段高位（SH，實線）同波段低位（SL，虛線）開始計嘅成交量加權平均價；波段 = 前後各 5 支 K 線入面最高／最低，起點打個圈"><b style="background:#4FC3F7"></b>SH／SL 波段 AVWAP</span></div>
     <div class="cinfo num" id="cInfo"></div>
     <div class="cwrap"><canvas id="cChart"></canvas><div class="empty cmsg" id="cMsg" hidden></div></div>
     <div class="stats" id="dStats"></div>
@@ -462,8 +462,8 @@ function prep(j) {
     let e = n - 1; if (!fri) { while (e >= 0 && weekKey(t[e]) === lastW) e--; }
     if (e >= 0) { const wkK = weekKey(t[e]); let s = e; while (s > 0 && weekKey(t[s - 1]) === wkK) s--; pw = { h: Math.max(...h.slice(s, e + 1)), l: Math.min(...l.slice(s, e + 1)), st: s }; }
   }
-  // 2026-12-12 用戶要求：最近波段高位／低位嘅 Anchored VWAP。波段高位 = 嗰支 K 線最高價係前 10 支同後 5 支入面最高（右邊 5 支就確認，唔使等太耐），低位同理；由嗰支 K 線開始計成交量加權平均價（典型價 (高+低+收)/3）
-  const SWL = 10, SWR = 5, swing = isHi => {
+  // 2026-12-12 用戶要求：最近波段高位／低位嘅 Anchored VWAP。波段高位 = 嗰支 K 線最高價係前後各 5 支入面最高（2026-12-12 用戶指 QQQ 應該用 12/3 高位，前 10 支會被 11/19 高位擋住，所以改前後各 5 支），低位同理；由嗰支 K 線開始計成交量加權平均價（典型價 (高+低+收)/3）
+  const SWL = 5, SWR = 5, swing = isHi => {
     for (let i = n - 1 - SWR; i >= SWL; i--) {
       let ok = true; for (let k = i - SWL; k <= i + SWR && ok; k++) if (k !== i && (isHi ? h[k] > h[i] : l[k] < l[i])) ok = false;
       if (!ok) continue;
