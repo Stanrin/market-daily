@@ -334,15 +334,15 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
   <section id="filter">
     <div class="sec-head"><h2>Panel Filter 名單</h2><span class="sub" id="filterSub"></span><span class="crit">條件：① 高過年線 · ② 距 52W 高 -20% 至 0% · ③ 高過 52W 高均線 · ④ 高過 52W 低均線 · ⑤ 高過 EMA9 · ⑥ RSI ≥ 40 · ⑦ 高過今年開市價（YO）· 每年頭 10 個交易日 ① 同 ⑦ 用上一年嘅年線同開市價</span></div>
     <div class="panel" style="margin-bottom:12px"><h3>行業分佈</h3><div id="sectorBox" class="sector"></div><p class="sub" style="margin:10px 0 0">行業按 GICS 分類，由 Claude 判斷（TradingView 連接冇提供行業資料）。</p></div>
-    <div class="split">
-      <div class="panel"><h3>名單變化背後嘅故事</h3><div id="secPerf"></div><div id="diffBox"></div></div>
-      <div class="panel"><h3 id="liquidHead">Liquid watchlist</h3><div class="crit">條件：美股主要上市 · 市值 ≥ 50 億美元 · 30 日平均成交額 > 5 億美元 · 收市高過 SMA200、EMA200 同 30 週線 · 週線 MACD ≥ 0 · ADR ≥ 2% · ATR(14) ≥ 2% · 營收按年增長（季度）> 10% · 經調整 EPS（最近一季）> 0</div><div class="lqbox" id="liquidBox"></div></div>
-    </div>
-    <div class="tblbox" id="filterTbl" style="margin-top:12px"><table aria-label="Panel filter 名單">
+    <div class="tblbox" id="filterTbl" style="margin-bottom:12px"><table aria-label="Panel filter 名單">
       <thead><tr><th>代號</th><th>日變</th><th>距 52W 高</th><th>⑤ EMA9</th><th>③ 52W高均線</th><th title="ATR(14)% 同 ADR% 細嗰個至大嗰個（TradingView 數）">ATR/ADR%</th><th>成交額（÷前日50日均）</th><th>延伸程度</th></tr></thead>
       <tbody id="filterBody"></tbody>
     </table></div>
     <div class="empty" id="filterMsg"></div>
+    <div class="split">
+      <div class="panel"><h3>名單變化背後嘅故事</h3><div id="secPerf"></div><div id="diffBox"></div></div>
+      <div class="panel"><h3 id="liquidHead">Liquid watchlist</h3><div class="crit">條件：美股主要上市 · 市值 ≥ 50 億美元 · 30 日平均成交額 > 5 億美元 · 收市高過 SMA200、EMA200 同 30 週線 · 週線 MACD ≥ 0 · ADR ≥ 2% · ATR(14) ≥ 2% · 營收按年增長（季度）> 10% · 經調整 EPS（最近一季）> 0</div><div class="lqbox" id="liquidBox"></div></div>
+    </div>
   </section>
   <section id="mag7"><div class="sec-head"><h2>Mag 7 強弱排名</h2><span class="sub">按距 52W 高排，最貼近排最頂（右邊數字）；色條係 1 個月表現；成組分數 100 分 = 均線位置 40 + 距 52W 高 20 + 1 個月對 QQQ 20 + RSI 20，取所有隻平均</span></div><div class="panel" style="padding:0" id="magList"></div></section>
   <section id="history"><div class="sec-head"><h2>歷史名單</h2><span class="sub">每個交易日嘅 Panel filter 名單</span></div><div class="hist" id="histBox"></div></section>
@@ -698,8 +698,8 @@ function renderMarketGrid() {
     const ts = el("div", "ts num"); ts.append(el("b", "near", fmt(it.close, pd(it.close))), document.createTextNode(" · 距高 " + pct(it.d52h) + (it.barDate && it.barDate !== D.tradingDate ? " · 截至 " + it.barDate.slice(5) : "")));
     const cv = el("canvas"); cv.dataset.s = it.s; cv.setAttribute("aria-hidden", "true");
     const ps = el("div", "ps");
-    [["ema21", "EMA21"], ["sma50", "SMA50"], ["sma200", "SMA200"]].forEach(([k, l]) => { const r = rel(it.close, it[k]); if (r != null) ps.append(el("span", "chip " + (r >= 0 ? "up" : "down"), (r >= 0 ? "▲ " : "▼ ") + l)); });
-    flags(it).filter(([c, x]) => !/^業績/.test(x)).forEach(([c, x]) => ps.append(el("span", "chip " + c, x)));
+    // 2026-12-12 用戶要求：用返舊大市卡嘅完整標籤（年線、52W 高／低均線、EMA9／21、SMA50／200 上定下，加訊號）
+    statusChips(ps, it);
     t.append(th, cv, ts, ps); box.append(t);
     requestAnimationFrame(() => drawTile(cv));
   });
