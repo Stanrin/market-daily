@@ -1,0 +1,59 @@
+//@version=6
+// 2026-12-12 組別同步回測用：讀 40 隻股票嘅 TradingView 行業（syminfo.industry），用數字輸出。
+// plot_0 = 批號；plot_i = 第 i 隻，倒數第 k 支 K 線 = 第 3k..3k+2 個字，每個字 = 喺 A 入面嘅位置 + 1（兩位數），冇字 = 00；成條字讀完之後全部 0。
+// 讀唔到嘅代號 = -1。
+indicator("IND CODE", overlay=false)
+batch = input.int(0, "batch")
+A = " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz&/-,.'()0123456789:"
+ch(string s, int i) =>
+    i < str.length(s) ? str.pos(A, str.substring(s, i, i + 1)) + 1 : 0
+f(string sym) =>
+    s = request.security(sym, "D", syminfo.industry, ignore_invalid_symbol = true)
+    k = last_bar_index - bar_index
+    float r = na
+    if na(s) or s == ""
+        r := -1
+    else if k < 20
+        r := ch(s, 3 * k) * 10000 + ch(s, 3 * k + 1) * 100 + ch(s, 3 * k + 2)
+    r
+plot(batch, "b")
+plot(f(input.string("NASDAQ:AAPL", "s1")))
+plot(f(input.string("NASDAQ:AAPL", "s2")))
+plot(f(input.string("NASDAQ:AAPL", "s3")))
+plot(f(input.string("NASDAQ:AAPL", "s4")))
+plot(f(input.string("NASDAQ:AAPL", "s5")))
+plot(f(input.string("NASDAQ:AAPL", "s6")))
+plot(f(input.string("NASDAQ:AAPL", "s7")))
+plot(f(input.string("NASDAQ:AAPL", "s8")))
+plot(f(input.string("NASDAQ:AAPL", "s9")))
+plot(f(input.string("NASDAQ:AAPL", "s10")))
+plot(f(input.string("NASDAQ:AAPL", "s11")))
+plot(f(input.string("NASDAQ:AAPL", "s12")))
+plot(f(input.string("NASDAQ:AAPL", "s13")))
+plot(f(input.string("NASDAQ:AAPL", "s14")))
+plot(f(input.string("NASDAQ:AAPL", "s15")))
+plot(f(input.string("NASDAQ:AAPL", "s16")))
+plot(f(input.string("NASDAQ:AAPL", "s17")))
+plot(f(input.string("NASDAQ:AAPL", "s18")))
+plot(f(input.string("NASDAQ:AAPL", "s19")))
+plot(f(input.string("NASDAQ:AAPL", "s20")))
+plot(f(input.string("NASDAQ:AAPL", "s21")))
+plot(f(input.string("NASDAQ:AAPL", "s22")))
+plot(f(input.string("NASDAQ:AAPL", "s23")))
+plot(f(input.string("NASDAQ:AAPL", "s24")))
+plot(f(input.string("NASDAQ:AAPL", "s25")))
+plot(f(input.string("NASDAQ:AAPL", "s26")))
+plot(f(input.string("NASDAQ:AAPL", "s27")))
+plot(f(input.string("NASDAQ:AAPL", "s28")))
+plot(f(input.string("NASDAQ:AAPL", "s29")))
+plot(f(input.string("NASDAQ:AAPL", "s30")))
+plot(f(input.string("NASDAQ:AAPL", "s31")))
+plot(f(input.string("NASDAQ:AAPL", "s32")))
+plot(f(input.string("NASDAQ:AAPL", "s33")))
+plot(f(input.string("NASDAQ:AAPL", "s34")))
+plot(f(input.string("NASDAQ:AAPL", "s35")))
+plot(f(input.string("NASDAQ:AAPL", "s36")))
+plot(f(input.string("NASDAQ:AAPL", "s37")))
+plot(f(input.string("NASDAQ:AAPL", "s38")))
+plot(f(input.string("NASDAQ:AAPL", "s39")))
+plot(f(input.string("NASDAQ:AAPL", "s40")))

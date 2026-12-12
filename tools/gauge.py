@@ -125,6 +125,26 @@ try:
     g["s5fi"] = {"v": round(s[common[-1]], 2), "wk": round(s[common[-6]], 2)}
 except Exception as ex:
     print("gauge: S5FI left out:", ex)
+# 2026-12-12 (user; backtests/2026-12-12-group-sync.md round 7): VIX term structure shown on the page, not scored.
+# inv = VIX above VIX3M today; invDays = days in a row inverted; last = latest day VIX went back below VIX3M after >= 3 days
+# inverted, with since = trading days from then to today. Since 2018-12 all 10 such recoveries had QQQ higher 40 days later;
+# the 2 in 2018 failed.
+try:
+    vx, v3 = px["VIX"], px["VIX3M"]
+    ts = [t for t in common if t in vx and t in v3]
+    if ts[-1] != common[-1]: raise ValueError("stale")
+    inv = [vx[t] > v3[t] for t in ts]
+    run = 0
+    while run < len(inv) and inv[-1 - run]: run += 1
+    last = None
+    for j in range(3, len(inv)):
+        if not inv[j] and inv[j - 1] and inv[j - 2] and inv[j - 3]:
+            k = j - 1
+            while k >= 0 and inv[k]: k -= 1
+            last = {"date": ts[j], "since": len(ts) - 1 - j, "invLen": j - 1 - k}
+    g["vixts"] = {"vix": round(vx[ts[-1]], 2), "vix3m": round(v3[ts[-1]], 2), "inv": inv[-1], "invDays": run, "last": last}
+except Exception as ex:
+    print("gauge: VIX term structure left out:", ex)
 json.dump(g, open(out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print("gauge", g["asOf"], "net", net, "of", of, env, "base", lay["base"], "surf", lay["surf"], "us10y", g["us10y"] and {k: g["us10y"][k] for k in ("v", "chg5bp", "z", "alert")}, "s5fi", g["s5fi"],
       [(x["name"], x["st"], x["tdays"], x["against"]) for x in ratios])
