@@ -296,7 +296,12 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 <main class="wrap">
   <div id="pagemsg"></div>
   <!-- 2026-12-12 用戶要求「chart first story later」：大市改做同 Filter 一樣嘅細圖，放最頂 -->
-  <section id="market" style="padding-top:16px"><div class="sec-head"><h2>大市</h2><span class="sub">QQQ · VOO · 黃金 · BTC · 撳開大圖</span></div><div class="fgrid mgrid" id="marketGrid"></div></section>
+  <section id="market" style="padding-top:16px"><div class="sec-head"><h2>大市</h2><span class="sub">QQQ · VOO · 黃金 · BTC · 撳開大圖</span></div><div class="fgrid mgrid" id="marketGrid"></div>
+    <!-- 2026-12-12 用戶要求：Filter 細圖搬到「大市」下面，可以摺埋，預設收起；表格留喺 Filter 嗰格 -->
+    <details class="flist" id="fList"><summary><span id="fListSum">Panel Filter 名單細圖</span> <span class="sub">撳開／收起</span></summary>
+    <p class="sub" style="margin:6px 0 8px">撳任何一隻開大圖；開咗之後用「上一隻／下一隻」掣或者鍵盤 ← →，Esc 關圖。表格喺下面 Filter 嗰格。</p>
+    <div class="fgrid" id="filterGrid"></div>
+    </details></section>
   <section id="today"><div class="panel brief">
     <div class="sec-head" style="margin-bottom:6px"><h2>今日重點</h2><span class="sub" id="briefDate"></span></div>
     <div class="stance" id="briefStance" hidden></div>
@@ -333,16 +338,11 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
       <div class="panel"><h3>名單變化背後嘅故事</h3><div id="secPerf"></div><div id="diffBox"></div></div>
       <div class="panel"><h3 id="liquidHead">Liquid watchlist</h3><div class="crit">條件：美股主要上市 · 市值 ≥ 50 億美元 · 30 日平均成交額 > 5 億美元 · 收市高過 SMA200、EMA200 同 30 週線 · 週線 MACD ≥ 0 · ADR ≥ 2% · ATR(14) ≥ 2% · 營收按年增長（季度）> 10% · 經調整 EPS（最近一季）> 0</div><div class="lqbox" id="liquidBox"></div></div>
     </div>
-    <!-- 2026-12-12 用戶要求：Filter 細圖搬去後面，可以摺埋，預設收起 -->
-    <details class="flist" id="fList"><summary><span id="fListSum">Panel Filter 名單細圖</span> <span class="sub">撳開／收起</span></summary>
-    <div class="fview" role="group" aria-label="名單顯示方式"><button type="button" id="fvGrid" aria-pressed="true">Thumbnails</button><button type="button" id="fvTable" aria-pressed="false">表格</button><span class="sub">撳任何一隻開大圖；開咗之後用「上一隻／下一隻」掣或者鍵盤 ← →，Esc 關圖</span></div>
-    <div class="fgrid" id="filterGrid" hidden></div>
-    <div class="tblbox" id="filterTbl"><table aria-label="Panel filter 名單">
+    <div class="tblbox" id="filterTbl" style="margin-top:12px"><table aria-label="Panel filter 名單">
       <thead><tr><th>代號</th><th>日變</th><th>距 52W 高</th><th>⑤ EMA9</th><th>③ 52W高均線</th><th title="ATR(14)% 同 ADR% 細嗰個至大嗰個（TradingView 數）">ATR/ADR%</th><th>成交額（÷前日50日均）</th><th>延伸程度</th></tr></thead>
       <tbody id="filterBody"></tbody>
     </table></div>
     <div class="empty" id="filterMsg"></div>
-    </details>
   </section>
   <section id="mag7"><div class="sec-head"><h2>Mag 7 強弱排名</h2><span class="sub">按距 52W 高排，最貼近排最頂（右邊數字）；色條係 1 個月表現；成組分數 100 分 = 均線位置 40 + 距 52W 高 20 + 1 個月對 QQQ 20 + RSI 20，取所有隻平均</span></div><div class="panel" style="padding:0" id="magList"></div></section>
   <section id="history"><div class="sec-head"><h2>歷史名單</h2><span class="sub">每個交易日嘅 Panel filter 名單</span></div><div class="hist" id="histBox"></div></section>
@@ -624,14 +624,9 @@ document.addEventListener("keydown", e => {
 function clickable(node, it, list) { node.tabIndex = 0; node.addEventListener("click", () => openDetail(it, list)); node.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDetail(it, list); } }); }
 // Panel Filter 顯示方式：表格／3×N 細圖牆。一開頁預設細圖牆（2026-12-07 用戶要求）；撳咗表格只係今次有效
 let viewGrid = true;
-const gridMode = () => viewGrid;
-function setFilterView(grid) {
-  viewGrid = grid;
-  $("fvTable").setAttribute("aria-pressed", String(!grid)); $("fvGrid").setAttribute("aria-pressed", String(grid));
-  $("filterTbl").hidden = grid; $("filterGrid").hidden = !grid;
-  if (grid) requestAnimationFrame(drawGridVisible);
-}
-$("fvTable").addEventListener("click", () => setFilterView(false)); $("fvGrid").addEventListener("click", () => setFilterView(true));
+const gridMode = () => $("fList").open;
+// 2026-12-12：細圖（大市下面）同表格（Filter 嗰格）分開，兩樣都一直存在，唔使切換
+function setFilterView() { requestAnimationFrame(drawGridVisible); }
 // 細圖：最近半年 K 線 + EMA9（藍）、EMA21（綠）、SMA50（橙），底部成交量（2026-12-07 用戶改）；只畫睇得到嗰幾格，慳流量
 function miniCandles(cv, P) {
   const { g, w, h } = sizeCanvas(cv), n = Math.min(126, P.n), off = P.n - n, S = k => P[k].slice(off); // 約半年（126 個交易日，2026-12-07 用戶由 3 個月改）
@@ -900,7 +895,8 @@ function renderBrief() {
   if (s5) { sc(s5.v >= 60 ? "up" : s5.v < 50 ? "down" : "", "全市場廣度", Math.round(s5.v) + "%" + (s5.wk != null ? "（一週前 " + Math.round(s5.wk) + "%）" : "")); strip.lastChild.title = "S&P 500 企 50 日線上嘅比例（S5FI）；低過 50% 轉紅（backtests/2026-12-12-s5fi-warn.md）"; }
   // 2026-12-12 用戶要求：名單換血率 = 5 日（新增 + 移除）÷ 名單隻數（用 6 個收市日嘅平均隻數，避免名單縮細令數字爆升）
   const ch = churn5();
-  if (ch) { sc(ch.v < 100 ? "up" : ch.v < 150 ? "warn" : "down", "名單換血率", Math.round(ch.v) + "%（5 日 +" + ch.a + "／−" + ch.r + "）" + (ch.v < 100 ? " 名單穩定" : ch.v < 150 ? " 輪動加快" : " 輪動絞肉市")); strip.lastChild.title = "5 日新增 " + ch.a + " 隻、移除 " + ch.r + " 隻，除以 6 個收市日平均 " + fmt(ch.avg, 1) + " 隻。低 = 名單穩定，似主升浪；高 = 名單不停換人，似輪動絞肉市。門檻（100%／150%）暫定，未回測"; }
+  // 2026-12-12 回測（backtests/2026-12-12-churn.md）：換血率高低同之後 QQQ 大跌機會、名單跑贏 QQQ 都冇關係，所以用中性色，只標喺歷史嘅邊個位置
+  if (ch) { sc("", "名單換血率", Math.round(ch.v) + "%（5 日 +" + ch.a + "／−" + ch.r + "）" + (ch.v < 105 ? " 低過平時" : ch.v <= 205 ? " 平時範圍" : " 高過平時")); strip.lastChild.title = "5 日新增 " + ch.a + " 隻、移除 " + ch.r + " 隻，除以 6 個收市日平均 " + fmt(ch.avg, 1) + " 隻。2020 年起重建名單：一半日子介乎 105%–205%，中位約 150%。回測：換血率高或低，之後 20 日 QQQ 跌超過 5% 嘅機會同名單跑贏 QQQ 幾多都冇分別，所以唔當買賣訊號"; }
   // 2026-12-12 用戶要求：留意廣度同 QQQ 背馳（QQQ 一週升但廣度一週跌）。回測（backtests/2026-12-12-breadth-divergence.md）背馳之後 QQQ 大跌機會冇高過平時，所以用中性顏色
   divChip(strip, br, s5);
   // 大市狀態（QQQ）：調整中就顯示反彈第幾日、有冇跟進日；升市就顯示派發日數
