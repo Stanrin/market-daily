@@ -918,9 +918,9 @@ function renderBrief() {
   if (vt) {
     const md2 = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10));
     const rec = !vt.inv && vt.last && vt.last.since <= 40;
-    // 2026-12-12 用戶要求加埋兩者差距（VIX − VIX3M，點）
-    const gp = vt.vix != null && vt.vix3m != null ? vt.vix - vt.vix3m : null;
-    const gtxt = gp == null ? "" : " · VIX " + (gp > 0 ? "高過" : "低過") + " VIX3M " + Math.abs(gp).toFixed(1) + " 點";
+    // 2026-12-12 用戶要求加埋兩者差距，用 %（VIX ÷ VIX3M − 1），唔用點數
+    const gp = vt.vix != null && vt.vix3m ? (vt.vix / vt.vix3m - 1) * 100 : null;
+    const gtxt = gp == null ? "" : " · VIX " + (gp > 0 ? "高過" : "低過") + " VIX3M " + Math.abs(gp).toFixed(1) + "%";
     sc(vt.inv ? "down" : rec ? "up" : "", "VIX 期限結構", (vt.inv ? "倒掛第 " + vt.invDays + " 日" : rec ? md2(vt.last.date) + " 回復正常（之前倒掛 " + vt.last.invLen + " 日）" : "正常") + gtxt); // 2026-12-12 用戶要求改字：「倒掛 7 日後」會誤會做等咗 7 日
     strip.lastChild.title = "VIX " + vt.vix + "／VIX3M " + vt.vix3m + "；VIX 高過 VIX3M = 倒掛（短期恐慌高過 3 個月）。連續 3 日或以上倒掛之後回復，2018-12 起 10 次 40 日後 QQQ 都高過當日，2018 年 2 次唔係。回復後 40 日內再倒掛 12 次有 8 次、破倒掛期最低收市 6 次（其中 5 次 40 日後仍然升）；倒掛幅度大唔代表之後升得多（backtests/2026-12-12-group-sync.md、2026-12-12-vixts-followup.md）";
   }
