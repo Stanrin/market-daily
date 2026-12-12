@@ -89,7 +89,7 @@ h3{font-size:13.5px;font-weight:600;margin:0 0 8px}
 .ftile .ts .near{font-size:12.5px;font-weight:800;color:var(--ink)}
 .ftile .tgs{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}.ftile .tgs span{margin-left:0;font-size:10px;padding:0 4px}
 .ftile canvas{width:100%;height:auto;aspect-ratio:4/3;display:block;margin-top:3px;border-radius:4px}
-.mgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.mgrid .ftile .th .tk{font-size:14px}.mgrid .ps{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}.mgrid .ps span{font-size:10px;padding:0 4px;border-radius:999px}
+.mgrid{grid-template-columns:repeat(5,minmax(0,1fr))}.mgrid .ftile .th .tk{font-size:14px}.mgrid .ps{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}.mgrid .ps span{font-size:10px;padding:0 4px;border-radius:999px}
 @media (max-width:760px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 details.flist{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}details.flist>summary{cursor:pointer;font-weight:600;font-size:14px}details.flist[open]>summary{margin-bottom:10px}
 #briefStrip .chip{white-space:normal}
@@ -299,7 +299,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 <main class="wrap">
   <div id="pagemsg"></div>
   <!-- 2026-12-12 用戶要求「chart first story later」：大市改做同 Filter 一樣嘅細圖，放最頂 -->
-  <section id="market" style="padding-top:16px"><div class="sec-head"><h2>大市</h2><span class="sub">QQQ · VOO · 黃金 · BTC · 撳開大圖</span></div><div class="fgrid mgrid" id="marketGrid"></div>
+  <section id="market" style="padding-top:16px"><div class="sec-head"><h2>大市</h2><span class="sub">QQQ · VOO · IWM · 黃金 · BTC · 撳開大圖</span></div><div class="fgrid mgrid" id="marketGrid"></div>
     <!-- 2026-12-12 用戶要求：Filter 細圖搬到「大市」下面，可以摺埋，預設收起；表格留喺 Filter 嗰格 -->
     <details class="flist" id="fList"><summary><span id="fListSum">Panel Filter 名單細圖</span> <span class="sub">撳開／收起</span></summary>
     <p class="sub" style="margin:6px 0 8px">撳任何一隻開大圖；開咗之後用「上一隻／下一隻」掣或者鍵盤 ← →，Esc 關圖。表格喺下面 Filter 嗰格。</p>
