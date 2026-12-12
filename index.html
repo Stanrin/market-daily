@@ -1054,32 +1054,32 @@ function renderExLeaders() {
   const X = D.exLeaders, sec = $("exlead"), box = $("exList"), nav = $("navEx");
   sec.hidden = nav.hidden = !X; if (!X) return;
   box.replaceChildren();
-  const md = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10));
-  $("exSub").textContent = "QQQ " + md(X.peak) + " 高位時嘅領導股，之後企唔企得穩";
-  const sum = el("div", "magsum");
-  if (X.newList) sum.append(el("div", null, "QQQ " + md(X.peak) + " 創新高，換咗新名單，下個交易日開始追蹤"));
-  else {
-    const l1 = el("div", "magscore");
-    l1.append(document.createTextNode("企穩 "), el("b", "num up", X.hold + "/" + X.n), document.createTextNode("　失守 "), el("b", "num down", String(X.lost)));
-    sum.append(l1, el("div", null, "QQQ 由高位 " + pct(X.qqqVsPeak) + "；" + X.n + " 隻入面 " + X.s50 + " 隻企 SMA50 上，" + X.beatQqq + " 隻同期跌得少過 QQQ（或者升）"),
-      el("div", "maghint", "企穩 = 企 SMA50 上兼離自己高位 15% 以內；失守 = 跌穿 SMA200 或離高位超過 30%。回測：企穩嘅隻數唔預測之後大市，只係睇邊啲仲撐得住"));
-  }
+  // 2026-12-12（第二版）用戶要求改為：近排跌出榜、曾連榜 ≥ 10 日嘅前任龍頭；參數由回測揀（backtests/2026-12-12-exleaders.md）：
+  // 跌出後 40 個交易日內、最多 8 隻、EMA10。反抽遇阻有回測支持（20 日內跌穿底約 8 成）；「壞消息唔破底再收返」唔支持，只寫事實
+  const md = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)), R = X.rule || {};
+  $("exSub").textContent = "近 " + R.window + " 個交易日跌出榜、之前連榜 " + R.streak + " 日或以上";
+  const ok = (X.rows || []).filter(r => !r.missing), nl = ok.filter(r => r.newLow).length;
+  const sum = el("div", "magsum"), l1 = el("div", "magscore");
+  l1.append(document.createTextNode("反抽遇阻 "), el("b", "num down", String(X.resist)), document.createTextNode("　企返 EMA10 上 "), el("b", "num up", String(X.above)));
+  sum.append(l1, el("div", null, "共 " + X.total + " 隻符合，顯示連榜最長 " + (X.rows || []).length + " 隻；" + nl + " 隻今日收市創跌出後新低"),
+    el("div", "maghint", "反抽遇阻 = 跌出後未收上過 EMA10、曾跌穿佢 3%，反抽到 EMA10 下 1% 以內就收低。回測 2020 年起：之後 20 日跌穿跌出後最低收市嘅機會約 75–100%（一般跌出榜嘅約 53–72%），但回報有升有跌。急跌未破底只係事實：回測搵唔到佢之後再企返 EMA10 有額外作用"));
   box.append(sum);
   (X.rows || []).forEach((r, i) => {
     const row = el("div", "rank");
     if (r.missing) { row.append(el("span", "num sub", String(i + 1)), el("span", "tk", tick(r.s)), el("span", "sub", "冇數據"), el("span")); box.append(row); return; }
     const mid = el("div"), ch = el("div", "chips"); mid.style.minWidth = "0";
-    ch.append(el("span", "chip " + (r.status === "企穩" ? "up" : r.status === "失守" ? "down" : "warn"), r.status));
-    ch.append(el("span", "chip" + (r.s50 ? " up" : ""), r.s50 ? "企 SMA50 上" : "SMA50 下"));
-    if (!r.s200) ch.append(el("span", "chip down", "SMA200 下"));
-    if (r.rsHigh) ch.append(el("span", "chip av", "RS 新高"));
-    if (r.vsPeak != null) ch.append(el("span", "chip", "QQQ 高位後 " + pct(r.vsPeak)));
+    if (r.resist) ch.append(el("span", "chip down", "反抽遇阻 " + md(r.resist)));
+    ch.append(el("span", "chip" + (r.aboveEma ? " up" : ""), (r.aboveEma ? "企 EMA10 上 " : "EMA10 下 ") + pct(r.vsEma)));
+    if (r.newLow) ch.append(el("span", "chip down", "創跌出後新低"));
+    else if (r.days >= 5) ch.append(el("span", "chip", "離底 " + pct(r.vsLow)));
+    else ch.append(el("span", "chip", "啱啱跌出（第 " + r.days + " 日）"));
+    if (r.crash) ch.append(el("span", "chip warn", "急跌未破底 " + md(r.crash)));
+    ch.append(el("span", "chip", "連榜 " + r.streak + " 日 · " + md(r.dropped) + " 跌出"));
     mid.append(ch);
-    row.append(el("span", "num sub", String(i + 1)), el("span", "tk", tick(r.s)), mid, el("span", "num" + (r.d52h >= -10 ? " bold" : ""), pct(r.d52h)));
-    row.lastChild.title = "離自己 52 週高位";
+    row.append(el("span", "num sub", String(i + 1)), el("span", "tk", tick(r.s)), mid, el("span", "num", pct(r.sinceDrop)));
+    row.lastChild.title = "跌出榜之後升跌（由最後一日喺榜收市計）";
     box.append(row);
   });
-  box.append(el("div", "maghint", X.how || "")); box.lastChild.style.padding = "8px 12px";
 }
 // 名單變化：flowStory（近排嘅故事線）+ 今日新加入／跌出（跌出附原因）+ 每日一句故事嘅紀錄
 const BROKE = { "年線": "跌穿年線", "52W高": "距 52W 高超過 20%", "52W高AVWAP": "跌穿 52W 高均線", "52W低AVWAP": "跌穿 52W 低均線", "EMA9": "跌穿 EMA9", "RSI": "RSI 低過 40", "YO": "跌穿今年開市價", "Liquid": "跌出 Liquid" };

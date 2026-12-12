@@ -1,29 +1,60 @@
 import json, os, re, sys, datetime
-# 前領導股觀察區 (2026-12-12, the user's request). Tracks how the leaders at QQQ's latest 252-day closing high hold up afterwards.
+# 前領導股觀察區 (2026-12-12, the user's request; rules picked by backtest, backtests/2026-12-12-exleaders.md).
+# Former leaders = names that were on the Panel filter list for 10 or more runs in a row and dropped off within the last 40 runs
+# (not on today's list). At most 8, longest streak first (then the most recent drop).
+# Membership = data.json "history" (real lists, from 2026-11-27) plus history/filter_seed.json (lists rebuilt with the
+# CHURN PIT script, only for dates before the real history starts).
 # usage:
-#   python3 tools/leaders.py fetchlist                      -> prints NASDAQ:QQQ and the list's symbols, one per line (fetch each with count 260)
-#   python3 tools/leaders.py build <ohlcv dir> <prev data.json> <QQQ lastClosedT> <out.json>
-# The list lives in history/leaders.json. Whenever QQQ's last closed bar is a new 252-day closing high, the list is replaced:
-# the 15 tech-related names (sector 資訊科技 or 通訊服務) of the previous day's Panel Filter with the highest perf20,
-# and history/leaders.json is rewritten (the routine commits it). The first list (QQQ high 2026-10-06, before the daily
-# records began) was picked from TradingView closes: among about 140 tech stocks, the 15 with the best 63-day return on 2026-10-06
-# that were within 10% of their own 52-week high and above their SMA50.
-# Per name (last closed bar): d52h = % from its own 252-day closing high; vsPeak = % change since QQQ's high day;
-# above EMA21 / SMA50 / SMA200; rsHigh = close / QQQ at a 50-day high; status 企穩 (above SMA50 and within 15% of its high),
-# 失守 (below SMA200 or more than 30% off its high), else 受壓.
-# Backtest note (backtests/2026-12-12-group-sync.md round 2): how many leaders hold up did not predict QQQ's next 40 days,
-# so the page describes, it does not forecast.
-STATE = os.environ.get("LEADERS_STATE") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "history", "leaders.json")
-TECH_SECTORS = {"資訊科技", "通訊服務"}
-N = 15
+#   python3 tools/leaders.py fetchlist <data.json>                  -> prints the symbols, one per line (fetch each with count 80)
+#   python3 tools/leaders.py build <ohlcv dir> <data.json> <lastClosedT>  -> writes data.json "exLeaders" in place
+# Per name (closes of the last closed bars): 底 = the lowest close since the drop; EMA10;
+#   反抽遇阻 = since the drop it has never closed above EMA10 and once closed 3% or more below it; on some day the previous close
+#   was within 1% below EMA10 and that day closed lower (backtest: 20-day chance of closing under the 底 about 75-100% a year,
+#   against 53-72% for all such names; returns mixed). Shown when it happened in the last 5 bars and still no close above EMA10.
+#   急跌未破底 = a day that fell 2x its 20-day average daily move or more but closed above the 底 so far (description only:
+#   backtest found 急跌唔破底 then back above EMA10 no better than simply back above EMA10).
+SEED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "history", "filter_seed.json")
+STREAK, WINDOW, CAP, N = 10, 40, 8, 10
 
 
 def safe(s): return re.sub(r"[^A-Za-z0-9.]", "_", s)
 def day(t): return datetime.datetime.fromtimestamp(t + 7200, datetime.timezone.utc).strftime("%Y-%m-%d")
 
 
+def members(data):
+    days = {}
+    try:
+        days.update(json.load(open(SEED, encoding="utf-8"))["days"])
+    except Exception as ex:
+        print("leaders: no seed:", ex)
+    real = {e["date"]: e["symbols"] for e in data.get("history", [])}
+    if real:
+        first = min(real)
+        days = {d: v for d, v in days.items() if d < first}
+        days.update(real)
+    dates = sorted(days)
+    return dates, [set(days[d]) for d in dates]
+
+
+def candidates(data):
+    dates, sets = members(data)
+    if not sets: return []
+    today = sets[-1]; out = []
+    for s in set().union(*sets):
+        if s in today: continue
+        last = max(i for i, S in enumerate(sets) if s in S)
+        run, j = 0, last
+        while j >= 0 and s in sets[j]: run += 1; j -= 1
+        off = last + 1
+        if run >= STREAK and len(dates) - off <= WINDOW:
+            out.append({"s": s, "streak": run, "onFrom": dates[j + 1], "dropped": dates[off]})
+    out.sort(key=lambda x: x["dropped"], reverse=True)
+    out.sort(key=lambda x: -x["streak"])
+    return out[:CAP], len(out)
+
+
 def bars(folder, sym, last):
-    f = os.path.join(folder, safe(sym) + "__260.json")
+    f = os.path.join(folder, safe(sym) + "__80.json")
     if not os.path.exists(f): return None
     j = json.load(open(f, encoding="utf-8"))
     b = j.get("bars", j)
@@ -33,54 +64,54 @@ def bars(folder, sym, last):
 
 
 def ema(x, n):
-    k, e = 2 / (n + 1), None
-    for v in x: e = v if e is None else v * k + e * (1 - k)
-    return e
+    k, e, out = 2 / (n + 1), None, []
+    for v in x:
+        e = v if e is None else v * k + e * (1 - k); out.append(e)
+    return out
+
+
+def analyse(c0, b, last):
+    dates = [d for d, _ in b]; c = [x for _, x in b]; e = ema(c, N)
+    if dates[-1] != last: return dict(c0, missing=True)
+    i0 = next((i for i, d in enumerate(dates) if d >= c0["dropped"]), None)
+    if i0 is None or i0 < 21: return dict(c0, missing=True)
+    low = c[i0]; lowD = dates[i0]; below3 = False; above = False; resist = None; crash = None
+    for i in range(i0, len(c)):
+        prev = low
+        if c[i] > e[i]: above = True
+        if c[i] < e[i] * 0.97: below3 = True
+        if not above and below3 and i > i0 and e[i - 1] * 0.99 <= c[i - 1] < e[i - 1] and c[i] < c[i - 1]:
+            resist = i
+        avg = sum(abs(c[k] / c[k - 1] - 1) for k in range(i - 20, i)) / 20
+        if i > i0 and c[i] / c[i - 1] - 1 <= -2 * avg and c[i] > prev:
+            crash = i
+        if c[i] < low: low, lowD = c[i], dates[i]
+    if crash is not None and min(c[crash:]) < min(c[i0:crash]): crash = None
+    n = len(c) - 1
+    r = dict(c0, close=round(c[-1], 4), sinceDrop=round((c[-1] / c[i0 - 1] - 1) * 100, 2), low=round(low, 4), lowDate=lowD,
+             vsLow=round((c[-1] / low - 1) * 100, 2), vsEma=round((c[-1] / e[-1] - 1) * 100, 2), aboveEma=c[-1] > e[-1],
+             reclaimed=above, resist=dates[resist] if resist is not None and n - resist < 5 and not above else None,
+             crash=dates[crash] if crash is not None else None, days=n - i0 + 1, newLow=lowD == last and n - i0 >= 4)
+    return r
 
 
 def main():
-    st = json.load(open(STATE, encoding="utf-8"))
     if sys.argv[1] == "fetchlist":
-        print("NASDAQ:QQQ")
-        for s in st["list"]: print(s)
+        for x in candidates(json.load(open(sys.argv[2], encoding="utf-8")))[0]: print(x["s"])
         return
-    folder, prev, last_t, out = sys.argv[2], sys.argv[3], int(sys.argv[4]), sys.argv[5]
+    folder, path, last_t = sys.argv[2], sys.argv[3], int(sys.argv[4])
     last = day(last_t)
-    q = bars(folder, "NASDAQ:QQQ", last)
-    if not q or q[-1][0] != last or len(q) < 252: sys.exit("leaders: QQQ bars missing or stale")
-    qd = dict(q); qc = [c for _, c in q]
-    changed = False
-    if qc[-1] >= max(qc[-252:]) and last > st["peak"]:
-        try:
-            items = json.load(open(prev, encoding="utf-8"))["filter"]["items"]
-            pick = sorted([x for x in items if x.get("sector") in TECH_SECTORS and x.get("perf20") is not None], key=lambda x: -x["perf20"])[:N]
-        except Exception as ex:
-            pick = []; print("leaders: cannot read previous Panel Filter:", ex)
-        if pick:
-            st = {"peak": last, "qqqPeak": round(qc[-1], 2), "list": [x["s"] for x in pick],
-                  "how": "QQQ " + last + " 創 252 日收市新高：前一日 Panel Filter 入面資訊科技／通訊服務、20 日表現最好嘅 " + str(len(pick)) + " 隻"}
-            json.dump(st, open(STATE, "w", encoding="utf-8"), ensure_ascii=False, indent=1); changed = True
+    data = json.load(open(path, encoding="utf-8"))
+    cand, total = candidates(data)
     rows = []
-    for s in st["list"]:
-        b = bars(folder, s, last)
-        if not b or b[-1][0] != last or len(b) < 200:
-            rows.append({"s": s, "missing": True}); continue
-        c = [x for _, x in b]; dates = [d for d, _ in b]
-        hi = max(c[-252:]); s50 = sum(c[-50:]) / 50; s200 = sum(c[-200:]) / 200; e21 = ema(c, 21)
-        pk = dict(b).get(st["peak"])
-        rs = [x / qd[d] for d, x in b[-50:] if d in qd]
-        d52h = (c[-1] / hi - 1) * 100
-        status = "企穩" if c[-1] > s50 and d52h > -15 else "失守" if c[-1] < s200 or d52h < -30 else "受壓"
-        rows.append({"s": s, "close": round(c[-1], 4), "d52h": round(d52h, 2), "vsPeak": None if pk is None else round((c[-1] / pk - 1) * 100, 2),
-                     "e21": c[-1] > e21, "s50": c[-1] > s50, "s200": c[-1] > s200, "rsHigh": len(rs) == 50 and rs[-1] >= max(rs), "status": status})
+    for c0 in cand:
+        b = bars(folder, c0["s"], last)
+        rows.append(dict(c0, missing=True) if not b else analyse(c0, b, last))
     ok = [r for r in rows if not r.get("missing")]
-    qdd = (qc[-1] / st["qqqPeak"] - 1) * 100
-    res = {"asOf": last, "peak": st["peak"], "qqqPeak": st["qqqPeak"], "qqqVsPeak": round(qdd, 2), "how": st.get("how"), "newList": changed,
-           "n": len(ok), "hold": sum(r["status"] == "企穩" for r in ok), "lost": sum(r["status"] == "失守" for r in ok),
-           "s50": sum(r["s50"] for r in ok), "beatQqq": sum(r["vsPeak"] is not None and r["vsPeak"] > qdd for r in ok),
-           "rows": sorted(ok, key=lambda r: -r["d52h"]) + [r for r in rows if r.get("missing")]}
-    json.dump(res, open(out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    print("leaders", last, "peak", st["peak"], "n", res["n"], "hold", res["hold"], "lost", res["lost"], "newList", changed)
+    data["exLeaders"] = {"asOf": last, "total": total, "n": len(ok), "rule": {"streak": STREAK, "window": WINDOW, "ema": N},
+                         "resist": sum(bool(r["resist"]) for r in ok), "above": sum(r["aboveEma"] for r in ok), "rows": rows}
+    json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print("leaders", last, "candidates", total, "shown", len(rows), "resist", data["exLeaders"]["resist"], "aboveEMA10", data["exLeaders"]["above"])
 
 
 if __name__ == "__main__":
