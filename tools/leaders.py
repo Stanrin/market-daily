@@ -1,7 +1,8 @@
 import json, os, re, sys, datetime
 # 前領導股觀察區 (2026-12-12, the user's request; rules picked by backtest, backtests/2026-12-12-exleaders.md).
 # Former leaders = names that were on the Panel filter list for 10 or more runs in a row and dropped off within the last 40 runs
-# (not on today's list). At most 8, longest streak first (then the most recent drop).
+# (not on today's list). All of them (the user, 2026-12-12: show every former leader; was at most 8), longest streak first
+# (then the most recent drop). 反抽遇阻 is shown on the page as 轉勢失敗 (the user, 2026-12-12); the key stays "resist".
 # Membership = data.json "history" (real lists, from 2026-11-27) plus history/filter_seed.json (lists rebuilt with the
 # CHURN PIT script, only for dates before the real history starts).
 # usage:
@@ -14,7 +15,7 @@ import json, os, re, sys, datetime
 #   急跌未破底 = a day that fell 2x its 20-day average daily move or more but closed above the 底 so far (description only:
 #   backtest found 急跌唔破底 then back above EMA10 no better than simply back above EMA10).
 SEED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "history", "filter_seed.json")
-STREAK, WINDOW, CAP, N = 10, 40, 8, 10
+STREAK, WINDOW, CAP, N = 10, 40, None, 10  # CAP None = no limit
 
 
 def safe(s): return re.sub(r"[^A-Za-z0-9.]", "_", s)

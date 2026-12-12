@@ -1058,21 +1058,26 @@ function renderExLeaders() {
   sec.hidden = nav.hidden = !X; if (!X) return;
   box.replaceChildren();
   // 2026-12-12（第二版）用戶要求改為：近排跌出榜、曾連榜 ≥ 10 日嘅前任龍頭；參數由回測揀（backtests/2026-12-12-exleaders.md）：
-  // 跌出後 40 個交易日內、最多 8 隻、EMA10。反抽遇阻有回測支持（20 日內跌穿底約 8 成）；「壞消息唔破底再收返」唔支持，只寫事實
+  // 跌出後 40 個交易日內、EMA10（12/12 改為全部顯示，唔再限 8 隻）。反抽遇阻（網頁叫「轉勢失敗」）有回測支持（20 日內跌穿底約 8 成）；「壞消息唔破底再收返」唔支持，只寫事實
   const md = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)), R = X.rule || {};
-  $("exSub").textContent = "近 " + R.window + " 個交易日跌出榜、之前連榜 " + R.streak + " 日或以上";
+  // 2026-12-12 用戶要求：說明寫返三點、全部顯示、企返 EMA10 加粗高亮、「反抽遇阻」改名「轉勢失敗」
+  $("exSub").textContent = "之前嘅 Filter 強勢股，跌出名單之後點走";
   const ok = (X.rows || []).filter(r => !r.missing), nl = ok.filter(r => r.newLow).length;
   const sum = el("div", "magsum"), l1 = el("div", "magscore");
-  l1.append(document.createTextNode("反抽遇阻 "), el("b", "num down", String(X.resist)), document.createTextNode("　企返 EMA10 上 "), el("b", "num up", String(X.above)));
-  sum.append(l1, el("div", null, "共 " + X.total + " 隻符合，顯示連榜最長 " + (X.rows || []).length + " 隻；" + nl + " 隻今日收市創跌出後新低"),
-    el("div", "maghint", "反抽遇阻 = 跌出後未收上過 EMA10、曾跌穿佢 3%，反抽到 EMA10 下 1% 以內就收低。回測 2020 年起：之後 20 日跌穿跌出後最低收市嘅機會約 75–100%（一般跌出榜嘅約 53–72%），但回報有升有跌。急跌未破底只係事實：回測搵唔到佢之後再企返 EMA10 有額外作用"));
+  l1.append(document.createTextNode("轉勢失敗 "), el("b", "num down", String(X.resist)), document.createTextNode("　企返 EMA10 上 "), el("b", "num up", String(X.above)));
+  const ul = el("ul", "maghint"); ul.style.margin = "4px 0"; ul.style.paddingLeft = "18px";
+  ["之前連續最少 " + R.streak + " 日喺 Filter 名單上面，即係一段時間嘅強勢股", "近 " + R.window + " 個交易日內跌出咗名單", "連榜日數最長嘅排先"].forEach(t => ul.append(el("li", null, t)));
+  sum.append(l1, ul, el("div", null, "共 " + X.total + " 隻；" + nl + " 隻今日收市創跌出後新低"),
+    el("div", "maghint", "轉勢失敗 = 跌出後未收上過 EMA10、曾跌穿佢 3%，反抽到 EMA10 下 1% 以內就收低。回測 2020 年起：之後 20 日跌穿跌出後最低收市嘅機會約 75–100%（一般跌出榜嘅約 53–72%），但回報有升有跌。急跌未破底只係事實：回測搵唔到佢之後再企返 EMA10 有額外作用"));
   box.append(sum);
   (X.rows || []).forEach((r, i) => {
     const row = el("div", "rank");
     if (r.missing) { row.append(el("span", "num sub", String(i + 1)), el("span", "tk", tick(r.s)), el("span", "sub", "冇數據"), el("span")); box.append(row); return; }
     const mid = el("div"), ch = el("div", "chips"); mid.style.minWidth = "0";
-    if (r.resist) ch.append(el("span", "chip down", "反抽遇阻 " + md(r.resist)));
-    ch.append(el("span", "chip" + (r.aboveEma ? " up" : ""), (r.aboveEma ? "企 EMA10 上 " : "EMA10 下 ") + pct(r.vsEma)));
+    if (r.resist) ch.append(el("span", "chip down", "轉勢失敗 " + md(r.resist)));
+    const ec = el("span", "chip" + (r.aboveEma ? " up" : ""), (r.aboveEma ? "企返 EMA10 上 " : "EMA10 下 ") + pct(r.vsEma));
+    if (r.aboveEma) { ec.style.fontWeight = "700"; ec.style.boxShadow = "inset 0 0 0 1.5px currentColor"; }
+    ch.append(ec);
     if (r.newLow) ch.append(el("span", "chip down", "創跌出後新低"));
     else if (r.days >= 5) ch.append(el("span", "chip", "離底 " + pct(r.vsLow)));
     else ch.append(el("span", "chip", "啱啱跌出（第 " + r.days + " 日）"));
