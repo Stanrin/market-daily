@@ -89,7 +89,7 @@ h3{font-size:13.5px;font-weight:600;margin:0 0 8px}
 .ftile .ts .near{font-size:12.5px;font-weight:800;color:var(--ink)}
 .ftile .tgs{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}.ftile .tgs span{margin-left:0;font-size:10px;padding:0 4px}
 .ftile canvas{width:100%;height:auto;aspect-ratio:4/3;display:block;margin-top:3px;border-radius:4px}
-.mgrid{grid-template-columns:repeat(6,minmax(0,1fr))}.mgrid .ftile .th .tk{font-size:14px}.mgrid .ps{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}.mgrid .ps span{font-size:10px;padding:0 4px;border-radius:999px}
+.mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.mgrid .ftile .th .tk{font-size:14px}.mgrid .ps{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}.mgrid .ps span{font-size:10px;padding:0 4px;border-radius:999px}
 @media (max-width:760px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 details.flist{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}details.flist>summary{cursor:pointer;font-weight:600;font-size:14px}details.flist[open]>summary{margin-bottom:10px}
 #briefStrip .chip{white-space:normal}
@@ -1346,7 +1346,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-14d";
+const PAGE_VER = "2026-12-14e";
 function checkPage() {
   const url = location.href.split("#")[0];
   fetch(url, { cache: "reload" }).then(r => r.ok ? r.text() : "").then(t => {
