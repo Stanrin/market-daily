@@ -215,6 +215,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 .brief .strip .srow{display:grid;grid-template-columns:2.6em 1fr;gap:6px;align-items:start}
 .brief .strip .slab{font-size:12px;font-weight:600;color:var(--muted);padding-top:3px}
 .brief .strip .sbox{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.brief .strip .srow+.srow{border-top:1px solid var(--line);padding-top:5px}
 .brief .strip .chip{font-size:12.5px;padding:2px 10px}
 .brief .strip .chip b{font-weight:600;margin-left:4px}
 .brief .rmore summary{cursor:pointer;color:var(--accent);font-size:12.5px;margin-top:2px}
@@ -1355,7 +1356,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-14g";
+const PAGE_VER = "2026-12-14h";
 function checkPage() {
   const url = location.href.split("#")[0];
   fetch(url, { cache: "reload" }).then(r => r.ok ? r.text() : "").then(t => {
