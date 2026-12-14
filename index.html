@@ -1105,12 +1105,13 @@ function renderEtfRel() {
   // 分析文字只要標題（etfStory.title，任務 5 寫），日期要係今日先顯示
   const es = D.etfStory; if (es && es.title && es.date === D.tradingDate) { const s = el("div", "flowstory etfttl"); s.append(el("b", null, es.title)); box.append(s); }
   const t = el("table", "sptbl"), th = el("thead"), hr = el("tr"), tb = el("tbody");
-  ["ETF", "今日", "10 日", "20 日"].forEach((h, i) => { const c = el("th", i > 1 ? "adj" : null, h); if (i > 1) c.append(el("br"), document.createTextNode("波幅調整")); hr.append(c); });
+  ["ETF", "今日", "10 日", "20 日"].forEach((h, i) => { const c = el("th", null, h); if (i > 1) c.append(el("br"), document.createTextNode("波幅調整")); hr.append(c); });
   th.append(hr);
   const cls = v => "num" + (v == null ? "" : v >= 0 ? " up" : " down");
   const sg = (v, d) => v == null ? "—" : (v > 0 ? "+" : "") + fmt(v, d) + "%";
   const adj = (v, p, n) => {
-    const c = el("td", cls(v)); c.classList.add("adj", "adjn");
+    // 2026-12-14 用戶要求：唔使成欄淺紫底，只係亮眼嗰個加粗
+    const c = el("td", cls(v));
     const s = v == null ? "—" : (v > 0 ? "+" : "") + fmt(v, 1);
     c.append(v != null && v >= 1 ? el("b", null, s) : document.createTextNode(s));
     if (p != null) c.title = n + " 日 " + sg(p, 1); return c;
@@ -1394,7 +1395,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-14k";
+const PAGE_VER = "2026-12-14l";
 function checkPage() {
   const url = location.href.split("#")[0];
   fetch(url, { cache: "reload" }).then(r => r.ok ? r.text() : "").then(t => {
