@@ -89,7 +89,7 @@ h3{font-size:13.5px;font-weight:600;margin:0 0 8px}
 .ftile .ts .near{font-size:12.5px;font-weight:800;color:var(--ink)}
 .ftile .tgs{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}.ftile .tgs span{margin-left:0;font-size:10px;padding:0 4px}
 .ftile canvas{width:100%;height:auto;aspect-ratio:4/3;display:block;margin-top:3px;border-radius:4px}
-.mgrid{grid-template-columns:repeat(5,minmax(0,1fr))}.mgrid .ftile .th .tk{font-size:14px}.mgrid .ps{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}.mgrid .ps span{font-size:10px;padding:0 4px;border-radius:999px}
+.mgrid{grid-template-columns:repeat(6,minmax(0,1fr))}.mgrid .ftile .th .tk{font-size:14px}.mgrid .ps{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}.mgrid .ps span{font-size:10px;padding:0 4px;border-radius:999px}
 @media (max-width:760px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 details.flist{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}details.flist>summary{cursor:pointer;font-weight:600;font-size:14px}details.flist[open]>summary{margin-bottom:10px}
 #briefStrip .chip{white-space:normal}
@@ -302,7 +302,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 <main class="wrap">
   <div id="pagemsg"></div>
   <!-- 2026-12-12 用戶要求「chart first story later」：大市改做同 Filter 一樣嘅細圖，放最頂 -->
-  <section id="market" style="padding-top:16px"><div class="sec-head"><h2>大市</h2><span class="sub">QQQ · VOO · IWM · 黃金 · BTC · 撳開大圖</span></div><div class="fgrid mgrid" id="marketGrid"></div>
+  <section id="market" style="padding-top:16px"><div class="sec-head"><h2>大市</h2><span class="sub">NDX · SPX · DJI · IWM · 黃金 · BTC · 撳開大圖</span></div><div class="fgrid mgrid" id="marketGrid"></div>
     <!-- 2026-12-12 用戶要求：Filter 細圖搬到「大市」下面，可以摺埋，預設收起；表格留喺 Filter 嗰格 -->
     <details class="flist" id="fList"><summary><span id="fListSum">Panel Filter 名單細圖</span> <span class="sub">撳開／收起</span></summary>
     <p class="sub" style="margin:6px 0 8px">撳任何一隻開大圖；開咗之後用「上一隻／下一隻」掣或者鍵盤 ← →，Esc 關圖。表格喺下面 Filter 嗰格。</p>
@@ -351,7 +351,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
     </div>
   </section>
   <section id="exlead" hidden><div class="sec-head"><h2>Filter 前領導股觀察區</h2><span class="sub" id="exSub"></span></div><div class="panel" style="padding:0" id="exList"></div></section>
-  <section id="mag7"><div class="sec-head"><h2>Mag 7 強弱排名</h2><span class="sub">按距 52W 高排，最貼近排最頂（右邊數字）；色條係 1 個月表現；成組分數 100 分 = 均線位置 40 + 距 52W 高 20 + 1 個月對 QQQ 20 + RSI 20，取所有隻平均</span></div><div class="panel" style="padding:0" id="magList"></div></section>
+  <section id="mag7"><div class="sec-head"><h2>Mag 7 強弱排名</h2><span class="sub">按距 52W 高排，最貼近排最頂（右邊數字）；色條係 1 個月表現；成組分數 100 分 = 均線位置 40 + 距 52W 高 20 + 1 個月對 NDX 20 + RSI 20，取所有隻平均</span></div><div class="panel" style="padding:0" id="magList"></div></section>
   <section id="history"><div class="sec-head"><h2>歷史名單</h2><span class="sub">每個交易日嘅 Panel filter 名單</span></div><div class="hist" id="histBox"></div></section>
   <p class="fine">每個美股交易日收市後自動更新。年線（Yearly AVWAP）、52W 高／低均線（由 52 週高位／低位嗰日起計嘅成交量加權平均價，即 AVWAP）計法同 TradingView「Panel」指標一致；成交額 = 價 × 量（十億美元），同前一日嘅 50 日平均比較，≥ 2 倍為放量。RSI 高過 50 綠色、低過 45 紅色。Panel Filter 名單按行業分組，隻數最多嘅行業排最頂，組內按距 52W 高排，最貼近嘅排最頂。只作個人覆盤參考，唔係投資建議。</p>
 </main>
@@ -609,7 +609,7 @@ function openDetail(it, list) {
   ];
   const sub = subOf(it.s), r = rsOf(it.s);
   if (sub) rows.unshift(["細分行業", (it.sector ? it.sector + " · " : "") + subLabel(sub)]);
-  if (r && r.rs20 != null) rows.push(["相對 QQQ（20 日／60 日）", (r.rs20 > 0 ? "+" : "") + fmt(r.rs20, 1) + "% ／ " + (r.rs60 > 0 ? "+" : "") + fmt(r.rs60, 1) + "%", r.rs60 >= 0 ? "up" : "down"]);
+  if (r && r.rs20 != null) rows.push(["相對 NDX（20 日／60 日）", (r.rs20 > 0 ? "+" : "") + fmt(r.rs20, 1) + "% ／ " + (r.rs60 > 0 ? "+" : "") + fmt(r.rs60, 1) + "%", r.rs60 >= 0 ? "up" : "down"]);
   const st = $("dStats"); st.replaceChildren(...rows.map(([k, v, c]) => { const d = el("div"); d.append(el("span", null, k), el("span", "num" + (c ? " " + c : ""), v)); return d; }));
   const f = flags(it).concat(rsTags(it.s).map(([c, t]) => [c === "tag-weak" ? "warn" : c === "tag-tight" ? "tight" : c === "tag-lead" ? "av" : "up", t])); if (f.length) { const c = el("div", "chips"); c.style.gridColumn = "1/-1"; c.style.border = "0"; f.forEach(([t, s]) => c.append(el("span", "chip " + t, s))); st.prepend(c); }
 }
@@ -712,6 +712,9 @@ function renderFilterGrid(groups, items, added) {
 }
 
 // 2026-12-12 用戶要求：大市用同 Filter 一樣嘅細圖，放最頂；下面一行顯示企喺 EMA21／SMA50／SMA200 上（綠）定下（紅）
+// 2026-12-14 用戶要求：大市改用指數 NDX（納指 100）、SPX、DJI（有成交額嘅指數代號），加 IWM，共 6 格；
+// 所有以前用 QQQ／VOO 做基準嘅計算同字眼改做 NDX／SPX。舊 data.json 冇 NDX 就退返用 QQQ。
+function benchItem() { const m = D.market || []; return m.find(x => x.label === "NDX") || m.find(x => x.label === "QQQ"); }
 function renderMarketGrid() {
   const box = $("marketGrid"); box.replaceChildren();
   const items = D.market || [];
@@ -754,7 +757,7 @@ function strongSubs() {
   const items = (D.filter && D.filter.items) || [], subPerf = new Map();
   items.forEach(i => { const u = subOf(i.s); if (u && i.perf20 != null) { if (!subPerf.has(u)) subPerf.set(u, []); subPerf.get(u).push(i.perf20); } });
   const med = xs => { const s = [...xs].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
-  const qItem = (D.market || []).find(m => m.label === "QQQ"), qP = qItem && qItem.perf20 != null ? qItem.perf20 : null;
+  const qItem = benchItem(), qP = qItem && qItem.perf20 != null ? qItem.perf20 : null;
   const strong = new Map(); if (qP != null) subPerf.forEach((xs, u) => { if (xs.length >= 2 && med(xs) - qP >= 10) strong.set(u, med(xs)); });
   return { strong, qP };
 }
@@ -762,9 +765,9 @@ function subLabel(u) { return u && strongSubs().strong.has(u) ? "⭐" + u : u; }
 function rsOf(s) { return TG && TG.rs && D && TG.date === D.tradingDate ? TG.rs[s] || null : null; }
 function rsTags(s) {
   const r = rsOf(s), out = []; if (!r) return out;
-  if (r.leader) out.push(["tag-lead", "領導股", "60 日跑贏 QQQ 最多嘅 10 隻之一"]);
-  if (r.rsLeads) out.push(["tag-rs", "RS 領先", "相對 QQQ 強弱線創新高，但股價仲未返到 52 週高位"]);
-  else if (r.rsNewHigh) out.push(["tag-rs", "RS 新高", "相對 QQQ 強弱線創 250 日新高"]);
+  if (r.leader) out.push(["tag-lead", "領導股", "60 日跑贏 NDX 最多嘅 10 隻之一"]);
+  if (r.rsLeads) out.push(["tag-rs", "RS 領先", "相對 NDX 強弱線創新高，但股價仲未返到 52 週高位"]);
+  else if (r.rsNewHigh) out.push(["tag-rs", "RS 新高", "相對 NDX 強弱線創 250 日新高"]);
   if (r.bo != null) out.push(r.bo >= 1.4 ? ["tag-rs", "有量突破", "近 10 日破 52 週高嗰日成交量係 50 日均嘅 " + fmt(r.bo, 1) + " 倍"] : r.bo < 1 ? ["tag-weak", "冇量突破", "近 10 日破 52 週高嗰日成交量只係 50 日均嘅 " + fmt(r.bo, 1) + " 倍"] : null);
   if (r.dry != null && r.dry <= 0.7) out.push(["tag-tight", "量縮", "收窄波幅期間成交量係之前 50 日均嘅 " + fmt(r.dry, 2) + " 倍"]);
   return out.filter(Boolean);
@@ -880,7 +883,7 @@ function renderSectors() {
     });
     leg.append(row);
   });
-  if (strong.size) leg.append(el("p", "sub", "⭐ 強勢細分行業：" + [...strong.entries()].sort((a, b) => b[1] - a[1]).map(([u, v]) => u + " " + pct(v)).join("、") + "（2 隻或以上成員，20 日升幅中位數跑贏 QQQ 10% 以上；QQQ " + pct(qP) + "）"));
+  if (strong.size) leg.append(el("p", "sub", "⭐ 強勢細分行業：" + [...strong.entries()].sort((a, b) => b[1] - a[1]).map(([u, v]) => u + " " + pct(v)).join("、") + "（2 隻或以上成員，20 日升幅中位數跑贏 NDX 10% 以上；NDX " + pct(qP) + "）"));
   box.append(svg, leg);
 }
 function renderBrief() {
@@ -943,18 +946,18 @@ function renderBrief() {
     const gp = vt.vix != null && vt.vix3m ? (vt.vix / vt.vix3m - 1) * 100 : null;
     const gtxt = gp == null ? "" : " · VIX " + (gp > 0 ? "高過" : "低過") + " VIX3M " + Math.abs(gp).toFixed(1) + "%";
     sc(vt.inv ? "down" : rec ? "up" : "", "VIX 期限結構", (vt.inv ? "倒掛第 " + vt.invDays + " 日" : rec ? md2(vt.last.date) + " 回復正常（之前倒掛 " + vt.last.invLen + " 日）" : "正常") + gtxt); // 2026-12-12 用戶要求改字：「倒掛 7 日後」會誤會做等咗 7 日
-    strip.lastChild.title = "VIX " + vt.vix + "／VIX3M " + vt.vix3m + "；VIX 高過 VIX3M = 倒掛（短期恐慌高過 3 個月）。連續 3 日或以上倒掛之後回復，2018-12 起 10 次 40 日後 QQQ 都高過當日，2018 年 2 次唔係。回復後 40 日內再倒掛 12 次有 8 次、破倒掛期最低收市 6 次（其中 5 次 40 日後仍然升）；倒掛幅度大唔代表之後升得多（backtests/2026-12-12-group-sync.md、2026-12-12-vixts-followup.md）";
+    strip.lastChild.title = "VIX " + vt.vix + "／VIX3M " + vt.vix3m + "；VIX 高過 VIX3M = 倒掛（短期恐慌高過 3 個月）。連續 3 日或以上倒掛之後回復，2018-12 起 10 次 40 日後 NDX 都高過當日，2018 年 2 次唔係。回復後 40 日內再倒掛 12 次有 8 次、破倒掛期最低收市 6 次（其中 5 次 40 日後仍然升）；倒掛幅度大唔代表之後升得多（backtests/2026-12-12-group-sync.md、2026-12-12-vixts-followup.md）";
   }
   // 2026-12-12 用戶要求移除「名單換血率」：回測（backtests/2026-12-12-churn.md）同另外四種用法都分唔開之後升跌
   // 2026-12-12 用戶要求：留意廣度同 QQQ 背馳（QQQ 一週升但廣度一週跌）。回測（backtests/2026-12-12-breadth-divergence.md）背馳之後 QQQ 大跌機會冇高過平時，所以用中性顏色
   divChip(strip, br, s5);
   // 大市狀態（QQQ）：調整中就顯示反彈第幾日、有冇跟進日；升市就顯示派發日數
-  const msq = (D.marketState || []).find(x => x.label === "QQQ");
+  const msq = (D.marketState || []).find(x => x.label === "NDX") || (D.marketState || []).find(x => x.label === "QQQ");
   if (msq) {
     const md = s => s ? Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)) : "";
-    if (msq.state === "調整中") sc("down", "QQQ 調整中", msq.rallyDay ? "反彈第 " + msq.rallyDay + " 日（由 " + md(msq.lowDate) + " 低位）· 未有跟進日" : "未開始反彈");
-    else if (msq.state === "升市受壓") sc("warn", "QQQ 升市受壓", "派發日 " + msq.dist + " · 留意風險");
-    else sc("up", "QQQ 升市", (msq.ftdToday ? "今日跟進日 · " : "") + "派發日 " + msq.dist);
+    if (msq.state === "調整中") sc("down", msq.label + " 調整中", msq.rallyDay ? "反彈第 " + msq.rallyDay + " 日（由 " + md(msq.lowDate) + " 低位）· 未有跟進日" : "未開始反彈");
+    else if (msq.state === "升市受壓") sc("warn", msq.label + " 升市受壓", "派發日 " + msq.dist + " · 留意風險");
+    else sc("up", msq.label + " 升市", (msq.ftdToday ? "今日跟進日 · " : "") + "派發日 " + msq.dist);
   } else {
     const ds = D.distribution; if (ds && ds.length) { const mx = Math.max(...ds.map(x => x.count)); sc(mx >= 5 ? "down" : mx >= 4 ? "warn" : "", "派發日", ds.map(x => x.label + " " + x.count + (x.today ? "↑" : "")).join(" · ")); }
   }
@@ -986,7 +989,7 @@ function renderBrief() {
 }
 // Full summary: one block per 【heading】; inside, "一、二、" lists and "標籤：" sentences become separate lines.
 function divChip(strip, br, s5) {
-  const q = (D.market || []).find(x => x.label === "QQQ"); if (!q) return;
+  const q = benchItem(); if (!q) return;
   getChart(q.s).then(P => {
     const n = P.n; if (n < 6) return;
     const q5 = (P.c[n - 1] / P.c[n - 6] - 1) * 100; if (!(q5 > 0)) return;
@@ -994,8 +997,8 @@ function divChip(strip, br, s5) {
     if (s5 && s5.wk != null && s5.v - s5.wk <= -5) bits.push("全市場廣度跌 " + Math.round(s5.wk - s5.v) + " 點");
     if (br && br.weekAgo && br.weekAgo.pctE21 != null && br.pctE21 - br.weekAgo.pctE21 <= -10) bits.push("Liquid 領導股廣度跌 " + Math.round(br.weekAgo.pctE21 - br.pctE21) + " 點");
     if (!bits.length) return;
-    const c = el("span", "chip", "背馳"); c.append(el("b", null, "QQQ 一週升 " + fmt(q5, 1) + "%，" + bits.join("、")));
-    c.title = "回測 2018 年起：呢種背馳之後 20 日 QQQ 跌超過 5% 嘅機會冇高過平時（backtests/2026-12-12-breadth-divergence.md），只係提你留意升市由少數股撐";
+    const c = el("span", "chip", "背馳"); c.append(el("b", null, q.label + " 一週升 " + fmt(q5, 1) + "%，" + bits.join("、")));
+    c.title = "回測 2018 年起：呢種背馳之後 20 日 NDX 跌超過 5% 嘅機會冇高過平時（backtests/2026-12-12-breadth-divergence.md），只係提你留意升市由少數股撐";
     strip.append(c);
   }).catch(() => {});
 }
@@ -1040,7 +1043,7 @@ function magScore(it) {
   const W = [["ema9", 4], ["ema21", 5], ["sma50", 7], ["sma200", 8], ["yav", 6], ["hav", 5], ["lav", 5]];
   const ma = W.reduce((s, [k, w]) => s + (rel(it.close, it[k]) > 0 ? w : 0), 0);
   const hi = it.d52h == null ? 0 : Math.round(cl((it.d52h + 25) / 25, 0, 1) * 20);
-  const q = (D.market || []).find(m => m.s === "NASDAQ:QQQ"), d = it.perf20 == null || !q || q.perf20 == null ? null : it.perf20 - q.perf20;
+  const q = benchItem(), d = it.perf20 == null || !q || q.perf20 == null ? null : it.perf20 - q.perf20;
   const rs = d == null ? 10 : Math.round(cl((d + 10) / 20, 0, 1) * 20);
   const rsi = it.rsi == null ? 0 : Math.round(cl((it.rsi - 30) / 25, 0, 1) * 20);
   return { ma, hi, rs, rsi, total: ma + hi + rs + rsi };
@@ -1060,7 +1063,7 @@ function renderMag() {
   const lv = avg >= 60 ? ["up", "健康"] : avg >= 50 ? ["warn", "中性"] : ["down", "受壓"];
   l1.append(document.createTextNode("綜合評分："), el("b", "num " + (lv[0] === "warn" ? "" : lv[0]), avg + "/100"), el("span", "chip " + lv[0], lv[1]));
   sum.append(l1, el("div", null, items.length + " 隻入面 " + n50 + " 隻企 SMA50 上、" + n200 + " 隻企 SMA200 上"),
-    el("div", "maghint", "回測 2018 年起：60 分或以上 = 健康，之後 20 日 QQQ 跌超過 5% 嘅機會約 2 成；50–59 = 中性，約 3 成；低過 50 = 受壓，約 4 成半"));
+    el("div", "maghint", "回測 2018 年起：60 分或以上 = 健康，之後 20 日 NDX 跌超過 5% 嘅機會約 2 成；50–59 = 中性，約 3 成；低過 50 = 受壓，約 4 成半"));
   box.append(sum);
   items.forEach((it, i) => {
     const row = el("div", "rank"); // Mag 7 只睇排名，唔可以撳入去（冇圖表、冇詳情，慳 token）
@@ -1087,7 +1090,7 @@ function renderExLeaders() {
   const sum = el("div", "magsum"), l1 = el("div", "magscore");
   l1.append(document.createTextNode("轉勢失敗 "), el("b", "num down", String(X.resist)), document.createTextNode("　企返 EMA10 上 "), el("b", "num up", String(X.above)));
   const ul = el("ul", "maghint"); ul.style.margin = "4px 0"; ul.style.paddingLeft = "18px";
-  ["之前連續最少 " + R.streak + " 日喺 Filter 名單上面，即係一段時間嘅強勢股", "近 " + R.window + " 個交易日內跌出咗名單", R.sort === "d52h" ? "離 52 週高位最近嘅排先" : "連榜日數最長嘅排先", "最右邊 %：由最後一日喺名單嗰日收市計起，到而家跌咗幾多（正數即係升咗）"].forEach(t => ul.append(el("li", null, t)));
+  ["之前連續最少 " + R.streak + " 日喺 Filter 名單上面，即係一段時間嘅強勢股", "近 " + R.window + " 個交易日內跌出咗名單", R.sort === "d52h" ? "離 52 週高位最近嘅排先" : "連榜日數最長嘅排先", "最右邊 %：離 52 週高位幾遠"].forEach(t => ul.append(el("li", null, t)));
   sum.append(l1, ul, el("div", null, "共 " + X.total + " 隻；" + nl + " 隻今日收市創跌出後新低"),
     el("div", "maghint", "轉勢失敗 = 跌出後未收上過 EMA10、曾跌穿佢 3%，反抽到 EMA10 下 1% 以內就收低。回測 2020 年起：之後 20 日跌穿跌出後最低收市嘅機會約 75–100%（一般跌出榜嘅約 53–72%），但回報有升有跌。急跌未破底只係事實：回測搵唔到佢之後再企返 EMA10 有額外作用"));
   box.append(sum);
@@ -1103,11 +1106,12 @@ function renderExLeaders() {
     else if (r.days >= 5) ch.append(el("span", "chip", "離底 " + pct(r.vsLow)));
     else ch.append(el("span", "chip", "啱啱跌出（第 " + r.days + " 日）"));
     if (r.crash) ch.append(el("span", "chip warn", "急跌未破底 " + md(r.crash)));
-    if (r.d52h != null) ch.append(el("span", "chip", "距 52 週高 " + pct(r.d52h)));
     ch.append(el("span", "chip", "連榜 " + r.streak + " 日 · " + md(r.dropped) + " 跌出"));
     mid.append(ch);
-    row.append(el("span", "num sub", String(i + 1)), el("span", "tk", tick(r.s)), mid, el("span", "num", pct(r.sinceDrop)));
-    row.lastChild.title = "跌出榜之後升跌（由最後一日喺榜收市計）";
+    // 2026-12-14 用戶要求：最右邊改做距 52 週高 %（唔使標籤），代號旁邊加細分行業標籤
+    const tk = el("span", "tk", tick(r.s)), sub = subOf(r.s); if (sub) tk.append(el("span", "tag-sub", subLabel(sub)));
+    row.append(el("span", "num sub", String(i + 1)), tk, mid, el("span", "num", r.d52h != null ? pct(r.d52h) : "—"));
+    row.lastChild.title = "離 52 週高位幾遠";
     box.append(row);
   });
 }
@@ -1134,7 +1138,7 @@ function renderFlows() {
     const t = el("table", "sptbl"), th = el("thead"), hr = el("tr"), tb = el("tbody");
     // 2026-12-10 用戶要求：科技波幅大，20 日差距自然大 → 加「波幅調整」：成份股（20 日表現 − QQQ）÷ 自己 ATR% 嘅中位數，排序用佢
     const hasAdj = sps.some(x => x.rsAdj20 != null);
-    ["板塊（入選/全部）", "今日", "20 日對 QQQ", ...(hasAdj ? ["波幅調整"] : []), "企 EMA21（一週前）"].forEach(h => hr.append(el("th", h === "波幅調整" ? "adj" : null, h)));
+    ["板塊（入選/全部）", "今日", "20 日對 NDX", ...(hasAdj ? ["波幅調整"] : []), "企 EMA21（一週前）"].forEach(h => hr.append(el("th", h === "波幅調整" ? "adj" : null, h)));
     th.append(hr);
     const cls = v => "num" + (v == null ? "" : v >= 0 ? " up" : " down");
     const sg = (v, d) => v == null ? "—" : (v > 0 ? "+" : "") + fmt(v, d) + "%";
@@ -1150,7 +1154,7 @@ function renderFlows() {
     });
     t.append(th, tb);
     sp.append(el("div", "flowh", "板塊強弱（Liquid 成份股中位數）"), t);
-    if (hasAdj) sp.append(el("div", "sub", "波幅調整 = 每隻成份股 20 日跑贏 QQQ 幾多個自己嘅日均波幅（ATR%），再取中位數；科技股波幅大，用呢個比較先公平。+1 即係跑贏一個日均波幅。按呢欄排"));
+    if (hasAdj) sp.append(el("div", "sub", "波幅調整 = 每隻成份股 20 日跑贏 NDX 幾多個自己嘅日均波幅（ATR%），再取中位數；科技股波幅大，用呢個比較先公平。+1 即係跑贏一個日均波幅。按呢欄排"));
   }
   const db = $("diffBox"); db.replaceChildren();
   const fl = D.flows || [], fs = D.flowStory, today = fl[0] && fl[0].date === D.tradingDate ? fl[0] : null;
@@ -1274,7 +1278,7 @@ function gTrend(g) {
 }
 const G_LAYERS = [["base", "底層結構", "慢變・每項 1.5 分"], ["surf", "表層風險偏好", "快變・每項 1 分"]];
 // 2026-12-14 用戶要求：「科技 vs 防守」同「動力股環境」放喺表層風險偏好最頂
-const G_FIRST = ["RSPT+SMH+IGV / XLP+XLV+XLU", "QQQ / VOO"];
+const G_FIRST = ["RSPT+SMH+IGV / XLP+XLV+XLU", "NDX / SPX", "QQQ / VOO"];
 function gLayerRows(g, k) {
   const rs = g.ratios.filter(r => r.layer === k), rank = r => { const i = G_FIRST.indexOf(r.pair); return i < 0 ? G_FIRST.length : i; };
   return rs.map((r, i) => [r, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
@@ -1342,7 +1346,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-14c";
+const PAGE_VER = "2026-12-14d";
 function checkPage() {
   const url = location.href.split("#")[0];
   fetch(url, { cache: "reload" }).then(r => r.ok ? r.text() : "").then(t => {

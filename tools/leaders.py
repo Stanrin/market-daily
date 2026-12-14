@@ -8,7 +8,7 @@ import json, os, re, sys, datetime
 # CHURN PIT script, only for dates before the real history starts).
 # usage:
 #   python3 tools/leaders.py fetchlist <data.json>                  -> prints the symbols, one per line (fetch each with count 260)
-#   python3 tools/leaders.py build <ohlcv dir> <data.json> <lastClosedT>  -> writes data.json "exLeaders" in place
+#   python3 tools/leaders.py build <ohlcv dir> <data.json> <lastClosedT of NDX>  -> writes data.json "exLeaders" in place
 # Per name (closes of the last closed bars): 底 = the lowest close since the drop; EMA10;
 #   反抽遇阻 = since the drop it has never closed above EMA10 and once closed 3% or more below it; on some day the previous close
 #   was within 1% below EMA10 and that day closed lower (backtest: 20-day chance of closing under the 底 about 75-100% a year,

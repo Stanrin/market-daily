@@ -10,10 +10,16 @@ R = lambda x: None if x is None else round(x, 2)
 def pct(a, b):
     return None if a is None or b in (None, 0) else (a / b - 1) * 100
 
-# 1. index key levels (QQQ, VOO)
+# 2026-12-14 (user): the indexes are now NDX, SPX, DJI (index tickers with dollar volume) plus IWM; QQQ/VOO only as a fallback
+# for an older data.json. BENCH = the index every "vs" number is measured against (NDX; QQQ before 2026-12-14).
+IDX = ("NDX", "SPX", "DJI", "IWM", "QQQ", "VOO")
+BENCH = next((x for x in d.get("market", []) if x.get("label") == "NDX"), None) or next((x for x in d.get("market", []) if x.get("label") == "QQQ"), {})
+def cfile(s): return "".join(ch if ch.isalnum() or ch == "." else "_" for ch in s) + ".json"
+IDXF = [(cfile(it["s"]), it["label"]) for it in d.get("market", []) if it.get("label") in IDX]
+# 1. index key levels (NDX, SPX, DJI, IWM)
 levels = []
 for it in d.get("market", []):
-    if it.get("label") not in ("QQQ", "VOO"): continue
+    if it.get("label") not in IDX: continue
     c = it.get("close")
     lines = [("EMA9", it.get("ema9")), ("EMA21", it.get("ema21")), ("SMA50", it.get("sma50")), ("SMA200", it.get("sma200")), ("年線", it.get("yav"))]
     fn = os.path.join(cdir, "".join(ch if ch.isalnum() or ch == "." else "_" for ch in it["s"]) + ".json")
@@ -113,7 +119,7 @@ for it in d.get("filter", {}).get("items", []):
     c = it.get("close")
     it["grace"] = c is not None and ((it.get("hav") is not None and c <= it["hav"]) or (it.get("ema9") is not None and c <= it["ema9"]))
 
-# 5. distribution days (QQQ and VOO from their chart files)
+# 5. distribution days (NDX, SPX, DJI, IWM from their chart files)
 def dist(t, c, v, label):
     t, c, v = t[-26:], c[-26:], v[-26:]
     days = []
@@ -124,7 +130,7 @@ def dist(t, c, v, label):
     last = datetime.datetime.fromtimestamp(t[-1], datetime.timezone.utc).strftime("%Y-%m-%d")
     return {"label": label, "count": len(days), "today": bool(days) and days[-1] == last, "dates": days, "asOf": last}
 dd = []
-for fn, label in (("NASDAQ_QQQ.json", "QQQ"), ("AMEX_VOO.json", "VOO")):
+for fn, label in IDXF:
     f = os.path.join(cdir, fn)
     if os.path.exists(f):
         q = json.load(open(f, encoding="utf-8")); dd.append(dist(q["t"], q["c"], q["v"], label))
@@ -141,7 +147,7 @@ mv = [{"s": k, "from": oldR[k][0], "to": v[0], "move": oldR[k][0] - v[0], "d52hF
 d["rankMoves"] = {"n": len(nowR), "prevDate": old.get("tradingDate") if oldR else None,
                   "up": sorted([x for x in mv if x["move"] >= 5], key=lambda x: -x["move"])[:3],
                   "down": sorted([x for x in mv if x["move"] <= -5], key=lambda x: x["move"])[:3]}
-# 7. market state (backtested 2007-2026 on QQQ): 升市 / 升市受壓 / 調整中 (rally attempt + follow-through day)
+# 7. market state (backtested 2007-2026 on QQQ; rechecked on NDX 2026-12-14): 升市 / 升市受壓 / 調整中 (rally attempt + follow-through day)
 def mstate(t, c, l, v, label):
     n = len(c)
     if n < 300: return None
@@ -180,17 +186,17 @@ def mstate(t, c, l, v, label):
             "dist": dc(i), "distToday": c[i] / c[i - 1] - 1 <= -0.002 and bool(v[i]) and bool(v[i - 1]) and v[i] > v[i - 1],
             "vsSma50": R((c[i] / s50[i] - 1) * 100), "ema21AboveSma50": e21[i] > s50[i], "chg": R((c[i] / c[i - 1] - 1) * 100)}
 ms = []
-for fn, label in (("NASDAQ_QQQ.json", "QQQ"), ("AMEX_VOO.json", "VOO")):
+for fn, label in IDXF:
     f = os.path.join(cdir, fn)
     if os.path.exists(f):
         q = json.load(open(f, encoding="utf-8")); m = mstate(q["t"], q["c"], q["l"], q["v"], label)
         if m: ms.append(m)
 d["marketState"] = ms
 
-# 9. sector strength across today's Liquid list (median of the members of each sector), vs QQQ, with history; never breaks the rest
+# 9. sector strength across today's Liquid list (median of the members of each sector), vs NDX (keys still named vsQqq*), with history; never breaks the rest
 try:
     lsec = d.get("liquidSectors", {})
-    qi = next((x for x in d.get("market", []) if x.get("label") == "QQQ"), {})
+    qi = BENCH
     def med(v):
         v = sorted(x for x in v if x is not None)
         n = len(v)
@@ -212,7 +218,7 @@ try:
         x["vsQqq1"] = R(x["chg"] - qc) if x["chg"] is not None and qc is not None else None
         x["vsQqq20"] = R(x["perf20"] - qp) if x["perf20"] is not None and qp is not None else None
         # 2026-12-10 user: high-volatility sectors (tech) naturally show bigger 20-day gaps; vol-adjusted = median over members
-        # of (member 20-day % - QQQ 20-day %) / member ATR%, i.e. how many of its own average daily ranges it beat QQQ by
+        # of (member 20-day % - NDX 20-day %) / member ATR%, i.e. how many of its own average daily ranges it beat NDX by
         z = [(liq[s]["perf20"] - qp) / liq[s]["atrp"] for s in groups[x["sector"]] if qp is not None and liq[s].get("perf20") is not None and (liq[s].get("atrp") or 0) > 0]
         x["rsAdj20"] = R(med(z)) if z else None
         x["atrp"] = R(med([liq[s].get("atrp") for s in groups[x["sector"]]]))

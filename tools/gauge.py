@@ -1,8 +1,9 @@
 import json, sys, os, datetime
-# usage: python3 gauge.py <folder with <TICKER>.json get_ohlcv responses> <lastClosedT of QQQ> <out.json>
+# usage: python3 gauge.py <folder with <TICKER>.json get_ohlcv responses> <lastClosedT of NDX (QQQ before 2026-12-14)> <out.json>
 src, last_t, out = sys.argv[1], int(sys.argv[2]), sys.argv[3]
 # 2026-12-08 (the user's design; backtests/2026-12-08-gauge11-layered.md): readings in two layers,
 # 底層結構 (slow, weight 1.5) and 表層風險偏好 (fast, weight 1).
+# 2026-12-14 (user): QQQ/VOO replaced by the indexes NDX/SPX (NDX.json, SPX.json); the 2026-12-10 backtest was rechecked on them.
 # 2026-12-10 (user; backtests/2026-12-10-gauge12-qqq-persist.md): QQQ/VOO back in the surface layer (11 readings), and a trend now
 # holds until 5 trading days in a row on the other side of its EMA21 (a short dip no longer resets it to 震盪). Each reading is 進攻
 # or 防守; tdays = trading days since that trend began; against = days in a row it now sits on the wrong side (0 if none).
@@ -18,7 +19,7 @@ PAIRS = [("HYG","IEF","垃圾債 vs 國債","信貸市場有冇擔心",False,"ba
          ("IWM","SPY","細價股 vs 大型股","風險胃口有幾闊",False,"surf"),
          ("RSP","SPY","等權重 vs 市值加權","升跌係咪靠少數大股",False,"surf"),
          ("TECHDEF",None,"科技 vs 防守","波幅調整後，科技 ETF 跑贏防守 ETF = 資金肯冒險",False,"surf"),
-         ("QQQ","VOO","動力股環境","QQQ 跑贏 VOO = 資金追科技成長",False,"surf")]
+         ("NDX","SPX","動力股環境","NDX 跑贏 SPX = 資金追科技成長",False,"surf")]
 W = {"base": 1.5, "surf": 1.0}
 TH, DAYS = 7, 5
 # TECHDEF = equal-weight daily return of each side, scaled to 1% daily volatility by the stdev of its previous 20 daily returns,

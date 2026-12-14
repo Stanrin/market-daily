@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 # 歷史對照 (history combination check) for the weekly and monthly reviews. Stdlib only.
-#   merge: python3 tools/analog.py merge <tv ohlcv folder> <history csv> <QQQ lastClosedT (unix)>
+#   merge: python3 tools/analog.py merge <tv ohlcv folder> <history csv> <NDX lastClosedT (unix)>
+# 2026-12-14 (user): the index for every condition and outcome is NDX (Nasdaq-100 index) and the pair is NDX/SPX, not QQQ/VOO.
+#   QQQ and VOO stay in SYMS only so their old columns are kept; they are no longer fetched. Keys named qqq* now hold NDX numbers.
 #          adds every bar <= lastClosedT from <folder>/<EX>_<TICKER>__<count>.json to the csv (one row per date).
 #   match: python3 tools/analog.py match <history csv> <YYYY-MM-DD> <out.json>
 #          describes that day as a set of conditions and lists every earlier episode since 2018-01-02 where the
-#          four core conditions (the user chose them on 2026-12-05) were all the same, with what QQQ did next.
+#          four core conditions (the user chose them on 2026-12-05) were all the same, with what NDX did next.
 #   fetchlist: python3 tools/analog.py fetchlist   prints the TradingView symbols to fetch each day, one per line.
 # Forward returns only use bars that exist in the csv; nothing after the day is assumed.
 import csv, glob, json, os, sys, datetime, statistics as st
 
-SYMS = ["QQQ", "VOO", "SPY", "XLY", "XLP", "SPHB", "SPLV", "IWM", "RSP", "HYG", "IEF", "CPER", "GLD", "UUP", "MOVE",
+SYMS = ["NDX", "SPX", "DJI", "QQQ", "VOO", "SPY", "XLY", "XLP", "SPHB", "SPLV", "IWM", "RSP", "HYG", "IEF", "CPER", "GLD", "UUP", "MOVE",
         "XLU", "XLV", "XLRE", "RSPT", "XSW", "XSD", "ARKK", "SMH", "SOXX", "CIBR", "IGV", "WCLD",
         "VIX", "VIX3M", "US10Y", "S5FI"]  # 2026-12-08: gauge VIX/VIX3M, US10Y alert, S5FI breadth (fetched in step 6B)
 # growth = tech-related ETFs the market sees as growth (the user's final decision, 2026-12-05: crowd perception,
@@ -19,13 +21,13 @@ GROWTH = {"RSPT": "等權重科技 ETF RSPT", "XSW": "等權重軟件 ETF XSW", 
           "CIBR": "資安 ETF CIBR", "IGV": "軟件 ETF IGV", "WCLD": "雲端 ETF WCLD"}
 DEFENSIVE = ["XLP", "XLU", "XLV", "XLRE"]  # all tech-unrelated
 # the ETFs the website routine fetches each day for this check (the gauge symbols come from its own step 6B)
-FETCH = ["AMEX:XLU", "AMEX:XLV", "AMEX:XLRE", "AMEX:RSPT", "AMEX:XSW", "AMEX:XSD", "CBOE:ARKK",
+FETCH = ["DJ:DJI", "AMEX:XLU", "AMEX:XLV", "AMEX:XLRE", "AMEX:RSPT", "AMEX:XSW", "AMEX:XSD", "CBOE:ARKK",
          "NASDAQ:SMH", "NASDAQ:SOXX", "NASDAQ:CIBR", "CBOE:IGV", "NASDAQ:WCLD"]
-PAIRS = [("QQQ", "VOO", False), ("XLY", "XLP", False), ("SPHB", "SPLV", False), ("IWM", "SPY", False), ("RSP", "SPY", False),
+PAIRS = [("NDX", "SPX", False), ("XLY", "XLP", False), ("SPHB", "SPLV", False), ("IWM", "SPY", False), ("RSP", "SPY", False),
          ("HYG", "IEF", False), ("CPER", "GLD", False), ("UUP", None, True), ("MOVE", None, True)]
 FFILL = {"MOVE", "CPER"}
 START, GAP = "2018-01-02", 20
-F1, F2, F3, F4, F5, F6, F7 = ("QQQ 失守 SMA50", "QQQ 嘅 EMA21 低過 SMA50", "QQQ 離 52 週高位超過 8%",
+F1, F2, F3, F4, F5, F6, F7 = ("NDX 失守 SMA50", "NDX 嘅 EMA21 低過 SMA50", "NDX 離 52 週高位超過 8%",
                               "科技成長股 ETF 貼近 52 週高位（3% 內）", "防守板塊 20 日跑贏 SPY",
                               "溫度計 4 分或以下", "溫度計 3 日內跌 4 分或以上")
 CORE = [F1, F2, F4, F5]
@@ -56,7 +58,7 @@ def merge(src, path, last_t):
 
 def load(path, last_d):
     with open(path, newline="", encoding="utf-8") as f:
-        rows = [r for r in csv.DictReader(f) if r.get("QQQ")]
+        rows = [r for r in csv.DictReader(f) if r.get("NDX")]
     dates = [r["date"] for r in rows]
     c = {}
     for k in SYMS:
@@ -90,7 +92,7 @@ def match(path, the_day, out):
     if the_day not in dates: sys.exit("analog: " + the_day + " is not in the history csv")
     T = dates.index(the_day); n = T + 1
     dates = dates[:n]; c = {k: v[:n] for k, v in c.items()}
-    q, spy = c["QQQ"], c["SPY"]
+    q, spy = c["NDX"], c["SPY"]
     s50, e21 = sma(q, 50), ema(q, 21)
     def hi(x, i):
         w = [y for y in x[max(0, i - 251):i + 1] if y is not None]
@@ -135,7 +137,7 @@ def match(path, the_day, out):
                      "sameOther": [k for k in (F3, F6, F7) if F[i][0][k] == f0[k]]})
     # closest episode (the user asked on 2026-12-05 for the single most similar one): all four core conditions already
     # match; rank by (1) most of the other three conditions the same as today, (2) most of today's near-high growth ETFs
-    # also near their high then, (3) smallest gap in QQQ's distance from its 52-week high, (4) smallest gauge gap.
+    # also near their high then, (3) smallest gap in NDX's distance from its 52-week high, (4) smallest gauge gap.
     def key(r):
         return (-len(r["sameOther"]), -len(set(r["nearHighCodes"]) & set(near0)),
                 abs(r["qqqFromHigh"] - qd0 * 100), abs(r["gauge"] - score[T]))
@@ -147,7 +149,7 @@ def match(path, the_day, out):
         c0["gaugeGap"] = score[T] - c0["gauge"]
         c0["diffOther"] = [k for k in (F3, F6, F7) if k not in c0["sameOther"]]
         c0["tiedOnConditions"] = sum(1 for r in rows if key(r)[:2] == key(c0)[:2])  # episodes as close on (1) and (2)
-        c0["rule"] = "其餘三個條件相同最多 → 同一批成長股 ETF 貼近高位最多 → QQQ 離高位最接近 → 溫度計最接近"
+        c0["rule"] = "其餘三個條件相同最多 → 同一批成長股 ETF 貼近高位最多 → NDX 離高位最接近 → 溫度計最接近"
         closest = c0
     def summ(key):
         xs = [(r["date"], r[key] / 100) for r in rows if r[key] is not None]
