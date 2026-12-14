@@ -670,11 +670,20 @@ function drawGridVisible() {
   gridObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { gridObs.unobserve(e.target); drawTile(e.target); } }), { rootMargin: "300px 0px" });
   cvs.forEach(cv => gridObs.observe(cv));
 }
-// 2026-12-14 用戶要求：Filter 名單入面屬傳統防守板塊（XLU 公用事業／XLV 醫療保健／XLP 必需消費）嘅個股，細圖同表格加紅色 ETF 標籤
-const DEF_ETF = { "公用事業": "XLU", "醫療保健": "XLV", "必需消費": "XLP" };
-function defTag(it) {
-  const e = DEF_ETF[it.sector]; if (!e) return null;
-  const s = el("span", "tag-def", e); s.title = "傳統防守板塊：" + it.sector + "（" + e + "）"; return s;
+// 2026-12-14 用戶要求：Filter 名單同 Liquid 名單入面，真係被 XLU／XLV／XLP 揸住嘅個股（傳統防守股）加紅色 ETF 標籤
+// 持股名單喺 defetf.json（SSGA 每日持股檔），唔係按行業估
+let DEFH = new Map(), DEF_ASOF = "";
+const DEF_NAME = { XLU: "公用事業", XLV: "醫療保健", XLP: "必需消費" };
+function loadDefEtf() {
+  return fetch("defetf.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => {
+    if (!j) return; const m = new Map();
+    ["XLU", "XLV", "XLP"].forEach(e => (j[e] || []).forEach(t => m.set(t, e)));
+    DEFH = m; DEF_ASOF = j.asOf || "";
+  }).catch(() => {});
+}
+function defTag(s) {
+  const e = DEFH.get(tick(s)); if (!e) return null;
+  const t = el("span", "tag-def", e); t.title = e + "（" + DEF_NAME[e] + "）持有呢隻股票" + (DEF_ASOF ? "，持股截至 " + DEF_ASOF : ""); return t;
 }
 function renderFilterGrid(groups, items, added) {
   const box = $("filterGrid"); box.replaceChildren();
@@ -687,7 +696,7 @@ function renderFilterGrid(groups, items, added) {
     const sub = subOf(it.s), star = sub && strong.has(sub), tk = el("span", "tk", tick(it.s));
     if (star) { const s = el("span", "st", "⭐"); s.title = "強勢細分行業：" + sub; tk.append(s); }
     if (added.has(it.s)) tk.append(document.createTextNode(" 新"));
-    const dt = defTag(it); if (dt) tk.append(dt);
+    const dt = defTag(it.s); if (dt) tk.append(dt);
     const th = el("div", "th"); th.append(tk, el("span", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 1)));
     // 2026-12-10：距 52 週高 0–10% 嘅加粗
     const ts = el("div", "ts num"), dh = el(it.d52h != null && Math.abs(it.d52h) <= 10 ? "b" : "span", null, "距高 " + pct(it.d52h));
@@ -786,7 +795,7 @@ function renderFilter() {
     }
     const tr = el("tr"); tr.dataset.s = it.s; clickable(tr, it, items);
     const td0 = el("td"); td0.append(el("span", "tk", tick(it.s)));
-    const dt = defTag(it); if (dt) td0.append(dt);
+    const dt = defTag(it.s); if (dt) td0.append(dt);
     const sub = subOf(it.s); if (sub) td0.append(el("span", "tag-sub", subLabel(sub)));
     rsTags(it.s).forEach(([c, t, tip]) => { const g = el("span", c, t); if (tip) g.title = tip; td0.append(g); });
     if (added.has(it.s)) td0.append(el("span", "tag-new", "新"));
@@ -823,8 +832,9 @@ function renderFilter() {
     const nIn = list.filter(s => inF.has(s)).length;
     sw.style.background = SECTOR_COLORS[k] || "#9aa1b0";
     lab.append(sw, el("span", null, k), el("span", "lqn num", nIn + "/" + list.length));
-    items.filter(it => secOf(it.s) === k && list.includes(it.s)).forEach(it => chips.append(el("span", "chip av", tick(it.s))));
-    list.filter(s => !inF.has(s)).sort((a, b) => tick(a).localeCompare(tick(b))).forEach(s => chips.append(el("span", "chip", tick(s))));
+    const lchip = (s, c) => { const ch = el("span", c, tick(s)), dt = defTag(s); if (dt) ch.append(dt); return ch; };
+    items.filter(it => secOf(it.s) === k && list.includes(it.s)).forEach(it => chips.append(lchip(it.s, "chip av")));
+    list.filter(s => !inF.has(s)).sort((a, b) => tick(a).localeCompare(tick(b))).forEach(s => chips.append(lchip(s, "chip")));
     row.append(lab, chips); lb.append(row);
   });
 }
@@ -1332,7 +1342,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-14b";
+const PAGE_VER = "2026-12-14c";
 function checkPage() {
   const url = location.href.split("#")[0];
   fetch(url, { cache: "reload" }).then(r => r.ok ? r.text() : "").then(t => {
@@ -1347,7 +1357,9 @@ let loading = false, lastCheck = 0;
 function load(first) {
   if (loading) return; loading = true; lastCheck = Date.now();
   checkPage(); loadReview(); loadTags();
+  const dp = loadDefEtf();
   fetch("data.json?t=" + Date.now(), { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(d => dp.then(() => d))
     .then(d => {
       if (!first && D && d.generatedAt === D.generatedAt && d.textBy === D.textBy) return;
       const y = window.scrollY; D = d; chartCache.clear(); render();
