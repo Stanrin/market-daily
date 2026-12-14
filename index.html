@@ -138,6 +138,7 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .streak{color:var(--muted);font-size:11.5px;margin-left:6px;font-family:var(--f-body)}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
 @media (max-width:760px){.split{grid-template-columns:1fr}}
+@media (min-width:601px){#exList .rank{grid-template-columns:24px 76px minmax(0,1fr) 68px}}
 /* 手機：頂部跳去一行打橫掃（唔再兩行食位）；Mag 7 每行改做上下兩層，詳情用返全寬 */
 @media (max-width:600px){
   /* 2026-12-12 用戶話「歷史」突出畫面、Filter 後半被遮：改做兩行格仔，全部睇得晒 */
@@ -156,6 +157,7 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .summary .sumsec li b{font-weight:600}
 .rank{display:grid;grid-template-columns:24px 64px minmax(0,1fr) 68px;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line)}
 .rank:last-child{border-bottom:0}
+.rank>.tk{min-width:0}.rank>.tk .tag-sub{display:block;width:max-content;max-width:100%;overflow:hidden;text-overflow:ellipsis;margin:2px 0 0}
 .bar{height:8px;border-radius:4px;background:var(--line);position:relative;overflow:hidden}
 .bar i{position:absolute;top:0;bottom:0;border-radius:4px}
 .hist{display:flex;flex-direction:column;gap:8px}
@@ -915,17 +917,19 @@ function renderBrief() {
   if (stv && stv.level) { stEl.append(el("span", "chip " + (stv.level === "進取" ? "up" : stv.level === "防守" ? "down" : "warn"), (stv.level === "進取" ? "🟢 " : stv.level === "防守" ? "🔴 " : "🟡 ") + stv.level + "模式")); if (stv.text) stEl.append(el("span", null, stv.text)); }
   // 2026-12-12 用戶要求：環境分級下面加「地雷」：未來 7 日影響 4–5 分嘅數據（FOMC、CPI、非農、核心 PCE、失業率）同持倉 10 個交易日內業績倒數
   const mines = [], now = Date.now(), md = new Intl.DateTimeFormat("zh-HK", { timeZone: "Asia/Hong_Kong", month: "numeric", day: "numeric", weekday: "short" });
+  // 2026-12-15 用戶問點解四巫日係星期六：美股星期五收市 = 香港星期六朝早 5 點 → 市場結構事件（kind market）用美國日期
+  const mdNY = new Intl.DateTimeFormat("zh-HK", { timeZone: "America/New_York", month: "numeric", day: "numeric", weekday: "short" });
   const seen = new Set();
   ((D.events && D.events.items) || []).forEach(x => {
     const tm = Date.parse(x.date), nm = x.zh || x.title || ""; if (!isFinite(tm) || tm < now - 3600e3 || tm > now + 7 * 864e5 || impactOf(nm) < 4) return;
-    const k = nm.replace(/ (按年|按月|按季年率)$/, "") + " " + md.format(new Date(tm)); if (seen.has(k)) return; seen.add(k); mines.push(["warn", k]);
+    const k = nm.replace(/ (按年|按月|按季年率)$/, "") + " " + (x.kind === "market" ? "美國 " + mdNY.format(new Date(tm)) : md.format(new Date(tm))); if (seen.has(k)) return; seen.add(k); mines.push(["warn", k]);
   });
   (D.portfolio || []).filter(it => it.earnTD != null && it.earnTD >= 0 && it.earnTD <= 10).sort((a, b) => a.earnTD - b.earnTD)
     .forEach(it => mines.push([it.earnTD <= 2 ? "down" : "warn", tick(it.s) + " 業績" + (it.earnTD === 0 ? "今日" : "倒數 " + it.earnTD + " 個交易日")]));
   const mn = el("div", "mines"); mn.append(el("span", "mlab", "💣 地雷"));
   if (mines.length) mines.forEach(([c, t2]) => mn.append(el("span", "chip " + c, t2)));
   else mn.append(el("span", "sub", "未來 7 日冇重大數據，持倉 10 個交易日內冇業績"));
-  mn.title = "重大數據 = 影響 4–5 分（FOMC、CPI、非農、核心 PCE、失業率），香港日期；業績倒數用交易日計";
+  mn.title = "重大數據 = 影響 4–5 分（FOMC、CPI、非農、核心 PCE、失業率、四巫日），香港日期；四巫日呢類美股收市事件用美國日期；業績倒數用交易日計";
   stEl.append(mn);
   stEl.hidden = !stEl.children.length;
   // 最頂一行狀態：溫度計、廣度、派發日、指數支持位（數據冇就唔顯示）
@@ -1109,19 +1113,24 @@ function renderEtfRel() {
   th.append(hr);
   const cls = v => "num" + (v == null ? "" : v >= 0 ? " up" : " down");
   const sg = (v, d) => v == null ? "—" : (v > 0 ? "+" : "") + fmt(v, d) + "%";
+  let x0 = "";
   const adj = (v, p, n) => {
     // 2026-12-14 用戶要求：唔使成欄淺紫底，只係亮眼嗰個加粗
     const c = el("td", cls(v));
     const s = v == null ? "—" : (v > 0 ? "+" : "") + fmt(v, 1);
     // 2026-12-14 用戶要求：淨係加粗唔夠顯眼 → 亮眼嗰個用有框淺綠底標出（只係嗰一格，唔係成欄）
     c.append(v != null && v >= 1 ? el("b", "etfhot", s) : document.createTextNode(s));
-    if (p != null) c.title = n + " 日 " + sg(p, 1); return c;
+    // 2026-12-15 用戶要求：10 日都要有 hover；兩欄都寫埋 NDX 同期
+    if (p != null) c.title = x0 + " " + n + " 日 " + sg(p, 1) + "，NDX 同期 " + sg(n === 10 ? E.benchPerf10 : E.benchPerf20, 1); return c;
   };
   E.rows.forEach(x => {
     const r = el("tr"), c0 = el("td"), sw = el("span", "sw");
     sw.style.background = x.side === "科技" ? SECTOR_COLORS["資訊科技"] : "#9aa1b0";
     c0.append(sw, el("b", null, x.s), el("div", "etfnm", x.name + " · " + x.side));
-    r.append(c0, el("td", cls(x.chg), sg(x.chg, 2)), adj(x.adj10, null, 10), adj(x.adj20, x.perf20, 20));
+    x0 = x.s;
+    // perf10 由 2026-12-15 起 gauge.py 直接出；舊數據用 adj10 × ATR% + NDX 10 日反推
+    const p10 = x.perf10 != null ? x.perf10 : (x.adj10 != null && x.atrp != null && E.benchPerf10 != null ? x.adj10 * x.atrp + E.benchPerf10 : null);
+    r.append(c0, el("td", cls(x.chg), sg(x.chg, 2)), adj(x.adj10, p10, 10), adj(x.adj20, x.perf20, 20));
     tb.append(r);
   });
   t.append(th, tb);
@@ -1159,7 +1168,7 @@ function renderExLeaders() {
     ch.append(el("span", "chip", "連榜 " + r.streak + " 日 · " + md(r.dropped) + " 跌出"));
     mid.append(ch);
     // 2026-12-14 用戶要求：最右邊改做距 52 週高 %（唔使標籤），代號旁邊加細分行業標籤
-    const tk = el("span", "tk", tick(r.s)), sub = subOf(r.s); if (sub) tk.append(el("span", "tag-sub", subLabel(sub)));
+    const tk = el("span", "tk", tick(r.s)), sub = subOf(r.s); if (sub) { const tg = el("span", "tag-sub", subLabel(sub)); tg.title = subLabel(sub); tk.append(tg); }
     row.append(el("span", "num sub", String(i + 1)), tk, mid, el("span", "num", r.d52h != null ? pct(r.d52h) : "—"));
     row.lastChild.title = "離 52 週高位幾遠";
     box.append(row);
@@ -1396,7 +1405,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-14n";
+const PAGE_VER = "2026-12-15a";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");

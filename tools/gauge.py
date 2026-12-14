@@ -170,7 +170,7 @@ try:
     for k, nm, side in ETFREL:
         s = etfstat(k)
         rows.append({"s": k, "name": nm, "side": side, "chg": round(s["chg"], 2), "vs20": round(s["perf20"] - bn["perf20"], 2),
-                     "adj20": round((s["perf20"] - bn["perf20"]) / s["atrp"], 2), "adj10": round((s["perf10"] - bn["perf10"]) / s["atrp"], 2), "perf20": round(s["perf20"], 2), "atrp": round(s["atrp"], 2),
+                     "adj20": round((s["perf20"] - bn["perf20"]) / s["atrp"], 2), "adj10": round((s["perf10"] - bn["perf10"]) / s["atrp"], 2), "perf20": round(s["perf20"], 2), "perf10": round(s["perf10"], 2), "atrp": round(s["atrp"], 2),
                      "vsE21": round(s["vsE21"], 2), "vsE21WeekAgo": round(s["vsE21WeekAgo"], 2)})
     rows.sort(key=lambda r: (r["side"] != "科技", -r["adj20"]))
     g["etfRel"] = {"bench": "NDX", "benchPerf20": round(bn["perf20"], 2), "benchPerf10": round(bn["perf10"], 2), "benchChg": round(bn["chg"], 2), "rows": rows}
