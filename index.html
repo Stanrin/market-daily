@@ -115,6 +115,7 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .tag-tight{font-size:10.5px;color:var(--tight);background:var(--tight-soft);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}
 .chip.tight{background:var(--tight-soft);border-color:transparent;color:var(--tight)}
 .tag-grace{font-size:10.5px;color:var(--down);background:var(--down-soft);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}
+.tag-def{font-size:10.5px;font-weight:700;color:#fff;background:var(--down);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap;vertical-align:middle}
 .tag-sub{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}
 .tag-lead{font-size:10.5px;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}
 .tag-rs{font-size:10.5px;color:var(--up);background:var(--up-soft);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}
@@ -669,6 +670,12 @@ function drawGridVisible() {
   gridObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { gridObs.unobserve(e.target); drawTile(e.target); } }), { rootMargin: "300px 0px" });
   cvs.forEach(cv => gridObs.observe(cv));
 }
+// 2026-12-14 用戶要求：Filter 名單入面屬傳統防守板塊（XLU 公用事業／XLV 醫療保健／XLP 必需消費）嘅個股，細圖同表格加紅色 ETF 標籤
+const DEF_ETF = { "公用事業": "XLU", "醫療保健": "XLV", "必需消費": "XLP" };
+function defTag(it) {
+  const e = DEF_ETF[it.sector]; if (!e) return null;
+  const s = el("span", "tag-def", e); s.title = "傳統防守板塊：" + it.sector + "（" + e + "）"; return s;
+}
 function renderFilterGrid(groups, items, added) {
   const box = $("filterGrid"); box.replaceChildren();
   const firstOf = new Map(groups.map(([k, l]) => [l[0], [k, l.length]])), strong = strongSubs().strong;
@@ -680,6 +687,7 @@ function renderFilterGrid(groups, items, added) {
     const sub = subOf(it.s), star = sub && strong.has(sub), tk = el("span", "tk", tick(it.s));
     if (star) { const s = el("span", "st", "⭐"); s.title = "強勢細分行業：" + sub; tk.append(s); }
     if (added.has(it.s)) tk.append(document.createTextNode(" 新"));
+    const dt = defTag(it); if (dt) tk.append(dt);
     const th = el("div", "th"); th.append(tk, el("span", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 1)));
     // 2026-12-10：距 52 週高 0–10% 嘅加粗
     const ts = el("div", "ts num"), dh = el(it.d52h != null && Math.abs(it.d52h) <= 10 ? "b" : "span", null, "距高 " + pct(it.d52h));
@@ -778,6 +786,7 @@ function renderFilter() {
     }
     const tr = el("tr"); tr.dataset.s = it.s; clickable(tr, it, items);
     const td0 = el("td"); td0.append(el("span", "tk", tick(it.s)));
+    const dt = defTag(it); if (dt) td0.append(dt);
     const sub = subOf(it.s); if (sub) td0.append(el("span", "tag-sub", subLabel(sub)));
     rsTags(it.s).forEach(([c, t, tip]) => { const g = el("span", c, t); if (tip) g.title = tip; td0.append(g); });
     if (added.has(it.s)) td0.append(el("span", "tag-new", "新"));
@@ -1323,7 +1332,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-14a";
+const PAGE_VER = "2026-12-14b";
 function checkPage() {
   const url = location.href.split("#")[0];
   fetch(url, { cache: "reload" }).then(r => r.ok ? r.text() : "").then(t => {
