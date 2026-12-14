@@ -148,6 +148,11 @@ d["rankMoves"] = {"n": len(nowR), "prevDate": old.get("tradingDate") if oldR els
                   "up": sorted([x for x in mv if x["move"] >= 5], key=lambda x: -x["move"])[:3],
                   "down": sorted([x for x in mv if x["move"] <= -5], key=lambda x: x["move"])[:3]}
 # 7. market state (backtested 2007-2026 on QQQ; rechecked on NDX 2026-12-14): 升市 / 升市受壓 / 調整中 (rally attempt + follow-through day)
+# SEED: on 2026-12-14 the panel moved from QQQ/VOO to NDX/SPX. The state carried on that day is the one QQQ/VOO had
+# reached at the 2026-12-11 close, and NDX/SPX bars only move it from the next day on (so "since"/low/rally day keep
+# the QQQ/VOO start dates). NDX alone would have read an FTD on 11/30 (volume vs the 11/27 half day) and restarted 12/01.
+SEED = {"NDX": {"asOf": "2026-12-11", "state": "調整中", "since": "2026-11-12", "why": "跌穿 SMA50", "lowDate": "2026-11-20", "rd": 14},
+        "SPX": {"asOf": "2026-12-11", "state": "調整中", "since": "2026-11-02", "why": "跌穿 SMA50", "lowDate": "2026-11-20", "rd": 14}}
 def mstate(t, c, l, v, label):
     n = len(c)
     if n < 300: return None
@@ -161,7 +166,12 @@ def mstate(t, c, l, v, label):
         return k
     D = lambda i: datetime.datetime.fromtimestamp(t[i], datetime.timezone.utc).strftime("%Y-%m-%d")
     st, low, rd, since, ftd, why = "升市", None, 0, None, None, None
-    for i in range(n - 260, n):
+    start = n - 260
+    sd, ix = SEED.get(label), {D(k): k for k in range(n)}
+    if sd and sd["asOf"] in ix and sd["since"] in ix and sd["lowDate"] in ix:
+        st, why, rd, ftd = sd["state"], sd["why"], sd["rd"], None
+        since, low, start = ix[sd["since"]], ix[sd["lowDate"]], ix[sd["asOf"]] + 1
+    for i in range(start, n):
         bad = c[i] < s50[i] and e21[i] < s50[i]
         dd = c[i] / max(c[max(0, i - 251):i + 1]) - 1
         if st in ("升市", "升市受壓"):
