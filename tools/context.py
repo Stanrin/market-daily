@@ -151,9 +151,18 @@ d["rankMoves"] = {"n": len(nowR), "prevDate": old.get("tradingDate") if oldR els
 # SEED: on 2026-12-14 the panel moved from QQQ/VOO to NDX/SPX. The state carried on that day is the one QQQ/VOO had
 # reached at the 2026-12-11 close, and NDX/SPX bars only move it from the next day on (so "since"/low/rally day keep
 # the QQQ/VOO start dates). NDX alone would have read an FTD on 11/30 (volume vs the 11/27 half day) and restarted 12/01.
-SEED = {"NDX": {"asOf": "2026-12-11", "state": "調整中", "since": "2026-11-12", "why": "跌穿 SMA50", "lowDate": "2026-11-20", "rd": 14},
+# 2026-12-14 (user, second request): NDX's seed moved to 2026-12-10 (QQQ's state that day: rally day 13) so 12/11 is judged by
+# the PAIR rule below: NDX met the follow-through day on 12/11 (+1.28%, volume up) but QQQ did not (+1.26%, volume down).
+SEED = {"NDX": {"asOf": "2026-12-10", "state": "調整中", "since": "2026-11-12", "why": "跌穿 SMA50", "lowDate": "2026-11-20", "rd": 13},
         "SPX": {"asOf": "2026-12-11", "state": "調整中", "since": "2026-11-02", "why": "跌穿 SMA50", "lowDate": "2026-11-20", "rd": 14}}
-def mstate(t, c, l, v, label):
+# PAIR (2026-12-14, user): an NDX follow-through day counts only when NDX AND QQQ both meet it on the same day
+# (close up 1.25% or more and volume above the previous day). charts/NASDAQ_QQQ.json is kept by the data routine for this.
+# When only one of them meets it, the day is not a follow-through day and "ftdMiss" names the one that fell short.
+PAIR = {"NDX": ("QQQ", "NASDAQ:QQQ")}
+def ftd_ok(t, c, v):
+    D = lambda i: datetime.datetime.fromtimestamp(t[i], datetime.timezone.utc).strftime("%Y-%m-%d")
+    return {D(i): bool(c[i - 1] and c[i] / c[i - 1] - 1 >= 0.0125 and v[i] and v[i - 1] and v[i] > v[i - 1]) for i in range(1, len(c))}
+def mstate(t, c, l, v, label, pair=None):
     n = len(c)
     if n < 300: return None
     def sma(x, p): return [sum(x[i - p + 1:i + 1]) / p if i >= p - 1 else None for i in range(len(x))]
@@ -165,7 +174,8 @@ def mstate(t, c, l, v, label):
             if c[j] / c[j - 1] - 1 <= -0.002 and v[j] and v[j - 1] and v[j] > v[j - 1] and max(c[j + 1:i + 1] or [0]) < c[j] * 1.05: k += 1
         return k
     D = lambda i: datetime.datetime.fromtimestamp(t[i], datetime.timezone.utc).strftime("%Y-%m-%d")
-    st, low, rd, since, ftd, why = "升市", None, 0, None, None, None
+    st, low, rd, since, ftd, why, miss = "升市", None, 0, None, None, None, None
+    pl = PAIR.get(label, (None,))[0]
     start = n - 260
     sd, ix = SEED.get(label), {D(k): k for k in range(n)}
     if sd and sd["asOf"] in ix and sd["since"] in ix and sd["lowDate"] in ix:
@@ -184,8 +194,13 @@ def mstate(t, c, l, v, label):
             if l[i] < l[low]: low, rd = i, 0
             elif rd == 0 and c[i] > c[i - 1]: rd = 1
             elif rd > 0: rd += 1
-            if rd >= 4 and c[i] / c[i - 1] - 1 >= 0.0125 and v[i] and v[i - 1] and v[i] > v[i - 1]:
+            own = c[i] / c[i - 1] - 1 >= 0.0125 and bool(v[i]) and bool(v[i - 1]) and v[i] > v[i - 1]
+            oth = None if pl is None else (pair or {}).get(D(i))
+            need = own if pl is None else bool(own and oth)
+            if rd >= 4 and need:
                 st, rd, since, ftd = "升市", 0, i, i
+            elif rd >= 4 and pl is not None and (own or oth):
+                if i == n - 1: miss = (pl + ("（冇數據）" if oth is None else "")) if own else label
             elif c[i] > s50[i] and e21[i] > s50[i]:
                 st, rd, since, ftd = "升市", 0, i, None
     i = n - 1
@@ -193,13 +208,20 @@ def mstate(t, c, l, v, label):
             "why": why if st == "調整中" else None,
             "low": round(l[low], 4) if st == "調整中" else None, "lowDate": D(low) if st == "調整中" else None,
             "rallyDay": rd if st == "調整中" else None, "ftdToday": ftd == i, "ftdDate": D(ftd) if ftd is not None else None,
+            "ftdMiss": miss, "ftdPair": pl,
             "dist": dc(i), "distToday": c[i] / c[i - 1] - 1 <= -0.002 and bool(v[i]) and bool(v[i - 1]) and v[i] > v[i - 1],
             "vsSma50": R((c[i] / s50[i] - 1) * 100), "ema21AboveSma50": e21[i] > s50[i], "chg": R((c[i] / c[i - 1] - 1) * 100)}
 ms = []
 for fn, label in IDXF:
     f = os.path.join(cdir, fn)
     if os.path.exists(f):
-        q = json.load(open(f, encoding="utf-8")); m = mstate(q["t"], q["c"], q["l"], q["v"], label)
+        q = json.load(open(f, encoding="utf-8"))
+        pr = None
+        if label in PAIR:
+            pf = os.path.join(cdir, cfile(PAIR[label][1]))
+            if os.path.exists(pf): pq = json.load(open(pf, encoding="utf-8")); pr = ftd_ok(pq["t"], pq["c"], pq["v"])
+            else: print("PROBLEM marketState: " + PAIR[label][1] + " chart missing, " + label + " follow-through day cannot be confirmed")
+        m = mstate(q["t"], q["c"], q["l"], q["v"], label, pr)
         if m: ms.append(m)
 d["marketState"] = ms
 

@@ -961,7 +961,9 @@ function renderBrief() {
   const msq = (D.marketState || []).find(x => x.label === "NDX") || (D.marketState || []).find(x => x.label === "QQQ");
   if (msq) {
     const md = s => s ? Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)) : "";
-    if (msq.state === "調整中") sc("state", "down", msq.label + " 調整中", msq.rallyDay ? "反彈第 " + msq.rallyDay + " 日（由 " + md(msq.lowDate) + " 低位）· 未有跟進日" : "未開始反彈");
+    // 2026-12-14 用戶要求：NDX 跟進日要 NDX 同 QQQ 同日都達標；只得一邊達標就寫（QQQ 未達標）
+    const fm = msq.ftdMiss ? (msq.ftdMiss.includes("冇數據") ? "（" + msq.ftdMiss.replace("（冇數據）", " 冇數據") + "）" : "（" + msq.ftdMiss + " 未達標）") : "";
+    if (msq.state === "調整中") { const xc = sc("state", "down", msq.label + " 調整中", msq.rallyDay ? "反彈第 " + msq.rallyDay + " 日（由 " + md(msq.lowDate) + " 低位）· 未有跟進日" + fm : "未開始反彈"); if (msq.ftdPair) xc.title = "跟進日要 " + msq.label + " 同 " + msq.ftdPair + " 同一日都升 1.25% 或以上，兼成交量高過前日"; }
     else if (msq.state === "升市受壓") sc("state", "warn", msq.label + " 升市受壓", "派發日 " + msq.dist + " · 留意風險");
     else sc("state", "up", msq.label + " 升市", (msq.ftdToday ? "今日跟進日 · " : "") + "派發日 " + msq.dist);
   } else {
@@ -1356,7 +1358,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-14h";
+const PAGE_VER = "2026-12-14i";
 function checkPage() {
   const url = location.href.split("#")[0];
   fetch(url, { cache: "reload" }).then(r => r.ok ? r.text() : "").then(t => {
