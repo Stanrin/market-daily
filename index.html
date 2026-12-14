@@ -76,6 +76,9 @@ h3{font-size:13.5px;font-weight:600;margin:0 0 8px}
 .fgrid .ghd:first-child{margin-top:0}
 .ftile{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--sc,var(--line));border-radius:8px;padding:6px 7px 4px;cursor:pointer;min-width:0}
 .ftile .th .st{font-size:11px;margin-left:2px}
+.sptbl .etfnm{font-size:10.5px;color:var(--muted);margin-left:14px;white-space:nowrap}
+.ftile .th .tk{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ftile .th .tsub{font-size:10.5px;font-weight:400;color:var(--muted);margin-left:5px;white-space:nowrap}
 .dsec{display:flex;align-items:center;gap:8px;margin:6px 0 2px;padding:5px 10px;border-radius:6px;font-size:13px;font-weight:600;border-left:5px solid var(--sc,#9aa1b0);background:color-mix(in srgb,var(--sc,#9aa1b0) 14%,var(--surface))}
 .dsec .sub{font-weight:400}
 .dsec .nw{margin-left:auto;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--sc,#9aa1b0);color:#fff}
@@ -299,7 +302,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
   <span class="stamp" id="stamp">載入緊…</span>
   <span class="spacer"></span>
   <nav class="jump" aria-label="跳去">
-    <a href="#market">大市</a><a href="#today">重點</a><a href="#review" id="navReview" hidden>週結</a><a href="#gauge">溫度計</a><a href="#portfolio">持倉</a><a href="#filter">Filter</a><a href="#exlead" id="navEx" hidden>前領導</a><a href="#mag7">Mag 7</a><a href="#history">歷史</a>
+    <a href="#market">大市</a><a href="#today">重點</a><a href="#review" id="navReview" hidden>週結</a><a href="#gauge">溫度計</a><a href="#portfolio">持倉</a><a href="#filter">Filter</a><a href="#exlead" id="navEx" hidden>前領導</a><a href="#mag7">Mag 7</a><a href="#etfrel" id="navEtf" hidden>ETF</a><a href="#history">歷史</a>
   </nav>
 </div></header>
 
@@ -356,6 +359,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
   </section>
   <section id="exlead" hidden><div class="sec-head"><h2>Filter 前領導股觀察區</h2><span class="sub" id="exSub"></span></div><div class="panel" style="padding:0" id="exList"></div></section>
   <section id="mag7"><div class="sec-head"><h2>Mag 7 強弱排名</h2><span class="sub">按距 52W 高排，最貼近排最頂（右邊數字）；色條係 1 個月表現；成組分數 100 分 = 均線位置 40 + 距 52W 高 20 + 1 個月對 NDX 20 + RSI 20，取所有隻平均</span></div><div class="panel" style="padding:0" id="magList"></div></section>
+  <section id="etfrel" hidden><div class="sec-head"><h2>科技 vs 防守 ETF 強弱</h2><span class="sub">風險溫度計「科技 vs 防守」用嘅 6 隻 ETF，逐隻同 NDX 比；按波幅調整排，最強排最頂</span></div><div class="panel" id="etfBox"></div></section>
   <section id="history"><div class="sec-head"><h2>歷史名單</h2><span class="sub">每個交易日嘅 Panel filter 名單</span></div><div class="hist" id="histBox"></div></section>
   <p class="fine">每個美股交易日收市後自動更新。年線（Yearly AVWAP）、52W 高／低均線（由 52 週高位／低位嗰日起計嘅成交量加權平均價，即 AVWAP）計法同 TradingView「Panel」指標一致；成交額 = 價 × 量（十億美元），同前一日嘅 50 日平均比較，≥ 2 倍為放量。RSI 高過 50 綠色、低過 45 紅色。Panel Filter 名單按行業分組，隻數最多嘅行業排最頂，組內按距 52W 高排，最貼近嘅排最頂。只作個人覆盤參考，唔係投資建議。</p>
 </main>
@@ -701,6 +705,8 @@ function renderFilterGrid(groups, items, added) {
     if (star) { const s = el("span", "st", "⭐"); s.title = "強勢細分行業：" + sub; tk.append(s); }
     if (added.has(it.s)) tk.append(document.createTextNode(" 新"));
     const dt = defTag(it.s); if (dt) tk.append(dt);
+    // 2026-12-14 用戶要求：細圖 ticker 隔離加返細分行業（放最尾，太長就截短，唔好令頂行斷開）
+    if (sub) { const u = el("span", "tsub", sub); u.title = sub; tk.append(u); }
     const th = el("div", "th"); th.append(tk, el("span", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 1)));
     // 2026-12-10：距 52 週高 0–10% 嘅加粗
     const ts = el("div", "ts num"), dh = el(it.d52h != null && Math.abs(it.d52h) <= 10 ? "b" : "span", null, "距高 " + pct(it.d52h));
@@ -1089,6 +1095,33 @@ function renderMag() {
 }
 // 2026-12-12 用戶要求：前領導股觀察區（標題 12/12 改「Filter 前領導股觀察區」、廣度改「Liquid 領導股廣度」，講明用邊張名單；tools/leaders.py → D.exLeaders）。QQQ 上次 252 日收市新高嗰陣嘅科技領導股，之後企唔企得穩。
 // 企穩 = 企 SMA50 上兼離自己高位 15% 以內；失守 = 跌穿 SMA200 或離高位超過 30%；其餘受壓。只係描述：回測（backtests/2026-12-12-group-sync.md 第二輪）持續度唔預測大市
+// 2026-12-14 用戶要求：Mag 7 後面新 section，溫度計「科技 vs 防守」嗰 6 隻 ETF（RSPT/SMH/IGV、XLP/XLV/XLU）20 日對 NDX 波幅調整後表現，
+// 最強排最頂，格式跟「名單變化背後嘅故事」板塊表（tools/gauge.py → D.gauge.etfRel）
+function renderEtfRel() {
+  const E = D.gauge && D.gauge.etfRel, sec = $("etfrel"), box = $("etfBox"), nav = $("navEtf");
+  sec.hidden = nav.hidden = !(E && E.rows && E.rows.length); if (sec.hidden) return;
+  box.replaceChildren();
+  const t = el("table", "sptbl"), th = el("thead"), hr = el("tr"), tb = el("tbody");
+  ["ETF", "今日", "20 日對 NDX", "波幅調整", "對 EMA21（一週前）"].forEach(h => hr.append(el("th", h === "波幅調整" ? "adj" : null, h)));
+  th.append(hr);
+  const cls = v => "num" + (v == null ? "" : v >= 0 ? " up" : " down");
+  const sg = (v, d) => v == null ? "—" : (v > 0 ? "+" : "") + fmt(v, d) + "%";
+  E.rows.forEach(x => {
+    const r = el("tr"), c0 = el("td"), sw = el("span", "sw");
+    sw.style.background = x.side === "科技" ? SECTOR_COLORS["資訊科技"] : "#9aa1b0";
+    c0.append(sw, el("b", null, x.s), el("div", "etfnm", x.name + " · " + x.side));
+    const a = el("td", cls(x.adj20), x.adj20 == null ? "—" : (x.adj20 > 0 ? "+" : "") + fmt(x.adj20, 1)); a.classList.add("adj");
+    if (x.atrp != null) a.title = "日均波幅 " + fmt(x.atrp, 1) + "%，20 日 " + sg(x.perf20, 1);
+    // 比一週前高就加粗（同板塊表一樣）
+    const e = el("td", cls(x.vsE21)), up = x.vsE21WeekAgo != null && x.vsE21 > x.vsE21WeekAgo;
+    e.append(up ? el("b", null, sg(x.vsE21, 1)) : document.createTextNode(sg(x.vsE21, 1)));
+    if (x.vsE21WeekAgo != null) e.append(el("span", "sub", "（" + sg(x.vsE21WeekAgo, 1) + "）"));
+    r.append(c0, el("td", cls(x.chg), sg(x.chg, 2)), el("td", cls(x.vs20), sg(x.vs20, 1)), a, e);
+    tb.append(r);
+  });
+  t.append(th, tb);
+  box.append(t, el("div", "sub", "波幅調整 = 20 日跑贏 NDX 幾多個自己嘅日均波幅（ATR%）；+1 即係跑贏一個日均波幅。NDX 20 日 " + sg(E.benchPerf20, 1) + "。對 EMA21 = 收市高過（+）定低過（−）EMA21 幾多 %，比一週前高就加粗。"));
+}
 function renderExLeaders() {
   const X = D.exLeaders, sec = $("exlead"), box = $("exList"), nav = $("navEx");
   sec.hidden = nav.hidden = !X; if (!X) return;
@@ -1199,7 +1232,7 @@ function render() {
   $("stamp").textContent = D.tradingDate ? D.tradingDate + " 收市 · 更新於 " + new Intl.DateTimeFormat("zh-HK", { timeZone: "Asia/Hong_Kong", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(D.generatedAt)) + " 香港時間" : "未有數據";
   renderMarketGrid();
   cards($("pfCards"), D.portfolio, "Portfolio watchlist 冇股票");
-  renderFilter(); renderSectors(); renderExLeaders(); renderMag(); renderHistory();
+  renderFilter(); renderSectors(); renderExLeaders(); renderMag(); renderEtfRel(); renderHistory();
   renderBrief(); renderGauge(); renderEvents(); renderReview();
 }
 // 每週／每月總結（review.json，由寫文字嘅任務喺每週／每月最後一個交易日寫）；當日寫嘅預設打開，之後收埋
@@ -1358,7 +1391,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-14i";
+const PAGE_VER = "2026-12-14j";
 function checkPage() {
   const url = location.href.split("#")[0];
   fetch(url, { cache: "reload" }).then(r => r.ok ? r.text() : "").then(t => {

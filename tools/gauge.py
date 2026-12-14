@@ -146,6 +146,35 @@ try:
     g["vixts"] = {"vix": round(vx[ts[-1]], 2), "vix3m": round(v3[ts[-1]], 2), "inv": inv[-1], "invDays": run, "last": last}
 except Exception as ex:
     print("gauge: VIX term structure left out:", ex)
+# 2026-12-14 (user): own section after Mag 7 on the page = the six ETFs behind 科技 vs 防守, each against NDX, strongest first,
+# laid out like the sector table (今日 / 20 日對 NDX / 波幅調整 / EMA21). Same formulas as the rest of the page:
+# perf20 = close vs 20 bars ago, atrp = ATR14 (Wilder) % of close, adj20 = (ETF 20-day % - NDX 20-day %) / ETF ATR%.
+ETFREL = [("RSPT", "等權科技", "科技"), ("SMH", "半導體", "科技"), ("IGV", "軟件", "科技"),
+          ("XLP", "必需消費", "防守"), ("XLV", "醫療保健", "防守"), ("XLU", "公用事業", "防守")]
+def etfstat(k):
+    j = json.load(open(os.path.join(src, k + ".json"), encoding="utf-8")); b = j.get("bars", j)
+    o = {day(t): (h, l, c) for t, h, l, c in zip(b["t"], b["h"], b["l"], b["c"]) if day(t) <= day(last_t) and None not in (h, l, c)}
+    ds = sorted(o); x = [o[t] for t in ds]; c = [v[2] for v in x]
+    if not ds or ds[-1] != day(last_t) or len(c) < 60: raise ValueError(k + " stale or short")
+    tr = [max(x[i][0] - x[i][1], abs(x[i][0] - c[i - 1]), abs(x[i][1] - c[i - 1])) for i in range(1, len(c))]
+    a = sum(tr[:14]) / 14
+    for y in tr[14:]: a = (a * 13 + y) / 14
+    e, ema = None, []
+    for y in c: e = y if e is None else y * 2 / 22 + e * 20 / 22; ema.append(e)
+    return {"chg": (c[-1] / c[-2] - 1) * 100, "perf20": (c[-1] / c[-21] - 1) * 100, "atrp": a / c[-1] * 100,
+            "vsE21": (c[-1] / ema[-1] - 1) * 100, "vsE21WeekAgo": (c[-6] / ema[-6] - 1) * 100}
+try:
+    bn, rows = etfstat("NDX"), []
+    for k, nm, side in ETFREL:
+        s = etfstat(k)
+        rows.append({"s": k, "name": nm, "side": side, "chg": round(s["chg"], 2), "vs20": round(s["perf20"] - bn["perf20"], 2),
+                     "adj20": round((s["perf20"] - bn["perf20"]) / s["atrp"], 2), "perf20": round(s["perf20"], 2), "atrp": round(s["atrp"], 2),
+                     "vsE21": round(s["vsE21"], 2), "vsE21WeekAgo": round(s["vsE21WeekAgo"], 2)})
+    rows.sort(key=lambda r: -r["adj20"])
+    g["etfRel"] = {"bench": "NDX", "benchPerf20": round(bn["perf20"], 2), "benchChg": round(bn["chg"], 2), "rows": rows}
+except Exception as ex:
+    print("gauge: ETF table left out:", ex)
 json.dump(g, open(out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print("gauge", g["asOf"], "net", net, "of", of, env, "base", lay["base"], "surf", lay["surf"], "us10y", g["us10y"] and {k: g["us10y"][k] for k in ("v", "chg5bp", "z", "alert")}, "s5fi", g["s5fi"],
-      [(x["name"], x["st"], x["tdays"], x["against"]) for x in ratios])
+      [(x["name"], x["st"], x["tdays"], x["against"]) for x in ratios],
+      "etfRel", g.get("etfRel") and [(r["s"], r["vs20"], r["adj20"]) for r in g["etfRel"]["rows"]])
