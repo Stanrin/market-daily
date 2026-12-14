@@ -202,7 +202,7 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .brief .call{margin:0 0 6px;font-weight:500;line-height:1.5;font-size:14px}
 .gstory{margin:8px 0 12px;padding:9px 14px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;line-height:1.65;font-size:14px;text-wrap:pretty}
 table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
-.sptbl .adj{font-weight:700;font-size:1.12em;background:rgba(124,92,255,.10)}.sptbl td.adjn{font-weight:400}.sptbl td.adjn b{font-weight:800}.sptbl th.adj{color:var(--ink)}
+.sptbl .adj{font-weight:700;font-size:1.12em;background:rgba(124,92,255,.10)}.sptbl td.adjn{font-weight:400}.sptbl b.etfhot{font-weight:800;font-size:1.12em;padding:1px 6px;border-radius:6px;background:rgba(52,199,89,.18);box-shadow:inset 0 0 0 1.5px currentColor}.sptbl td.adjn b{font-weight:800}.sptbl th.adj{color:var(--ink)}
 .sptbl th,.sptbl td{padding:4px 4px;text-align:right;white-space:nowrap}
 .sptbl th{white-space:normal;vertical-align:bottom;font-weight:500;color:var(--muted)}
 .sptbl th:first-child,.sptbl td:first-child{text-align:left;position:static}
@@ -1113,7 +1113,8 @@ function renderEtfRel() {
     // 2026-12-14 用戶要求：唔使成欄淺紫底，只係亮眼嗰個加粗
     const c = el("td", cls(v));
     const s = v == null ? "—" : (v > 0 ? "+" : "") + fmt(v, 1);
-    c.append(v != null && v >= 1 ? el("b", null, s) : document.createTextNode(s));
+    // 2026-12-14 用戶要求：淨係加粗唔夠顯眼 → 亮眼嗰個用有框淺綠底標出（只係嗰一格，唔係成欄）
+    c.append(v != null && v >= 1 ? el("b", "etfhot", s) : document.createTextNode(s));
     if (p != null) c.title = n + " 日 " + sg(p, 1); return c;
   };
   E.rows.forEach(x => {
@@ -1124,7 +1125,7 @@ function renderEtfRel() {
     tb.append(r);
   });
   t.append(th, tb);
-  box.append(t, el("div", "sub", "波幅調整 = 10 日／20 日跑贏 NDX 幾多個自己嘅日均波幅（ATR%），計法同板塊表一樣；+1 即係跑贏一個日均波幅，+1 或以上加粗。科技排先，每邊按 20 日排。NDX 10 日 " + sg(E.benchPerf10, 1) + "、20 日 " + sg(E.benchPerf20, 1) + "。"));
+  box.append(t, el("div", "sub", "波幅調整 = 10 日／20 日跑贏 NDX 幾多個自己嘅日均波幅（ATR%），計法同板塊表一樣；+1 即係跑贏一個日均波幅，+1 或以上用綠框標出。科技排先，每邊按 20 日排。NDX 10 日 " + sg(E.benchPerf10, 1) + "、20 日 " + sg(E.benchPerf20, 1) + "。"));
 }
 function renderExLeaders() {
   const X = D.exLeaders, sec = $("exlead"), box = $("exList"), nav = $("navEx");
@@ -1395,7 +1396,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-14l";
+const PAGE_VER = "2026-12-14m";
 function checkPage() {
   const url = location.href.split("#")[0];
   fetch(url, { cache: "reload" }).then(r => r.ok ? r.text() : "").then(t => {
