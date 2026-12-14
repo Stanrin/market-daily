@@ -149,6 +149,8 @@ except Exception as ex:
 # 2026-12-14 (user): own section after Mag 7 on the page = the six ETFs behind 科技 vs 防守, each against NDX, strongest first,
 # laid out like the sector table (今日 / 20 日對 NDX / 波幅調整 / EMA21). Same formulas as the rest of the page:
 # perf20 = close vs 20 bars ago, atrp = ATR14 (Wilder) % of close, adj20 = (ETF 20-day % - NDX 20-day %) / ETF ATR%.
+# 2026-12-14 (user, second pass): keep the sector-table formula; page shows 今日 / 10 日 / 20 日波幅調整 only;
+# adj10 = same with 10 bars; tech ETFs first, then defensive, each side strongest (adj20) first.
 ETFREL = [("RSPT", "等權科技", "科技"), ("SMH", "半導體", "科技"), ("IGV", "軟件", "科技"),
           ("XLP", "必需消費", "防守"), ("XLV", "醫療保健", "防守"), ("XLU", "公用事業", "防守")]
 def etfstat(k):
@@ -161,20 +163,20 @@ def etfstat(k):
     for y in tr[14:]: a = (a * 13 + y) / 14
     e, ema = None, []
     for y in c: e = y if e is None else y * 2 / 22 + e * 20 / 22; ema.append(e)
-    return {"chg": (c[-1] / c[-2] - 1) * 100, "perf20": (c[-1] / c[-21] - 1) * 100, "atrp": a / c[-1] * 100,
+    return {"chg": (c[-1] / c[-2] - 1) * 100, "perf20": (c[-1] / c[-21] - 1) * 100, "perf10": (c[-1] / c[-11] - 1) * 100, "atrp": a / c[-1] * 100,
             "vsE21": (c[-1] / ema[-1] - 1) * 100, "vsE21WeekAgo": (c[-6] / ema[-6] - 1) * 100}
 try:
     bn, rows = etfstat("NDX"), []
     for k, nm, side in ETFREL:
         s = etfstat(k)
         rows.append({"s": k, "name": nm, "side": side, "chg": round(s["chg"], 2), "vs20": round(s["perf20"] - bn["perf20"], 2),
-                     "adj20": round((s["perf20"] - bn["perf20"]) / s["atrp"], 2), "perf20": round(s["perf20"], 2), "atrp": round(s["atrp"], 2),
+                     "adj20": round((s["perf20"] - bn["perf20"]) / s["atrp"], 2), "adj10": round((s["perf10"] - bn["perf10"]) / s["atrp"], 2), "perf20": round(s["perf20"], 2), "atrp": round(s["atrp"], 2),
                      "vsE21": round(s["vsE21"], 2), "vsE21WeekAgo": round(s["vsE21WeekAgo"], 2)})
-    rows.sort(key=lambda r: -r["adj20"])
-    g["etfRel"] = {"bench": "NDX", "benchPerf20": round(bn["perf20"], 2), "benchChg": round(bn["chg"], 2), "rows": rows}
+    rows.sort(key=lambda r: (r["side"] != "科技", -r["adj20"]))
+    g["etfRel"] = {"bench": "NDX", "benchPerf20": round(bn["perf20"], 2), "benchPerf10": round(bn["perf10"], 2), "benchChg": round(bn["chg"], 2), "rows": rows}
 except Exception as ex:
     print("gauge: ETF table left out:", ex)
 json.dump(g, open(out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print("gauge", g["asOf"], "net", net, "of", of, env, "base", lay["base"], "surf", lay["surf"], "us10y", g["us10y"] and {k: g["us10y"][k] for k in ("v", "chg5bp", "z", "alert")}, "s5fi", g["s5fi"],
       [(x["name"], x["st"], x["tdays"], x["against"]) for x in ratios],
-      "etfRel", g.get("etfRel") and [(r["s"], r["vs20"], r["adj20"]) for r in g["etfRel"]["rows"]])
+      "etfRel", g.get("etfRel") and [(r["s"], r["adj10"], r["adj20"]) for r in g["etfRel"]["rows"]])
