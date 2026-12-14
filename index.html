@@ -275,12 +275,14 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 .gmean{font-size:12px;color:var(--muted)}
 .gchg{text-align:right}
 .grow .chip{justify-self:start}
+.gstate{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.gagainst{font-size:11px;color:var(--muted);line-height:1.3}
 .gspark{width:100%;height:40px;display:block}
 .gspark .ma{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3;opacity:.7}
 .gspark .ln{fill:none;stroke-width:1.6}
 .gspark .ln.on{stroke:var(--up)} .gspark .dt.on{fill:var(--up)}
 .gspark .ln.off{stroke:var(--down)} .gspark .dt.off{fill:var(--down)}
-@media (max-width:600px){.grow{grid-template-columns:minmax(0,1fr) 4.5em}.grow .gspark{grid-column:1/-1;grid-row:2}.grow .chip{grid-column:1/-1}}
+@media (max-width:600px){.grow{grid-template-columns:minmax(0,1fr) 4.5em}.grow .gspark{grid-column:1/-1;grid-row:2}.grow .gstate,.grow>.chip{grid-column:1/-1}}
 .cwrap{position:relative;margin-top:6px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
 #cChart{display:block;width:100%;height:min(80vh,680px);min-height:520px;touch-action:pan-y}
 .cmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#fff;color:#5d6370}
@@ -1252,14 +1254,21 @@ function gTrend(g) {
   return { up, dn, chop: s.length - up - dn, net, th, of: g.of, env, layered, alert: u, cls: env === "進攻" ? "up" : env === "防守" ? "down" : "" };
 }
 const G_LAYERS = [["base", "底層結構", "慢變・每項 1.5 分"], ["surf", "表層風險偏好", "快變・每項 1 分"]];
+// 2026-12-14 用戶要求：「科技 vs 防守」同「動力股環境」放喺表層風險偏好最頂
+const G_FIRST = ["RSPT+SMH+IGV / XLP+XLV+XLU", "QQQ / VOO"];
+function gLayerRows(g, k) {
+  const rs = g.ratios.filter(r => r.layer === k), rank = r => { const i = G_FIRST.indexOf(r.pair); return i < 0 ? G_FIRST.length : i; };
+  return rs.map((r, i) => [r, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
+}
 function gRow(r) {
   const row = el("div", "grow"), nm = el("div", "gname");
   nm.append(el("b", null, r.name), el("span", "gmean", r.mean + " · " + r.pair + (r.inv ? " · 反向：企 EMA21 下面先係進取" : "")));
   const s0 = gState(r), side = r.on ? "企進取邊" : "企防守邊";
-  const txt = r.tdays != null
-    ? s0 + " · 第 " + r.tdays + " 日" + (r.against ? "（企錯邊第 " + r.against + " 日，再 " + (G_DAYS - r.against) + " 日轉勢）" : "")
-    : s0 + " · " + side + "第 " + r.days + " 日";
-  const st = el("span", "chip " + (s0 === "進攻" ? "up" : s0 === "防守" ? "down" : ""), txt);
+  const txt = r.tdays != null ? s0 + " · 第 " + r.tdays + " 日" : s0 + " · " + side + "第 " + r.days + " 日";
+  // 2026-12-14 用戶話標籤出咗界：「企錯邊」嗰句搬去標籤下面一行細字
+  const st = el("div", "gstate");
+  st.append(el("span", "chip " + (s0 === "進攻" ? "up" : s0 === "防守" ? "down" : ""), txt));
+  if (r.tdays != null && r.against) st.append(el("span", "gagainst", "企錯邊第 " + r.against + " 日，再 " + (G_DAYS - r.against) + " 日轉勢"));
   const ch = el("span", "num gchg " + ((r.inv ? -r.chg20 : r.chg20) >= 0 ? "up" : "down"), r.chg20 == null ? "—" : (r.chg20 > 0 ? "+" : "") + Number(r.chg20).toFixed(1) + "%");
   ch.title = "20 日變化";
   row.append(nm, gSpark(r.r || [], r.ma || [], r.on), ch, st);
@@ -1276,7 +1285,7 @@ function renderGauge() {
   const al = $("gAlert"); al.hidden = !gt.alert; al.textContent = gt.alert ? "US10Y " + gt.alert.alert : "";
   const dots = $("gDots"); dots.replaceChildren();
   const dot = r => el("span", "gdot " + (gState(r) === "進攻" ? "on" : gState(r) === "防守" ? "off" : "chop"));
-  if (gt.layered) G_LAYERS.forEach(([k], i) => { if (i) dots.append(el("span", "sep")); g.ratios.filter(r => r.layer === k).forEach(r => dots.append(dot(r))); });
+  if (gt.layered) G_LAYERS.forEach(([k], i) => { if (i) dots.append(el("span", "sep")); gLayerRows(g, k).forEach(r => dots.append(dot(r))); });
   else g.ratios.forEach(r => dots.append(dot(r)));
   const hy = g.rule === "hyst5";
   $("gCrit").textContent = hy
@@ -1306,7 +1315,7 @@ function renderGauge() {
       h.append(el("span", null, name), el("span", "sub", note));
       if (L) h.append(el("span", "chip " + (L.net > 0 ? "up" : L.net < 0 ? "down" : ""), "進攻 " + L.up + "・防守 " + L.dn + (L.chop ? "・震盪 " + L.chop : "") + " → " + gSign(L.net * L.w) + " 分"));
       grp.append(h);
-      g.ratios.filter(r => r.layer === k).forEach(r => grp.append(gRow(r)));
+      gLayerRows(g, k).forEach(r => grp.append(gRow(r)));
       box.append(grp);
     });
   } else g.ratios.forEach(r => box.append(gRow(r)));
@@ -1314,7 +1323,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-13a";
+const PAGE_VER = "2026-12-14a";
 function checkPage() {
   const url = location.href.split("#")[0];
   fetch(url, { cache: "reload" }).then(r => r.ok ? r.text() : "").then(t => {
