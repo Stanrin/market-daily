@@ -99,6 +99,9 @@ def analyse(c0, b, last):
     return r
 
 
+D52_MIN = -20.0
+
+
 def main():
     if sys.argv[1] == "fetchlist":
         for x in candidates(json.load(open(sys.argv[2], encoding="utf-8")))[0]: print(x["s"])
@@ -112,8 +115,11 @@ def main():
         b = bars(folder, c0["s"], last)
         rows.append(dict(c0, missing=True) if not b else analyse(c0, b, last))
     rows.sort(key=lambda r: -r["d52h"] if r.get("d52h") is not None else 1e9)
+    # 2026-12-15 the user: names 20% or more below their 52-week high are no longer shown (same line as Filter rule 2)
+    far = [r for r in rows if r.get("d52h") is not None and r["d52h"] <= D52_MIN]
+    rows = [r for r in rows if not (r.get("d52h") is not None and r["d52h"] <= D52_MIN)]
     ok = [r for r in rows if not r.get("missing")]
-    data["exLeaders"] = {"asOf": last, "total": total, "n": len(ok), "rule": {"streak": STREAK, "window": WINDOW, "ema": N, "sort": "d52h"},
+    data["exLeaders"] = {"asOf": last, "total": len(rows), "far": len(far), "rule": {"streak": STREAK, "window": WINDOW, "ema": N, "sort": "d52h", "d52hMin": D52_MIN}, "n": len(ok),
                          "resist": sum(bool(r["resist"]) for r in ok), "above": sum(r["aboveEma"] for r in ok), "rows": rows}
     json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print("leaders", last, "candidates", total, "shown", len(rows), "resist", data["exLeaders"]["resist"], "aboveEMA10", data["exLeaders"]["above"])
