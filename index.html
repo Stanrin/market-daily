@@ -1116,27 +1116,31 @@ function renderEtfRel() {
   const cls = v => "num" + (v == null ? "" : v >= 0 ? " up" : " down");
   const sg = (v, d) => v == null ? "—" : (v > 0 ? "+" : "") + fmt(v, d) + "%";
   let x0 = "";
+  // 2026-12-15 用戶要求：只想睇邊個最抗跌，但各自天生波幅唔同 → 自己升跌 ÷ 自己波幅，NDX 用同一把尺，0 = NDX（gauge.py method "own"）
+  const own = E.method === "own", vol = v => v == null ? "" : "（平時一日郁 " + fmt(v, 1) + "%）";
+  let a0 = null;
   const adj = (v, p, n) => {
     // 2026-12-14 用戶要求：唔使成欄淺紫底，只係亮眼嗰個加粗
     const c = el("td", cls(v));
-    const s = v == null ? "—" : (v > 0 ? "+" : "") + fmt(v, 1);
+    const vr = v == null ? null : Math.round(v * 10) / 10 || 0;   // 2026-12-15：-0.02 唔好顯示做 -0.0
+    const s = vr == null ? "—" : (vr > 0 ? "+" : "") + fmt(vr, 1);
     // 2026-12-14 用戶要求：淨係加粗唔夠顯眼 → 亮眼嗰個用有框淺綠底標出（只係嗰一格，唔係成欄）
     c.append(v != null && v >= 1 ? el("b", "etfhot", s) : document.createTextNode(s));
     // 2026-12-15 用戶要求：10 日都要有 hover；兩欄都寫埋 NDX 同期
-    if (p != null) c.title = x0 + " " + n + " 日 " + sg(p, 1) + "，NDX 同期 " + sg(n === 10 ? E.benchPerf10 : E.benchPerf20, 1); return c;
+    if (p != null) c.title = x0 + " " + n + " 日 " + sg(p, 1) + (own ? vol(a0) : "") + "，NDX 同期 " + sg(n === 10 ? E.benchPerf10 : E.benchPerf20, 1) + (own ? vol(E.benchAtrp) : ""); return c;
   };
   E.rows.forEach(x => {
     const r = el("tr"), c0 = el("td"), sw = el("span", "sw");
     sw.style.background = x.side === "科技" ? SECTOR_COLORS["資訊科技"] : "#9aa1b0";
     c0.append(sw, el("b", null, x.s), el("div", "etfnm", x.name + " · " + x.side));
-    x0 = x.s;
-    // perf10 由 2026-12-15 起 gauge.py 直接出；舊數據用 adj10 × ATR% + NDX 10 日反推
-    const p10 = x.perf10 != null ? x.perf10 : (x.adj10 != null && x.atrp != null && E.benchPerf10 != null ? x.adj10 * x.atrp + E.benchPerf10 : null);
-    r.append(c0, el("td", cls(x.chg), sg(x.chg, 2)), adj(x.adj10, p10, 10), adj(x.adj20, x.perf20, 20));
+    x0 = x.s; a0 = x.atrp;
+    r.append(c0, el("td", cls(x.chg), sg(x.chg, 2)), adj(x.adj10, x.perf10, 10), adj(x.adj20, x.perf20, 20));
     tb.append(r);
   });
   t.append(th, tb);
-  box.append(t, el("div", "sub", "波幅調整 = 10 日／20 日跑贏 NDX 幾多個自己嘅日均波幅（ATR%），計法同板塊表一樣；+1 即係跑贏一個日均波幅，+1 或以上用綠框標出。科技排先，每邊按 20 日排。NDX 10 日 " + sg(E.benchPerf10, 1) + "、20 日 " + sg(E.benchPerf20, 1) + "。"));
+  box.append(t, el("div", "sub", own
+    ? "波幅調整 = 每隻自己 10 日／20 日升跌，除自己平時一日郁幾多（ATR%），再減 NDX 用同一計法嘅數；咁天生郁得少嘅防守股唔會因為大市跌就自動排前。0 以上即係以自己平時波幅計，抗跌過 NDX；+1 或以上用綠框標出。科技排先，每邊按 20 日排。NDX 10 日 " + sg(E.benchPerf10, 1) + "、20 日 " + sg(E.benchPerf20, 1) + vol(E.benchAtrp) + "。"
+    : "波幅調整 = 10 日／20 日跑贏 NDX 幾多個自己嘅日均波幅（ATR%）；+1 或以上用綠框標出。科技排先，每邊按 20 日排。NDX 10 日 " + sg(E.benchPerf10, 1) + "、20 日 " + sg(E.benchPerf20, 1) + "。"));
 }
 function renderExLeaders() {
   const X = D.exLeaders, sec = $("exlead"), box = $("exList"), nav = $("navEx");
@@ -1219,7 +1223,10 @@ function renderFlows() {
     });
     t.append(th, tb);
     sp.append(el("div", "flowh", "板塊強弱（Liquid 成份股中位數）"), t);
-    if (hasAdj) sp.append(el("div", "sub", "波幅調整 = 每隻成份股 20 日跑贏 NDX 幾多個自己嘅日均波幅（ATR%），再取中位數；科技股波幅大，用呢個比較先公平。+1 即係跑贏一個日均波幅。按呢欄排"));
+    // 2026-12-15 用戶要求：同板塊 ETF 一樣，自己升跌 ÷ 自己波幅，再減 NDX 同一計法（context.py sectorPerfMethod "own"）
+    if (hasAdj) sp.append(el("div", "sub", D.sectorPerfMethod === "own"
+      ? "波幅調整 = 每隻成份股 20 日升跌除自己平時一日郁幾多（ATR%），減 NDX 用同一計法嘅數，再取中位數；咁天生郁得少嘅板塊唔會因為大市跌就自動排前。0 以上即係以自己平時波幅計，強過 NDX。按呢欄排"
+      : "波幅調整 = 每隻成份股 20 日跑贏 NDX 幾多個自己嘅日均波幅（ATR%），再取中位數；科技股波幅大，用呢個比較先公平。+1 即係跑贏一個日均波幅。按呢欄排"));
   }
   const db = $("diffBox"); db.replaceChildren();
   const fl = D.flows || [], fs = D.flowStory, today = fl[0] && fl[0].date === D.tradingDate ? fl[0] : null;
@@ -1411,7 +1418,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-15b";
+const PAGE_VER = "2026-12-15c";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");

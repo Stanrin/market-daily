@@ -243,6 +243,8 @@ try:
                       "chg": R(med([liq[s].get("chg") for s in ss])), "perf20": R(med([liq[s].get("perf20") for s in ss])),
                       "pctE21": R(sum(1 for s in e if liq[s]["close"] > liq[s]["ema21"]) / len(e) * 100) if e else None})
     qc, qp = qi.get("chg"), qi.get("perf20")
+    qa = qi.get("atrp") if (qi.get("atrp") or 0) > 0 else None
+    d["sectorPerfMethod"] = "own" if qa else "old"
     shist = [{"date": td, "s": {x["sector"]: [x["chg"], x["perf20"], x["pctE21"]] for x in srows}}] + [h for h in old.get("sectorHist", []) if h.get("date") != td]
     shist = shist[:60]
     d["sectorHist"] = shist
@@ -251,7 +253,11 @@ try:
         x["vsQqq20"] = R(x["perf20"] - qp) if x["perf20"] is not None and qp is not None else None
         # 2026-12-10 user: high-volatility sectors (tech) naturally show bigger 20-day gaps; vol-adjusted = median over members
         # of (member 20-day % - NDX 20-day %) / member ATR%, i.e. how many of its own average daily ranges it beat NDX by
-        z = [(liq[s]["perf20"] - qp) / liq[s]["atrp"] for s in groups[x["sector"]] if qp is not None and liq[s].get("perf20") is not None and (liq[s].get("atrp") or 0) > 0]
+        # 2026-12-15 (user): each stock and NDX measured in their own daily swings = member 20-day % / member ATR% minus
+        # NDX 20-day % / NDX ATR%; the old form added |NDX%| / member ATR% when NDX fell, lifting quiet sectors (backtests/2026-12-15-etf-rank.md).
+        # Falls back to the old form only if NDX's ATR% is missing.
+        z = [(liq[s]["perf20"] / liq[s]["atrp"] - qp / qa) if qa else (liq[s]["perf20"] - qp) / liq[s]["atrp"]
+             for s in groups[x["sector"]] if qp is not None and liq[s].get("perf20") is not None and (liq[s].get("atrp") or 0) > 0]
         x["rsAdj20"] = R(med(z)) if z else None
         x["atrp"] = R(med([liq[s].get("atrp") for s in groups[x["sector"]]]))
         last5 = [h["s"].get(x["sector"]) for h in shist[:5]]
