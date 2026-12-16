@@ -327,7 +327,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
       <div class="bcol" id="readWrap"><h3>當日市場解讀</h3><p class="call" id="readCall"></p><div class="taglist" id="readTags"></div><details class="rmore" id="readMore"><summary id="readMoreSum">睇分析</summary><table class="reads"><tbody id="readItems"></tbody></table></details></div>
       </div>
     </div>
-    <div id="evWrap" hidden><h3>事件日曆 <span class="sub">美國重點數據、四巫日、期權結算、休市 · 未來 30 日 · 香港時間 · 圓點 = 影響（5 粒最大）</span></h3><div class="evlist" id="evBody"></div></div>
+    <div id="evWrap" hidden><h3>事件日曆 <span class="sub">美國重點數據、四巫日、期權結算、休市 · 未來兩星期 · 香港時間 · 圓點 = 影響（5 粒最大）</span></h3><div class="evlist" id="evBody"></div></div>
     <div id="watchWrap"><h3>持倉留意</h3><ul class="watch" id="briefWatch"></ul></div>
     <details class="more"><summary>睇完整總結</summary><div id="sumBox" class="summary"></div></details>
   </div></section>
@@ -1305,7 +1305,8 @@ function impactOf(n) { const m = IMPACT.find(([k]) => n.includes(k)); return m ?
 // 只當 alert：同一時間嘅事件合埋一行；已過去嘅唔顯示；今日／聽日加標記
 function renderEvents() {
   const ev = D.events, now = Date.now(), body = $("evBody"); body.replaceChildren();
-  const items = ((ev && ev.items) || []).filter(x => { const t = Date.parse(x.date); return isFinite(t) && t >= now - 3600e3; });
+  // 2026-12-16 用戶要求：事件日曆只睇未來兩星期（events.py 照出 30 日，網頁濾走 14 日之後）
+  const items = ((ev && ev.items) || []).filter(x => { const t = Date.parse(x.date); return isFinite(t) && t >= now - 3600e3 && t <= now + 14 * 864e5; });
   $("evWrap").hidden = !items.length; if (!items.length) return;
   const today = evDay.format(new Date()), tmr = evDay.format(new Date(now + 864e5)), groups = new Map();
   items.forEach(x => { const k = x.date; if (!groups.has(k)) groups.set(k, []); const n = x.zh || x.title || ""; if (!groups.get(k).includes(n)) groups.get(k).push(n); });
@@ -1418,7 +1419,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-15c";
+const PAGE_VER = "2026-12-16a";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
