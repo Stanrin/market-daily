@@ -1364,6 +1364,11 @@ function renderLife() {
     const b = blk("而家嘅領導");
     L.active.forEach(m => b.append(line(m, "第 " + m.days + " 日（歷來中位數 " + S.days + " 日）· 入榜至今 " + pct(m.endGain) + " · 最高 " + pct(m.maxGain) + "（第 " + m.peakDay + " 日）· 第 " + R.streak + " 日計 " + pct(m.from10))));
   }
+  // 2026-12-18 用戶要求：列出冒起中（連榜 5–9 日）嘅股，歷來最高位多數喺第 10 日左右，呢班先係仲喺上升段嘅
+  if ((L.rising || []).length) {
+    const b = blk("冒起中（連榜 5–" + (R.streak - 1) + " 日）");
+    L.rising.forEach(m => b.append(line(m, "第 " + m.days + " 日" + (m.gain != null ? " · 入榜至今 " + pct(m.gain) + " · 最高 " + pct(m.maxGain) : ""))));
+  }
   // 2026-12-17 用戶要求減資訊：「最近完結」同前領導係同一批股，唔再另列；改為喺前領導每行加「第 10 日計到跌出」
 }
 function lifeOf(r) { const L = D.leaderLife; return L && (L.recent || []).find(m => m.s === r.s && m.onFrom === r.onFrom); }
@@ -1682,7 +1687,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-18a";
+const PAGE_VER = "2026-12-18b";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");

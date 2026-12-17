@@ -201,8 +201,20 @@ def life(data, folder, last, price=None):
     # every finished episode that dropped within the last WINDOW runs (the page puts its numbers on the 前領導 rows)
     cut = dates[-WINDOW - 1] if len(dates) > WINDOW else ""
     recent = sorted((m for m in done if m["end"] >= cut), key=lambda m: m["end"], reverse=True)
+    # 冒起中: names on the list 5-9 runs in a row today, gain from the close of their first day on the list (same base as leaders)
+    rising = []
+    for s, v in sorted(run.items(), key=lambda x: (-x[1], x[0])):
+        if not 5 <= v < STREAK: continue
+        r = {"s": s, "days": v, "onFrom": dates[-v]}
+        b = price(s) if price else [(d, c) for d, c, _ in (bars(folder, s, last) or [])]
+        cm = dict(b or [])
+        seg = [cm[d] for d in dates[-v:] if d in cm]
+        if dates[-v] in cm and dates[-1] in cm and seg:
+            r["gain"] = round((cm[dates[-1]] / cm[dates[-v]] - 1) * 100, 2)
+            r["maxGain"] = round((max(seg) / cm[dates[-v]] - 1) * 100, 2)
+        rising.append(r)
     return {"asOf": last, "rule": {"streak": STREAK, "after": AFTER}, "stats": stats,
-            "active": sorted(act, key=lambda m: -m["days"]), "recent": recent, "series": series}
+            "active": sorted(act, key=lambda m: -m["days"]), "rising": rising, "recent": recent, "series": series}
 
 
 def archive(data):
