@@ -65,6 +65,14 @@ h3{font-size:13.5px;font-weight:600;margin:0 0 8px}
 .lqbox{display:flex;flex-direction:column}
 .lqrow{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;align-items:start;padding:6px 0;border-top:1px dashed var(--line)}
 .lqrow:first-child{border-top:0}
+/* 2026-12-18 用戶要求：Panel Filter 名單同 Liquid watchlist 嘅資訊科技 highlight */
+.lqrow.ithl{background:color-mix(in srgb,#4f6bed 14%,transparent);border-left:4px solid #4f6bed;border-radius:6px;padding:6px 6px 6px 8px;margin:2px 0}
+.lqrow.ithl .lqsec{color:var(--ink);font-weight:700}
+.fgrid .ghd.ithl{border-left-width:8px;background:color-mix(in srgb,#4f6bed 34%,var(--surface))}
+.fgrid .ftile.ithl{background:color-mix(in srgb,#4f6bed 10%,var(--surface))}
+tbody tr.grp.ithl td,tbody tr.grp.ithl:hover td{background:color-mix(in srgb,#4f6bed 32%,var(--bg));font-size:13px;font-weight:700}
+tbody tr.ithl:not(.grp) td{background:color-mix(in srgb,#4f6bed 9%,var(--surface))}
+tbody tr.ithl:not(.grp) td:first-child{box-shadow:inset 3px 0 0 #4f6bed}
 .lqsec{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--muted);padding-top:4px;flex-wrap:wrap}
 .lqsec .sw{width:9px;height:9px;border-radius:2px;display:inline-block}
 .lqsec .lqn{font-size:11.5px;opacity:.8}
@@ -770,8 +778,8 @@ function renderFilterGrid(groups, items, added) {
   const firstOf = new Map(groups.map(([k, l]) => [l[0], [k, l.length]])), strong = strongSubs().strong;
   items.forEach(it => {
     const sc = SECTOR_COLORS[it.sector || "未分類"] || "#9aa1b0";
-    if (firstOf.has(it)) { const [k, n] = firstOf.get(it), hd = el("div", "ghd"); hd.style.setProperty("--sc", sc); hd.append(document.createTextNode(k + " · " + n + " 隻")); box.append(hd); }
-    const t = el("div", "ftile"); t.style.setProperty("--sc", sc); t.setAttribute("role", "button"); t.dataset.s = it.s; clickable(t, it, items);
+    if (firstOf.has(it)) { const [k, n] = firstOf.get(it), hd = el("div", "ghd" + (k === "資訊科技" ? " ithl" : "")); hd.style.setProperty("--sc", sc); hd.append(document.createTextNode(k + " · " + n + " 隻")); box.append(hd); }
+    const t = el("div", "ftile" + (it.sector === "資訊科技" ? " ithl" : "")); t.style.setProperty("--sc", sc); t.setAttribute("role", "button"); t.dataset.s = it.s; clickable(t, it, items);
     // ⭐ = 屬於強勢細分行業（同表格一樣嘅準則）
     const sub = subOf(it.s), star = sub && strong.has(sub), tk = el("span", "tk", tick(it.s));
     if (star) { const s = el("span", "st", "⭐"); s.title = "強勢細分行業：" + sub; tk.append(s); }
@@ -874,11 +882,11 @@ function renderFilter() {
   const firstOf = new Map(groups.map(([k, l]) => [l[0], [k, l.length]]));
   items.forEach(it => {
     if (firstOf.has(it)) {
-      const [k, n] = firstOf.get(it), gr = el("tr", "grp"), gt = el("td"), sw = el("span", "sw"); gt.colSpan = 8; sw.style.background = SECTOR_COLORS[k] || "#9aa1b0";
+      const [k, n] = firstOf.get(it), gr = el("tr", "grp" + (k === "資訊科技" ? " ithl" : "")), gt = el("td"), sw = el("span", "sw"); gt.colSpan = 8; sw.style.background = SECTOR_COLORS[k] || "#9aa1b0";
       const gl = el("span", "grpl"); gl.append(sw, document.createTextNode(k + " · " + n + " 隻"));
       gt.append(gl); gr.append(gt); body.append(gr);
     }
-    const tr = el("tr"); tr.dataset.s = it.s; clickable(tr, it, items);
+    const tr = el("tr", sec(it) === "資訊科技" ? "ithl" : null); tr.dataset.s = it.s; clickable(tr, it, items);
     const td0 = el("td"); td0.append(el("span", "tk", tick(it.s)));
     const dt = defTag(it.s); if (dt) td0.append(dt);
     const sub = subOf(it.s); if (sub) td0.append(el("span", "tag-sub", subLabel(sub)));
@@ -913,7 +921,7 @@ function renderFilter() {
   const order = groups.map(g => g[0]).filter(k => bySec.has(k));
   [...bySec.keys()].filter(k => !order.includes(k)).sort((a, b) => (a === "未分類") - (b === "未分類") || bySec.get(b).length - bySec.get(a).length || a.localeCompare(b)).forEach(k => order.push(k));
   order.forEach(k => {
-    const list = bySec.get(k), row = el("div", "lqrow"), lab = el("div", "lqsec"), sw = el("span", "sw"), chips = el("div", "taglist");
+    const list = bySec.get(k), row = el("div", "lqrow" + (k === "資訊科技" ? " ithl" : "")), lab = el("div", "lqsec"), sw = el("span", "sw"), chips = el("div", "taglist");
     const nIn = list.filter(s => inF.has(s)).length;
     sw.style.background = SECTOR_COLORS[k] || "#9aa1b0";
     lab.append(sw, el("span", null, k), el("span", "lqn num", nIn + "/" + list.length));
@@ -1382,7 +1390,7 @@ function renderExLeaders() {
   l1.append(document.createTextNode("企返 EMA10 上 "), el("b", "num up", String(nAbove)));
   const ul = el("ul", "maghint"); ul.style.margin = "4px 0"; ul.style.paddingLeft = "18px";
   ["之前連續最少 " + R.streak + " 日喺 Filter 名單上面，即係一段時間嘅強勢股", "近 " + R.window + " 個交易日內跌出咗名單", R.sort === "d52h" ? "離 52 週高位最近嘅排先" : "連榜日數最長嘅排先", "最右邊 %：離 52 週高位幾遠", "離 52 週高位 " + Math.abs(D52MIN) + "% 或以上嘅唔再顯示" + (far ? "（今日 " + far + " 隻）" : "")].forEach(t => ul.append(el("li", null, t)));
-  sum.append(l1, ul, el("div", null, "共 " + rows.length + " 隻；" + nl + " 隻今日收市創跌出後新低"),
+  sum.append(l1, ul, el("div", null, "共 " + rows.length + " 隻；" + nl + " 隻今日收市創跌出後回調新低"),
     el("div", "maghint", "急跌未破底只係事實：回測搵唔到佢之後再企返 EMA10 有額外作用"));
   box.append(sum);
   rows.forEach((r, i) => {
@@ -1392,7 +1400,7 @@ function renderExLeaders() {
     const ec = el("span", "chip" + (r.aboveEma ? " up" : ""), (r.aboveEma ? "企返 EMA10 上 " : "EMA10 下 ") + pct(r.vsEma));
     if (r.aboveEma) { ec.style.fontWeight = "700"; ec.style.boxShadow = "inset 0 0 0 1.5px currentColor"; }
     ch.append(ec);
-    if (r.newLow) ch.append(el("span", "chip down", "創跌出後新低"));
+    if (r.newLow) ch.append(el("span", "chip down", "創跌出後回調新低"));
     else if (r.days >= 5) ch.append(el("span", "chip", "離底 " + pct(r.vsLow)));
     else ch.append(el("span", "chip", "啱啱跌出（第 " + r.days + " 日）"));
     if (r.crash) ch.append(el("span", "chip warn", "急跌未破底 " + md(r.crash)));
@@ -1677,7 +1685,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-18d";
+const PAGE_VER = "2026-12-18e";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
