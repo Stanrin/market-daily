@@ -325,7 +325,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
   <select id="tmSel" class="tmsel" aria-label="時光機：揀日子" hidden></select>
   <span class="spacer"></span>
   <nav class="jump" aria-label="跳去">
-    <a href="#market">大市</a><a href="#today">重點</a><a href="#review" id="navReview" hidden>週結</a><a href="#gauge">溫度計</a><a href="#portfolio">持倉</a><a href="#filter">Filter</a><a href="#exlead" id="navEx" hidden>前長駐</a><a href="#life" id="navLife" hidden>生命週期</a><a href="#mag7">Mag 7</a><a href="#etfrel" id="navEtf" hidden>板塊 ETF</a><a href="#history">歷史</a>
+    <a href="#market">大市</a><a href="#today">重點</a><a href="#review" id="navReview" hidden>週結</a><a href="#gauge">溫度計</a><a href="#portfolio">持倉</a><a href="#filter">Filter</a><a href="#exlead" id="navEx" hidden>前連榜</a><a href="#life" id="navLife" hidden>生命週期</a><a href="#mag7">Mag 7</a><a href="#etfrel" id="navEtf" hidden>板塊 ETF</a><a href="#history">歷史</a>
   </nav>
 </div></header>
 
@@ -380,8 +380,8 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
       <div class="panel"><h3 id="liquidHead">Liquid watchlist</h3><div class="crit">條件：美股主要上市 · 市值 ≥ 50 億美元 · 30 日平均成交額 > 5 億美元 · 收市高過 SMA200、EMA200 同 30 週線 · 週線 MACD ≥ 0 · ADR ≥ 2% · ATR(14) ≥ 2% · 營收按年增長（季度）> 10% · 經調整 EPS（最近一季）> 0</div><div class="lqbox" id="liquidBox"></div></div>
     </div>
   </section>
-  <section id="exlead" hidden><div class="sec-head"><h2>Filter 前長駐股觀察區</h2><span class="sub" id="exSub"></span></div><div class="panel" style="padding:0" id="exList"></div></section>
-  <section id="life" hidden><div class="sec-head"><h2>長駐股生命週期</h2><span class="sub" id="lifeSub"></span></div><div class="panel" id="lifeBox"></div></section>
+  <section id="exlead" hidden><div class="sec-head"><h2>Filter 前連榜股觀察區</h2><span class="sub" id="exSub"></span></div><div class="panel" style="padding:0" id="exList"></div></section>
+  <section id="life" hidden><div class="sec-head"><h2>連榜股生命週期</h2><span class="sub" id="lifeSub"></span></div><div class="panel" id="lifeBox"></div></section>
   <section id="mag7"><div class="sec-head"><h2>Mag 7 強弱排名</h2><span class="sub">按距 52W 高排，最貼近排最頂（右邊數字）；色條係 1 個月表現；成組分數 100 分 = 均線位置 40 + 距 52W 高 20 + 1 個月對 NDX 20 + RSI 20，取所有隻平均</span></div><div class="panel" style="padding:0" id="magList"></div></section>
   <section id="etfrel" hidden><div class="sec-head"><h2>板塊 ETF</h2><span class="sub">風險溫度計「科技 vs 防守」用嘅 6 隻 ETF，逐隻同 NDX 比；科技排先，每邊按 20 日波幅調整排</span></div><div class="panel" id="etfBox"></div></section>
   <section id="history"><div class="sec-head"><h2>歷史名單</h2><span class="sub">每個交易日嘅 Panel filter 名單</span></div><div class="hist" id="histBox"></div></section>
@@ -1329,15 +1329,15 @@ function renderLife() {
   sec.hidden = nav.hidden = !L; if (!L) return;
   box.replaceChildren();
   const S = L.stats || {}, md = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)), R = L.rule || { streak: 10, after: 20 };
-  // 2026-12-18 用戶要求：改名「長駐股」（同 Filter 標籤嘅「領導股」= 60 日跑贏 NDX 頭 10 隻分開），同埋只要重點、唔要一大堆數據
-  $("lifeSub").textContent = "連續 " + R.streak + " 日或以上喺 Filter 名單 = 長駐股";
+  // 2026-12-18 用戶要求：改名（同 Filter 標籤嘅「領導股」= 60 日跑贏 NDX 頭 10 隻分開；先叫長駐股，用戶話唔好聽，改「連榜股」），同埋只要重點、唔要一大堆數據
+  $("lifeSub").textContent = "連續 " + R.streak + " 日或以上喺 Filter 名單 = 連榜股";
   const blk = t => { const d = el("div", "lifeblk"); d.append(el("div", "lifeh", t)); box.append(d); return d; };
   // 新舊交接
   const se = L.series || [];
   if (se.length >= 2) {
     const b = blk("新舊交接（近 " + se.length + " 個交易日）"), last = se[se.length - 1];
     const hi = Math.max(5, ...se.map(x => Math.max(x.lead, x.rise, x.out)));
-    b.append(miniChart(se.map(x => x.date), [{ name: "長駐股（連榜 " + R.streak + " 日+）", cls: "a", v: se.map(x => x.lead), fmt: v => v + " 隻" },
+    b.append(miniChart(se.map(x => x.date), [{ name: "連榜股（" + R.streak + " 日+）", cls: "a", v: se.map(x => x.lead), fmt: v => v + " 隻" },
       { name: "冒起中（連榜 5–" + (R.streak - 1) + " 日）", cls: "b", v: se.map(x => x.rise), fmt: v => v + " 隻" },
       { name: "近 " + R.after + " 日跌出", cls: "c", v: se.map(x => x.out), fmt: v => v + " 隻" }], { min: 0, max: Math.ceil(hi / 5) * 5, h: 96, yfmt: v => v + "" }));
   }
@@ -1353,7 +1353,7 @@ function renderLife() {
     r.append(tk, el("span", null, txt)); return r; };
   // 而家嘅領導
   if ((L.active || []).length) {
-    const b = blk("而家嘅長駐股");
+    const b = blk("而家嘅連榜股");
     L.active.forEach(m => b.append(line(m, "第 " + m.days + " 日 · 入榜至今 " + pct(m.endGain))));
   }
   // 2026-12-18 用戶要求：列出冒起中（連榜 5–9 日）嘅股，歷來最高位多數喺第 10 日左右，呢班先係仲喺上升段嘅
@@ -1361,7 +1361,7 @@ function renderLife() {
     const b = blk("冒起中（連榜 5–" + (R.streak - 1) + " 日）");
     L.rising.forEach(m => b.append(line(m, "第 " + m.days + " 日" + (m.gain != null ? " · 入榜至今 " + pct(m.gain) : ""))));
   }
-  // 2026-12-18 用戶要求只要重點：前長駐股每行嘅「第 10 日計到跌出」、歷來詳細數字、最近完結都刪咗
+  // 2026-12-18 用戶要求只要重點：前連榜股每行嘅「第 10 日計到跌出」、歷來詳細數字、最近完結都刪咗
 }
 function renderExLeaders() {
   const X = D.exLeaders, sec = $("exlead"), box = $("exList"), nav = $("navEx");
@@ -1376,19 +1376,19 @@ function renderExLeaders() {
   const D52MIN = R.d52hMin != null ? R.d52hMin : -20, rowsAll = X.rows || [];
   const rows = rowsAll.filter(r => !(r.d52h != null && r.d52h <= D52MIN)), far = (X.far || 0) + rowsAll.length - rows.length;
   const ok = rows.filter(r => !r.missing), nl = ok.filter(r => r.newLow).length;
-  const nResist = ok.filter(r => r.resist).length, nAbove = ok.filter(r => r.aboveEma).length;
+  // 2026-12-18 用戶話用唔著「轉勢失敗」：summary、chip、解釋全部刪（數據任務照計 r.resist，網頁唔顯示）
+  const nAbove = ok.filter(r => r.aboveEma).length;
   const sum = el("div", "magsum"), l1 = el("div", "magscore");
-  l1.append(document.createTextNode("轉勢失敗 "), el("b", "num down", String(nResist)), document.createTextNode("　企返 EMA10 上 "), el("b", "num up", String(nAbove)));
+  l1.append(document.createTextNode("企返 EMA10 上 "), el("b", "num up", String(nAbove)));
   const ul = el("ul", "maghint"); ul.style.margin = "4px 0"; ul.style.paddingLeft = "18px";
   ["之前連續最少 " + R.streak + " 日喺 Filter 名單上面，即係一段時間嘅強勢股", "近 " + R.window + " 個交易日內跌出咗名單", R.sort === "d52h" ? "離 52 週高位最近嘅排先" : "連榜日數最長嘅排先", "最右邊 %：離 52 週高位幾遠", "離 52 週高位 " + Math.abs(D52MIN) + "% 或以上嘅唔再顯示" + (far ? "（今日 " + far + " 隻）" : "")].forEach(t => ul.append(el("li", null, t)));
   sum.append(l1, ul, el("div", null, "共 " + rows.length + " 隻；" + nl + " 隻今日收市創跌出後新低"),
-    el("div", "maghint", "轉勢失敗 = 跌出後未收上過 EMA10、曾跌穿佢 3%，反抽到 EMA10 下 1% 以內就收低。回測 2020 年起：之後 20 日跌穿跌出後最低收市嘅機會約 75–100%（一般跌出榜嘅約 53–72%），但回報有升有跌。急跌未破底只係事實：回測搵唔到佢之後再企返 EMA10 有額外作用"));
+    el("div", "maghint", "急跌未破底只係事實：回測搵唔到佢之後再企返 EMA10 有額外作用"));
   box.append(sum);
   rows.forEach((r, i) => {
     const row = el("div", "rank");
     if (r.missing) { row.append(el("span", "num sub", String(i + 1)), el("span", "tk", tick(r.s)), el("span", "sub", "冇數據"), el("span")); box.append(row); return; }
     const mid = el("div"), ch = el("div", "chips"); mid.style.minWidth = "0";
-    if (r.resist) ch.append(el("span", "chip down", "轉勢失敗 " + md(r.resist)));
     const ec = el("span", "chip" + (r.aboveEma ? " up" : ""), (r.aboveEma ? "企返 EMA10 上 " : "EMA10 下 ") + pct(r.vsEma));
     if (r.aboveEma) { ec.style.fontWeight = "700"; ec.style.boxShadow = "inset 0 0 0 1.5px currentColor"; }
     ch.append(ec);
@@ -1677,7 +1677,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-18c";
+const PAGE_VER = "2026-12-18d";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
