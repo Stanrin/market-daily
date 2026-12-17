@@ -198,7 +198,9 @@ def life(data, folder, last, price=None):
         if k >= len(sets) - SERIES:
             dropped = sum(len(endIx.get(j, [])) for j in range(max(0, k - AFTER), k))
             series.append({"date": dates[k], "lead": sum(v >= STREAK for v in run.values()), "rise": sum(5 <= v < STREAK for v in run.values()), "out": dropped})
-    recent = sorted(done, key=lambda m: m["end"], reverse=True)[:8]
+    # every finished episode that dropped within the last WINDOW runs (the page puts its numbers on the 前領導 rows)
+    cut = dates[-WINDOW - 1] if len(dates) > WINDOW else ""
+    recent = sorted((m for m in done if m["end"] >= cut), key=lambda m: m["end"], reverse=True)
     return {"asOf": last, "rule": {"streak": STREAK, "after": AFTER}, "stats": stats,
             "active": sorted(act, key=lambda m: -m["days"]), "recent": recent, "series": series}
 
