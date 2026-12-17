@@ -486,18 +486,32 @@ const chartCache = new Map();
 // 2026-12-17 用戶要求：時光機（第一步）。揀返以前某個交易日，成頁用嗰日收市後嘅 data.json、圖表、標籤同週結（GitHub 歷史版本）。
 // 每日版本 = 「data: 日期」commit 之後、下一個交易日 data commit 之前，最後一個改過 data.json 嘅 commit（包括文字同修正）。
 const TM_REPO = "Stanrin/market-daily", TM_RAW = "https://raw.githubusercontent.com/" + TM_REPO + "/";
+// 2026-12-17 時光機第二步：replay/index.json 列出補做嘅日子。rebuilt（11/19–11/25，git 歷史之前）= 按當日收市重建數據、Opus 封閉補寫文字，
+// 所有檔案喺 replay/<日期>/，圖表共用 replay/charts/ 並截到當日；enriched（11/27–12/10）= 原本數字同文字不變，只補當時未有嘅部分，
+// data.json 用 replay/<日期>/data.json，其他檔案照用嗰日 git 版本。
 let TM = null, LIVE_TD = null;
-const src = f => TM ? TM_RAW + TM.sha + "/" + f : f + "?t=" + Date.now();
+const src = f => !TM ? f + "?t=" + Date.now()
+  : TM.rp && f === "data.json" ? "replay/" + TM.date + "/data.json?t=" + Date.now()
+  : TM.sha ? TM_RAW + TM.sha + "/" + f
+  : "replay/" + TM.date + "/" + f + "?t=" + Date.now();
+function tmCut(s, j) {  // 共用圖表截到揀咗嗰日最後一支已收市 K 線（BTC 當日 K 線喺 7:10 仲未收）
+  const end = Date.parse(TM.date + "T00:00:00Z") / 1000, btc = /BTC/.test(s);
+  const keep = j.t.map(t => btc ? t < end : t + 6 * 3600 < end + 86400);
+  ["t", "o", "h", "l", "c", "v"].forEach(k => { if (j[k]) j[k] = j[k].filter((x, i) => keep[i]); });
+  return j;
+}
 const nowMs = () => TM && D && D.generatedAt ? Date.parse(D.generatedAt) : Date.now();
 function tmList() {
   try { const o = JSON.parse(sessionStorage.getItem("tmList") || "null"); if (o && Date.now() - o.t < 30 * 60e3) return Promise.resolve(o.v); } catch (e) {}
   const all = [];
   const page = n => fetch("https://api.github.com/repos/" + TM_REPO + "/commits?path=data.json&per_page=100&page=" + n).then(r => r.ok ? r.json() : []).then(a => { all.push(...a); return a.length === 100 && n < 10 ? page(n + 1) : all; });
-  return page(1).then(a => {
+  const rpi = fetch("replay/index.json?t=" + Date.now()).then(r => r.ok ? r.json() : { days: [] }).catch(() => ({ days: [] }));
+  return Promise.all([page(1), rpi]).then(([a, ri]) => {
     const cs = a.map(x => ({ sha: x.sha, t: x.commit.committer.date, m: String(x.commit.message).split("\n")[0] })).sort((x, y) => x.t < y.t ? -1 : x.t > y.t ? 1 : 0);
     const map = new Map(); let cur = null;
     cs.forEach(c => { const m = c.m.match(/^data: (\d{4}-\d{2}-\d{2})$/); if (m) cur = m[1]; if (cur) map.set(cur, c.sha); });
-    const v = [...map].map(([date, sha]) => ({ date, sha })).reverse();
+    const rp = new Map((ri.days || []).map(x => [x.date, x.kind]));
+    const v = [...new Set([...map.keys(), ...rp.keys()])].sort().reverse().map(date => ({ date, sha: map.get(date) || "", rp: rp.get(date) || "" }));
     if (v.length) sessionStorage.setItem("tmList", JSON.stringify({ t: Date.now(), v }));
     return v;
   });
@@ -508,18 +522,18 @@ function tmFill() {
     const md = x => +x.slice(5, 7) + "/" + +x.slice(8, 10);
     const old = v.filter(x => LIVE_TD && x.date < LIVE_TD); if (!old.length) return;
     sel.replaceChildren(); const o0 = el("option", null, "最新（" + md(LIVE_TD) + "）"); o0.value = ""; sel.append(o0);
-    old.forEach(x => { const o = el("option", null, md(x.date) + " 收市"); o.value = x.date; o.dataset.sha = x.sha; sel.append(o); });
+    old.forEach(x => { const o = el("option", null, md(x.date) + " 收市" + (x.rp === "rebuilt" ? "（重建）" : "")); o.value = x.date; o.dataset.sha = x.sha; o.dataset.rp = x.rp || ""; sel.append(o); });
     sel.hidden = false; sel.dataset.done = "1";
   }).catch(() => {});
 }
 function tmGo(date) {
   const sel = $("tmSel"), o = date ? [...sel.options].find(x => x.value === date) : null;
-  TM = o ? { date, sha: o.dataset.sha } : null; sel.value = TM ? date : "";
+  TM = o ? { date, sha: o.dataset.sha, rp: o.dataset.rp } : null; sel.value = TM ? date : "";
   closeDetail(); D = null; load(true); window.scrollTo(0, 0);
 }
-const chartFile = s => (TM ? TM_RAW + TM.sha + "/" : "") + "charts/" + String(s).replace(/[^A-Za-z0-9.]/g, "_") + ".json";
+const chartFile = s => (TM ? (TM.sha ? TM_RAW + TM.sha + "/" : "replay/") : "") + "charts/" + String(s).replace(/[^A-Za-z0-9.]/g, "_") + ".json";
 function getChart(s) {
-  if (!chartCache.has(s)) chartCache.set(s, fetch(chartFile(s), { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(prep).catch(e => { chartCache.delete(s); throw e; }));
+  if (!chartCache.has(s)) chartCache.set(s, fetch(chartFile(s), { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => TM && !TM.sha ? tmCut(s, j) : j).then(prep).catch(e => { chartCache.delete(s); throw e; }));
   return chartCache.get(s);
 }
 function sizeCanvas(cv) { const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); return { g, w, h }; }
@@ -1299,7 +1313,7 @@ function renderHistory() {
 }
 function render() {
   const pm = $("pagemsg"); pm.replaceChildren();
-  if (TM) { const b = el("div", "banner warn tm"); b.append(el("span", null, "時光機：而家睇緊 " + D.tradingDate + " 收市嗰日嘅網頁（當日嘅數據同文字，冇之後先加嘅部分）")); const bt = el("button", null, "返回最新"); bt.type = "button"; bt.onclick = () => tmGo(""); b.append(bt); pm.append(b); }
+  if (TM) { const b = el("div", "banner warn tm"); b.append(el("span", null, "時光機：而家睇緊 " + D.tradingDate + " 收市嗰日嘅網頁（" + (TM.rp === "rebuilt" ? "當時未有網頁，用嗰日收市為止嘅數據重建，文字由 Opus 只睇嗰日資料補寫" : TM.rp === "enriched" ? "當日嘅數據同文字；之後先加嘅部分用嗰日收市為止嘅數據補返" : "當日嘅數據同文字，冇之後先加嘅部分") + "）")); const bt = el("button", null, "返回最新"); bt.type = "button"; bt.onclick = () => tmGo(""); b.append(bt); pm.append(b); }
   if (D.status === "pending") pm.append(el("div", "banner", "第一份日報準備緊，美股收市後會自動出現。"));
   if (D.status === "market_closed") pm.append(el("div", "banner warn", "美股 " + (D.closedDate || "上個交易日") + " 休市，以下係最近一個交易日（" + D.tradingDate + "）嘅數據。"));
   $("stamp").textContent = D.tradingDate ? D.tradingDate + " 收市 · 更新於 " + new Intl.DateTimeFormat("zh-HK", { timeZone: "Asia/Hong_Kong", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(D.generatedAt)) + " 香港時間" : "未有數據";
@@ -1494,7 +1508,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-17c";
+const PAGE_VER = "2026-12-17d";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
