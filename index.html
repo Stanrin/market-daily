@@ -218,7 +218,9 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 .stance .mines .chip{font-weight:500;font-size:12px;padding:1px 8px;white-space:normal;max-width:100%}
 .stance .mines .mlab{font-weight:600}
 /* 2026-12-17 市場心電圖：每日一格，顏色 = Opus 取態 */
-.stance .ecg{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
+.brief .strip .chip.tap{cursor:pointer} .brief .strip .chip.tap.on{border-color:var(--ink)}
+.brief .strip .gline{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px}
+.stance .ecg{flex-basis:100%;margin:6px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
 .stance .ecg .mlab{font-weight:600;color:var(--ink)}
 .stance .ecg .cells{display:flex;flex-wrap:wrap;gap:2px}
 .stance .ecg .cells i{width:9px;height:16px;border-radius:2px;background:var(--line)}
@@ -227,7 +229,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 .brief #readTags{margin-bottom:6px}
 .brief .strip{display:flex;flex-direction:column;gap:5px;margin:0 0 10px}
 .brief .strip .srow{display:grid;grid-template-columns:2.6em 1fr;gap:6px;align-items:start}
-.brief .strip .slab{font-size:12px;font-weight:600;color:var(--muted);padding-top:3px}
+.brief .strip .slab{font-size:12px;font-weight:600;color:var(--muted);padding-top:3px;white-space:pre-line;line-height:1.35}
 .brief .strip .sbox{display:flex;flex-wrap:wrap;gap:6px;min-width:0;align-items:flex-start} /* 2026-12-17：唔好俾細 line chart 將標籤拉高變圓餅 */
 .brief .strip .srow+.srow{border-top:1px solid var(--line);padding-top:5px}
 .brief .strip .chip{font-size:12.5px;padding:2px 10px}
@@ -980,10 +982,10 @@ function renderEcg(box) {
 // 對比 data.history 上一個交易日名單（用同一份細分行業標籤），由 3 隻以下升到 3 隻或以上 = 新集結
 function clusters() {
   const items = (D.filter && D.filter.items) || [], by = new Map();
-  items.forEach(i => { const u = subOf(i.s); if (!u) return; if (!by.has(u)) by.set(u, []); by.get(u).push(tick(i.s)); });
+  items.forEach(i => { const u = subOf(i.s); if (!u) return; if (!by.has(u)) by.set(u, []); by.get(u).push(i); });
   const td = D.tradingDate, ph = (D.history || []).filter(h => h.date < td).sort((a, b) => a.date < b.date ? 1 : -1)[0], pc = new Map();
   if (ph) (ph.symbols || []).forEach(s => { const u = subOf(s); if (u) pc.set(u, (pc.get(u) || 0) + 1); });
-  return [...by.entries()].filter(([, ts]) => ts.length >= 3).map(([u, ts]) => ({ u, ts, n: ts.length, prev: ph ? pc.get(u) || 0 : null, prevDate: ph ? ph.date : null }))
+  return [...by.entries()].filter(([, its]) => its.length >= 3).map(([u, its]) => ({ u, its, ts: its.map(i => tick(i.s)), n: its.length, prev: ph ? pc.get(u) || 0 : null, prevDate: ph ? ph.date : null }))
     .sort((a, b) => b.n - a.n);
 }
 function renderBrief() {
@@ -1026,7 +1028,7 @@ function renderBrief() {
   // 最頂一行狀態：溫度計、廣度、派發日、指數支持位（數據冇就唔顯示）
   const strip = $("briefStrip"); strip.replaceChildren();
   // 2026-12-14 用戶要求：標籤唔好痴埋一舊，分類每類一行（風險／廣度／大市／均線）
-  const rows = {}; [["risk", "風險"], ["breadth", "廣度"], ["state", "大市"], ["levels", "均線"], ["group", "集結"]].forEach(([k, t]) => { const r = el("div", "srow"); r.box = el("div", "sbox"); r.append(el("span", "slab", t), r.box); rows[k] = r; });
+  const rows = {}; [["risk", "風險"], ["breadth", "廣度"], ["state", "大市"], ["levels", "均線"], ["group", "焦點\n板塊"]].forEach(([k, t]) => { const r = el("div", "srow"); r.box = el("div", "sbox"); r.append(el("span", "slab", t), r.box); rows[k] = r; });
   const sc = (row, cls, k, v) => { const c = el("span", "chip " + cls, k); c.append(el("b", null, v)); rows[row].box.append(c); return c; };
   const g = D.gauge, gt = gTrend(g);
   if (gt) sc("risk", gt.cls, "溫度計", gt.env + (gt.layered ? "（總分 " + gSign(gt.net) + "）" : "（進攻 " + gt.up + "・防守 " + gt.dn + "・震盪 " + gt.chop + "）"));
@@ -1080,12 +1082,19 @@ function renderBrief() {
   const kl = D.keyLevels || [], below = kl.filter(k => !k.support).map(k => k.label);
   kl.filter(k => k.support).forEach(k => sc("levels", "", k.label, "支持 " + k.support.name + "（+" + fmt(k.support.dist, 1) + "%）"));
   if (below.length) sc("levels", "down", below.join(" · "), "企喺所有線下面");
-  // 板塊集結（tags.json 載入咗先有細分行業）
+  // 板塊集結（tags.json 載入咗先有細分行業）。2026-12-17 用戶要求：標題改「焦點板塊」；撳標籤喺下面打開／收埋成員，撳股票開大圖
   if (TG && TG.sub) {
-    const md3 = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)), cl = clusters();
+    const md3 = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)), cl = clusters(), box = rows.group.box;
+    let open = null;
     cl.forEach(c => { const isNew = c.prev != null && c.prev < 3;
-      const ch = sc("group", isNew ? "up" : "", c.u, c.n + " 隻" + (isNew ? "（新）" : ""));
-      ch.title = c.ts.join("、") + (c.prev != null ? "；" + md3(c.prevDate) + " " + c.prev + " 隻" : "") + "。同一細分行業有 3 隻或以上喺 Filter 名單 = 集體行動"; });
+      const ch = sc("group", "tap " + (isNew ? "up" : ""), c.u, c.n + " 隻" + (isNew ? "（新）" : "") + " ▾");
+      ch.title = c.ts.join("、") + (c.prev != null ? "；" + md3(c.prevDate) + " " + c.prev + " 隻" : "") + "。同一細分行業有 3 隻或以上喺 Filter 名單 = 集體行動";
+      ch.setAttribute("role", "button"); ch.tabIndex = 0;
+      const toggle = () => { const was = open && open.c === c; if (open) { open.line.remove(); open.ch.classList.remove("on"); open = null; } if (was) return;
+        const line = el("div", "gline"); line.append(el("span", "sub", c.prevDate ? md3(c.prevDate) + " " + c.prev + " 隻 →" : ""));
+        c.its.forEach(it => { const b = el("span", "tkb", tick(it.s)); b.setAttribute("role", "button"); clickable(b, it, c.its); line.append(b); });
+        box.append(line); ch.classList.add("on"); open = { c, ch, line }; };
+      ch.addEventListener("click", toggle); ch.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } }); });
     if (!cl.length) { const z = el("span", "sub", "未有：同一細分行業要有 3 隻或以上喺 Filter 名單"); rows.group.box.append(z); }
   }
   Object.values(rows).forEach(r => { if (r.box.children.length) strip.append(r); });
@@ -1554,7 +1563,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-17e";
+const PAGE_VER = "2026-12-17f";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
