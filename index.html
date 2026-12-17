@@ -1329,7 +1329,7 @@ function renderLife() {
   sec.hidden = nav.hidden = !L; if (!L) return;
   box.replaceChildren();
   const S = L.stats || {}, md = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)), R = L.rule || { streak: 10, after: 20 };
-  $("lifeSub").textContent = "連續 " + R.streak + " 日或以上喺 Filter 名單 = 一段領導；" + (S.since ? md(S.since) : "") + " 起每段點開始、點完";
+  $("lifeSub").textContent = "一隻股連續 " + R.streak + " 日或以上喺 Filter 名單 = 做咗一次領導（同一隻股可以做幾次）；" + (S.since ? md(S.since) : "") + " 起每次點開始、點完";
   const blk = t => { const d = el("div", "lifeblk"); d.append(el("div", "lifeh", t)); box.append(d); return d; };
   // 新舊交接
   const se = L.series || [];
@@ -1344,15 +1344,15 @@ function renderLife() {
   // 歷來
   // 2026-12-17 用戶要求減資訊：歷來數字預設收埋，標題講最重要嗰句（第 10 日計到跌出）
   if (S.n) {
-    const b = el("details", "lifeblk"), sm = el("summary", "lifeh", "歷來 " + S.n + " 段：第 " + R.streak + " 日計到跌出中位數 " + pct(S.from10) + "（" + S.from10Up + " 段升）");
+    const b = el("details", "lifeblk"), sm = el("summary", "lifeh", "歷來 " + S.n + " 次領導：第 " + R.streak + " 日計到跌出中位數 " + pct(S.from10) + "（" + S.from10Up + " 次升）");
     sm.style.cursor = "pointer"; b.append(sm); box.append(b);
     const ul = el("ul", "maghint"); ul.style.margin = "4px 0"; ul.style.paddingLeft = "18px";
     [["連榜日數中位數 ", S.days + " 日"],
      ["入榜計最高升幅中位數 ", pct(S.maxGain) + "，最高位中位數喺第 " + S.peakDay + " 日"],
-     ["由第 " + R.streak + " 日（夠格做領導）計到跌出：中位數 ", pct(S.from10) + "，" + S.n + " 段入面 " + S.from10Up + " 段係升"],
+     ["由第 " + R.streak + " 日（夠格做領導）計到跌出：中位數 ", pct(S.from10) + "，" + S.n + " 次入面 " + S.from10Up + " 次係升"],
      ["跌出嗰日離最高位中位數 ", pct(S.fromPeak)],
-     ["跌出後 " + R.after + " 日：中位數 ", S.nAfter ? pct(S.after20) + "，" + S.nAfter + " 段入面 " + S.after20Up + " 段係升" : "未夠日子"],
-     ["之後再返名單做領導 ", S.again + " 段"]].forEach(([k, v]) => { const li = el("li", null, k); li.append(el("b", null, v)); ul.append(li); });
+     ["跌出後 " + R.after + " 日：中位數 ", S.nAfter ? pct(S.after20) + "，" + S.nAfter + " 次入面 " + S.after20Up + " 次係升" : "未夠日子"],
+     ["完咗之後同一隻股再做領導 ", S.again + " 次"]].forEach(([k, v]) => { const li = el("li", null, k); li.append(el("b", null, v)); ul.append(li); });
     b.append(ul);
   }
   const items = (D.filter && D.filter.items) || [];
@@ -1570,9 +1570,14 @@ function miniChart(dates, series, o) {
     sr.v.forEach((v, i) => { if (v == null || !isFinite(v)) return; d += (li < 0 ? "M" : "L") + X(i).toFixed(1) + " " + Y(v).toFixed(1); li = i; });
     if (li < 0) return;
     s.append(svgEl("path", { d, class: "ln " + sr.cls }), svgEl("circle", { cx: X(li), cy: Y(sr.v[li]), r: 2.4, class: "dt " + sr.cls }));
-    let y = Y(sr.v[li]) + 4; ends.forEach(e => { if (Math.abs(e - y) < 11) y = e + (y >= e ? 11 : -11); }); ends.push(y);
-    const t = svgEl("text", { x: X(li) + 5, y: Math.max(10, Math.min(h - B, y)), class: "vt " + sr.cls }); t.textContent = sr.fmt(sr.v[li]); s.append(t);
+    const t = svgEl("text", { x: X(li) + 5, class: "vt " + sr.cls }); t.textContent = sr.fmt(sr.v[li]); s.append(t);
+    ends.push({ t, y: Y(sr.v[li]) + 4 });
   });
+  // 2026-12-18：尾標籤一齊排，保持最少 11 距離，唔夠位就由底向上推（之前推完再夾返落底會重疊）
+  ends.sort((a, b) => a.y - b.y);
+  ends.forEach((e, i) => { e.y = Math.max(10, i ? Math.max(e.y, ends[i - 1].y + 11) : e.y); });
+  for (let i = ends.length - 1; i >= 0; i--) { const cap = i === ends.length - 1 ? h - B + 2 : ends[i + 1].y - 11; if (ends[i].y > cap) ends[i].y = cap; }
+  ends.forEach(e => e.t.setAttribute("y", e.y));
   [[0, "start"], [n - 1, "end"]].forEach(([i, a]) => { const t = svgEl("text", { x: i ? w - R : L, y: h - 2, "text-anchor": a, class: "dl" }); t.textContent = md(dates[i]); s.append(t); });
   const box = el("div", "mcwrap"); box.append(s);
   if (o.legend !== false) { const lg = el("div", "mcleg"); series.forEach(sr => { const it = el("span", sr.cls); it.append(el("i"), document.createTextNode(sr.name)); lg.append(it); }); box.append(lg); }
@@ -1677,7 +1682,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-17j";
+const PAGE_VER = "2026-12-18a";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
