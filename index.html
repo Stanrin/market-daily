@@ -26,7 +26,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
 header.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding-block:10px}
 h1{font-family:var(--f-display);font-size:22px;font-weight:700;margin:0}
-.stamp{color:var(--muted);font-size:12.5px}
+.stamp{color:var(--muted);font-size:12.5px}.tmsel{font:inherit;font-size:12.5px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:2px 4px;margin-left:6px;max-width:9.5em}.banner.tm{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.banner.tm button{font:inherit;font-size:13px;padding:3px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 .spacer{flex:1}
 nav.jump{display:flex;gap:6px;flex-wrap:wrap}
 nav.jump a{font-size:13px;color:var(--ink);text-decoration:none;padding:3px 10px;border:1px solid var(--line);border-radius:999px;white-space:nowrap}nav.jump a[hidden]{display:none}
@@ -304,6 +304,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 <header class="top"><div class="wrap">
   <h1>收市日報</h1>
   <span class="stamp" id="stamp">載入緊…</span>
+  <select id="tmSel" class="tmsel" aria-label="時光機：揀日子" hidden></select>
   <span class="spacer"></span>
   <nav class="jump" aria-label="跳去">
     <a href="#market">大市</a><a href="#today">重點</a><a href="#review" id="navReview" hidden>週結</a><a href="#gauge">溫度計</a><a href="#portfolio">持倉</a><a href="#filter">Filter</a><a href="#exlead" id="navEx" hidden>前領導</a><a href="#mag7">Mag 7</a><a href="#etfrel" id="navEtf" hidden>板塊 ETF</a><a href="#history">歷史</a>
@@ -482,7 +483,41 @@ function prep(j) {
   return { t, o, h, l, c, v, n, e9, e21, s50, s200, r, yav, dv, dvAvg, atrx, mo, qo, yo, w30, pw, firstYearIdx: t.findIndex(x => etDate(x).slice(0, 4) === etDate(t[0]).slice(0, 4)) };
 }
 const chartCache = new Map();
-const chartFile = s => "charts/" + String(s).replace(/[^A-Za-z0-9.]/g, "_") + ".json";
+// 2026-12-17 用戶要求：時光機（第一步）。揀返以前某個交易日，成頁用嗰日收市後嘅 data.json、圖表、標籤同週結（GitHub 歷史版本）。
+// 每日版本 = 「data: 日期」commit 之後、下一個交易日 data commit 之前，最後一個改過 data.json 嘅 commit（包括文字同修正）。
+const TM_REPO = "Stanrin/market-daily", TM_RAW = "https://raw.githubusercontent.com/" + TM_REPO + "/";
+let TM = null, LIVE_TD = null;
+const src = f => TM ? TM_RAW + TM.sha + "/" + f : f + "?t=" + Date.now();
+const nowMs = () => TM && D && D.generatedAt ? Date.parse(D.generatedAt) : Date.now();
+function tmList() {
+  try { const o = JSON.parse(sessionStorage.getItem("tmList") || "null"); if (o && Date.now() - o.t < 30 * 60e3) return Promise.resolve(o.v); } catch (e) {}
+  const all = [];
+  const page = n => fetch("https://api.github.com/repos/" + TM_REPO + "/commits?path=data.json&per_page=100&page=" + n).then(r => r.ok ? r.json() : []).then(a => { all.push(...a); return a.length === 100 && n < 10 ? page(n + 1) : all; });
+  return page(1).then(a => {
+    const cs = a.map(x => ({ sha: x.sha, t: x.commit.committer.date, m: String(x.commit.message).split("\n")[0] })).sort((x, y) => x.t < y.t ? -1 : x.t > y.t ? 1 : 0);
+    const map = new Map(); let cur = null;
+    cs.forEach(c => { const m = c.m.match(/^data: (\d{4}-\d{2}-\d{2})$/); if (m) cur = m[1]; if (cur) map.set(cur, c.sha); });
+    const v = [...map].map(([date, sha]) => ({ date, sha })).reverse();
+    if (v.length) sessionStorage.setItem("tmList", JSON.stringify({ t: Date.now(), v }));
+    return v;
+  });
+}
+function tmFill() {
+  const sel = $("tmSel"); if (!sel || sel.dataset.done) return;
+  tmList().then(v => {
+    const md = x => +x.slice(5, 7) + "/" + +x.slice(8, 10);
+    const old = v.filter(x => LIVE_TD && x.date < LIVE_TD); if (!old.length) return;
+    sel.replaceChildren(); const o0 = el("option", null, "最新（" + md(LIVE_TD) + "）"); o0.value = ""; sel.append(o0);
+    old.forEach(x => { const o = el("option", null, md(x.date) + " 收市"); o.value = x.date; o.dataset.sha = x.sha; sel.append(o); });
+    sel.hidden = false; sel.dataset.done = "1";
+  }).catch(() => {});
+}
+function tmGo(date) {
+  const sel = $("tmSel"), o = date ? [...sel.options].find(x => x.value === date) : null;
+  TM = o ? { date, sha: o.dataset.sha } : null; sel.value = TM ? date : "";
+  closeDetail(); D = null; load(true); window.scrollTo(0, 0);
+}
+const chartFile = s => (TM ? TM_RAW + TM.sha + "/" : "") + "charts/" + String(s).replace(/[^A-Za-z0-9.]/g, "_") + ".json";
 function getChart(s) {
   if (!chartCache.has(s)) chartCache.set(s, fetch(chartFile(s), { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(prep).catch(e => { chartCache.delete(s); throw e; }));
   return chartCache.get(s);
@@ -687,7 +722,7 @@ function drawGridVisible() {
 let DEFH = new Map(), DEF_ASOF = "";
 const DEF_NAME = { XLU: "公用事業", XLV: "醫療保健", XLP: "必需消費" };
 function loadDefEtf() {
-  return fetch("defetf.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => {
+  return fetch(src("defetf.json"), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => {
     if (!j) return; const m = new Map();
     ["XLU", "XLV", "XLP"].forEach(e => (j[e] || []).forEach(t => m.set(t, e)));
     DEFH = m; DEF_ASOF = j.asOf || "";
@@ -787,7 +822,7 @@ function rsTags(s) {
   return out.filter(Boolean);
 }
 function loadTags() {
-  fetch("tags.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => {
+  fetch(src("tags.json"), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => {
     if (t === tgKey) return; tgKey = t;
     try { TG = t ? JSON.parse(t) : null; } catch (e) { TG = null; }
     if (D) { cards($("pfCards"), D.portfolio, "Portfolio watchlist 冇股票"); renderFilter(); renderSectors(); }
@@ -918,7 +953,7 @@ function renderBrief() {
   const stEl = $("briefStance"); stEl.replaceChildren(); const stv = b && b.stance;
   if (stv && stv.level) { stEl.append(el("span", "chip " + (stv.level === "進取" ? "up" : stv.level === "防守" ? "down" : "warn"), (stv.level === "進取" ? "🟢 " : stv.level === "防守" ? "🔴 " : "🟡 ") + stv.level + "模式")); if (stv.text) stEl.append(el("span", null, stv.text)); }
   // 2026-12-12 用戶要求：環境分級下面加「地雷」：未來 7 日影響 4–5 分嘅數據（FOMC、CPI、非農、核心 PCE、失業率）同持倉 10 個交易日內業績倒數
-  const mines = [], now = Date.now(), md = new Intl.DateTimeFormat("zh-HK", { timeZone: "Asia/Hong_Kong", month: "numeric", day: "numeric", weekday: "short" });
+  const mines = [], now = nowMs(), md = new Intl.DateTimeFormat("zh-HK", { timeZone: "Asia/Hong_Kong", month: "numeric", day: "numeric", weekday: "short" });
   // 2026-12-15 用戶問點解四巫日係星期六：美股星期五收市 = 香港星期六朝早 5 點 → 市場結構事件（kind market）用美國日期
   const mdNY = new Intl.DateTimeFormat("zh-HK", { timeZone: "America/New_York", month: "numeric", day: "numeric", weekday: "short" });
   const seen = new Set();
@@ -1264,6 +1299,7 @@ function renderHistory() {
 }
 function render() {
   const pm = $("pagemsg"); pm.replaceChildren();
+  if (TM) { const b = el("div", "banner warn tm"); b.append(el("span", null, "時光機：而家睇緊 " + D.tradingDate + " 收市嗰日嘅網頁（當日嘅數據同文字，冇之後先加嘅部分）")); const bt = el("button", null, "返回最新"); bt.type = "button"; bt.onclick = () => tmGo(""); b.append(bt); pm.append(b); }
   if (D.status === "pending") pm.append(el("div", "banner", "第一份日報準備緊，美股收市後會自動出現。"));
   if (D.status === "market_closed") pm.append(el("div", "banner warn", "美股 " + (D.closedDate || "上個交易日") + " 休市，以下係最近一個交易日（" + D.tradingDate + "）嘅數據。"));
   $("stamp").textContent = D.tradingDate ? D.tradingDate + " 收市 · 更新於 " + new Intl.DateTimeFormat("zh-HK", { timeZone: "Asia/Hong_Kong", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(D.generatedAt)) + " 香港時間" : "未有數據";
@@ -1300,7 +1336,7 @@ function renderReview() {
   });
 }
 function loadReview() {
-  fetch("review.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => {
+  fetch(src("review.json"), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => {
     if (t === rvKey) return; rvKey = t;
     try { RV = t ? JSON.parse(t) : null; } catch (e) { RV = null; }
     if (D) renderReview();
@@ -1314,11 +1350,11 @@ const IMPACT = [["FOMC 議息", 5], ["核心 CPI", 5], ["CPI", 5], ["非農", 5]
 function impactOf(n) { const m = IMPACT.find(([k]) => n.includes(k)); return m ? m[1] : 0; }
 // 只當 alert：同一時間嘅事件合埋一行；已過去嘅唔顯示；今日／聽日加標記
 function renderEvents() {
-  const ev = D.events, now = Date.now(), body = $("evBody"); body.replaceChildren();
+  const ev = D.events, now = nowMs(), body = $("evBody"); body.replaceChildren();
   // 2026-12-16 用戶要求：事件日曆只睇未來兩星期（events.py 照出 30 日，網頁濾走 14 日之後）
   const items = ((ev && ev.items) || []).filter(x => { const t = Date.parse(x.date); return isFinite(t) && t >= now - 3600e3 && t <= now + 14 * 864e5; });
   $("evWrap").hidden = !items.length; if (!items.length) return;
-  const today = evDay.format(new Date()), tmr = evDay.format(new Date(now + 864e5)), groups = new Map();
+  const today = evDay.format(new Date(now)), tmr = evDay.format(new Date(now + 864e5)), groups = new Map();
   items.forEach(x => { const k = x.date; if (!groups.has(k)) groups.set(k, []); const n = x.zh || x.title || ""; if (!groups.get(k).includes(n)) groups.get(k).push(n); });
   groups.forEach((names, k) => {
     const d = new Date(k), day = evDay.format(d), row = el("div", "evrow" + (day === today ? " evtoday" : ""));
@@ -1458,7 +1494,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-17b";
+const PAGE_VER = "2026-12-17c";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
@@ -1482,16 +1518,18 @@ function load(first) {
   if (loading) return; loading = true; lastCheck = Date.now();
   checkPage(); loadReview(); loadTags();
   const dp = loadDefEtf();
-  fetch("data.json?t=" + Date.now(), { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  if (TM && !first) { loading = false; return; }
+  fetch(src("data.json"), { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(d => dp.then(() => d))
     .then(d => {
       if (!first && D && d.generatedAt === D.generatedAt && d.textBy === D.textBy) return;
-      const y = window.scrollY; D = d; chartCache.clear(); render();
+      const y = window.scrollY; D = d; chartCache.clear(); if (!TM) LIVE_TD = d.tradingDate; render(); if (!TM) tmFill();
       if (!first) { window.scrollTo(0, y); if (openIt) { const s = openIt.s, all = [].concat(D.market || [], D.portfolio || [], D.mag7 || [], (D.filter || {}).items || []); const n = all.find(i => i.s === s); if (n) openDetail(n); else closeDetail(); } }
     })
     .catch(() => { if (first) { $("pagemsg").append(el("div", "banner warn", "讀唔到今日數據，請稍後再重新載入。")); $("stamp").textContent = "未有數據"; } })
     .finally(() => { loading = false; });
 }
+$("tmSel").addEventListener("change", e => tmGo(e.target.value));
 load(true);
 setInterval(() => { if (document.visibilityState === "visible") load(false); }, 15 * 60 * 1000);
 const recheck = () => { if (document.visibilityState === "visible" && Date.now() - lastCheck > 60 * 1000) load(false); };
