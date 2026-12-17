@@ -224,6 +224,11 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 .stance .ecg .mlab{font-weight:600;color:var(--ink)}
 .stance .score{margin-top:0} .stance .score .srow2{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--ink)}
 .stance .score .chip{font-size:12px;font-weight:500;padding:1px 8px}
+/* 2026-12-17 領導股生命週期 */
+#lifeBox .lifeblk{padding:8px 0;font-size:13px;line-height:1.55} #lifeBox .lifeblk+.lifeblk{border-top:1px solid var(--line)}
+#lifeBox .lifeh{font-weight:600;margin-bottom:4px} #lifeBox .lifer{display:flex;gap:8px;align-items:baseline;padding:3px 0;font-size:12.5px}
+#lifeBox .tkb{flex:none} #lifeBox .tkb.plain{cursor:default}
+.mchart .c{stroke:var(--down);fill:var(--down)} .mchart text.c{stroke:none} .mcleg .c i{background:var(--down)}
 .stance .ecg .cells{display:flex;flex-wrap:wrap;gap:2px}
 .stance .ecg .cells i{width:9px;height:16px;border-radius:2px;background:var(--line)}
 .stance .ecg .cells i.up{background:var(--up)} .stance .ecg .cells i.warn{background:var(--warn)} .stance .ecg .cells i.down{background:var(--down)}
@@ -318,7 +323,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
   <select id="tmSel" class="tmsel" aria-label="時光機：揀日子" hidden></select>
   <span class="spacer"></span>
   <nav class="jump" aria-label="跳去">
-    <a href="#market">大市</a><a href="#today">重點</a><a href="#review" id="navReview" hidden>週結</a><a href="#gauge">溫度計</a><a href="#portfolio">持倉</a><a href="#filter">Filter</a><a href="#exlead" id="navEx" hidden>前領導</a><a href="#mag7">Mag 7</a><a href="#etfrel" id="navEtf" hidden>板塊 ETF</a><a href="#history">歷史</a>
+    <a href="#market">大市</a><a href="#today">重點</a><a href="#review" id="navReview" hidden>週結</a><a href="#gauge">溫度計</a><a href="#portfolio">持倉</a><a href="#filter">Filter</a><a href="#exlead" id="navEx" hidden>前領導</a><a href="#life" id="navLife" hidden>生命週期</a><a href="#mag7">Mag 7</a><a href="#etfrel" id="navEtf" hidden>板塊 ETF</a><a href="#history">歷史</a>
   </nav>
 </div></header>
 
@@ -374,6 +379,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
     </div>
   </section>
   <section id="exlead" hidden><div class="sec-head"><h2>Filter 前領導股觀察區</h2><span class="sub" id="exSub"></span></div><div class="panel" style="padding:0" id="exList"></div></section>
+  <section id="life" hidden><div class="sec-head"><h2>領導股生命週期</h2><span class="sub" id="lifeSub"></span></div><div class="panel" id="lifeBox"></div></section>
   <section id="mag7"><div class="sec-head"><h2>Mag 7 強弱排名</h2><span class="sub">按距 52W 高排，最貼近排最頂（右邊數字）；色條係 1 個月表現；成組分數 100 分 = 均線位置 40 + 距 52W 高 20 + 1 個月對 NDX 20 + RSI 20，取所有隻平均</span></div><div class="panel" style="padding:0" id="magList"></div></section>
   <section id="etfrel" hidden><div class="sec-head"><h2>板塊 ETF</h2><span class="sub">風險溫度計「科技 vs 防守」用嘅 6 隻 ETF，逐隻同 NDX 比；科技排先，每邊按 20 日波幅調整排</span></div><div class="panel" id="etfBox"></div></section>
   <section id="history"><div class="sec-head"><h2>歷史名單</h2><span class="sub">每個交易日嘅 Panel filter 名單</span></div><div class="hist" id="histBox"></div></section>
@@ -1281,6 +1287,52 @@ function renderEtfRel() {
     ? "波幅調整 = 每隻自己 10 日／20 日升跌，除自己平時一日郁幾多（ATR%），再減 NDX 用同一計法嘅數；咁天生郁得少嘅防守股唔會因為大市跌就自動排前。0 以上即係以自己平時波幅計，抗跌過 NDX；+1 或以上用綠框標出。科技排先，每邊按 20 日排。NDX 10 日 " + sg(E.benchPerf10, 1) + "、20 日 " + sg(E.benchPerf20, 1) + vol(E.benchAtrp) + "。"
     : "波幅調整 = 10 日／20 日跑贏 NDX 幾多個自己嘅日均波幅（ATR%）；+1 或以上用綠框標出。科技排先，每邊按 20 日排。NDX 10 日 " + sg(E.benchPerf10, 1) + "、20 日 " + sg(E.benchPerf20, 1) + "。"));
 }
+// 2026-12-17 用戶要求：領導股生命週期 + 新舊交接（tools/leaders.py → D.leaderLife）。一段 = 連續 10 日或以上喺 Filter 名單；
+// 入榜 = 第一日收市，第 10 日 = 夠格做領導嗰日收市，跌出 = 唔再喺名單嘅第一日收市（最早知道佢跌出嘅收市），跌出後 20 日由跌出計。
+// 6/24–12/16 嘅舊段用 Yahoo 收市補（同 TradingView 比最大差 0.024%），之後每日由數據任務計。只寫數字，唔估原因
+function renderLife() {
+  const L = D.leaderLife, sec = $("life"), box = $("lifeBox"), nav = $("navLife");
+  sec.hidden = nav.hidden = !L; if (!L) return;
+  box.replaceChildren();
+  const S = L.stats || {}, md = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)), R = L.rule || { streak: 10, after: 20 };
+  $("lifeSub").textContent = "連續 " + R.streak + " 日或以上喺 Filter 名單 = 一段領導；" + (S.since ? md(S.since) : "") + " 起每段點開始、點完";
+  const blk = t => { const d = el("div", "lifeblk"); d.append(el("div", "lifeh", t)); box.append(d); return d; };
+  // 新舊交接
+  const se = L.series || [];
+  if (se.length >= 2) {
+    const b = blk("新舊交接（近 " + se.length + " 個交易日）"), last = se[se.length - 1];
+    b.append(el("div", null, "今日：在位領導 " + last.lead + " 隻、冒起中 " + last.rise + " 隻、近 " + R.after + " 日跌出 " + last.out + " 隻"));
+    const hi = Math.max(5, ...se.map(x => Math.max(x.lead, x.rise, x.out)));
+    b.append(miniChart(se.map(x => x.date), [{ name: "在位領導（連榜 " + R.streak + " 日+）", cls: "a", v: se.map(x => x.lead), fmt: v => v + " 隻" },
+      { name: "冒起中（連榜 5–" + (R.streak - 1) + " 日）", cls: "b", v: se.map(x => x.rise), fmt: v => v + " 隻" },
+      { name: "近 " + R.after + " 日跌出", cls: "c", v: se.map(x => x.out), fmt: v => v + " 隻" }], { min: 0, max: Math.ceil(hi / 5) * 5, h: 96, yfmt: v => v + "" }));
+  }
+  // 歷來
+  if (S.n) {
+    const b = blk("歷來 " + S.n + " 段完咗嘅領導"), ul = el("ul", "maghint"); ul.style.margin = "4px 0"; ul.style.paddingLeft = "18px";
+    [["連榜日數中位數 ", S.days + " 日"],
+     ["入榜計最高升幅中位數 ", pct(S.maxGain) + "，最高位中位數喺第 " + S.peakDay + " 日"],
+     ["由第 " + R.streak + " 日（夠格做領導）計到跌出：中位數 ", pct(S.from10) + "，" + S.n + " 段入面 " + S.from10Up + " 段係升"],
+     ["跌出嗰日離最高位中位數 ", pct(S.fromPeak)],
+     ["跌出後 " + R.after + " 日：中位數 ", S.nAfter ? pct(S.after20) + "，" + S.nAfter + " 段入面 " + S.after20Up + " 段係升" : "未夠日子"],
+     ["之後再返名單做領導 ", S.again + " 段"]].forEach(([k, v]) => { const li = el("li", null, k); li.append(el("b", null, v)); ul.append(li); });
+    b.append(ul);
+  }
+  const items = (D.filter && D.filter.items) || [];
+  const line = (m, txt) => { const r = el("div", "lifer"), it = items.find(i => i.s === m.s), tk = el("span", "tkb", tick(m.s));
+    if (it) { tk.setAttribute("role", "button"); clickable(tk, it); } else tk.classList.add("plain");
+    r.append(tk, el("span", null, txt)); return r; };
+  // 而家嘅領導
+  if ((L.active || []).length) {
+    const b = blk("而家嘅領導");
+    L.active.forEach(m => b.append(line(m, "第 " + m.days + " 日（歷來中位數 " + S.days + " 日）· 入榜至今 " + pct(m.endGain) + " · 最高 " + pct(m.maxGain) + "（第 " + m.peakDay + " 日）· 第 " + R.streak + " 日計 " + pct(m.from10))));
+  }
+  // 最近完結
+  if ((L.recent || []).length) {
+    const b = blk("最近完結");
+    L.recent.forEach(m => b.append(line(m, md(m.onFrom) + "–" + md(m.end) + " 連榜 " + m.days + " 日 · 最高 " + pct(m.maxGain) + " · 第 " + R.streak + " 日計到跌出 " + pct(m.from10) + " · 跌出後 " + R.after + " 日 " + (m.after20 != null ? pct(m.after20) : "未夠日子"))));
+  }
+}
 function renderExLeaders() {
   const X = D.exLeaders, sec = $("exlead"), box = $("exList"), nav = $("navEx");
   sec.hidden = nav.hidden = !X; if (!X) return;
@@ -1401,7 +1453,7 @@ function render() {
   $("stamp").textContent = D.tradingDate ? D.tradingDate + " 收市 · 更新於 " + new Intl.DateTimeFormat("zh-HK", { timeZone: "Asia/Hong_Kong", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(D.generatedAt)) + " 香港時間" : "未有數據";
   renderMarketGrid();
   cards($("pfCards"), D.portfolio, "Portfolio watchlist 冇股票");
-  renderFilter(); renderSectors(); renderExLeaders(); renderMag(); renderEtfRel(); renderHistory();
+  renderFilter(); renderSectors(); renderExLeaders(); renderLife(); renderMag(); renderEtfRel(); renderHistory();
   renderBrief(); renderGauge(); renderEvents(); renderReview();
 }
 // 每週／每月總結（review.json，由寫文字嘅任務喺每週／每月最後一個交易日寫）；當日寫嘅預設打開，之後收埋
@@ -1590,7 +1642,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-17g";
+const PAGE_VER = "2026-12-17h";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");

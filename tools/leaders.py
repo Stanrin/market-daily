@@ -15,8 +15,21 @@ import json, os, re, sys, datetime
 #   against 53-72% for all such names; returns mixed). Shown when it happened in the last 5 bars and still no close above EMA10.
 #   急跌未破底 = a day that fell 2x its 20-day average daily move or more but closed above the 底 so far (description only:
 #   backtest found 急跌唔破底 then back above EMA10 no better than simply back above EMA10).
-SEED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "history", "filter_seed.json")
+#
+# 領導股生命週期 + 新舊交接 (2026-12-17, the user's request). A leader episode = 10 or more runs in a row on the filter list
+# (same line as STREAK). Per episode, from closes: 入榜 = close on the first day on the list; 第 10 日 = close on the 10th day
+# (the first day it counts as a leader); 最高 = highest close while on the list; 跌出 = close on the last day on the list;
+# 跌出後 20 日 = close 20 bars after the last day on the list. Finished episodes (20 bars after the drop are known) are kept in
+# history/leader_life.json for good, so they survive the 120-run limit of data.json "history". The real daily lists are also
+# kept in history/filter_days.json for the same reason. Episodes before 2026-12-17 were seeded once with Yahoo closes
+# (checked against TradingView: largest gap 0.024% over 60 days of ANET). Writes data.json "leaderLife".
+# fetchlist also prints the current leaders (on today's list 10 or more runs in a row), so build has their bars.
+HIST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "history")
+SEED = os.path.join(HIST, "filter_seed.json")
+ARCH = os.path.join(HIST, "filter_days.json")
+LIFE = os.path.join(HIST, "leader_life.json")
 STREAK, WINDOW, CAP, N, COUNT = 10, 40, None, 10, 260  # CAP None = no limit
+AFTER, SERIES = 20, 60
 
 
 def safe(s): return re.sub(r"[^A-Za-z0-9.]", "_", s)
@@ -29,7 +42,12 @@ def members(data):
         days.update(json.load(open(SEED, encoding="utf-8"))["days"])
     except Exception as ex:
         print("leaders: no seed:", ex)
-    real = {e["date"]: e["symbols"] for e in data.get("history", [])}
+    real = {}
+    try:
+        real.update(json.load(open(ARCH, encoding="utf-8"))["days"])
+    except Exception:
+        pass
+    real.update({e["date"]: e["symbols"] for e in data.get("history", [])})
     if real:
         first = min(real)
         days = {d: v for d, v in days.items() if d < first}
@@ -102,9 +120,106 @@ def analyse(c0, b, last):
 D52_MIN = -20.0
 
 
+def episodes(dates, sets):
+    out = []
+    for s in sorted(set().union(*sets)) if sets else []:
+        i = 0
+        while i < len(dates):
+            if s not in sets[i]: i += 1; continue
+            j = i
+            while j + 1 < len(dates) and s in sets[j + 1]: j += 1
+            if j - i + 1 >= STREAK:
+                out.append({"s": s, "onFrom": dates[i], "end": dates[j], "days": j - i + 1, "active": j == len(dates) - 1})
+            i = j + 1
+    return out
+
+
+def life_metrics(ep, closes):
+    """closes = list of (date, close), last closed bar last. None when a needed bar is missing."""
+    ix = {d: k for k, (d, _) in enumerate(closes)}; c = [x[1] for x in closes]
+    i0, i1 = ix.get(ep["onFrom"]), ix.get(ep["end"])
+    if i0 is None or i1 is None or i1 - i0 + 1 < STREAK: return None
+    # 跌出 = close on the first day off the list (the earliest close at which the drop is known); still a leader = latest close
+    ie = i1 + 1 if not ep["active"] else i1
+    if ie >= len(c): return None
+    seg = c[i0:i1 + 1]; pk = max(range(len(seg)), key=seg.__getitem__); i10 = i0 + STREAK - 1
+    pc = lambda a, b: round((a / b - 1) * 100, 2)
+    m = {"s": ep["s"], "onFrom": ep["onFrom"], "end": ep["end"], "days": ep["days"], "active": ep["active"],
+         "maxGain": pc(seg[pk], c[i0]), "peakDay": pk + 1, "endGain": pc(c[ie], c[i0]),
+         "from10": pc(c[ie], c[i10]), "max10": pc(max(c[i10:i1 + 1]), c[i10]), "fromPeak": pc(c[ie], seg[pk])}
+    if not ep["active"]:
+        m["after20"] = pc(c[ie + AFTER], c[ie]) if ie + AFTER < len(c) else None
+        m["final"] = m["after20"] is not None
+    return m
+
+
+def med(xs):
+    s = sorted(x for x in xs if x is not None)
+    if not s: return None
+    k = len(s) // 2
+    return round(s[k] if len(s) % 2 else (s[k - 1] + s[k]) / 2, 2)
+
+
+def life(data, folder, last, price=None):
+    """Updates history/leader_life.json and returns data.json "leaderLife". price(sym) -> closes, defaults to the fetched bars."""
+    dates, sets = members(data)
+    eps = episodes(dates, sets)
+    try:
+        cache = json.load(open(LIFE, encoding="utf-8"))
+    except Exception:
+        cache = {"note": "領導股生命週期 (tools/leaders.py); finished episodes kept for good", "episodes": {}}
+    E = cache["episodes"]
+    for ep in eps:
+        k = ep["s"] + "|" + ep["onFrom"]
+        if k in E and E[k].get("final") and E[k]["end"] == ep["end"]: continue
+        b = price(ep["s"]) if price else [(d, c) for d, c, _ in (bars(folder, ep["s"], last) or [])]
+        m = life_metrics(ep, b) if b else None
+        if m: E[k] = m
+        elif k in E and E[k]["end"] != ep["end"]: del E[k]  # stale entry of a run that grew
+    json.dump(cache, open(LIFE, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    now = [E.get(ep["s"] + "|" + ep["onFrom"]) for ep in eps]
+    act = [m for m in now if m and m["active"]]
+    done = [m for m in now if m and not m["active"]]
+    fin = [m for m in done if m.get("after20") is not None]
+    again = sum(any(ep["s"] == m["s"] and ep["onFrom"] > m["end"] for ep in eps) for m in done)
+    stats = {"n": len(done), "days": med(m["days"] for m in done), "maxGain": med(m["maxGain"] for m in done),
+             "peakDay": med(m["peakDay"] for m in done), "endGain": med(m["endGain"] for m in done),
+             "from10": med(m["from10"] for m in done), "from10Up": sum(m["from10"] > 0 for m in done),
+             "fromPeak": med(m["fromPeak"] for m in done), "nAfter": len(fin), "after20": med(m["after20"] for m in fin),
+             "after20Up": sum(m["after20"] > 0 for m in fin), "again": again, "since": dates[0] if dates else None,
+             "missing": sum(1 for m in now if not m)}
+    # 新舊交接: per run, how many names are leaders (10+ in a row), rising (5-9 in a row) and dropped leaders (left within the last 20 runs)
+    run, series = {}, []
+    endIx = {}
+    for ep in eps:
+        if not ep["active"]: endIx.setdefault(dates.index(ep["end"]), []).append(ep["s"])
+    for k, S in enumerate(sets):
+        run = {s: run.get(s, 0) + 1 for s in S}
+        if k >= len(sets) - SERIES:
+            dropped = sum(len(endIx.get(j, [])) for j in range(max(0, k - AFTER), k))
+            series.append({"date": dates[k], "lead": sum(v >= STREAK for v in run.values()), "rise": sum(5 <= v < STREAK for v in run.values()), "out": dropped})
+    recent = sorted(done, key=lambda m: m["end"], reverse=True)[:8]
+    return {"asOf": last, "rule": {"streak": STREAK, "after": AFTER}, "stats": stats,
+            "active": sorted(act, key=lambda m: -m["days"]), "recent": recent, "series": series}
+
+
+def archive(data):
+    try:
+        a = json.load(open(ARCH, encoding="utf-8"))
+    except Exception:
+        a = {"note": "real daily filter lists (data.json history), kept beyond its 120-run limit", "days": {}}
+    a["days"].update({e["date"]: e["symbols"] for e in data.get("history", [])})
+    a["days"] = dict(sorted(a["days"].items()))
+    json.dump(a, open(ARCH, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+
+
 def main():
     if sys.argv[1] == "fetchlist":
-        for x in candidates(json.load(open(sys.argv[2], encoding="utf-8")))[0]: print(x["s"])
+        data = json.load(open(sys.argv[2], encoding="utf-8"))
+        out = [x["s"] for x in candidates(data)[0]]
+        dates, sets = members(data)
+        out += [ep["s"] for ep in episodes(dates, sets) if ep["active"] and ep["s"] not in out]
+        for s in out: print(s)
         return
     folder, path, last_t = sys.argv[2], sys.argv[3], int(sys.argv[4])
     last = day(last_t)
@@ -121,6 +236,14 @@ def main():
     ok = [r for r in rows if not r.get("missing")]
     data["exLeaders"] = {"asOf": last, "total": len(rows), "far": len(far), "rule": {"streak": STREAK, "window": WINDOW, "ema": N, "sort": "d52h", "d52hMin": D52_MIN}, "n": len(ok),
                          "resist": sum(bool(r["resist"]) for r in ok), "above": sum(r["aboveEma"] for r in ok), "rows": rows}
+    try:
+        archive(data)
+        data["leaderLife"] = life(data, folder, last)
+        st = data["leaderLife"]["stats"]
+        print("leaderLife episodes", st["n"], "active", len(data["leaderLife"]["active"]), "no bars", st["missing"])
+    except Exception as ex:
+        data.pop("leaderLife", None)
+        print("leaderLife failed:", ex)
     json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print("leaders", last, "candidates", total, "shown", len(rows), "resist", data["exLeaders"]["resist"], "aboveEMA10", data["exLeaders"]["above"])
 
