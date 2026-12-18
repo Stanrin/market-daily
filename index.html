@@ -367,9 +367,12 @@ details.gcritd>summary{cursor:pointer;color:var(--accent);font-size:12.5px;margi
 .magsum .magscore.big{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-bottom:6px}
 .magsum .magscore.big .mlab2{font-size:15px;font-weight:600;color:var(--ink);margin-right:4px}
 .magsum .magscore.big b{font-size:38px;line-height:1;font-weight:700}
-.magsum .magscore.big b.warn{color:var(--warn)}
+.magsum .magscore.big b.warn{color:var(--warn)}.magsum .magscore.big b.down{color:var(--down)}.magsum .magscore.big b.up{color:var(--up)}
 .magsum .magscore.big .of{font-size:15px;color:var(--muted);font-family:var(--f-num)}
-.magsum .magscore.big .chip{margin-left:6px;vertical-align:0;font-size:13px;font-weight:600;padding:2px 10px;align-self:center}
+/* 2026-12-18 用戶要求：受壓／中性／健康 標籤放大、實色底白字，唔好咁暗 */
+.magsum .magscore.big .chip{margin-left:8px;vertical-align:0;font-size:16px;font-weight:700;padding:3px 14px;align-self:center;border:none;color:#fff}
+.magsum .magscore.big .chip.down{background:var(--down)}.magsum .magscore.big .chip.up{background:var(--up)}.magsum .magscore.big .chip.warn{background:var(--warn);color:#1a1a1a}
+.magsum .magscore.big .chip::before{display:none}
 .magsum .mbar{position:relative;height:8px;border-radius:4px;background:var(--line);margin:2px 0 8px;max-width:420px}
 .magsum .mbar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--muted)}
 .magsum .mbar.up i{background:var(--up)}.magsum .mbar.warn i{background:var(--warn)}.magsum .mbar.down i{background:var(--down)}
@@ -409,7 +412,7 @@ details.gcritd>summary{cursor:pointer;color:var(--accent);font-size:12.5px;margi
       <div class="bcol" id="readWrap"><h3>當日市場解讀</h3><p class="call" id="readCall"></p><div class="taglist" id="readTags"></div><details class="rmore" id="readMore"><summary id="readMoreSum">睇分析</summary><table class="reads"><tbody id="readItems"></tbody></table></details></div>
       </div>
     </div>
-    <div id="evWrap" hidden><h3>事件日曆 <span class="sub">美國重點數據、四巫日、期權結算、休市 · 未來兩星期 · 香港時間 · 圓點 = 影響（5 粒最大）</span></h3><div class="evlist" id="evBody"></div></div>
+    <div id="evWrap" hidden><h3>事件日曆</h3><div class="evlist" id="evBody"></div></div>
     <div id="watchWrap"><h3>持倉留意</h3><ul class="watch" id="briefWatch"></ul></div>
     <details class="more"><summary>睇完整總結</summary><div id="sumBox" class="summary"></div></details>
   </div></section>
@@ -984,7 +987,7 @@ function renderFilter() {
   $("filterMsg").textContent = items.length ? "" : "今日冇股票通過 Panel filter。";
   renderFlows();
   const lb = $("liquidBox"); lb.replaceChildren(); const inF = new Set(items.map(i => i.s));
-  $("liquidHead").textContent = "Liquid watchlist（" + (D.liquid || []).length + " 隻，" + (D.liquid || []).filter(s => inF.has(s)).length + " 隻紫色 = 通過 Panel）";
+  $("liquidHead").textContent = "Liquid watchlist（" + (D.liquid || []).length + " 隻，" + (D.liquid || []).filter(s => inF.has(s)).length + " 隻紫色 = 通過 Filter）";
   // 同 TradingView Liquid watchlist 一樣次序；每個行業一行，左邊寫行業名（色點 + 名 + 入選/總數）：行業次序同上面名單一樣；每個行業入面通過 Panel 嘅（紫色）排先，再到同行業未入選嘅（按代號）
   const liq = D.liquid || [], ls = D.liquidSectors || {}, secOf = s => ls[s] || (items.find(i => i.s === s) || {}).sector || "未分類";
   const bySec = new Map();
@@ -1382,7 +1385,7 @@ function renderMag() {
   l1.append(el("span", "mlab2", "綜合評分"), el("b", "num " + lv[0], String(avg)), el("span", "of", "/100"), el("span", "chip " + lv[0], lv[1]));
   const bar = el("div", "mbar " + lv[0]), fill = el("i"); fill.style.width = Math.max(0, Math.min(100, avg)) + "%"; bar.append(fill, el("u", "t50"), el("u", "t60"));
   sum.append(l1, bar,el("div", null, items.length + " 隻入面 " + n50 + " 隻企 SMA50 上、" + n200 + " 隻企 SMA200 上"),
-    el("div", "maghint", "回測 2018 年起：60 分或以上 = 健康，之後 20 日 NDX 跌超過 5% 嘅機會約 2 成；50–59 = 中性，約 3 成；低過 50 = 受壓，約 4 成半"));
+    foldNote("回測 2018 年起：60 分或以上 = 健康，之後 20 日 NDX 跌超過 5% 嘅機會約 2 成；50–59 = 中性，約 3 成；低過 50 = 受壓，約 4 成半"));   // 2026-12-18 用戶要求收埋
   box.append(sum);
   items.forEach((it, i) => {
     const row = el("div", "rank"); // Mag 7 只睇排名，唔可以撳入去（冇圖表、冇詳情，慳 token）
@@ -1816,7 +1819,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-19b";
+const PAGE_VER = "2026-12-19c";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
