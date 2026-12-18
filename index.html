@@ -505,6 +505,25 @@ function macdCross(c) {
   const d1 = m[n] - sg[n], d0 = m[n - 1] - sg[n - 1];
   return d0 <= 0 && d1 > 0 ? 1 : d0 >= 0 && d1 < 0 ? -1 : 0;
 }
+// 2026-12-18 用戶要求：RSI 牛／熊背馳。規則（收市價、RSI14 Wilder）：今日收市創 30 日新低（高），
+// 而 5–30 日前有一個轉折低（高）點（前後 3 日最低／最高收市），嗰陣 RSI < 40（> 60），今日 RSI 反而高（低）過嗰陣最少 3 點 = 牛（熊）背馳
+function rsiDiv(c) {
+  const v = c.filter(x => x != null && isFinite(x)), n = v.length - 1; if (n < 60) return 0;
+  const r = new Array(v.length).fill(null); let ag = 0, al = 0;
+  for (let i = 1; i <= 14; i++) { const d = v[i] - v[i - 1]; ag += Math.max(d, 0); al += Math.max(-d, 0); } ag /= 14; al /= 14; r[14] = al ? 100 - 100 / (1 + ag / al) : 100;
+  for (let i = 15; i <= n; i++) { const d = v[i] - v[i - 1]; ag = (ag * 13 + Math.max(d, 0)) / 14; al = (al * 13 + Math.max(-d, 0)) / 14; r[i] = al ? 100 - 100 / (1 + ag / al) : 100; }
+  const test = (sgn) => { // sgn 1 = 高位（熊），-1 = 低位（牛）
+    const win = v.slice(n - 29), ext = sgn > 0 ? Math.max(...win) : Math.min(...win), at = n - 29 + win.indexOf(ext);
+    if (at !== n) return false;
+    for (let p = n - 30; p <= n - 5; p++) {
+      if (p < 18 || r[p] == null) continue;
+      const nb = v.slice(p - 3, p + 4); if (v[p] !== (sgn > 0 ? Math.max(...nb) : Math.min(...nb))) continue;
+      if (sgn > 0 ? (r[p] > 60 && r[at] <= r[p] - 3) : (r[p] < 40 && r[at] >= r[p] + 3)) return true;
+    }
+    return false;
+  };
+  return test(-1) ? 1 : test(1) ? -1 : 0;
+}
 function statusChips(box, it, noEma) {
   // 價格喺邊啲線之上／之下：合併做兩行（▲ 之上、▼ 之下），之後係訊號同 RSI
   const above = [], below = [], y = rel(it.close, it.yav);
@@ -893,7 +912,8 @@ function renderMarketGrid(boxId, list, emptyText) {
     const ps = el("div", "ps");
     // 2026-12-12 用戶要求：用返舊大市卡嘅完整標籤（年線、52W 高／低線、EMA9／21、SMA50／200 上定下，加訊號）
     statusChips(ps, it, true);
-    getChart(it.s).then(P => { const x = macdCross(P.c || []); if (x) ps.append(el("span", "chip " + (x > 0 ? "up" : "down"), x > 0 ? "MACD 金叉" : "MACD 死叉")); }).catch(() => {});
+    getChart(it.s).then(P => { const x = macdCross(P.c || []); if (x) ps.append(el("span", "chip " + (x > 0 ? "up" : "down"), x > 0 ? "MACD 金叉" : "MACD 死叉"));
+      const dv = rsiDiv(P.c || []); if (dv) { const s = el("span", "chip " + (dv > 0 ? "up" : "warn"), dv > 0 ? "RSI 牛背馳" : "RSI 熊背馳"); s.title = dv > 0 ? "收市創 30 日新低，但 RSI 高過之前低位（嗰陣 RSI 低過 40）" : "收市創 30 日新高，但 RSI 低過之前高位（嗰陣 RSI 高過 60）"; ps.append(s); } }).catch(() => {});
     t.append(th, cv, ts, ps); box.append(t);
     requestAnimationFrame(() => drawTile(cv));
   });
@@ -1828,7 +1848,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-19e";
+const PAGE_VER = "2026-12-19f";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
