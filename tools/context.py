@@ -175,6 +175,10 @@ def mstate(t, c, l, v, label, pair=None):
         return k
     D = lambda i: datetime.datetime.fromtimestamp(t[i], datetime.timezone.utc).strftime("%Y-%m-%d")
     st, low, rd, since, ftd, why, miss = "升市", None, 0, None, None, None, None
+    # 2026-12-18 (user, backtests/2026-12-18-ftd-exit.md): rules unchanged, but when a 升市 that began with a follow-through day is
+    # undone, "ftdUndone" keeps that FTD date while the rally attempt still runs from the reset day's low (cleared by a new low or
+    # by 升市), so the page and the text can say the FTD came but did not hold, instead of "no FTD yet"
+    und = None
     pl = PAIR.get(label, (None,))[0]
     start = n - 260
     sd, ix = SEED.get(label), {D(k): k for k in range(n)}
@@ -186,12 +190,13 @@ def mstate(t, c, l, v, label, pair=None):
         dd = c[i] / max(c[max(0, i - 251):i + 1]) - 1
         if st in ("升市", "升市受壓"):
             if bad or dd <= -0.08:
+                und = ftd
                 st, low, rd, since, ftd = "調整中", i, 0, i, None
                 why = "跌穿 SMA50" if bad else "由 52 週高位跌 8%"
             else:
                 st = "升市受壓" if dc(i) >= 6 else "升市"
         else:
-            if l[i] < l[low]: low, rd = i, 0
+            if l[i] < l[low]: low, rd, und = i, 0, None
             elif rd == 0 and c[i] > c[i - 1]: rd = 1
             elif rd > 0: rd += 1
             own = c[i] / c[i - 1] - 1 >= 0.0125 and bool(v[i]) and bool(v[i - 1]) and v[i] > v[i - 1]
@@ -210,7 +215,9 @@ def mstate(t, c, l, v, label, pair=None):
             "rallyDay": rd if st == "調整中" else None, "ftdToday": ftd == i, "ftdDate": D(ftd) if ftd is not None else None,
             "ftdMiss": miss, "ftdPair": pl,
             "dist": dc(i), "distToday": c[i] / c[i - 1] - 1 <= -0.002 and bool(v[i]) and bool(v[i - 1]) and v[i] > v[i - 1],
-            "vsSma50": R((c[i] / s50[i] - 1) * 100), "ema21AboveSma50": e21[i] > s50[i], "chg": R((c[i] / c[i - 1] - 1) * 100)}
+            "vsSma50": R((c[i] / s50[i] - 1) * 100), "ema21AboveSma50": e21[i] > s50[i], "chg": R((c[i] / c[i - 1] - 1) * 100),
+            "ftdUndone": D(und) if st == "調整中" and und is not None else None,
+            "offHigh": R((c[i] / max(c[max(0, i - 251):i + 1]) - 1) * 100)}
 ms = []
 for fn, label in IDXF:
     f = os.path.join(cdir, fn)
