@@ -352,6 +352,14 @@ details.ftblw .tblbox{margin-bottom:0!important;border:0;box-shadow:none}
 .brief .strip .chip.up::before,.stance .mines .chip.up::before{background:var(--up)}
 .brief .strip .chip.down::before,.stance .mines .chip.down::before{background:var(--down)}
 .brief .strip .chip.warn::before,.stance .mines .chip.warn::before{background:var(--warn)}
+/* 2026-12-18 用戶要求：紅色（差）嘅照用紅底紅字 highlight，唔使圓點 */
+.brief .strip .chip.down{background:var(--down-soft);border-color:transparent;color:var(--down);font-weight:600}
+.brief .strip .chip.down::before{display:none}
+/* 2026-12-18 用戶要求：大市細圖入面啲字大返少少 */
+.mgrid .ftile .th{font-size:13.5px}.mgrid .ftile .th .tk{font-size:16px}.mgrid .ftile .th .st{font-size:12.5px}
+.mgrid .ftile .ts{font-size:12.5px}.mgrid .ftile .ts .near{font-size:14px}
+.mgrid .ps span,.mgrid .ftile .tgs span{font-size:11.5px;padding:1px 6px}
+.mgrid .ftile .pos,.mgrid .ftile .ps .pos span{font-size:12.5px;padding:0;line-height:1.6}
 .brief .strip .chip.best{border:1.5px solid var(--up)}
 .brief .strip .chip.tap.on{border-color:var(--ink)}
 .brief .strip .srow+.srow{padding-top:7px}
@@ -364,7 +372,7 @@ details.ftblw .tblbox{margin-bottom:0!important;border:0;box-shadow:none}
   <select id="tmSel" class="tmsel" aria-label="時光機：揀日子" hidden></select>
   <span class="spacer"></span>
   <nav class="jump" aria-label="跳去">
-    <a href="#market">大市</a><a href="#today">重點</a><a href="#review" id="navReview" hidden>週結</a><a href="#gauge">溫度計</a><a href="#portfolio">持倉</a><a href="#filter">Filter</a><a href="#exlead" id="navEx" hidden>前連榜</a><a href="#life" id="navLife" hidden>生命週期</a><a href="#mag7">Mag 7</a><a href="#etfrel" id="navEtf" hidden>板塊 ETF</a><a href="#history">歷史</a>
+    <a href="#market">大市</a><a href="#today">重點</a><a href="#review" id="navReview" hidden>週結</a><a href="#gauge">溫度計</a><a href="#portfolio">持倉</a><a href="#filter">Filter</a><a href="#exlead" id="navEx" hidden>前連榜</a><a href="#life" id="navLife" hidden>生命週期</a><a href="#etfrel" id="navEtf" hidden>板塊 ETF</a><a href="#mag7">Mag 7</a><a href="#history">歷史</a>
   </nav>
 </div></header>
 
@@ -423,8 +431,8 @@ details.ftblw .tblbox{margin-bottom:0!important;border:0;box-shadow:none}
   </section>
   <section id="exlead" hidden><div class="sec-head"><h2>Filter 前連榜股觀察區</h2><span class="sub" id="exSub"></span></div><div class="panel" style="padding:0" id="exList"></div></section>
   <section id="life" hidden><div class="sec-head"><h2>連榜股生命週期</h2><span class="sub" id="lifeSub"></span></div><div class="panel" id="lifeBox"></div></section>
-  <section id="mag7"><div class="sec-head"><h2>Mag 7 強弱排名</h2><span class="sub">按距 52W 高排，最貼近排最頂（右邊數字）；色條係 1 個月表現；成組分數 100 分 = 均線位置 40 + 距 52W 高 20 + 1 個月對 NDX 20 + RSI 20，取所有隻平均</span></div><div class="panel" style="padding:0" id="magList"></div></section>
   <section id="etfrel" hidden><div class="sec-head"><h2>板塊 ETF</h2><span class="sub">風險溫度計「科技 vs 防守」用嘅 6 隻 ETF，逐隻同 NDX 比；科技排先，每邊按 20 日波幅調整排</span></div><div class="panel" id="etfBox"></div></section>
+  <section id="mag7"><div class="sec-head"><h2>Mag 7 強弱排名</h2><span class="sub">按距 52W 高排，最貼近排最頂（右邊數字）；色條係 1 個月表現；成組分數 100 分 = 均線位置 40 + 距 52W 高 20 + 1 個月對 NDX 20 + RSI 20，取所有隻平均</span></div><div class="panel" style="padding:0" id="magList"></div></section>
   <section id="history"><div class="sec-head"><h2>歷史名單</h2><span class="sub">每個交易日嘅 Panel filter 名單</span></div><div class="hist" id="histBox"></div></section>
   <p class="fine">每個美股交易日收市後自動更新。年線（Yearly AVWAP）、52W 高／低線（由 52 週高位／低位嗰日起計嘅成交量加權平均價，即 AVWAP）計法同 TradingView「Panel」指標一致；成交額 = 價 × 量（十億美元），同前一日嘅 50 日平均比較，≥ 2 倍為放量。RSI 高過 50 綠色、低過 45 紅色。Panel Filter 名單按行業分組，隻數最多嘅行業排最頂，組內按距 52W 高排，最貼近嘅排最頂。只作個人覆盤參考，唔係投資建議。</p>
 </main>
@@ -1223,7 +1231,8 @@ function renderBrief() {
   if (mines.length) mines.forEach(([c, t2, full]) => { const ch = el("span", "chip " + c, t2); if (full) ch.title = full; mn.append(ch); });
   else mn.append(el("span", "sub", "未來 7 日冇重大數據，持倉 10 個交易日內冇業績"));
   mn.title = "重大數據 = 影響 4–5 分（FOMC、CPI、非農、核心 PCE、失業率、四巫日），香港日期；四巫日呢類美股收市事件用美國日期；業績倒數用交易日計";
-  stEl.append(mn);
+  // 2026-12-18 用戶要求移除地雷：唔再加落頁面（數據仍然喺下面事件日曆，持倉業績睇持倉卡）
+  void mn;
   stEl.hidden = !stEl.children.length;
   // 最頂一行狀態：溫度計、廣度、派發日、指數支持位（數據冇就唔顯示）
   const strip = $("briefStrip"); strip.replaceChildren();
@@ -1761,7 +1770,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-18o";
+const PAGE_VER = "2026-12-18p";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
