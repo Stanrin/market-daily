@@ -275,6 +275,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 .pie path{stroke:var(--surface);stroke-width:1.5}
 .pie text{fill:var(--ink);font-family:var(--f-num)}
 .pie .lbl{fill:var(--muted);font-family:var(--f-body)}
+.sector details.slegw{min-width:0}.sector details.slegw>summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--accent)}.sector details.slegw[open]>summary{margin-bottom:10px}
 .sleg{display:flex;flex-direction:column;gap:8px;min-width:0}
 .sleg .row{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:4px 8px;align-items:center}
 .sleg .sw{width:12px;height:12px;border-radius:3px}
@@ -987,10 +988,12 @@ function renderSectors() {
     leg.append(row);
   });
   if (strong.size) leg.append(el("p", "sub", "⭐ 強勢細分行業：" + [...strong.entries()].sort((a, b) => b[1] - a[1]).map(([u, v]) => u + " " + pct(v)).join("、") + "（2 隻或以上成員，20 日升幅中位數跑贏 NDX 10% 以上；NDX " + pct(qP) + "）"));
-  box.append(svg, leg);
+  // 2026-12-18 用戶要求：圓餅圖下面嘅名單預設收埋，撳先打開
+  const wrap = el("details", "slegw"); wrap.append(el("summary", null, "睇各行業名單（" + list.length + " 個行業）"), leg);
+  box.append(svg, wrap);
 }
 // 2026-12-17 用戶要求：市場心電圖。stance.json = { 日期: 進取／試探／防守／null }（寫文字嘅任務每日加一日；11/19–11/25 係時光機封閉補寫，
-// 11/27、11/30 嗰陣未有取態 = 灰）。時光機都讀最新 stance.json，再截到揀咗嗰日，唔會見到之後。最多顯示 60 日。
+// 11/27、11/30 嗰陣未有取態 = 灰）。時光機都讀最新 stance.json，再截到揀咗嗰日，唔會見到之後。最多顯示 20 日（2026-12-18 由 60 改）。
 let SJ = null;
 // 2026-12-17 用戶要求：判斷記分牌。每個有取態嘅日子，睇 NDX 由嗰日收市計之後 5 個同 20 個交易日嘅升跌，按取態分開計。
 // 只用揀咗嗰日為止嘅 NDX 日線（時光機一樣），未夠日子嘅唔計入、另外寫幾多日等緊。
@@ -1006,6 +1009,8 @@ function renderScore(box, j, td) {
     const avg = rs => rs.reduce((a, b) => a + b, 0) / rs.length * 100;
     const part = (rs, w, k) => !rs.length ? k + " 日後：未夠日子" : k + " 日後平均 " + pct(avg(rs)) + "（升 " + rs.filter(r => r > 0).length + "／跌 " + rs.filter(r => r <= 0).length + (w ? "，仲有 " + w + " 個未到日子" : "") + "）";
     const have = lv.filter(l => st[l]); if (!have.length) return;
+    // 2026-12-18 用戶要求：未有真正數據先收埋。要有 20 個或以上「20 日後」結果（全部取態加埋）先出
+    if (have.reduce((a, l) => a + st[l].r20.length, 0) < 20) { box.hidden = true; return; }
     const lines = have.map(l => { const s = st[l], c = l === "進取" ? "up" : l === "防守" ? "down" : "warn";
       const p = el("span", "srow2"); p.append(el("span", "chip " + c, l + " " + s.n + " 日"), el("span", null, part(s.r5, s.w5, 5) + " · " + part(s.r20, s.w20, 20))); p.hidden = !SCORE_OPEN; return p; });
     // 2026-12-17 用戶要求減資訊：預設一行（每個取態最長嗰個有結果嘅期：有 20 日就講 20 日，冇就講 5 日），撳先展開
@@ -1020,7 +1025,8 @@ function renderScore(box, j, td) {
 function renderEcg(box, scBox) {
   const go = j => { if (j && scBox && D && D.tradingDate) renderScore(scBox, j, D.tradingDate);
     const td = D && D.tradingDate; if (!j || !td) return;
-    const days = Object.keys(j).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k) && k <= td).sort().slice(-60); if (days.length < 2) return;
+    // 2026-12-18 用戶要求顯示少啲日數：最近 20 個交易日（約一個月）
+    const days = Object.keys(j).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k) && k <= td).sort().slice(-20); if (days.length < 2) return;
     const cls = v => v === "進取" ? "up" : v === "試探" ? "warn" : v === "防守" ? "down" : "", md = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10));
     const cells = el("span", "cells");
     days.forEach((d, i) => { const c = el("i", cls(j[d]) + (i === days.length - 1 ? " now" : "")); c.title = md(d) + " " + (j[d] || "未有取態"); cells.append(c); });
@@ -1118,7 +1124,8 @@ function stripRows(isPrev) {
   if (below.length) sc("levels", "down", below.join(" · "), "企喺所有線下面");
   // 板塊集結（tags.json 載入咗先有細分行業）。2026-12-17 用戶要求：標題改「焦點板塊」；撳標籤喺下面打開／收埋成員，撳股票開大圖
   if (TG && TG.sub) {
-    const md3 = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)), cl = clusters(), box = rows.group.box;
+    // 2026-12-18 用戶要求：最亮眼排最頂，跟住按成員 20 日升幅中位數由高到低（冇數嘅排尾）
+    const md3 = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)), cl = clusters().slice().sort((a, b) => (b.p20 ?? -1e9) - (a.p20 ?? -1e9)), box = rows.group.box;
     let open = null; const qP = strongSubs().qP;
     // 2026-12-18 用戶要求：表現最亮眼（成員 20 日升幅中位數最高）嗰個 highlight；要有 2 個或以上先標
     const pc = cl.filter(c => c.p20 != null), bestC = pc.length >= 2 ? pc.reduce((a, b) => b.p20 > a.p20 ? b : a) : null;
@@ -1724,7 +1731,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-18m";
+const PAGE_VER = "2026-12-18n";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
