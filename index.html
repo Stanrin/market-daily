@@ -1188,7 +1188,8 @@ function renderBrief() {
     head.textContent = b.headline || "";
     (b.points || []).forEach(p => pts.append(el("li", null, p)));
     // 2026-12-10：持倉留意改做有底色嘅框，評語做顏色標籤
-    const VC = { "表現正常": "up", "開始轉弱": "warn", "走勢受損": "down" };
+    // 2026-12-18 用戶要求加「表現優良」（20 日跑贏 NDX 10% 或以上、企 EMA21 上、近 5 日冇放量跌）：優良綠色，正常改灰
+    const VC = { "表現優良": "up", "表現正常": "", "開始轉弱": "warn", "走勢受損": "down" };
     (b.watch || []).forEach(x => {
       const s = String(x), i = s.indexOf("："), li = el("li");
       if (i > 0) {
@@ -1699,7 +1700,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-18i";
+const PAGE_VER = "2026-12-18j";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
