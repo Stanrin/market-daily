@@ -327,7 +327,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 .gspark .ln.off{stroke:var(--down)} .gspark .dt.off{fill:var(--down)}
 @media (max-width:600px){.grow{grid-template-columns:minmax(0,1fr) 4.5em}.grow .gspark{grid-column:1/-1;grid-row:2}.grow .gstate,.grow>.chip{grid-column:1/-1}}
 .cwrap{position:relative;margin-top:6px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
-#cChart{display:block;width:100%;height:min(80vh,680px);min-height:520px;touch-action:pan-y}
+#cChart{display:block;width:100%;height:min(86vh,780px);min-height:600px;touch-action:pan-y}
 .cmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#fff;color:#5d6370}
 .cinfo{font-size:12px;color:var(--muted);min-height:18px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 2026-12-18 用戶要求：執靚排版（重點內容不變）。只改外觀，唔改任何數據或文字 */
@@ -498,11 +498,17 @@ function flags(it) {
   return f;
 }
 // 2026-12-18 用戶要求：大市／持倉細圖唔再出「收復／跌穿 EMA9、EMA21」（上面 ▲▼ 行已經有），只出特別啲嘅訊號；加日線 MACD 金叉／死叉（由圖表數據計 12/26/9）
+function macdSeries(c) { // 全段 MACD 線、訊號線、柱（null 位留空，EMA 由第一個有效收市價開始）
+  const N = c.length, m = new Array(N).fill(null), s = new Array(N).fill(null), h = new Array(N).fill(null);
+  let a = null, b = null, q = null;
+  for (let i = 0; i < N; i++) { const x = c[i]; if (x == null || !isFinite(x)) continue;
+    a = a == null ? x : x * 2 / 13 + a * 11 / 13; b = b == null ? x : x * 2 / 27 + b * 25 / 27;
+    m[i] = a - b; q = q == null ? m[i] : m[i] * 0.2 + q * 0.8; s[i] = q; h[i] = m[i] - q; }
+  return { m, s, h };
+}
 function macdCross(c) {
   const v = c.filter(x => x != null && isFinite(x)); if (v.length < 40) return 0;
-  const ema = (a, n) => { const k = 2 / (n + 1), o = []; a.forEach((x, i) => o.push(i ? x * k + o[i - 1] * (1 - k) : x)); return o; };
-  const e12 = ema(v, 12), e26 = ema(v, 26), m = v.map((_, i) => e12[i] - e26[i]), sg = ema(m, 9), n = v.length - 1;
-  const d1 = m[n] - sg[n], d0 = m[n - 1] - sg[n - 1];
+  const h = macdSeries(v).h, n = v.length - 1, d1 = h[n], d0 = h[n - 1];
   return d0 <= 0 && d1 > 0 ? 1 : d0 >= 0 && d1 < 0 ? -1 : 0;
 }
 // 2026-12-18 用戶要求：RSI 牛／熊背馳。規則（收市價、RSI14 Wilder）：今日收市創 30 日新低（高），
@@ -667,8 +673,9 @@ let chartState = null;
 function drawChart(cv, P, hover) {
   const { g, w, h } = sizeCanvas(cv), R = 58, B = 18, plotW = w - R;
   const n = Math.min(w < 560 ? 90 : 170, P.n), off = P.n - n, cw = (plotW - 36) / n, X = i => (i + 0.5) * cw; // 右邊留 36px 空位放 MO／QO／YO／PWH／PWL 標籤，唔遮 K 線
-  const H = h - B, gap = 6, hp = H * 0.52, hd = H * 0.15, hr = H * 0.17, ha = H - hp - hd - hr - gap * 3;
-  const top = { p: 0, d: hp + gap, r: hp + hd + gap * 2, a: hp + hd + hr + gap * 3 };
+  // 2026-12-18 用戶要求：RSI 同延伸程度中間加 MACD（12/26/9）一格，用嚟核對細圖嘅金叉／死叉
+  const H = h - B, gap = 6, hp = H * 0.46, hd = H * 0.13, hr = H * 0.14, hm = H * 0.14, ha = H - hp - hd - hr - hm - gap * 4;
+  const top = { p: 0, d: hp + gap, r: hp + hd + gap * 2, m: hp + hd + hr + gap * 3, a: hp + hd + hr + hm + gap * 4 };
   g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); g.font = "11px " + css("--f-num"); g.textBaseline = "middle";
   const S = k => P[k].slice(off), o = S("o"), hi = S("h"), lo = S("l"), c = S("c"), t = S("t");
   // 2026-12-07 用戶要求：大圖唔再畫 30 週線同年線
@@ -718,6 +725,13 @@ function drawChart(cv, P, hover) {
   zone(80, true, "rgba(76,175,80,.45)"); zone(45, false, "rgba(242,54,69,.40)");
   [[80, "#9e9e9e", [4, 3]], [45, "#9e9e9e", [4, 3]], [50, "#26a69a", []]].forEach(([v, col, dash]) => { const y = Math.round(YR(v)) + .5; g.setLineDash(dash); g.strokeStyle = col; g.beginPath(); g.moveTo(0, y); g.lineTo(plotW, y); g.stroke(); g.setLineDash([]); g.fillStyle = COL.axis; g.fillText(String(v), plotW + 6, y); });
   path(r, YR, "#15171c", 1.3);
+  // MACD pane（用全段收市價計，再切返顯示嗰段，同細圖金叉／死叉同一條公式）
+  const MS = macdSeries(P.c), mm = MS.m.slice(off), msg = MS.s.slice(off), mh = MS.h.slice(off);
+  const mv = mm.concat(msg, mh).filter(x => x != null && isFinite(x)), mmx = Math.max(...mv.map(Math.abs), 1e-9) * 1.08;
+  const YM = yAxis(top.m, hm, -mmx, mmx, [0], () => "0");
+  mh.forEach((v, i) => { if (v == null) return; const pv = i ? mh[i - 1] : null, grow = pv == null || Math.abs(v) >= Math.abs(pv); g.fillStyle = v >= 0 ? (grow ? "#26a69a" : "#b2dfdb") : (grow ? "#ef5350" : "#ffcdd2"); const y0 = YM(0), y = YM(v); g.fillRect(X(i) - bw / 2, Math.min(y, y0), bw, Math.max(1, Math.abs(y - y0))); });
+  path(mm, YM, "#2962ff", 1.3); path(msg, YM, "#ff6d00", 1.3);
+  for (let i = 1; i < n; i++) { if (mh[i] == null || mh[i - 1] == null) continue; const x = mh[i - 1] <= 0 && mh[i] > 0 ? 1 : mh[i - 1] >= 0 && mh[i] < 0 ? -1 : 0; if (!x) continue; g.beginPath(); g.arc(X(i), YM(mm[i]), 3, 0, 7); g.fillStyle = x > 0 ? "#089981" : "#e53935"; g.fill(); }
   // ATRx50 pane
   const ax = S("atrx"), axv = ax.filter(x => x != null); const amx = Math.max(4, ...axv.map(Math.abs)) * 1.05;
   const YA = yAxis(top.a, ha, -amx, amx, [-3, 0, 3], v => (v > 0 ? "+" : "") + v);
@@ -728,7 +742,11 @@ function drawChart(cv, P, hover) {
   const k = hover != null ? hover : n - 1;
   g.fillText("成交額（十億美元）" + (dv[k] != null ? " " + fmt(dv[k], 2) + " · 前日50日均 " + fmt(da[k], 2) + (da[k] ? "（" + fmt(dv[k] / da[k], 2) + "×" + (dv[k] >= 2 * da[k] ? " 放量" : "") + "）" : "") : ""), 6, top.d + 9);
   g.fillText("延伸程度 " + (ax[k] != null ? fmt(ax[k], 2) : "—"), 6, top.a + 9);
-  g.strokeStyle = "#d9dde5"; [top.d, top.r, top.a].forEach(y => { g.beginPath(); g.moveTo(0, y - gap / 2 + .5); g.lineTo(w, y - gap / 2 + .5); g.stroke(); });
+  const md = pmx > 1000 ? 1 : 2, mk = (v, col) => v == null ? "—" : fmt(v, md);
+  g.fillText("MACD 12/26/9  ", 6, top.m + 9); let mx0 = 6 + g.measureText("MACD 12/26/9  ").width;
+  [[mm[k], "#2962ff"], [msg[k], "#ff6d00"], [mh[k], mh[k] != null && mh[k] >= 0 ? "#26a69a" : "#ef5350"]].forEach(([v, col]) => { const s = mk(v) + "  "; g.fillStyle = col; g.fillText(s, mx0, top.m + 9); mx0 += g.measureText(s).width; });
+  g.fillStyle = COL.axis;
+  g.strokeStyle = "#d9dde5"; [top.d, top.r, top.m, top.a].forEach(y => { g.beginPath(); g.moveTo(0, y - gap / 2 + .5); g.lineTo(w, y - gap / 2 + .5); g.stroke(); });
   if (hover != null) { const x = Math.round(X(hover)) + .5; g.strokeStyle = "rgba(21,23,28,.35)"; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); g.setLineDash([]); }
   chartState = { P, n, off, cw, cv };
   const i = k, G = off + i, lv = (key, d) => P[key][G] == null ? "—" : fmt(P[key][G], d);
@@ -824,8 +842,10 @@ function miniCandles(cv, P) {
   // 背景水印「代號, 1D」（好似 TradingView 咁，2026-12-07 用戶要求）：淺灰色、畫喺 K 線後面
   if (cv.dataset.s) { const txt = tick(cv.dataset.s) + ", 1D"; let fs = Math.round(w * 0.16); g.font = "600 " + fs + "px sans-serif"; const tw = g.measureText(txt).width; if (tw > w * 0.86) { fs = Math.floor(fs * w * 0.86 / tw); g.font = "600 " + fs + "px sans-serif"; } g.fillStyle = "rgba(120,123,134,.16)"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, w / 2, ph / 2); g.textAlign = "start"; g.textBaseline = "alphabetic"; }
   // 成交額（價 × 量，同大圖一樣，2026-12-07 用戶要求）：升市日綠、跌市日紅（半透明）；放量（成交額 ≥ 前日 50 日均 2 倍）升市日實色綠、跌市日實色紅
-  const vmx = Math.max(...dv.filter(x => x != null), 1e-9);
+  const vmx = Math.max(...dv.concat(da).filter(x => x != null && isFinite(x)), 1e-9);
   for (let i = 0; i < n; i++) { if (dv[i] == null) continue; const bh = dv[i] / vmx * (vh - 1), spike = da[i] && dv[i] >= 2 * da[i]; g.fillStyle = spike ? (c[i] >= o[i] ? "#089981" : "#e53935") : c[i] >= o[i] ? "rgba(38,166,154,.5)" : "rgba(239,83,80,.45)"; g.fillRect(X(i) - Math.max(1, cw * 0.62) / 2, h - bh, Math.max(1, cw * 0.62), bh); }
+  // 2026-12-18 用戶要求：細圖成交額畫返 50 日平均線（紫色）
+  { g.beginPath(); let s = false; da.forEach((v, i) => { if (v == null || !isFinite(v)) { s = false; return; } const y = h - v / vmx * (vh - 1); s ? g.lineTo(X(i), y) : g.moveTo(X(i), y); s = true; }); g.strokeStyle = "#8e44ad"; g.lineWidth = 1.2; g.stroke(); }
   const bw = Math.max(1, cw * 0.62);
   for (let i = 0; i < n; i++) {
     const up = c[i] >= o[i], x = Math.round(X(i)) + .5; g.strokeStyle = up ? "#26a69a" : "#ef5350"; g.lineWidth = 1;
@@ -1848,7 +1868,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-19f";
+const PAGE_VER = "2026-12-19h";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
