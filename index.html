@@ -356,7 +356,7 @@ details.ftblw .tblbox{margin-bottom:0!important;border:0;box-shadow:none}
 .brief .strip .chip.down{background:var(--down-soft);border-color:transparent;color:var(--down);font-weight:600}
 .brief .strip .chip.down::before{display:none}
 /* 2026-12-18 用戶要求：大市細圖入面啲字大返少少 */
-.mgrid .ftile .th{font-size:13.5px}.mgrid .ftile .th .tk{font-size:16px}.mgrid .ftile .th .st{font-size:12.5px}
+.mgrid .ftile .th{font-size:13.5px}.mgrid .ftile .th .tk{font-size:16px;white-space:normal;overflow-wrap:anywhere;font-family:var(--f-display)}.mgrid .ftile .th .st{font-size:12.5px}
 .mgrid .ftile .ts{font-size:12.5px}.mgrid .ftile .ts .near{font-size:14px}
 .mgrid .ps span,.mgrid .ftile .tgs span{font-size:11.5px;padding:1px 6px}
 .mgrid .ftile .pos,.mgrid .ftile .ps .pos span{font-size:12.5px;padding:0;line-height:1.6}
@@ -868,7 +868,9 @@ function renderMarketGrid() {
   if (!items.length) { box.append(el("div", "empty", "未有數據")); return; }
   items.forEach(it => {
     const t = el("div", "ftile"); t.setAttribute("role", "button"); t.dataset.s = it.s; clickable(t, it, items);
-    const th = el("div", "th"); th.append(el("span", "tk", it.label || tick(it.s)), el("span", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 2)));
+    // 2026-12-18 用戶要求：細圖名改做「全名 (代號)」
+    const lb = it.label || tick(it.s), FULL = { NDX: "Nasdaq", SPX: "S&P 500", DJI: "Dow Jones", IWM: "Russell 2000", GOLD: "Gold", BTCUSD: "Bitcoin" };
+    const th = el("div", "th"); th.append(el("span", "tk", FULL[lb] ? FULL[lb] + " (" + (lb === "BTCUSD" ? "BTC" : lb) + ")" : lb),el("span", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 2)));
     const ts = el("div", "ts num"); ts.append(el("b", "near", fmt(it.close, pd(it.close))), document.createTextNode(" · 距高 " + pct(it.d52h) + (it.barDate && it.barDate !== D.tradingDate ? " · 截至 " + it.barDate.slice(5) : "")));
     const cv = el("canvas"); cv.dataset.s = it.s; cv.setAttribute("aria-hidden", "true");
     const ps = el("div", "ps");
@@ -1796,7 +1798,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-18s";
+const PAGE_VER = "2026-12-18t";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
