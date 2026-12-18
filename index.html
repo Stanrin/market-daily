@@ -1026,9 +1026,8 @@ function renderSectors() {
     leg.append(row);
   });
   if (strong.size) leg.append(el("p", "sub", "⭐ 強勢細分行業：" + [...strong.entries()].sort((a, b) => b[1] - a[1]).map(([u, v]) => u + " " + pct(v)).join("、") + "（2 隻或以上成員，20 日升幅中位數跑贏 NDX 10% 以上；NDX " + pct(qP) + "）"));
-  // 2026-12-18 用戶要求：圓餅圖下面嘅名單預設收埋，撳先打開
-  const wrap = el("details", "slegw"); wrap.append(el("summary", null, "睇各行業名單（" + list.length + " 個行業）"), leg);
-  box.append(svg, wrap);
+  // 2026-12-18 用戶先要求收埋，同日再改返：行業名單直接顯示
+  box.append(svg, leg);
 }
 // 2026-12-17 用戶要求：市場心電圖。stance.json = { 日期: 進取／試探／防守／null }（寫文字嘅任務每日加一日；11/19–11/25 係時光機封閉補寫，
 // 11/27、11/30 嗰陣未有取態 = 灰）。時光機都讀最新 stance.json，再截到揀咗嗰日，唔會見到之後。最多顯示 20 日（2026-12-18 由 60 改）。
@@ -1063,14 +1062,14 @@ function renderScore(box, j, td) {
 function renderEcg(box, scBox) {
   const go = j => { if (j && scBox && D && D.tradingDate) renderScore(scBox, j, D.tradingDate);
     const td = D && D.tradingDate; if (!j || !td) return;
-    // 2026-12-18 用戶要求顯示少啲日數：最近 20 個交易日（約一個月）
-    const days = Object.keys(j).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k) && k <= td).sort().slice(-20); if (days.length < 2) return;
+    // 2026-12-18 用戶要求顯示少啲日數：最近 10 個交易日（先 20，同日再改 10）
+    const allD = Object.keys(j).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k) && k <= td).sort(), days = allD.slice(-10); if (days.length < 2) return;
     const cls = v => v === "進取" ? "up" : v === "試探" ? "warn" : v === "防守" ? "down" : "", md = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10));
     const cells = el("span", "cells");
     days.forEach((d, i) => { const c = el("i", cls(j[d]) + (i === days.length - 1 ? " now" : "")); c.title = md(d) + " " + (j[d] || "未有取態"); cells.append(c); });
-    // 而家嘅取態連續幾日，之前係咩、連續幾日
-    let n = 0; const last = j[days[days.length - 1]]; for (let i = days.length - 1; i >= 0 && j[days[i]] === last; i--) n++;
-    let m = 0, prev = null; const k0 = days.length - 1 - n; if (k0 >= 0) { prev = j[days[k0]]; for (let i = k0; i >= 0 && j[days[i]] === prev; i--) m++; }
+    // 而家嘅取態連續幾日，之前係咩、連續幾日（用全部日子計，唔受只顯示 10 格限制）
+    let n = 0; const last = j[allD[allD.length - 1]]; for (let i = allD.length - 1; i >= 0 && j[allD[i]] === last; i--) n++;
+    let m = 0, prev = null; const k0 = allD.length - 1 - n; if (k0 >= 0) { prev = j[allD[k0]]; for (let i = k0; i >= 0 && j[allD[i]] === prev; i--) m++; }
     const note = last ? last + "第 " + n + " 日" + (prev ? "（之前" + prev + " " + m + " 日）" : "") : "";
     // 2026-12-18 用戶要求改名：心電圖 → 健康檢查
     box.replaceChildren(el("span", "mlab", "📈 健康檢查"), cells, el("span", null, md(days[0]) + "–" + md(days[days.length - 1]) + (note ? " · " + note : "")));
@@ -1179,6 +1178,8 @@ function stripRows(isPrev) {
       ch.addEventListener("click", toggle); ch.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } }); });
     if (!cl.length) { const z = el("span", "sub", "未有：同一細分行業要有 3 隻或以上喺 Filter 名單"); rows.group.box.append(z); }
   }
+  // 2026-12-18 用戶要求移除「均線」行（支持、短線留意、企喺所有線下面）；指數關鍵位仍然喺重點文字同大市細圖
+  delete rows.levels;
   return rows;
 }
 function rowSig(k, r) {
@@ -1780,7 +1781,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-18q";
+const PAGE_VER = "2026-12-18r";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
