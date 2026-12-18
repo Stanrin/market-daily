@@ -1578,6 +1578,16 @@ function render() {
   cards($("pfCards"), D.portfolio, "Portfolio watchlist 冇股票");
   renderFilter(); renderSectors(); renderExLeaders(); renderLife(); renderMag(); renderEtfRel(); renderHistory();
   renderBrief(); renderGauge(); renderEvents(); renderReview();
+  placeSections();
+}
+// 2026-12-18 用戶要求：香港時間星期六、日、一 = 週結搬去大市後面、重點前面；其他日子週結搬去最尾（歷史後面），
+// 板塊 ETF 頂返週結原本位置（重點後面）。跳去掣跟同一個次序
+function placeSections() {
+  const d = new Date(Date.now() + 8 * 3600e3).getUTCDay(), wkend = d === 6 || d === 0 || d === 1;
+  const order = wkend ? ["market", "review", "today", "gauge", "portfolio", "filter", "exlead", "life", "etfrel", "mag7", "history"]
+    : ["market", "today", "etfrel", "gauge", "portfolio", "filter", "exlead", "life", "mag7", "history", "review"];
+  const main = document.querySelector("main"), fine = main.querySelector("p.fine"), nav = document.querySelector("nav.jump");
+  order.forEach(id => { const s = $(id); if (s) main.insertBefore(s, fine); const a = nav.querySelector('a[href="#' + id + '"]'); if (a) nav.append(a); });
 }
 // 每週／每月總結（review.json，由寫文字嘅任務喺每週／每月最後一個交易日寫）；當日寫嘅預設打開，之後收埋
 let RV = null, rvKey = "";
@@ -1770,7 +1780,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-18p";
+const PAGE_VER = "2026-12-18q";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
