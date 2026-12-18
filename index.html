@@ -255,7 +255,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 .brief .strip .chip b{font-weight:600;margin-left:4px}
 .brief .strip .srow[hidden],.stance .ecg[hidden],.stance .score .srow2[hidden]{display:none}
 .brief .strip .samel{cursor:pointer} .brief .strip .samel .sub{font-size:12px}
-.brief .rmore summary{cursor:pointer;color:var(--accent);font-size:12.5px;margin-top:2px}
+.brief .rmore summary,.magsum .rmore summary{cursor:pointer;color:var(--accent);font-size:12.5px;margin-top:2px}
 .brief .rmore[open] summary{margin-bottom:4px}
 .brief .reads{width:100%;min-width:0;border-collapse:collapse;font-size:13px;table-layout:fixed}
 .brief .bcol{min-width:0}
@@ -360,6 +360,17 @@ details.ftblw .tblbox{margin-bottom:0!important;border:0;box-shadow:none}
 .mgrid .ftile .ts{font-size:12.5px}.mgrid .ftile .ts .near{font-size:14px}
 .mgrid .ps span,.mgrid .ftile .tgs span{font-size:11.5px;padding:1px 6px}
 .mgrid .ftile .pos,.mgrid .ftile .ps .pos span{font-size:12.5px;padding:0;line-height:1.6}
+/* 2026-12-18 用戶要求：Mag 7 綜合評分顯眼啲 */
+.magsum .magscore.big{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.magsum .magscore.big .mlab2{font-size:15px;font-weight:600;color:var(--ink);margin-right:4px}
+.magsum .magscore.big b{font-size:38px;line-height:1;font-weight:700}
+.magsum .magscore.big b.warn{color:var(--warn)}
+.magsum .magscore.big .of{font-size:15px;color:var(--muted);font-family:var(--f-num)}
+.magsum .magscore.big .chip{margin-left:6px;vertical-align:0;font-size:13px;font-weight:600;padding:2px 10px;align-self:center}
+.magsum .mbar{position:relative;height:8px;border-radius:4px;background:var(--line);margin:2px 0 8px;max-width:420px}
+.magsum .mbar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--muted)}
+.magsum .mbar.up i{background:var(--up)}.magsum .mbar.warn i{background:var(--warn)}.magsum .mbar.down i{background:var(--down)}
+.magsum .mbar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.5}.magsum .mbar .t50{left:50%}.magsum .mbar .t60{left:60%}
 .brief .strip .chip.best{border:1.5px solid var(--up)}
 .brief .strip .chip.tap.on{border-color:var(--ink)}
 .brief .strip .srow+.srow{padding-top:7px}
@@ -1349,11 +1360,13 @@ function renderMag() {
   const n50 = items.filter(i => rel(i.close, i.sma50) > 0).length, n200 = items.filter(i => rel(i.close, i.sma200) > 0).length;
   // 2026-12-10 用戶指定格式：綜合評分：41/100 8 隻入面 2 隻企 SMA50 上、4 隻企 SMA200 上
   // 2026-12-10（第二次）：綜合評分獨立一行、放大
-  const sum = el("div", "magsum"), l1 = el("div", "magscore");
+  const sum = el("div", "magsum"), l1 = el("div", "magscore big");
   // 2026-12-10 回測（backtests/2026-12-10-mag7-score.md，7 隻舊 Mag 7，2018 起）：≥60 健康、50–59 中性、<50 受壓
   const lv = avg >= 60 ? ["up", "健康"] : avg >= 50 ? ["warn", "中性"] : ["down", "受壓"];
-  l1.append(document.createTextNode("綜合評分："), el("b", "num " + (lv[0] === "warn" ? "" : lv[0]), avg + "/100"), el("span", "chip " + lv[0], lv[1]));
-  sum.append(l1, el("div", null, items.length + " 隻入面 " + n50 + " 隻企 SMA50 上、" + n200 + " 隻企 SMA200 上"),
+  // 2026-12-18 用戶要求：綜合評分顯眼啲 → 大字、跟分級顏色，下面加一條分數條（50、60 有刻度）
+  l1.append(el("span", "mlab2", "綜合評分"), el("b", "num " + lv[0], String(avg)), el("span", "of", "/100"), el("span", "chip " + lv[0], lv[1]));
+  const bar = el("div", "mbar " + lv[0]), fill = el("i"); fill.style.width = Math.max(0, Math.min(100, avg)) + "%"; bar.append(fill, el("u", "t50"), el("u", "t60"));
+  sum.append(l1, bar,el("div", null, items.length + " 隻入面 " + n50 + " 隻企 SMA50 上、" + n200 + " 隻企 SMA200 上"),
     el("div", "maghint", "回測 2018 年起：60 分或以上 = 健康，之後 20 日 NDX 跌超過 5% 嘅機會約 2 成；50–59 = 中性，約 3 成；低過 50 = 受壓，約 4 成半"));
   box.append(sum);
   items.forEach((it, i) => {
@@ -1474,8 +1487,10 @@ function renderExLeaders() {
   l1.append(document.createTextNode("企返 EMA10 上 "), el("b", "num up", String(nAbove)));
   const ul = el("ul", "maghint"); ul.style.margin = "4px 0"; ul.style.paddingLeft = "18px";
   ["之前連續最少 " + R.streak + " 日喺 Filter 名單上面，即係一段時間嘅強勢股", "近 " + R.window + " 個交易日內跌出咗名單", R.sort === "d52h" ? "離 52 週高位最近嘅排先" : "連榜日數最長嘅排先", "最右邊 %：離 52 週高位幾遠", "離 52 週高位 " + Math.abs(D52MIN) + "% 或以上嘅唔再顯示" + (far ? "（今日 " + far + " 隻）" : "")].forEach(t => ul.append(el("li", null, t)));
-  sum.append(l1, ul, el("div", null, "共 " + rows.length + " 隻；" + nl + " 隻今日收市創跌出後回調新低"),
+  // 2026-12-18 用戶要求：解釋同統計預設收埋，撳先打開
+  const exd = el("details", "rmore"); exd.append(el("summary", null, "睇說明（共 " + rows.length + " 隻）"), ul, el("div", null, "共 " + rows.length + " 隻；" + nl + " 隻今日收市創跌出後回調新低"),
     el("div", "maghint", "急跌未破底只係事實：回測搵唔到佢之後再企返 EMA10 有額外作用"));
+  sum.append(l1, exd);
   box.append(sum);
   rows.forEach((r, i) => {
     const row = el("div", "rank");
@@ -1781,7 +1796,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-18r";
+const PAGE_VER = "2026-12-18s";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
