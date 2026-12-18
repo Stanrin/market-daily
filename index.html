@@ -153,6 +153,10 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
 @media (max-width:760px){.split{grid-template-columns:1fr}}
 @media (min-width:601px){#exList .rank{grid-template-columns:24px 76px minmax(0,1fr) 68px}}
+/* 2026-12-19 用戶要求：前連榜觀察區分左右兩邊（左 1–5、右 6–10，直落排）；手機太窄維持一行 */
+@media (min-width:1000px){#exList .excols{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;column-gap:0}#exList .excols>.rank:nth-child(n){min-width:0}#exList .excols>.rank.colR{border-left:1px solid var(--line)}}
+.earnln{font-size:13px;color:var(--muted);margin:2px 0 4px}.earnln b{color:var(--ink)}.earnln b.warn{color:var(--warn)}.earnln b.down{color:var(--down)}
+.flowstory ul.fspts{margin:6px 0 0;padding-left:18px}.flowstory ul.fspts li{margin:3px 0;line-height:1.5}
 /* 手機：頂部跳去一行打橫掃（唔再兩行食位）；Mag 7 每行改做上下兩層，詳情用返全寬 */
 @media (max-width:600px){
   /* 2026-12-12 用戶話「歷史」突出畫面、Filter 後半被遮：改做兩行格仔，全部睇得晒 */
@@ -944,8 +948,17 @@ function renderMarketGrid(boxId, list, emptyText) {
     const ps = el("div", "ps");
     // 2026-12-12 用戶要求：用返舊大市卡嘅完整標籤（年線、52W 高／低線、EMA9／21、SMA50／200 上定下，加訊號）
     statusChips(ps, it, true);
+    // 2026-12-19 用戶要求：持倉細圖加一行講下次業績日期（有呢行就唔再出「業績」chip，唔重複；10 個交易日內用黃色／2 日內紅色）
+    let eb = null;
+    if (boxId === "pfCards") {
+      [...ps.querySelectorAll(".chip")].filter(c => /^業績/.test(c.textContent)).forEach(c => c.remove());
+      eb = el("div", "earnln");
+      if (it.earn) { const td = it.earnTD, e = el("b", td != null && td <= 2 ? "down" : td != null && td <= 10 ? "warn" : null, Number(it.earn.slice(5, 7)) + "/" + Number(it.earn.slice(8, 10)));
+        eb.append(document.createTextNode("下次業績 "), e, document.createTextNode(td == null ? "" : td === 0 ? "（今日）" : "（" + td + " 個交易日後）")); }
+      else eb.textContent = "下次業績：未有日期";
+    }
     getChart(it.s).then(P => chartSigs(P).forEach(([k, lb, tip]) => { const s = el("span", "chip " + k, lb); if (tip) s.title = tip; ps.append(s); })).catch(() => {});
-    t.append(th, cv, ts, ps); box.append(t);
+    t.append(th, cv, ts, ...(eb ? [eb] : []), ps); box.append(t);
     requestAnimationFrame(() => drawTile(cv));
   });
 }
@@ -1574,8 +1587,11 @@ function renderExLeaders() {
     el("div", "maghint", "急跌未破底只係事實：回測搵唔到佢之後再企返 EMA10 有額外作用"));
   sum.append(l1, exd);
   box.append(sum);
+  const cols = el("div", "excols"), half = Math.ceil(rows.length / 2);
+  cols.style.gridTemplateRows = "repeat(" + Math.max(1, half) + ",auto)"; box.append(cols);
   rows.forEach((r, i) => {
-    const row = el("div", "rank");
+    const box = cols;
+    const row = el("div", "rank" + (i >= half ? " colR" : ""));
     if (r.missing) { row.append(el("span", "num sub", String(i + 1)), el("span", "tk", tick(r.s)), el("span", "sub", "冇數據"), el("span")); box.append(row); return; }
     const mid = el("div"), ch = el("div", "chips"); mid.style.minWidth = "0";
     const ec = el("span", "chip" + (r.aboveEma ? " up" : ""), (r.aboveEma ? "企返 EMA10 上 " : "EMA10 下 ") + pct(r.vsEma));
@@ -1643,7 +1659,8 @@ function renderFlows() {
   }
   const db = $("diffBox"); db.replaceChildren();
   const fl = D.flows || [], fs = D.flowStory, today = fl[0] && fl[0].date === D.tradingDate ? fl[0] : null;
-  if (fs && fs.text) { const s = el("div", "flowstory"); if (fs.title) s.append(el("b", null, fs.title)); s.append(el("p", null, fs.text)); db.append(s); }
+  // 2026-12-19 用戶要求：故事線用 point form（按「。」「；」拆開，每句一點）
+  if (fs && fs.text) { const s = el("div", "flowstory"); if (fs.title) s.append(el("b", null, fs.title)); const pts = fs.text.split(/[。；]/).map(x => x.trim()).filter(Boolean), ul = el("ul", "fspts"); pts.forEach(x => ul.append(el("li", null, x))); s.append(ul); db.append(s); }
   if (today) {
     db.append(el("div", "sub", D.tradingDate + " 對比 " + (today.prevDate || "上一份")));
     if (today.story) db.append(el("p", "flowtoday", today.story));
@@ -1879,7 +1896,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-19j";
+const PAGE_VER = "2026-12-19k";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
