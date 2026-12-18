@@ -853,9 +853,14 @@ function strongSubs() {
 }
 function subLabel(u) { return u && strongSubs().strong.has(u) ? "⭐" + u : u; }
 function rsOf(s) { return TG && TG.rs && D && TG.date === D.tradingDate ? TG.rs[s] || null : null; }
+// 2026-12-18 用戶要求（回測 backtests/2026-12-18-leader-def.md）：領導股由頭 10 隻改做頭 5 隻。網頁自己由 rs60 排，舊日子（Opus 當時標 10 隻）都用同一個定義
+function leaderSet() {
+  const items = (D.filter && D.filter.items) || [];
+  return new Set(items.map(i => [i.s, rsOf(i.s)]).filter(([, r]) => r && r.rs60 != null).sort((a, b) => b[1].rs60 - a[1].rs60).slice(0, 5).map(([s]) => s));
+}
 function rsTags(s) {
   const r = rsOf(s), out = []; if (!r) return out;
-  if (r.leader) out.push(["tag-lead", "領導股", "60 日跑贏 NDX 最多嘅 10 隻之一"]);
+  if (leaderSet().has(s)) out.push(["tag-lead", "領導股", "60 日跑贏 NDX 最多嘅 5 隻之一"]);
   if (r.rsLeads) out.push(["tag-rs", "RS 領先", "相對 NDX 強弱線創新高，但股價仲未返到 52 週高位"]);
   else if (r.rsNewHigh) out.push(["tag-rs", "RS 新高", "相對 NDX 強弱線創 250 日新高"]);
   if (r.bo != null) out.push(r.bo >= 1.4 ? ["tag-rs", "有量突破", "近 10 日破 52 週高嗰日成交量係 50 日均嘅 " + fmt(r.bo, 1) + " 倍"] : r.bo < 1 ? ["tag-weak", "冇量突破", "近 10 日破 52 週高嗰日成交量只係 50 日均嘅 " + fmt(r.bo, 1) + " 倍"] : null);
@@ -1337,7 +1342,7 @@ function renderLife() {
   sec.hidden = nav.hidden = !L; if (!L) return;
   box.replaceChildren();
   const S = L.stats || {}, md = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)), R = L.rule || { streak: 10, after: 20 };
-  // 2026-12-18 用戶要求：改名（同 Filter 標籤嘅「領導股」= 60 日跑贏 NDX 頭 10 隻分開；先叫長駐股，用戶話唔好聽，改「連榜股」），同埋只要重點、唔要一大堆數據
+  // 2026-12-18 用戶要求：改名（同 Filter 標籤嘅「領導股」= 60 日跑贏 NDX 頭 5 隻分開；先叫長駐股，用戶話唔好聽，改「連榜股」），同埋只要重點、唔要一大堆數據
   $("lifeSub").textContent = "連續 " + R.streak + " 日或以上喺 Filter 名單 = 連榜股";
   const blk = t => { const d = el("div", "lifeblk"); d.append(el("div", "lifeh", t)); box.append(d); return d; };
   // 新舊交接
@@ -1685,7 +1690,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-18e";
+const PAGE_VER = "2026-12-18f";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
