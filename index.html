@@ -1059,7 +1059,9 @@ function stripRows(isPrev) {
   }
   const s5 = br && br.s5fi != null ? { v: br.s5fi, wk: br.s5fiWeekAgo } : g && g.s5fi ? { v: g.s5fi.v, wk: g.s5fi.wk } : null;
   // 2026-12-12 用戶要求：回測（backtests/2026-12-12-s5fi-warn.md）低過 50% 之後 20 日 QQQ 跌超過 5% 嘅機會由約 2 成半升到 3–4 成 → 低過 50 轉紅
-  if (s5) { sc("breadth", s5.v >= 60 ? "up" : s5.v < 50 ? "down" : "", "全市場廣度", Math.round(s5.v) + "%" + (s5.wk != null ? "（一週前 " + Math.round(s5.wk) + "%）" : "")).title = "S&P 500 企 50 日線上嘅比例（S5FI）；低過 50% 轉紅（backtests/2026-12-12-s5fi-warn.md）"; }
+  // 2026-12-18 用戶話大升日見到「一週前 41%」以為廣度差咗：加埋上一個交易日（breadthHist 第二項）
+  const s5h = D.breadthHist || [], y5 = s5h.length > 1 && s5h[0].date === D.tradingDate && s5h[1].s5fi != null ? s5h[1].s5fi : null;
+  if (s5) { sc("breadth", s5.v >= 60 ? "up" : s5.v < 50 ? "down" : "", "全市場廣度", Math.round(s5.v) + "%" + ([y5 != null ? "尋日 " + Math.round(y5) + "%" : "", s5.wk != null ? "一週前 " + Math.round(s5.wk) + "%" : ""].filter(Boolean).map((t, k, a) => (k ? "，" : "（") + t + (k === a.length - 1 ? "）" : "")).join(""))).title = "S&P 500 企 50 日線上嘅比例（S5FI）；低過 50% 轉紅（backtests/2026-12-12-s5fi-warn.md）"; }
   // 2026-12-12 用戶要求加 VIX 期限結構（backtests/2026-12-12-group-sync.md 第七輪）：倒掛 = VIX 高過 VIX3M；
   // 連續 >= 3 日倒掛之後回復，2018-12 起 10 次 40 日後 QQQ 都高過當日（2018 年 2 次失敗）→ 回復後 40 個交易日內轉綠
   const vt = g && g.vixts;
@@ -1697,7 +1699,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-18h";
+const PAGE_VER = "2026-12-18i";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
