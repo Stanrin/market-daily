@@ -31,8 +31,10 @@ for it in d.get("market", []):
         qo = next((o for dd, o in zip(days, ch["o"]) if (dd.year, (dd.month - 1) // 3) == (last.year, (last.month - 1) // 3)), None)
         lines += [("MO", mo), ("QO", qo)]
     rows = [{"name": n, "v": round(v, 4), "dist": R(pct(c, v))} for n, v in lines if v is not None and c is not None]
-    below = [x for x in rows if x["v"] <= c]
-    above = [x for x in rows if x["v"] > c]
+    # 2026-12-18 用戶：MO／QO 唔算支持或阻力，只係短線值得留意嘅位；支持／阻力只用均線
+    ma = [x for x in rows if x["name"] not in ("MO", "QO")]
+    below = [x for x in ma if x["v"] <= c]
+    above = [x for x in ma if x["v"] > c]
     levels.append({"s": it["s"], "label": it["label"], "close": c, "lines": sorted(rows, key=lambda x: -x["v"]),
                    "support": max(below, key=lambda x: x["v"]) if below else None,
                    "resistance": min(above, key=lambda x: x["v"]) if above else None,
