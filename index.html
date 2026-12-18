@@ -509,8 +509,10 @@ function macdSeries(c) { // 全段 MACD 線、訊號線、柱（null 位留空�
 }
 function macdCross(c) {
   const v = c.filter(x => x != null && isFinite(x)); if (v.length < 40) return 0;
-  const h = macdSeries(v).h, n = v.length - 1, d1 = h[n], d0 = h[n - 1];
-  return d0 <= 0 && d1 > 0 ? 1 : d0 >= 0 && d1 < 0 ? -1 : 0;
+  // 2026-12-18 用戶要求：金叉／死叉標籤留 3 日（今日、1 日前、2 日前），只計最近一次交叉；回傳 [方向, 幾多日前]
+  const h = macdSeries(v).h, n = v.length - 1;
+  for (let a = 0; a <= 2; a++) { const d1 = h[n - a], d0 = h[n - a - 1]; if (d0 <= 0 && d1 > 0) return [1, a]; if (d0 >= 0 && d1 < 0) return [-1, a]; }
+  return 0;
 }
 // 2026-12-18 用戶要求：RSI 牛／熊背馳。規則（收市價、RSI14 Wilder）：今日收市創 30 日新低（高），
 // 而 5–30 日前有一個轉折低（高）點（前後 3 日最低／最高收市），嗰陣 RSI < 40（> 60），今日 RSI 反而高（低）過嗰陣最少 3 點 = 牛（熊）背馳
@@ -534,7 +536,7 @@ function rsiDiv(c) {
 // 由圖表數據計嘅訊號（大市／持倉／Filter 細圖共用）：[up/down/warn, 字, 說明]
 function chartSigs(P) {
   const c = P.c || [], o = [], x = macdCross(c), dv = rsiDiv(c);
-  if (x) o.push([x > 0 ? "up" : "down", x > 0 ? "MACD 金叉" : "MACD 死叉", ""]);
+  if (x) o.push([x[0] > 0 ? "up" : "down", (x[0] > 0 ? "MACD 金叉" : "MACD 死叉") + (x[1] ? "（" + x[1] + " 日前）" : ""), ""]);
   if (dv) o.push([dv > 0 ? "up" : "warn", dv > 0 ? "RSI 牛背馳" : "RSI 熊背馳", dv > 0 ? "收市創 30 日新低，但 RSI 高過之前低位（嗰陣 RSI 低過 40）" : "收市創 30 日新高，但 RSI 低過之前高位（嗰陣 RSI 高過 60）"]);
   return o;
 }
@@ -1877,7 +1879,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-19i";
+const PAGE_VER = "2026-12-19j";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
