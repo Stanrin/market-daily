@@ -1356,9 +1356,13 @@ function renderLife() {
   }
   // 歷來
   // 2026-12-17 用戶要求減資訊：歷來數字預設收埋，標題講最重要嗰句（第 10 日計到跌出）
+  // 2026-12-18 用戶話「103 次」冇幫助、要白話：唔出次數，改講「每幾隻有 1 隻」
   if (S.n) {
-    const b = blk("重點（" + (S.since ? md(S.since) : "") + " 起 " + S.n + " 次）");
-    b.append(el("div", null, "最高位多數喺第 " + S.peakDay + " 日左右；過咗第 " + R.streak + " 日，" + S.n + " 次入面只有 " + S.from10Up + " 次去到跌出名單仲係升"));
+    const b = blk("重點");
+    const per = S.from10Up ? Math.round(S.n / S.from10Up) : 0;
+    b.append(el("div", null, "連榜股多數喺第 " + S.peakDay + " 日左右升到最高。" +
+      (per >= 2 ? "由第 " + R.streak + " 日計到跌出名單，大約每 " + per + " 隻只有 1 隻仲係升。" : "") +
+      "下面「冒起中」嗰班仲未到第 " + R.streak + " 日。"));
   }
   const items = (D.filter && D.filter.items) || [];
   const line = (m, txt) => { const r = el("div", "lifer"), it = items.find(i => i.s === m.s), tk = el("span", "tkb", tick(m.s));
@@ -1690,7 +1694,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-18f";
+const PAGE_VER = "2026-12-18g";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
