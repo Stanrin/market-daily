@@ -430,7 +430,7 @@ details.gcritd>summary{cursor:pointer;color:var(--accent);font-size:12.5px;margi
       </details>
     </div>
   </section>
-  <section id="portfolio"><div class="sec-head"><h2>持倉</h2><span class="sub">Portfolio watchlist</span></div><div class="fgrid mgrid" id="pfCards"></div></section>
+  <section id="portfolio"><div class="sec-head"><h2>持倉</h2></div><div class="fgrid mgrid" id="pfCards"></div></section>
   <section id="filter">
     <div class="sec-head"><h2>Panel Filter 名單</h2><span class="sub" id="filterSub"></span><span class="crit">條件：① 高過年線 · ② 距 52W 高 -20% 至 0% · ③ 高過 52W 高線 · ④ 高過 52W 低線 · ⑤ 高過 EMA9 · ⑥ RSI ≥ 40 · ⑦ 高過今年開市價（YO）· 每年頭 10 個交易日 ① 同 ⑦ 用上一年嘅年線同開市價</span></div>
     <div class="panel" style="margin-bottom:12px"><h3>行業分佈</h3><div id="sectorBox" class="sector"></div><p class="sub" style="margin:10px 0 0">行業按 GICS 分類，由 Claude 判斷（TradingView 連接冇提供行業資料）。</p></div>
@@ -497,7 +497,15 @@ function flags(it) {
   if (it.atrx != null && Math.abs(it.atrx) >= 3) f.push([it.atrx > 0 ? "warn" : "down", "延伸程度 " + (it.atrx > 0 ? "+" : "") + fmt(it.atrx, 1)]);
   return f;
 }
-function statusChips(box, it) {
+// 2026-12-18 用戶要求：大市／持倉細圖唔再出「收復／跌穿 EMA9、EMA21」（上面 ▲▼ 行已經有），只出特別啲嘅訊號；加日線 MACD 金叉／死叉（由圖表數據計 12/26/9）
+function macdCross(c) {
+  const v = c.filter(x => x != null && isFinite(x)); if (v.length < 40) return 0;
+  const ema = (a, n) => { const k = 2 / (n + 1), o = []; a.forEach((x, i) => o.push(i ? x * k + o[i - 1] * (1 - k) : x)); return o; };
+  const e12 = ema(v, 12), e26 = ema(v, 26), m = v.map((_, i) => e12[i] - e26[i]), sg = ema(m, 9), n = v.length - 1;
+  const d1 = m[n] - sg[n], d0 = m[n - 1] - sg[n - 1];
+  return d0 <= 0 && d1 > 0 ? 1 : d0 >= 0 && d1 < 0 ? -1 : 0;
+}
+function statusChips(box, it, noEma) {
   // 價格喺邊啲線之上／之下：合併做兩行（▲ 之上、▼ 之下），之後係訊號同 RSI
   const above = [], below = [], y = rel(it.close, it.yav);
   if (y != null) (y >= 0 ? above : below).push([y >= 0 ? "yl" : null, (it.prior ? "上年" : "") + "年線 " + pct(y)]);
@@ -508,7 +516,7 @@ function statusChips(box, it) {
     arr.forEach(([cls, t], i) => { if (i) row.append(document.createTextNode(" · ")); row.append(el("span", cls, t)); });
     box.append(row);
   });
-  flags(it).forEach(([t, s]) => box.append(el("span", "chip " + t, s)));
+  flags(it).filter(([, s]) => !(noEma && /EMA(9|21)$/.test(s))).forEach(([t, s]) => box.append(el("span", "chip " + t, s)));
 }
 function drawLines(cv, sp, opts) {
   if (!sp || !sp.c || sp.c.length < 2) return;
@@ -884,7 +892,8 @@ function renderMarketGrid(boxId, list, emptyText) {
     const cv = el("canvas"); cv.dataset.s = it.s; cv.setAttribute("aria-hidden", "true");
     const ps = el("div", "ps");
     // 2026-12-12 用戶要求：用返舊大市卡嘅完整標籤（年線、52W 高／低線、EMA9／21、SMA50／200 上定下，加訊號）
-    statusChips(ps, it);
+    statusChips(ps, it, true);
+    getChart(it.s).then(P => { const x = macdCross(P.c || []); if (x) ps.append(el("span", "chip " + (x > 0 ? "up" : "down"), x > 0 ? "MACD 金叉" : "MACD 死叉")); }).catch(() => {});
     t.append(th, cv, ts, ps); box.append(t);
     requestAnimationFrame(() => drawTile(cv));
   });
@@ -1819,7 +1828,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-19c";
+const PAGE_VER = "2026-12-19e";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
