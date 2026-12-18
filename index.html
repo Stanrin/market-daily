@@ -155,7 +155,8 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 /* 手機：頂部跳去一行打橫掃（唔再兩行食位）；Mag 7 每行改做上下兩層，詳情用返全寬 */
 @media (max-width:600px){
   /* 2026-12-12 用戶話「歷史」突出畫面、Filter 後半被遮：改做兩行格仔，全部睇得晒 */
-  nav.jump{flex-basis:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}nav.jump a{text-align:center;padding:3px 2px;font-size:12.5px}
+  /* 2026-12-18 執排版：6 格一行，由 3 行減到 2 行，全部照樣睇得晒 */
+  nav.jump{flex-basis:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}nav.jump a{text-align:center;padding:3px 0;font-size:12px;letter-spacing:-.02em}
   .rank{grid-template-columns:20px minmax(0,1fr) auto;row-gap:6px}.rank>div:nth-child(3){grid-column:1/-1;grid-row:2}
 }
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
@@ -329,6 +330,32 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 #cChart{display:block;width:100%;height:min(80vh,680px);min-height:520px;touch-action:pan-y}
 .cmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#fff;color:#5d6370}
 .cinfo{font-size:12px;color:var(--muted);min-height:18px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 2026-12-18 用戶要求：執靚排版（重點內容不變）。只改外觀，唔改任何數據或文字 */
+.panel,.card,.tblbox,.banner,details.flist,.brief .bcol{border-radius:14px}
+section{padding-top:30px}
+.sec-head h2{position:relative;padding-left:12px}
+.sec-head h2::before{content:"";position:absolute;left:0;top:.2em;bottom:.2em;width:4px;border-radius:2px;background:var(--accent)}
+.panel{padding:14px 16px}
+.brief{padding:16px 18px}
+.brief .bcol{background:var(--bg);border-color:transparent;padding:12px 16px}
+.brief .bcol h3{text-transform:none;font-size:12.5px}
+.brief .points li::marker{color:var(--accent)}
+details.flist>summary{list-style:none;display:flex;align-items:center;gap:8px}
+details.flist>summary::-webkit-details-marker{display:none}
+details.flist>summary::before{content:"▸";color:var(--accent);transition:transform .15s}
+details.flist[open]>summary::before{transform:rotate(90deg)}
+details.ftblw{margin:0 0 12px}
+details.ftblw .tblbox{margin-bottom:0!important;border:0;box-shadow:none}
+/* 重點：所有細標籤統一中性外觀，顏色只留做前面一粒細圓點，減少紅綠燈 */
+.brief .strip .chip,.stance .mines .chip{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.brief .strip .chip.up::before,.brief .strip .chip.down::before,.brief .strip .chip.warn::before,.stance .mines .chip.up::before,.stance .mines .chip.down::before,.stance .mines .chip.warn::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--muted)}
+.brief .strip .chip.up::before,.stance .mines .chip.up::before{background:var(--up)}
+.brief .strip .chip.down::before,.stance .mines .chip.down::before{background:var(--down)}
+.brief .strip .chip.warn::before,.stance .mines .chip.warn::before{background:var(--warn)}
+.brief .strip .chip.best{border:1.5px solid var(--up)}
+.brief .strip .chip.tap.on{border-color:var(--ink)}
+.brief .strip .srow+.srow{padding-top:7px}
+.brief .strip{gap:7px}
 </style>
 
 <header class="top"><div class="wrap">
@@ -382,10 +409,12 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
   <section id="filter">
     <div class="sec-head"><h2>Panel Filter 名單</h2><span class="sub" id="filterSub"></span><span class="crit">條件：① 高過年線 · ② 距 52W 高 -20% 至 0% · ③ 高過 52W 高線 · ④ 高過 52W 低線 · ⑤ 高過 EMA9 · ⑥ RSI ≥ 40 · ⑦ 高過今年開市價（YO）· 每年頭 10 個交易日 ① 同 ⑦ 用上一年嘅年線同開市價</span></div>
     <div class="panel" style="margin-bottom:12px"><h3>行業分佈</h3><div id="sectorBox" class="sector"></div><p class="sub" style="margin:10px 0 0">行業按 GICS 分類，由 Claude 判斷（TradingView 連接冇提供行業資料）。</p></div>
+    <!-- 2026-12-18 用戶要求：Filter 表格預設收埋 -->
+    <details class="flist ftblw" id="filterTblW"><summary><span id="filterTblSum">睇名單表格</span> <span class="sub">撳開／收起</span></summary>
     <div class="tblbox" id="filterTbl" style="margin-bottom:12px"><table aria-label="Panel filter 名單">
       <thead><tr><th>代號</th><th>日變</th><th>距 52W 高</th><th>⑤ EMA9</th><th>③ 52W高線</th><th title="ATR(14)% 同 ADR% 細嗰個至大嗰個（TradingView 數）">ATR/ADR%</th><th>成交額（÷前日50日均）</th><th>延伸程度</th></tr></thead>
       <tbody id="filterBody"></tbody>
-    </table></div>
+    </table></div></details>
     <div class="empty" id="filterMsg"></div>
     <div class="split">
       <div class="panel"><h3>名單變化背後嘅故事</h3><div id="secPerf"></div><div id="diffBox"></div></div>
@@ -890,7 +919,8 @@ function renderFilter() {
   const groups = [...gm.entries()].map(([k, l]) => [k, l.sort((a, b) => p20(b) - p20(a))])
     .sort((a, b) => b[1].length - a[1].length || p20(b[1][0]) - p20(a[1][0]));
   const items = groups.flatMap(g => g[1]);
-  $("filterSub").textContent = items.length + " 隻" + (f.updated ? " · 名單更新於 " + f.updated.slice(0, 10) : "");
+  $("filterTblSum").textContent = "睇名單表格（" + items.length + " 隻）";
+  $("filterSub").textContent = items.length + " 隻" +(f.updated ? " · 名單更新於 " + f.updated.slice(0, 10) : "");
   $("fListSum").textContent = "Panel Filter 名單細圖（" + items.length + " 隻）";
   const added = new Set((D.diff && D.diff.added) || []); const body = $("filterBody"); body.replaceChildren();
   const firstOf = new Map(groups.map(([k, l]) => [l[0], [k, l.length]]));
@@ -1731,7 +1761,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-18n";
+const PAGE_VER = "2026-12-18o";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
