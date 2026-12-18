@@ -360,6 +360,8 @@ details.ftblw .tblbox{margin-bottom:0!important;border:0;box-shadow:none}
 .mgrid .ftile .ts{font-size:12.5px}.mgrid .ftile .ts .near{font-size:14px}
 .mgrid .ps span,.mgrid .ftile .tgs span{font-size:11.5px;padding:1px 6px}
 .mgrid .ftile .pos,.mgrid .ftile .ps .pos span{font-size:12.5px;padding:0;line-height:1.6}
+#etfBox tr.etftech td{background:rgba(139,92,246,.08)}
+details.gcritd>summary{cursor:pointer;color:var(--accent);font-size:12.5px;margin-top:6px}
 /* 2026-12-18 用戶要求：Mag 7 綜合評分顯眼啲 */
 .magsum .magscore.big{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-bottom:6px}
 .magsum .magscore.big .mlab2{font-size:15px;font-weight:600;color:var(--ink);margin-right:4px}
@@ -418,13 +420,13 @@ details.ftblw .tblbox{margin-bottom:0!important;border:0;box-shadow:none}
     <div class="panel">
       <details class="gbox" id="gBox"><summary class="gtop"><span class="glight" id="gLight"></span><span class="gscore num" id="gScore"></span><span id="gLabel" class="chip"></span><span id="gAlert" class="chip down" hidden></span><span class="gmore">明細</span></summary>
         <div class="gdots" id="gDots"></div>
-        <p class="crit" id="gCrit"></p>
+        <details class="gcritd"><summary>睇計分說明</summary><p class="crit" id="gCrit"></p></details>
         <p class="gstory" id="gStory" hidden></p>
         <div class="glist" id="gRatios"></div>
       </details>
     </div>
   </section>
-  <section id="portfolio"><div class="sec-head"><h2>持倉</h2><span class="sub">Portfolio watchlist</span></div><div class="cards" id="pfCards"></div></section>
+  <section id="portfolio"><div class="sec-head"><h2>持倉</h2><span class="sub">Portfolio watchlist</span></div><div class="fgrid mgrid" id="pfCards"></div></section>
   <section id="filter">
     <div class="sec-head"><h2>Panel Filter 名單</h2><span class="sub" id="filterSub"></span><span class="crit">條件：① 高過年線 · ② 距 52W 高 -20% 至 0% · ③ 高過 52W 高線 · ④ 高過 52W 低線 · ⑤ 高過 EMA9 · ⑥ RSI ≥ 40 · ⑦ 高過今年開市價（YO）· 每年頭 10 個交易日 ① 同 ⑦ 用上一年嘅年線同開市價</span></div>
     <div class="panel" style="margin-bottom:12px"><h3>行業分佈</h3><div id="sectorBox" class="sector"></div><p class="sub" style="margin:10px 0 0">行業按 GICS 分類，由 Claude 判斷（TradingView 連接冇提供行業資料）。</p></div>
@@ -862,15 +864,18 @@ function renderFilterGrid(groups, items, added) {
 // 2026-12-14 用戶要求：大市改用指數 NDX（納指 100）、SPX、DJI（有成交額嘅指數代號），加 IWM，共 6 格；
 // 所有以前用 QQQ／VOO 做基準嘅計算同字眼改做 NDX／SPX。舊 data.json 冇 NDX 就退返用 QQQ。
 function benchItem() { const m = D.market || []; return m.find(x => x.label === "NDX") || m.find(x => x.label === "QQQ"); }
-function renderMarketGrid() {
-  const box = $("marketGrid"); box.replaceChildren();
-  const items = D.market || [];
-  if (!items.length) { box.append(el("div", "empty", "未有數據")); return; }
+// 2026-12-18 用戶要求：持倉都用同大市一樣嘅蠟燭細圖（boxId、items、空嘅時候嘅字；持倉 ticker 後面加細分行業）
+function renderMarketGrid(boxId, list, emptyText) {
+  const box = $(boxId || "marketGrid"); box.replaceChildren();
+  const items = (boxId ? list : D.market) || [];
+  if (!items.length) { box.append(el("div", "empty", emptyText || "未有數據")); return; }
   items.forEach(it => {
     const t = el("div", "ftile"); t.setAttribute("role", "button"); t.dataset.s = it.s; clickable(t, it, items);
     // 2026-12-18 用戶要求：細圖名只用全名（唔加代號）
     const lb = it.label || tick(it.s), FULL = { NDX: "Nasdaq", SPX: "S&P 500", DJI: "Dow Jones", IWM: "Russell 2000", GOLD: "Gold", BTCUSD: "Bitcoin" };
-    const th = el("div", "th"); th.append(el("span", "tk", FULL[lb] || lb),el("span", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 2)));
+    const tk = el("span", "tk", FULL[lb] || lb), sub = boxId ? subOf(it.s) : "";
+    if (sub) { const u = el("span", "tsub", sub); u.title = sub; tk.append(u); }
+    const th = el("div", "th"); th.append(tk,el("span", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 2)));
     const ts = el("div", "ts num"); ts.append(el("b", "near", fmt(it.close, pd(it.close))), document.createTextNode(" · 距高 " + pct(it.d52h) + (it.barDate && it.barDate !== D.tradingDate ? " · 截至 " + it.barDate.slice(5) : "")));
     const cv = el("canvas"); cv.dataset.s = it.s; cv.setAttribute("aria-hidden", "true");
     const ps = el("div", "ps");
@@ -930,7 +935,7 @@ function loadTags() {
   fetch(src("tags.json"), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => {
     if (t === tgKey) return; tgKey = t;
     try { TG = t ? JSON.parse(t) : null; } catch (e) { TG = null; }
-    if (D) { cards($("pfCards"), D.portfolio, "Portfolio watchlist 冇股票"); renderFilter(); renderSectors(); renderBrief(); }
+    if (D) { renderMarketGrid("pfCards", D.portfolio, "Portfolio watchlist 冇股票"); renderFilter(); renderSectors(); renderBrief(); }
   }).catch(() => {});
 }
 function renderFilter() {
@@ -1185,8 +1190,10 @@ function stripRows(isPrev) {
       ch.setAttribute("role", "button"); ch.tabIndex = 0;
       const toggle = () => { const was = open && open.c === c; if (open) { open.line.remove(); open.ch.classList.remove("on"); open = null; } if (was) return;
         const line = el("div", "gline");
-        line.append(el("span", "sub", "連續 " + c.st.k + (c.st.all ? " 日或以上" : " 個交易日") + " 有 3 隻或以上" + (c.p20 != null ? " · 成員 20 日升幅中位數 " + pct(c.p20) + (qP != null ? "（NDX " + pct(qP) + "）" : "") : "") + (c.prevDate ? " · " + md3(c.prevDate) + " " + c.prev + " 隻 →" : "")));
+        // 2026-12-18 用戶要求：ticker 行先，說明行後
         c.its.forEach(it => { const b = el("span", "tkb", tick(it.s)); b.setAttribute("role", "button"); clickable(b, it, c.its); line.append(b); });
+        const ds = el("div", "sub", "連續 " + c.st.k + (c.st.all ? " 日或以上" : " 個交易日") + " 有 3 隻或以上" + (c.p20 != null ? " · 成員 20 日升幅中位數 " + pct(c.p20) + (qP != null ? "（NDX " + pct(qP) + "）" : "") : "") + (c.prevDate ? " · " + md3(c.prevDate) + " " + c.prev + " 隻 → 今日 " + c.n + " 隻" : ""));
+        ds.style.flexBasis = "100%"; ds.style.width = "100%"; ds.style.marginTop = "4px"; line.append(ds);
         box.append(line); ch.classList.add("on"); open = { c, ch, line }; };
       ch.addEventListener("click", toggle); ch.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } }); });
     if (!cl.length) { const z = el("span", "sub", "未有：同一細分行業要有 3 隻或以上喺 Filter 名單"); rows.group.box.append(z); }
@@ -1413,7 +1420,8 @@ function renderEtfRel() {
     if (p != null) c.title = x0 + " " + n + " 日 " + sg(p, 1) + (own ? vol(a0) : "") + "，NDX 同期 " + sg(n === 10 ? E.benchPerf10 : E.benchPerf20, 1) + (own ? vol(E.benchAtrp) : ""); return c;
   };
   E.rows.forEach(x => {
-    const r = el("tr"), c0 = el("td"), sw = el("span", "sw");
+    // 2026-12-18 用戶要求：科技 ETF 嗰幾行微微 highlight（淺底）
+    const r = el("tr", x.side === "科技" ? "etftech" : null), c0 = el("td"), sw = el("span", "sw");
     sw.style.background = x.side === "科技" ? SECTOR_COLORS["資訊科技"] : "#9aa1b0";
     c0.append(sw, el("b", null, x.s), el("div", "etfnm", x.name + " · " + x.side));
     x0 = x.s; a0 = x.atrp;
@@ -1594,7 +1602,7 @@ function render() {
   if (D.status === "market_closed") pm.append(el("div", "banner warn", "美股 " + (D.closedDate || "上個交易日") + " 休市，以下係最近一個交易日（" + D.tradingDate + "）嘅數據。"));
   $("stamp").textContent = D.tradingDate ? D.tradingDate + " 收市 · 更新於 " + new Intl.DateTimeFormat("zh-HK", { timeZone: "Asia/Hong_Kong", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(D.generatedAt)) + " 香港時間" : "未有數據";
   renderMarketGrid();
-  cards($("pfCards"), D.portfolio, "Portfolio watchlist 冇股票");
+  renderMarketGrid("pfCards", D.portfolio, "Portfolio watchlist 冇股票");
   renderFilter(); renderSectors(); renderExLeaders(); renderLife(); renderMag(); renderEtfRel(); renderHistory();
   renderBrief(); renderGauge(); renderEvents(); renderReview();
   placeSections();
@@ -1799,7 +1807,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-18v";
+const PAGE_VER = "2026-12-18z";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
