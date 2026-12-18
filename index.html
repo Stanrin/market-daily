@@ -362,6 +362,7 @@ details.ftblw .tblbox{margin-bottom:0!important;border:0;box-shadow:none}
 .mgrid .ftile .pos,.mgrid .ftile .ps .pos span{font-size:12.5px;padding:0;line-height:1.6}
 #etfBox tr.etftech td{background:rgba(139,92,246,.08)}
 details.gcritd>summary{cursor:pointer;color:var(--accent);font-size:12.5px;margin-top:6px}
+.sleg .tks .gmove{margin-left:6px;font-family:var(--f-body);font-size:11px;font-weight:600;padding:0 7px;border-radius:999px;background:var(--up-soft);color:var(--up)}
 /* 2026-12-18 用戶要求：Mag 7 綜合評分顯眼啲 */
 .magsum .magscore.big{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-bottom:6px}
 .magsum .magscore.big .mlab2{font-size:15px;font-weight:600;color:var(--ink);margin-right:4px}
@@ -1039,7 +1040,10 @@ function renderSectors() {
     const bySub = new Map(); t.forEach(tk => { const s = items.find(i => tick(i.s) === tk); const u = s ? subOf(s.s) : ""; if (!bySub.has(u)) bySub.set(u, []); bySub.get(u).push(tk); });
     if (bySub.size === 1 && bySub.has("")) { const line = el("span", "tks"); line.append(...tkBtns(t)); row.append(line); }
     else [...bySub.entries()].sort((a, b) => b[1].length - a[1].length || (a[0] ? 0 : 1) - (b[0] ? 0 : 1)).forEach(([u, ts]) => {
-      const line = el("span", "tks"); line.append(el("b", "subn", (u && strong.has(u) ? "⭐" : "") + (u || "其他") + " " + ts.length + (u && ts.length >= 3 ? " · 集體行動" : "")), ...tkBtns(ts)); row.append(line);
+      // 2026-12-18 用戶要求：「集體行動」改做 ticker 後面一個 Group move 標籤
+      const line = el("span", "tks"); line.append(el("b", "subn", (u && strong.has(u) ? "⭐" : "") + (u || "其他") + " " + ts.length), ...tkBtns(ts));
+      if (u && ts.length >= 3) { const g = el("span", "gmove", "Group move"); g.title = "同一細分行業有 3 隻或以上喺 Filter 名單"; line.append(g); }
+      row.append(line);
     });
     leg.append(row);
   });
@@ -1393,6 +1397,8 @@ function renderMag() {
 // 企穩 = 企 SMA50 上兼離自己高位 15% 以內；失守 = 跌穿 SMA200 或離高位超過 30%；其餘受壓。只係描述：回測（backtests/2026-12-12-group-sync.md 第二輪）持續度唔預測大市
 // 2026-12-14 用戶要求：Mag 7 後面新 section，溫度計「科技 vs 防守」嗰 6 隻 ETF（RSPT/SMH/IGV、XLP/XLV/XLU）20 日對 NDX 波幅調整後表現，
 // 最強排最頂，格式跟「名單變化背後嘅故事」板塊表（tools/gauge.py → D.gauge.etfRel）
+// 2026-12-18 用戶要求：長說明預設收埋，撳「睇說明」先開
+function foldNote(text) { const d = el("details", "gcritd"); d.append(el("summary", null, "睇說明"), el("div", "sub", text)); return d; }
 function renderEtfRel() {
   const E = D.gauge && D.gauge.etfRel, sec = $("etfrel"), box = $("etfBox"), nav = $("navEtf");
   sec.hidden = nav.hidden = !(E && E.rows && E.rows.length); if (sec.hidden) return;
@@ -1429,7 +1435,8 @@ function renderEtfRel() {
     tb.append(r);
   });
   t.append(th, tb);
-  box.append(t, el("div", "sub", own
+  // 2026-12-18 用戶要求：說明預設收埋
+  box.append(t, foldNote(own
     ? "波幅調整 = 每隻自己 10 日／20 日升跌，除自己平時一日郁幾多（ATR%），再減 NDX 用同一計法嘅數；咁天生郁得少嘅防守股唔會因為大市跌就自動排前。0 以上即係以自己平時波幅計，抗跌過 NDX；+1 或以上用綠框標出。科技排先，每邊按 20 日排。NDX 10 日 " + sg(E.benchPerf10, 1) + "、20 日 " + sg(E.benchPerf20, 1) + vol(E.benchAtrp) + "。"
     : "波幅調整 = 10 日／20 日跑贏 NDX 幾多個自己嘅日均波幅（ATR%）；+1 或以上用綠框標出。科技排先，每邊按 20 日排。NDX 10 日 " + sg(E.benchPerf10, 1) + "、20 日 " + sg(E.benchPerf20, 1) + "。"));
 }
@@ -1565,7 +1572,8 @@ function renderFlows() {
     t.append(th, tb);
     sp.append(el("div", "flowh", "板塊強弱（Liquid 成份股中位數）"), t);
     // 2026-12-15 用戶要求：同板塊 ETF 一樣，自己升跌 ÷ 自己波幅，再減 NDX 同一計法（context.py sectorPerfMethod "own"）
-    if (hasAdj) sp.append(el("div", "sub", D.sectorPerfMethod === "own"
+    // 2026-12-18 用戶要求：說明預設收埋
+    if (hasAdj) sp.append(foldNote(D.sectorPerfMethod === "own"
       ? "波幅調整 = 每隻成份股 20 日升跌除自己平時一日郁幾多（ATR%），減 NDX 用同一計法嘅數，再取中位數；咁天生郁得少嘅板塊唔會因為大市跌就自動排前。0 以上即係以自己平時波幅計，強過 NDX。按呢欄排"
       : "波幅調整 = 每隻成份股 20 日跑贏 NDX 幾多個自己嘅日均波幅（ATR%），再取中位數；科技股波幅大，用呢個比較先公平。+1 即係跑贏一個日均波幅。按呢欄排"));
   }
@@ -1807,7 +1815,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-18z";
+const PAGE_VER = "2026-12-19a";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
