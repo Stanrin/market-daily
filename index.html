@@ -949,17 +949,8 @@ function renderMarketGrid(boxId, list, emptyText) {
     const ps = el("div", "ps");
     // 2026-12-12 用戶要求：用返舊大市卡嘅完整標籤（年線、52W 高／低線、EMA9／21、SMA50／200 上定下，加訊號）
     statusChips(ps, it, true);
-    // 2026-12-19 用戶要求：持倉細圖加一行講下次業績日期（有呢行就唔再出「業績」chip，唔重複；10 個交易日內用黃色／2 日內紅色）
-    let eb = null;
-    if (boxId === "pfCards") {
-      [...ps.querySelectorAll(".chip")].filter(c => /^業績/.test(c.textContent)).forEach(c => c.remove());
-      eb = el("div", "earnln");
-      if (it.earn) { const td = it.earnTD, e = el("b", td != null && td <= 2 ? "down" : td != null && td <= 10 ? "warn" : null, Number(it.earn.slice(5, 7)) + "/" + Number(it.earn.slice(8, 10)));
-        eb.append(document.createTextNode("下次業績 "), e, document.createTextNode(td == null ? "" : td === 0 ? "（今日）" : "（" + td + " 個交易日後）")); }
-      else eb.textContent = "下次業績：未有日期";
-    }
     getChart(it.s).then(P => chartSigs(P).forEach(([k, lb, tip]) => { const s = el("span", "chip " + k, lb); if (tip) s.title = tip; ps.append(s); })).catch(() => {});
-    t.append(th, cv, ts, ...(eb ? [eb] : []), ps); box.append(t);
+    t.append(th, cv, ts, ps); box.append(t);
     requestAnimationFrame(() => drawTile(cv));
   });
 }
@@ -1365,6 +1356,12 @@ function renderBrief() {
         const rest = s.slice(i + 1), v = Object.keys(VC).find(k => rest.startsWith(k)), body = el("span");
         if (v) body.append(el("span", "chip " + VC[v], v), document.createTextNode(rest.slice(v.length).replace(/^[，,]\s*/, " ")));
         else body.textContent = rest;
+        // 2026-12-19 用戶要求：持倉留意每隻下面開多一行講下次業績（10 個交易日內黃、2 日內紅）
+        const pf = (D.portfolio || []).find(p => tick(p.s) === s.slice(0, i).trim());
+        if (pf) { const eb = el("div", "earnln");
+          if (pf.earn) { const td = pf.earnTD; eb.append(document.createTextNode("下次業績 "), el("b", td != null && td <= 2 ? "down" : td != null && td <= 10 ? "warn" : null, Number(pf.earn.slice(5, 7)) + "/" + Number(pf.earn.slice(8, 10))), document.createTextNode(td == null ? "" : td === 0 ? "（今日）" : "（" + td + " 個交易日後）")); }
+          else eb.textContent = "下次業績：未有日期";
+          body.append(eb); }
         li.append(el("span", "tk", s.slice(0, i)), body);
       } else li.append(el("span", null, s));
       w.append(li);
@@ -1697,10 +1694,11 @@ function render() {
   renderBrief(); renderGauge(); renderEvents(); renderReview();
   placeSections();
 }
-// 2026-12-18 用戶要求：香港時間星期六、日、一 = 週結搬去大市後面、重點前面；其他日子週結搬去最尾（歷史後面），
-// 板塊 ETF 頂返週結原本位置（重點後面）。跳去掣跟同一個次序
+// 2026-12-18 用戶要求：週結搬去大市後面、重點前面；其他時候週結搬去最尾（歷史後面），板塊 ETF 頂返週結原本位置（重點後面）。跳去掣跟同一個次序
+// 2026-12-19 用戶更正：唔係睇香港星期幾，係日報更新到一週最後一個交易日（週結／月結寫喺同一日）先搬上前，
+// 一直維持到下一份日報（通常星期二朝）。即係 review.json 每週或每月總結嘅日期 = 今份日報嘅交易日
 function placeSections() {
-  const d = new Date(Date.now() + 8 * 3600e3).getUTCDay(), wkend = d === 6 || d === 0 || d === 1;
+  const wkend = !!(D && RV && ["weekly", "monthly"].some(k => RV[k] && RV[k].date === D.tradingDate));
   const order = wkend ? ["market", "review", "today", "gauge", "portfolio", "filter", "exlead", "life", "etfrel", "mag7", "history"]
     : ["market", "today", "etfrel", "gauge", "portfolio", "filter", "exlead", "life", "mag7", "history", "review"];
   const main = document.querySelector("main"), fine = main.querySelector("p.fine"), nav = document.querySelector("nav.jump");
@@ -1737,7 +1735,7 @@ function loadReview() {
   fetch(src("review.json"), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => {
     if (t === rvKey) return; rvKey = t;
     try { RV = t ? JSON.parse(t) : null; } catch (e) { RV = null; }
-    if (D) renderReview();
+    if (D) { renderReview(); placeSections(); }
   }).catch(() => {});
 }
 // 事件日曆：美國高重要性經濟數據（香港時間），已公佈嘅顯示實際數字
@@ -1897,7 +1895,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-19l";
+const PAGE_VER = "2026-12-19m";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
