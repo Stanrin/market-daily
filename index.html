@@ -210,7 +210,7 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .brief .bcol{border:1px solid var(--line);border-radius:10px;padding:10px 14px}
 .brief .bcol h3{margin:0 0 6px;font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.02em}
 .brief .bcol .headline{font-size:14.5px;margin-bottom:6px}
-.brief .bcol .points{font-size:13.5px;gap:3px;padding-left:18px;line-height:1.5}
+.brief .bcol .points{font-size:13.5px;gap:10px;padding-left:18px;line-height:1.5}
 .brief .call{margin:0 0 6px;font-weight:500;line-height:1.5;font-size:14px}
 .gstory{margin:8px 0 12px;padding:9px 14px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;line-height:1.65;font-size:14px;text-wrap:pretty}
 table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
@@ -1020,7 +1020,8 @@ function renderEcg(box, scBox) {
     let n = 0; const last = j[days[days.length - 1]]; for (let i = days.length - 1; i >= 0 && j[days[i]] === last; i--) n++;
     let m = 0, prev = null; const k0 = days.length - 1 - n; if (k0 >= 0) { prev = j[days[k0]]; for (let i = k0; i >= 0 && j[days[i]] === prev; i--) m++; }
     const note = last ? last + "第 " + n + " 日" + (prev ? "（之前" + prev + " " + m + " 日）" : "") : "";
-    box.replaceChildren(el("span", "mlab", "📈 心電圖"), cells, el("span", null, md(days[0]) + "–" + md(days[days.length - 1]) + (note ? " · " + note : "")));
+    // 2026-12-18 用戶要求改名：心電圖 → 健康檢查
+    box.replaceChildren(el("span", "mlab", "📈 健康檢查"), cells, el("span", null, md(days[0]) + "–" + md(days[days.length - 1]) + (note ? " · " + note : "")));
     box.title = "每格一個交易日：綠 = 進取、黃 = 試探、紅 = 防守、灰 = 嗰日未有取態；框住嗰格 = 今日";
     box.hidden = false;
   };
@@ -1700,7 +1701,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-18j";
+const PAGE_VER = "2026-12-18k";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
