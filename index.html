@@ -1639,37 +1639,9 @@ function flowChips(box, title, list, cls) {
   d.append(tl); box.append(d);
 }
 function renderFlows() {
-  // 板塊強弱：Liquid 成份股（3 隻或以上嘅板塊）嘅中位數，同 QQQ 比
-  const sp = $("secPerf"); sp.replaceChildren();
-  const sps = (D.sectorPerf || []).filter(x => x && x.n >= 3);
-  if (sps.length) {
-    const t = el("table", "sptbl"), th = el("thead"), hr = el("tr"), tb = el("tbody");
-    // 2026-12-10 用戶要求：科技波幅大，20 日差距自然大 → 加「波幅調整」：成份股（20 日表現 − QQQ）÷ 自己 ATR% 嘅中位數，排序用佢
-    const hasAdj = sps.some(x => x.rsAdj20 != null);
-    ["板塊（入選/全部）", "今日", "20 日對 NDX", ...(hasAdj ? ["波幅調整"] : []), "企 EMA21（一週前）"].forEach(h => hr.append(el("th", h === "波幅調整" ? "adj" : null, h)));
-    th.append(hr);
-    const cls = v => "num" + (v == null ? "" : v >= 0 ? " up" : " down");
-    const sg = (v, d) => v == null ? "—" : (v > 0 ? "+" : "") + fmt(v, d) + "%";
-    // 2026-12-18 用戶要求：波幅調整後表現最好嗰行成行 highlight
-    const bestS = hasAdj ? sps.filter(x => x.rsAdj20 != null).reduce((a, b) => !a || b.rsAdj20 > a.rsAdj20 ? b : a, null) : null;
-    sps.forEach(x => {
-      const r = el("tr", x === bestS ? "best" : null), c0 = el("td"), sw = el("span", "sw");
-      sw.style.background = SECTOR_COLORS[x.sector] || "#9aa1b0";
-      c0.append(sw, document.createTextNode(x.sector + " " + x.inFilter + "/" + x.n));
-      r.append(c0, el("td", cls(x.chg), sg(x.chg, 2)), el("td", cls(x.vsQqq20), sg(x.vsQqq20, 1)));
-      if (hasAdj) { const a = el("td", cls(x.rsAdj20), x.rsAdj20 == null ? "—" : (x.rsAdj20 > 0 ? "+" : "") + fmt(x.rsAdj20, 1)); a.classList.add("adj"); if (x.atrp != null) a.title = "成份股日均波幅中位數 " + fmt(x.atrp, 1) + "%"; r.append(a); }
-      // 2026-12-12 用戶要求：比一週前高就加粗個數字
-      const e = el("td", "num"); if (x.pctE21 == null) e.textContent = "—"; else { const up = x.pctE21WeekAgo != null && Math.round(x.pctE21) > Math.round(x.pctE21WeekAgo); e.append(up ? el("b", null, Math.round(x.pctE21) + "%") : document.createTextNode(Math.round(x.pctE21) + "%")); if (x.pctE21WeekAgo != null) e.append(document.createTextNode("（" + Math.round(x.pctE21WeekAgo) + "%）")); } r.append(e);
-      tb.append(r);
-    });
-    t.append(th, tb);
-    sp.append(el("div", "flowh", "板塊強弱（Liquid 成份股中位數）"), t);
-    // 2026-12-15 用戶要求：同板塊 ETF 一樣，自己升跌 ÷ 自己波幅，再減 NDX 同一計法（context.py sectorPerfMethod "own"）
-    // 2026-12-18 用戶要求：說明預設收埋
-    if (hasAdj) sp.append(foldNote(D.sectorPerfMethod === "own"
-      ? "波幅調整 = 每隻成份股 20 日升跌除自己平時一日郁幾多（ATR%），減 NDX 用同一計法嘅數，再取中位數；咁天生郁得少嘅板塊唔會因為大市跌就自動排前。0 以上即係以自己平時波幅計，強過 NDX。按呢欄排"
-      : "波幅調整 = 每隻成份股 20 日跑贏 NDX 幾多個自己嘅日均波幅（ATR%），再取中位數；科技股波幅大，用呢個比較先公平。+1 即係跑贏一個日均波幅。按呢欄排"));
-  }
+  // 2026-12-19 用戶要求刪除「板塊強弱」表：頭三名 12 日換咗 8 次、大板塊得幾隻股票，砌唔到交易想法；細分行業睇焦點板塊
+  //（data.json sectorPerf 照計，Opus 文字仍可用）
+  $("secPerf").replaceChildren();
   const db = $("diffBox"); db.replaceChildren();
   const fl = D.flows || [], fs = D.flowStory, today = fl[0] && fl[0].date === D.tradingDate ? fl[0] : null;
   // 2026-12-19 用戶要求：故事線用 point form（按「。」「；」拆開，每句一點）
@@ -1911,7 +1883,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-19q";
+const PAGE_VER = "2026-12-19r";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
