@@ -160,7 +160,9 @@ SEED = {"NDX": {"asOf": "2026-12-10", "state": "調整中", "since": "2026-11-12
 # PAIR (2026-12-14, user): an NDX follow-through day counts only when NDX AND QQQ both meet it on the same day
 # (close up 1.25% or more and volume above the previous day). charts/NASDAQ_QQQ.json is kept by the data routine for this.
 # When only one of them meets it, the day is not a follow-through day and "ftdMiss" names the one that fell short.
-PAIR = {"NDX": ("QQQ", "NASDAQ:QQQ")}
+# 2026-12-19 (user): SPX follows the same pair rule with VOO (charts/AMEX_VOO.json, kept by the data routine from that day).
+# Yahoo check: VOO also met it on 2026-12-18 (+1.48%, volume up), so SPX's 12/18 follow-through day stands.
+PAIR = {"NDX": ("QQQ", "NASDAQ:QQQ"), "SPX": ("VOO", "AMEX:VOO")}
 def ftd_ok(t, c, v):
     D = lambda i: datetime.datetime.fromtimestamp(t[i], datetime.timezone.utc).strftime("%Y-%m-%d")
     return {D(i): bool(c[i - 1] and c[i] / c[i - 1] - 1 >= 0.0125 and v[i] and v[i - 1] and v[i] > v[i - 1]) for i in range(1, len(c))}
