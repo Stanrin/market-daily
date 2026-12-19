@@ -294,6 +294,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 .flowh{font-size:13px;color:var(--muted);margin-bottom:4px}
 .flowlist{display:flex;flex-direction:column;gap:4px}
 .flowrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.flowsec{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-top:4px}.flowsec i{width:10px;height:10px;border-radius:3px;display:inline-block}
 .flowlog{margin-top:12px}
 .flowlog summary{cursor:pointer;color:var(--accent);font-size:13px}
 .flowday{display:grid;grid-template-columns:6.5em 5em minmax(0,1fr);gap:8px;padding:6px 0;border-top:1px dashed var(--line);font-size:13px;line-height:1.5}
@@ -1625,9 +1626,20 @@ function renderExLeaders() {
 }
 // 名單變化：flowStory（近排嘅故事線）+ 今日新加入／跌出（跌出附原因）+ 每日一句故事嘅紀錄
 const BROKE = { "年線": "跌穿年線", "52W高": "距 52W 高超過 20%", "52W高AVWAP": "跌穿 52W 高線", "52W低AVWAP": "跌穿 52W 低線", "EMA9": "跌穿 EMA9", "RSI": "RSI 低過 40", "YO": "跌穿今年開市價", "Liquid": "跌出 Liquid" };
-function flowChips(box, title, list, cls) {
+function flowChips(box, title, list, cls, grp) {
   const d = el("div", "flowgrp"); d.append(el("div", "flowh", title + "（" + list.length + "）"));
   const tl = el("div", "flowlist");
+  // 2026-12-19 用戶要求：新加入跟返板塊分組，組內按離 52 週高位排，愈近排愈前（板塊按隻數多到少）
+  if (grp && list.length) {
+    const fi = (D.filter && D.filter.items) || [], ls = D.liquidSectors || {}, k = o => o.d52 ?? -1e9, by = new Map();
+    list.map(x => typeof x === "string" ? { s: x } : x).forEach(x => { const f = fi.find(i => i.s === x.s), o = { s: x.s, sec: x.sector || (f && f.sector) || ls[x.s] || "未分類", d52: f ? f.d52h : null };
+      if (!by.has(o.sec)) by.set(o.sec, []); by.get(o.sec).push(o); });
+    [...by.entries()].map(([s, xs]) => [s, xs.sort((a, b) => k(b) - k(a))]).sort((a, b) => b[1].length - a[1].length || k(b[1][0]) - k(a[1][0])).forEach(([s, xs]) => {
+      const h = el("div", "flowsec"), sw = el("i"); sw.style.background = SECTOR_COLORS[s] || "#9aa1b0"; h.append(sw, document.createTextNode(s + " " + xs.length + " 隻")); tl.append(h);
+      xs.forEach(o => { const row = el("div", "flowrow"); row.append(el("span", "chip " + cls, tick(o.s)));
+        const sub = subOf(o.s), meta = [sub ? subLabel(sub) : null, o.d52 != null ? "距 52 週高 " + pct(o.d52) : null].filter(Boolean).join(" · "); if (meta) row.append(el("span", "sub", meta)); tl.append(row); }); });
+    d.append(tl); box.append(d); return;
+  }
   list.forEach(x => {
     const o = typeof x === "string" ? { s: x } : x, row = el("div", "flowrow");
     row.append(el("span", "chip " + cls, tick(o.s)));
@@ -1649,10 +1661,10 @@ function renderFlows() {
   if (today) {
     db.append(el("div", "sub", D.tradingDate + " 對比 " + (today.prevDate || "上一份")));
     if (today.story) db.append(el("p", "flowtoday", today.story));
-    flowChips(db, "新加入", today.added || [], "up"); flowChips(db, "跌出名單", today.removed || [], "down");
+    flowChips(db, "新加入", today.added || [], "up", true); flowChips(db, "跌出名單", today.removed || [], "down");
   } else if (D.diff) {
     db.append(el("div", "sub", "對比 " + D.diff.prevDate));
-    flowChips(db, "新加入", D.diff.added || [], "up"); flowChips(db, "跌出名單", D.diff.removed || [], "down");
+    flowChips(db, "新加入", D.diff.added || [], "up", true); flowChips(db, "跌出名單", D.diff.removed || [], "down");
   } else db.append(el("div", "empty", "未有上一份名單可以比較。"));
   const past = fl.filter(f => f !== today);
   if (past.length) {
@@ -1883,7 +1895,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-19r";
+const PAGE_VER = "2026-12-19s";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
