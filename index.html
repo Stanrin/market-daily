@@ -65,7 +65,7 @@ h3{font-size:13.5px;font-weight:600;margin:0 0 8px}
 .lqbox{display:flex;flex-direction:column}
 .lqrow{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;align-items:start;padding:6px 0;border-top:1px dashed var(--line)}
 .lqrow:first-child{border-top:0}
-/* 2026-12-18 用戶要求：Panel Filter 名單同 Liquid watchlist 嘅資訊科技 highlight */
+/* 2026-12-18 用戶要求：強勢股名單同 Liquid watchlist 嘅資訊科技 highlight */
 .lqrow.ithl{background:color-mix(in srgb,#4f6bed 14%,transparent);border-left:4px solid #4f6bed;border-radius:6px;padding:6px 6px 6px 8px;margin:2px 0}
 .lqrow.ithl .lqsec{color:var(--ink);font-weight:700}
 .fgrid .ghd.ithl{border-left-width:8px;background:color-mix(in srgb,#4f6bed 34%,var(--surface))}
@@ -82,7 +82,7 @@ tbody tr.ithl:not(.grp) td:first-child{box-shadow:inset 3px 0 0 #4f6bed}
 .fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .fgrid .ghd{grid-column:1/-1;font-size:14px;font-weight:700;margin-top:14px;padding:7px 10px;display:flex;align-items:center;gap:8px;border-radius:6px;border-left:5px solid var(--sc,#9aa1b0);background:color-mix(in srgb,var(--sc,#9aa1b0) 16%,var(--surface))}
 .fgrid .ghd:first-child{margin-top:0}
-/* 2026-12-19 用戶要求：Panel Filter 名單每個行業之間隔開啲，易睇啲 */
+/* 2026-12-19 用戶要求：強勢股名單每個行業之間隔開啲，易睇啲 */
 .fgrid .ghd:not(:first-child){margin-top:30px}
 tbody tr.gsp td,tbody tr.gsp:hover td{height:18px;padding:0;background:transparent;border:0}
 .ftile{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--sc,var(--line));border-radius:8px;padding:6px 7px 4px;cursor:pointer;min-width:0}
@@ -287,6 +287,8 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 .sector details.slegw{min-width:0}.sector details.slegw>summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--accent)}.sector details.slegw[open]>summary{margin-bottom:10px}
 .sleg{display:flex;flex-direction:column;gap:8px;min-width:0}
 .sleg .row{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:4px 8px;align-items:center}
+/* 2026-12-19 用戶要求：行業分佈每個行業之間隔多少少 */
+.sleg .row+.row{margin-top:12px}
 .sleg .sw{width:12px;height:12px;border-radius:3px}
 .sleg .tks{grid-column:2/-1;color:var(--muted);font-size:12px;font-family:var(--f-num);overflow-wrap:anywhere}
 .flowstory{background:var(--accent-soft,rgba(126,87,194,.08));border-radius:8px;padding:10px 12px;margin-bottom:10px}
@@ -398,7 +400,7 @@ details.gcritd>summary{cursor:pointer;color:var(--accent);font-size:12.5px;margi
   <select id="tmSel" class="tmsel" aria-label="時光機：揀日子" hidden></select>
   <span class="spacer"></span>
   <nav class="jump" aria-label="跳去">
-    <a href="#market">大市</a><a href="#today">重點</a><a href="#review" id="navReview" hidden>週結</a><a href="#gauge">溫度計</a><a href="#portfolio">持倉</a><a href="#filter">Filter</a><a href="#exlead" id="navEx" hidden>前連榜</a><a href="#life" id="navLife" hidden>生命週期</a><a href="#etfrel" id="navEtf" hidden>板塊 ETF</a><a href="#mag7">Mag 7</a><a href="#history">歷史</a>
+    <a href="#market">大市</a><a href="#today">重點</a><a href="#review" id="navReview" hidden>週結</a><a href="#gauge">溫度計</a><a href="#portfolio">持倉</a><a href="#filter">強勢股</a><a href="#exlead" id="navEx" hidden>前連榜</a><a href="#life" id="navLife" hidden>生命週期</a><a href="#etfrel" id="navEtf" hidden>板塊 ETF</a><a href="#mag7">Mag 7</a><a href="#history">歷史</a>
   </nav>
 </div></header>
 
@@ -407,8 +409,8 @@ details.gcritd>summary{cursor:pointer;color:var(--accent);font-size:12.5px;margi
   <!-- 2026-12-12 用戶要求「chart first story later」：大市改做同 Filter 一樣嘅細圖，放最頂 -->
   <section id="market" style="padding-top:16px"><div class="sec-head"><h2>大市</h2><span class="sub">NDX · SPX · DJI · IWM · 黃金 · BTC · 撳開大圖</span></div><div class="fgrid mgrid" id="marketGrid"></div>
     <!-- 2026-12-12 用戶要求：Filter 細圖搬到「大市」下面，可以摺埋，預設收起；表格留喺 Filter 嗰格 -->
-    <details class="flist" id="fList"><summary><span id="fListSum">Panel Filter 名單細圖</span> <span class="sub">撳開／收起</span></summary>
-    <p class="sub" style="margin:6px 0 8px">撳任何一隻開大圖；開咗之後用「上一隻／下一隻」掣或者鍵盤 ← →，Esc 關圖。表格喺下面 Filter 嗰格。</p>
+    <details class="flist" id="fList"><summary><span id="fListSum">強勢股名單細圖</span> <span class="sub">撳開／收起</span></summary>
+    <p class="sub" style="margin:6px 0 8px">撳任何一隻開大圖；開咗之後用「上一隻／下一隻」掣或者鍵盤 ← →，Esc 關圖。表格喺下面強勢股名單嗰格。</p>
     <div class="fgrid" id="filterGrid"></div>
     </details></section>
   <section id="today"><div class="panel brief">
@@ -441,11 +443,11 @@ details.gcritd>summary{cursor:pointer;color:var(--accent);font-size:12.5px;margi
   </section>
   <section id="portfolio"><div class="sec-head"><h2>持倉</h2></div><div class="fgrid mgrid" id="pfCards"></div></section>
   <section id="filter">
-    <div class="sec-head"><h2>Panel Filter 名單</h2><span class="sub" id="filterSub"></span><span class="crit">條件：① 高過年線 · ② 距 52W 高 -20% 至 0% · ③ 高過 52W 高線 · ④ 高過 52W 低線 · ⑤ 高過 EMA9 · ⑥ RSI ≥ 40 · ⑦ 高過今年開市價（YO）· 每年頭 10 個交易日 ① 同 ⑦ 用上一年嘅年線同開市價</span></div>
+    <div class="sec-head"><h2>強勢股名單</h2><span class="sub" id="filterSub"></span><span class="crit">條件：① 高過年線 · ② 距 52W 高 -20% 至 0% · ③ 高過 52W 高線 · ④ 高過 52W 低線 · ⑤ 高過 EMA9 · ⑥ RSI ≥ 40 · ⑦ 高過今年開市價（YO）· 每年頭 10 個交易日 ① 同 ⑦ 用上一年嘅年線同開市價</span></div>
     <div class="panel" style="margin-bottom:12px"><h3>行業分佈</h3><div id="sectorBox" class="sector"></div><p class="sub" style="margin:10px 0 0">行業按 GICS 分類，由 Claude 判斷（TradingView 連接冇提供行業資料）。</p></div>
     <!-- 2026-12-18 用戶要求：Filter 表格預設收埋 -->
     <details class="flist ftblw" id="filterTblW"><summary><span id="filterTblSum">睇名單表格</span> <span class="sub">撳開／收起</span></summary>
-    <div class="tblbox" id="filterTbl" style="margin-bottom:12px"><table aria-label="Panel filter 名單">
+    <div class="tblbox" id="filterTbl" style="margin-bottom:12px"><table aria-label="強勢股名單">
       <thead><tr><th>代號</th><th>日變</th><th>距 52W 高</th><th>⑤ EMA9</th><th>③ 52W高線</th><th title="ATR(14)% 同 ADR% 細嗰個至大嗰個（TradingView 數）">ATR/ADR%</th><th>成交額（÷前日50日均）</th><th>延伸程度</th></tr></thead>
       <tbody id="filterBody"></tbody>
     </table></div></details>
@@ -455,12 +457,12 @@ details.gcritd>summary{cursor:pointer;color:var(--accent);font-size:12.5px;margi
       <div class="panel"><h3 id="liquidHead">Liquid watchlist</h3><div class="crit">條件：美股主要上市 · 市值 ≥ 50 億美元 · 30 日平均成交額 > 5 億美元 · 收市高過 SMA200、EMA200 同 30 週線 · 週線 MACD ≥ 0 · ADR ≥ 2% · ATR(14) ≥ 2% · 營收按年增長（季度）> 10% · 經調整 EPS（最近一季）> 0</div><div class="lqbox" id="liquidBox"></div></div>
     </div>
   </section>
-  <section id="exlead" hidden><div class="sec-head"><h2>Filter 前連榜股觀察區</h2><span class="sub" id="exSub"></span></div><div class="panel" style="padding:0" id="exList"></div></section>
+  <section id="exlead" hidden><div class="sec-head"><h2>前連榜股觀察區</h2><span class="sub" id="exSub"></span></div><div class="panel" style="padding:0" id="exList"></div></section>
   <section id="life" hidden><div class="sec-head"><h2>連榜股生命週期</h2><span class="sub" id="lifeSub"></span></div><div class="panel" id="lifeBox"></div></section>
   <section id="etfrel" hidden><div class="sec-head"><h2>板塊 ETF</h2><span class="sub">風險溫度計「科技 vs 防守」用嘅 6 隻 ETF，逐隻同 NDX 比；科技排先，每邊按 20 日波幅調整排</span></div><div class="panel" id="etfBox"></div></section>
   <section id="mag7"><div class="sec-head"><h2>Mag 7 強弱排名</h2><span class="sub">按距 52W 高排，最貼近排最頂（右邊數字）；色條係 1 個月表現；成組分數 100 分 = 均線位置 40 + 距 52W 高 20 + 1 個月對 NDX 20 + RSI 20，取所有隻平均</span></div><div class="panel" style="padding:0" id="magList"></div></section>
-  <section id="history"><div class="sec-head"><h2>歷史名單</h2><span class="sub">每個交易日嘅 Panel filter 名單</span></div><div class="hist" id="histBox"></div></section>
-  <p class="fine">每個美股交易日收市後自動更新。年線（Yearly AVWAP）、52W 高／低線（由 52 週高位／低位嗰日起計嘅成交量加權平均價，即 AVWAP）計法同 TradingView「Panel」指標一致；成交額 = 價 × 量（十億美元），同前一日嘅 50 日平均比較，≥ 2 倍為放量。RSI 高過 50 綠色、低過 45 紅色。Panel Filter 名單按行業分組，隻數最多嘅行業排最頂，組內按距 52W 高排，最貼近嘅排最頂。只作個人覆盤參考，唔係投資建議。</p>
+  <section id="history"><div class="sec-head"><h2>歷史名單</h2><span class="sub">每個交易日嘅 強勢股名單</span></div><div class="hist" id="histBox"></div></section>
+  <p class="fine">每個美股交易日收市後自動更新。年線（Yearly AVWAP）、52W 高／低線（由 52 週高位／低位嗰日起計嘅成交量加權平均價，即 AVWAP）計法同 TradingView「Panel」指標一致；成交額 = 價 × 量（十億美元），同前一日嘅 50 日平均比較，≥ 2 倍為放量。RSI 高過 50 綠色、低過 45 紅色。強勢股名單按行業分組，隻數最多嘅行業排最頂，組內按距 52W 高排，最貼近嘅排最頂。只作個人覆盤參考，唔係投資建議。</p>
 </main>
 
 <div class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle">
@@ -892,7 +894,7 @@ function drawGridVisible() {
   gridObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { gridObs.unobserve(e.target); drawTile(e.target); } }), { rootMargin: "300px 0px" });
   cvs.forEach(cv => gridObs.observe(cv));
 }
-// 2026-12-14 用戶要求：Filter 名單同 Liquid 名單入面，真係被 XLU／XLV／XLP 揸住嘅個股（傳統防守股）加紅色 ETF 標籤
+// 2026-12-14 用戶要求：強勢股名單同 Liquid 名單入面，真係被 XLU／XLV／XLP 揸住嘅個股（傳統防守股）加紅色 ETF 標籤
 // 持股名單喺 defetf.json（SSGA 每日持股檔），唔係按行業估
 let DEFH = new Map(), DEF_ASOF = "";
 const DEF_NAME = { XLU: "公用事業", XLV: "醫療保健", XLP: "必需消費" };
@@ -1028,7 +1030,7 @@ function renderFilter() {
   const items = groups.flatMap(g => g[1]);
   $("filterTblSum").textContent = "睇名單表格（" + items.length + " 隻）";
   $("filterSub").textContent = items.length + " 隻" +(f.updated ? " · 名單更新於 " + f.updated.slice(0, 10) : "");
-  $("fListSum").textContent = "Panel Filter 名單細圖（" + items.length + " 隻）";
+  $("fListSum").textContent = "強勢股名單細圖（" + items.length + " 隻）";
   const added = new Set((D.diff && D.diff.added) || []); const body = $("filterBody"); body.replaceChildren();
   const firstOf = new Map(groups.map(([k, l]) => [l[0], [k, l.length]]));
   items.forEach(it => {
@@ -1062,10 +1064,10 @@ function renderFilter() {
     body.append(tr);
   });
   renderFilterGrid(groups, items, added); setFilterView(gridMode());
-  $("filterMsg").textContent = items.length ? "" : "今日冇股票通過 Panel filter。";
+  $("filterMsg").textContent = items.length ? "" : "今日冇股票通過強勢股名單嘅條件。";
   renderFlows();
   const lb = $("liquidBox"); lb.replaceChildren(); const inF = new Set(items.map(i => i.s));
-  $("liquidHead").textContent = "Liquid watchlist（" + (D.liquid || []).length + " 隻，" + (D.liquid || []).filter(s => inF.has(s)).length + " 隻紫色 = 通過 Filter）";
+  $("liquidHead").textContent = "Liquid watchlist（" + (D.liquid || []).length + " 隻，" + (D.liquid || []).filter(s => inF.has(s)).length + " 隻紫色 = 喺強勢股名單）";
   // 同 TradingView Liquid watchlist 一樣次序；每個行業一行，左邊寫行業名（色點 + 名 + 入選/總數）：行業次序同上面名單一樣；每個行業入面通過 Panel 嘅（紫色）排先，再到同行業未入選嘅（按代號）
   const liq = D.liquid || [], ls = D.liquidSectors || {}, secOf = s => ls[s] || (items.find(i => i.s === s) || {}).sector || "未分類";
   const bySec = new Map();
@@ -1093,7 +1095,7 @@ function renderSectors() {
   items.forEach(it => { const k = it.sector || "未分類"; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(tick(it.s)); });
   const list = [...groups.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
   const total = items.length, NS = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 200 200"); svg.setAttribute("class", "pie"); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "Filter 名單行業分佈");
+  const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 200 200"); svg.setAttribute("class", "pie"); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "強勢股名單行業分佈");
   const cx = 100, cy = 100, R = 92, r = 56, pt = (rad, a) => [cx + rad * Math.cos(a), cy + rad * Math.sin(a)];
   const seg = (a0, a1, col) => {
     const big = a1 - a0 > Math.PI ? 1 : 0, [x0, y0] = pt(R, a0), [x1, y1] = pt(R, a1), [x2, y2] = pt(r, a1), [x3, y3] = pt(r, a0);
@@ -1123,7 +1125,7 @@ function renderSectors() {
     else [...bySub.entries()].sort((a, b) => b[1].length - a[1].length || (a[0] ? 0 : 1) - (b[0] ? 0 : 1)).forEach(([u, ts]) => {
       // 2026-12-18 用戶要求：「集體行動」改做 ticker 後面一個 Group move 標籤
       const line = el("span", "tks"); line.append(el("b", "subn", (u && strong.has(u) ? "⭐" : "") + (u || "其他") + " " + ts.length), ...tkBtns(ts));
-      if (u && ts.length >= 3) { const g = el("span", "gmove", "Group move"); g.title = "同一細分行業有 3 隻或以上喺 Filter 名單"; line.append(g); }
+      if (u && ts.length >= 3) { const g = el("span", "gmove", "Group move"); g.title = "同一細分行業有 3 隻或以上喺 強勢股名單"; line.append(g); }
       row.append(line);
     });
     leg.append(row);
@@ -1181,7 +1183,7 @@ function renderEcg(box, scBox) {
   };
   if (SJ) go(SJ); else fetch("stance.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { SJ = j; go(j); }).catch(() => {});
 }
-// 2026-12-17 用戶要求：板塊集結。同一細分行業（tags.json sub）有 3 隻或以上喺 Filter 名單 = 集體行動；
+// 2026-12-17 用戶要求：板塊集結。同一細分行業（tags.json sub）有 3 隻或以上喺 強勢股名單 = 集體行動；
 // 對比 data.history 上一個交易日名單（用同一份細分行業標籤），由 3 隻以下升到 3 隻或以上 = 新集結
 function clusters() {
   const items = (D.filter && D.filter.items) || [], by = new Map();
@@ -1274,7 +1276,7 @@ function stripRows(isPrev) {
     const pc = cl.filter(c => c.p20 != null), bestC = pc.length >= 2 ? pc.reduce((a, b) => b.p20 > a.p20 ? b : a) : null;
     cl.forEach(c => { const isNew = c.prev != null && c.prev < 3;
       const ch = sc("group", "tap " + (isNew ? "up" : "") + (c === bestC ? " best" : ""), c.u, c.n + " 隻 · " + (isNew ? "新" : "第 " + c.st.k + (c.st.all ? "+" : "") + " 日") + " ▾");
-      ch.title = c.ts.join("、") + (c.prev != null ? "；" + md3(c.prevDate) + " " + c.prev + " 隻" : "") + "。同一細分行業有 3 隻或以上喺 Filter 名單 = 集體行動" + (c === bestC ? "。成員 20 日升幅中位數最高" : "");
+      ch.title = c.ts.join("、") + (c.prev != null ? "；" + md3(c.prevDate) + " " + c.prev + " 隻" : "") + "。同一細分行業有 3 隻或以上喺 強勢股名單 = 集體行動" + (c === bestC ? "。成員 20 日升幅中位數最高" : "");
       ch.setAttribute("role", "button"); ch.tabIndex = 0;
       const toggle = () => { const was = open && open.c === c; if (open) { open.line.remove(); open.ch.classList.remove("on"); open = null; } if (was) return;
         const line = el("div", "gline");
@@ -1285,7 +1287,7 @@ function stripRows(isPrev) {
         // 2026-12-19 用戶要求：成員喺撳嗰個板塊正下面打開，唔係成行最底
         ch.after(line); ch.classList.add("on"); open = { c, ch, line }; };
       ch.addEventListener("click", toggle); ch.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } }); });
-    if (!cl.length) { const z = el("span", "sub", "未有：同一細分行業要有 3 隻或以上喺 Filter 名單"); rows.group.box.append(z); }
+    if (!cl.length) { const z = el("span", "sub", "未有：同一細分行業要有 3 隻或以上喺 強勢股名單"); rows.group.box.append(z); }
   }
   // 2026-12-18 用戶要求移除「均線」行（支持、短線留意、企喺所有線下面）；指數關鍵位仍然喺重點文字同大市細圖
   delete rows.levels;
@@ -1532,7 +1534,7 @@ function renderEtfRel() {
     ? "波幅調整 = 每隻自己 10 日／20 日升跌，除自己平時一日郁幾多（ATR%），再減 NDX 用同一計法嘅數；咁天生郁得少嘅防守股唔會因為大市跌就自動排前。0 以上即係以自己平時波幅計，抗跌過 NDX；+1 或以上用綠框標出。科技排先，每邊按 20 日排。NDX 10 日 " + sg(E.benchPerf10, 1) + "、20 日 " + sg(E.benchPerf20, 1) + vol(E.benchAtrp) + "。"
     : "波幅調整 = 10 日／20 日跑贏 NDX 幾多個自己嘅日均波幅（ATR%）；+1 或以上用綠框標出。科技排先，每邊按 20 日排。NDX 10 日 " + sg(E.benchPerf10, 1) + "、20 日 " + sg(E.benchPerf20, 1) + "。"));
 }
-// 2026-12-17 用戶要求：領導股生命週期 + 新舊交接（tools/leaders.py → D.leaderLife）。一段 = 連續 10 日或以上喺 Filter 名單；
+// 2026-12-17 用戶要求：領導股生命週期 + 新舊交接（tools/leaders.py → D.leaderLife）。一段 = 連續 10 日或以上喺 強勢股名單；
 // 入榜 = 第一日收市，第 10 日 = 夠格做領導嗰日收市，跌出 = 唔再喺名單嘅第一日收市（最早知道佢跌出嘅收市），跌出後 20 日由跌出計。
 // 6/24–12/16 嘅舊段用 Yahoo 收市補（同 TradingView 比最大差 0.024%），之後每日由數據任務計。只寫數字，唔估原因
 function renderLife() {
@@ -1541,7 +1543,7 @@ function renderLife() {
   box.replaceChildren();
   const S = L.stats || {}, md = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)), R = L.rule || { streak: 10, after: 20 };
   // 2026-12-18 用戶要求：改名（同 Filter 標籤嘅「領導股」= 60 日跑贏 NDX 頭 5 隻分開；先叫長駐股，用戶話唔好聽，改「連榜股」），同埋只要重點、唔要一大堆數據
-  $("lifeSub").textContent = "連續 " + R.streak + " 日或以上喺 Filter 名單 = 連榜股";
+  $("lifeSub").textContent = "連續 " + R.streak + " 日或以上喺 強勢股名單 = 連榜股";
   const blk = t => { const d = el("div", "lifeblk"); d.append(el("div", "lifeh", t)); box.append(d); return d; };
   // 新舊交接
   const se = L.series || [];
@@ -1590,7 +1592,7 @@ function renderExLeaders() {
   // 2026-12-19 用戶要求：同其他地方一樣用 EMA9（tools/leaders.py N=9）；標籤跟數據 rule.ema，舊數據照寫返當時用嘅線
   const EM = "EMA" + (R.ema || 9);
   // 2026-12-12 用戶要求：說明寫返三點、全部顯示、企返 EMA10 加粗高亮、「反抽遇阻」改名「轉勢失敗」
-  $("exSub").textContent = "之前嘅 Filter 強勢股，跌出名單之後點走";
+  $("exSub").textContent = "之前嘅強勢股，跌出名單之後點走";
   // 2026-12-15 用戶要求：離 52 週高 20% 或以上（-25、-30）唔使再放入名單；舊數據喺網頁度濾，數字由顯示嗰啲重計
   const D52MIN = R.d52hMin != null ? R.d52hMin : -20, rowsAll = X.rows || [];
   const rows = rowsAll.filter(r => !(r.d52h != null && r.d52h <= D52MIN)), far = (X.far || 0) + rowsAll.length - rows.length;
@@ -1600,7 +1602,7 @@ function renderExLeaders() {
   const sum = el("div", "magsum"), l1 = el("div", "magscore");
   l1.append(document.createTextNode("企返 " + EM + " 上 "), el("b", "num up", String(nAbove)));
   const ul = el("ul", "maghint"); ul.style.margin = "4px 0"; ul.style.paddingLeft = "18px";
-  ["之前連續最少 " + R.streak + " 日喺 Filter 名單上面，即係一段時間嘅強勢股", "近 " + R.window + " 個交易日內跌出咗名單", R.sort === "d52h" ? "離 52 週高位最近嘅排先" : "連榜日數最長嘅排先", "最右邊 %：離 52 週高位幾遠", "離 52 週高位 " + Math.abs(D52MIN) + "% 或以上嘅唔再顯示" + (far ? "（今日 " + far + " 隻）" : "")].forEach(t => ul.append(el("li", null, t)));
+  ["之前連續最少 " + R.streak + " 日喺 強勢股名單上面，即係一段時間嘅強勢股", "近 " + R.window + " 個交易日內跌出咗名單", R.sort === "d52h" ? "離 52 週高位最近嘅排先" : "連榜日數最長嘅排先", "最右邊 %：離 52 週高位幾遠", "離 52 週高位 " + Math.abs(D52MIN) + "% 或以上嘅唔再顯示" + (far ? "（今日 " + far + " 隻）" : "")].forEach(t => ul.append(el("li", null, t)));
   // 2026-12-18 用戶要求：解釋同統計預設收埋，撳先打開
   const exd = el("details", "rmore"); exd.append(el("summary", null, "睇說明（共 " + rows.length + " 隻）"), ul, el("div", null, "共 " + rows.length + " 隻；" + nl + " 隻今日收市創跌出後回調新低"),
     el("div", "maghint", "急跌未破底只係事實：回測搵唔到佢之後再企返 " + EM + " 有額外作用"));
@@ -1903,7 +1905,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-19u";
+const PAGE_VER = "2026-12-19v";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
