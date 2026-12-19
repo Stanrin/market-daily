@@ -82,6 +82,9 @@ tbody tr.ithl:not(.grp) td:first-child{box-shadow:inset 3px 0 0 #4f6bed}
 .fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .fgrid .ghd{grid-column:1/-1;font-size:14px;font-weight:700;margin-top:14px;padding:7px 10px;display:flex;align-items:center;gap:8px;border-radius:6px;border-left:5px solid var(--sc,#9aa1b0);background:color-mix(in srgb,var(--sc,#9aa1b0) 16%,var(--surface))}
 .fgrid .ghd:first-child{margin-top:0}
+/* 2026-12-19 用戶要求：Panel Filter 名單每個行業之間隔開啲，易睇啲 */
+.fgrid .ghd:not(:first-child){margin-top:30px}
+tbody tr.gsp td,tbody tr.gsp:hover td{height:18px;padding:0;background:transparent;border:0}
 .ftile{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--sc,var(--line));border-radius:8px;padding:6px 7px 4px;cursor:pointer;min-width:0}
 .ftile .th .st{font-size:11px;margin-left:2px}
 .sptbl .etfnm{font-size:10.5px;color:var(--muted);margin-left:14px;white-space:nowrap}
@@ -1032,6 +1035,7 @@ function renderFilter() {
     if (firstOf.has(it)) {
       const [k, n] = firstOf.get(it), gr = el("tr", "grp" + (k === "資訊科技" ? " ithl" : "")), gt = el("td"), sw = el("span", "sw"); gt.colSpan = 8; sw.style.background = SECTOR_COLORS[k] || "#9aa1b0";
       const gl = el("span", "grpl"); gl.append(sw, document.createTextNode(k + " · " + n + " 隻"));
+      if (body.childElementCount) { const sp = el("tr", "gsp"), sd = el("td"); sd.colSpan = 8; sp.setAttribute("aria-hidden", "true"); sp.append(sd); body.append(sp); }
       gt.append(gl); gr.append(gt); body.append(gr);
     }
     const tr = el("tr", sec(it) === "資訊科技" ? "ithl" : null); tr.dataset.s = it.s; clickable(tr, it, items);
@@ -1899,7 +1903,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-19t";
+const PAGE_VER = "2026-12-19u";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
