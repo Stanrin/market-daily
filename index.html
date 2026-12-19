@@ -157,7 +157,9 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 @media (max-width:760px){.split{grid-template-columns:1fr}}
 @media (min-width:601px){#exList .rank{grid-template-columns:24px 76px minmax(0,1fr) 68px}}
 /* 2026-12-19 用戶要求：前連榜觀察區分左右兩邊（左 1–5、右 6–10，直落排）；手機太窄維持一行 */
-@media (min-width:1000px){#exList .excols{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;column-gap:0}#exList .excols>.rank:nth-child(n){min-width:0}#exList .excols>.rank.colR{border-left:1px solid var(--line)}}
+/* 2026-12-19 用戶話前連榜格線有問題：單數隻時右欄補一格空位，等直線同左欄一樣長；兩欄最底嗰行都唔畫底線（張卡自己有邊）；窄畫面唔顯示空位 */
+#exList .excols>.exfill{display:none}#exList .excols>.rank:has(+ .exfill){border-bottom:0}
+@media (min-width:1000px){#exList .excols>.rank:has(+ .exfill){border-bottom:1px solid var(--line)}#exList .excols{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;column-gap:0}#exList .excols>.rank:nth-child(n){min-width:0}#exList .excols>.rank.colR{border-left:1px solid var(--line)}#exList .excols>.exfill{display:block}#exList .excols>.rank.rowEnd{border-bottom:0}}
 .ps>.pos{flex-basis:100%}.sigrow{display:flex;flex-wrap:wrap;gap:3px;flex-basis:100%;width:100%;margin-top:3px}.sigrow:empty{display:none}.volrow{display:block;flex-basis:100%;width:100%;margin-top:3px}.earnln{font-size:13px;color:var(--muted);margin:10px 0 4px}.earnln b{color:var(--ink)}.earnln b.warn{color:var(--warn)}.earnln b.down{color:var(--down)}
 .flowstory ul.fspts{margin:6px 0 0;padding-left:18px}.flowstory ul.fspts li{margin:3px 0;line-height:1.5}
 /* 手機：頂部跳去一行打橫掃（唔再兩行食位）；Mag 7 每行改做上下兩層，詳情用返全寬 */
@@ -1026,7 +1028,7 @@ function renderFilter() {
   const f = D.filter || {}, p20 = i => i.d52h ?? -999, sec = i => i.sector || "未分類", gm = new Map();
   (f.items || []).forEach(it => { if (!gm.has(sec(it))) gm.set(sec(it), []); gm.get(sec(it)).push(it); });
   const groups = [...gm.entries()].map(([k, l]) => [k, l.sort((a, b) => p20(b) - p20(a))])
-    .sort((a, b) => b[1].length - a[1].length || p20(b[1][0]) - p20(a[1][0]));
+    .sort((a, b) => secRank(a[0]) - secRank(b[0]) || b[1].length - a[1].length);
   const items = groups.flatMap(g => g[1]);
   $("filterTblSum").textContent = "睇名單表格（" + items.length + " 隻）";
   $("filterSub").textContent = items.length + " 隻" +(f.updated ? " · 名單更新於 " + f.updated.slice(0, 10) : "");
@@ -1072,8 +1074,7 @@ function renderFilter() {
   const liq = D.liquid || [], ls = D.liquidSectors || {}, secOf = s => ls[s] || (items.find(i => i.s === s) || {}).sector || "未分類";
   const bySec = new Map();
   liq.forEach(s => { const k = secOf(s); if (!bySec.has(k)) bySec.set(k, []); bySec.get(k).push(s); });
-  const order = groups.map(g => g[0]).filter(k => bySec.has(k));
-  [...bySec.keys()].filter(k => !order.includes(k)).sort((a, b) => (a === "未分類") - (b === "未分類") || bySec.get(b).length - bySec.get(a).length || a.localeCompare(b)).forEach(k => order.push(k));
+  const order = [...bySec.keys()].sort((a, b) => secRank(a) - secRank(b) || bySec.get(b).length - bySec.get(a).length);
   order.forEach(k => {
     const list = bySec.get(k), row = el("div", "lqrow" + (k === "資訊科技" ? " ithl" : "")), lab = el("div", "lqsec"), sw = el("span", "sw"), chips = el("div", "taglist");
     const nIn = list.filter(s => inF.has(s)).length;
@@ -1086,6 +1087,9 @@ function renderFilter() {
   });
 }
 const SECTOR_COLORS = { "資訊科技": "#4f6bed", "金融": "#2e9e5b", "醫療保健": "#d0383c", "工業": "#c27c0e", "通訊服務": "#8b5cf6", "非必需消費": "#e8618c", "必需消費": "#0e9aa7", "能源": "#8a6a3b", "公用事業": "#7f9a2e", "房地產": "#64748b", "原材料": "#b8a00b" };
+// 2026-12-19 用戶要求：強勢股名單成個 section 嘅行業排法固定由成長／進攻排到防守（資訊科技、通訊、非必需消費 … 醫療保健、必需消費、公用事業排尾）
+const SECTOR_ORDER = ["資訊科技", "通訊服務", "非必需消費", "工業", "金融", "原材料", "能源", "房地產", "醫療保健", "必需消費", "公用事業"];
+const secRank = k => { const i = SECTOR_ORDER.indexOf(k); return i < 0 ? 99 : i; };
 function renderSectors() {
   const box = $("sectorBox"); box.replaceChildren();
   const items = (D.filter && D.filter.items) || [];
@@ -1093,7 +1097,7 @@ function renderSectors() {
   box.style.display = "";
   const groups = new Map();
   items.forEach(it => { const k = it.sector || "未分類"; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(tick(it.s)); });
-  const list = [...groups.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+  const list = [...groups.entries()].sort((a, b) => secRank(a[0]) - secRank(b[0]) || b[1].length - a[1].length);
   const total = items.length, NS = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 200 200"); svg.setAttribute("class", "pie"); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "強勢股名單行業分佈");
   const cx = 100, cy = 100, R = 92, r = 56, pt = (rad, a) => [cx + rad * Math.cos(a), cy + rad * Math.sin(a)];
@@ -1614,7 +1618,7 @@ function renderExLeaders() {
   cols.style.gridTemplateRows = "repeat(" + Math.max(1, half) + ",auto)"; box.append(cols);
   rows.forEach((r, i) => {
     const box = cols;
-    const row = el("div", "rank" + (i >= half ? " colR" : ""));
+    const row = el("div", "rank" + (i >= half ? " colR" : "") + (i === half - 1 ? " rowEnd" : ""));
     if (r.missing) { row.append(el("span", "num sub", String(i + 1)), el("span", "tk", tick(r.s)), el("span", "sub", "冇數據"), el("span")); box.append(row); return; }
     const mid = el("div"), ch = el("div", "chips"); mid.style.minWidth = "0";
     const ec = el("span", "chip" + (r.aboveEma ? " up" : ""), (r.aboveEma ? "企返 " + EM + " 上 " : EM + " 下 ") + pct(r.vsEma));
@@ -1633,6 +1637,7 @@ function renderExLeaders() {
     const it = exNav.find(x => x.s === r.s); if (it) { row.setAttribute("role", "button"); row.style.cursor = "pointer"; clickable(row, it, exNav); }
     box.append(row);
   });
+  if (rows.length % 2) cols.append(el("div", "rank colR exfill rowEnd"));
 }
 // 名單變化：flowStory（近排嘅故事線）+ 今日新加入／跌出（跌出附原因）+ 每日一句故事嘅紀錄
 const BROKE = { "年線": "跌穿年線", "52W高": "距 52W 高超過 20%", "52W高AVWAP": "跌穿 52W 高線", "52W低AVWAP": "跌穿 52W 低線", "EMA9": "跌穿 EMA9", "RSI": "RSI 低過 40", "YO": "跌穿今年開市價", "Liquid": "跌出 Liquid" };
@@ -1644,7 +1649,7 @@ function flowChips(box, title, list, cls, grp) {
     const fi = (D.filter && D.filter.items) || [], ls = D.liquidSectors || {}, k = o => o.d52 ?? -1e9, by = new Map();
     list.map(x => typeof x === "string" ? { s: x } : x).forEach(x => { const f = fi.find(i => i.s === x.s), o = { s: x.s, sec: x.sector || (f && f.sector) || ls[x.s] || "未分類", d52: f ? f.d52h : null };
       if (!by.has(o.sec)) by.set(o.sec, []); by.get(o.sec).push(o); });
-    [...by.entries()].map(([s, xs]) => [s, xs.sort((a, b) => k(b) - k(a))]).sort((a, b) => b[1].length - a[1].length || k(b[1][0]) - k(a[1][0])).forEach(([s, xs]) => {
+    [...by.entries()].map(([s, xs]) => [s, xs.sort((a, b) => k(b) - k(a))]).sort((a, b) => secRank(a[0]) - secRank(b[0]) || b[1].length - a[1].length).forEach(([s, xs]) => {
       const h = el("div", "flowsec"), sw = el("i"); sw.style.background = SECTOR_COLORS[s] || "#9aa1b0"; h.append(sw, document.createTextNode(s + " " + xs.length + " 隻")); tl.append(h);
       xs.forEach(o => { const row = el("div", "flowrow"); row.append(el("span", "chip " + cls, tick(o.s)));
         const sub = subOf(o.s), meta = [sub ? subLabel(sub) : null, o.d52 != null ? "距 52 週高 " + pct(o.d52) : null].filter(Boolean).join(" · "); if (meta) row.append(el("span", "sub", meta)); tl.append(row); }); });
@@ -1905,7 +1910,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-19v";
+const PAGE_VER = "2026-12-19x";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
