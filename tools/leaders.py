@@ -9,7 +9,7 @@ import json, os, re, sys, datetime
 # usage:
 #   python3 tools/leaders.py fetchlist <data.json>                  -> prints the symbols, one per line (fetch each with count 260)
 #   python3 tools/leaders.py build <ohlcv dir> <data.json> <lastClosedT of NDX>  -> writes data.json "exLeaders" in place
-# Per name (closes of the last closed bars): 底 = the lowest close since the drop; EMA10;
+# Per name (closes of the last closed bars): 底 = the lowest close since the drop; EMA9 (EMA10 until 2026-12-19; the backtest below used EMA10);
 #   反抽遇阻 = since the drop it has never closed above EMA10 and once closed 3% or more below it; on some day the previous close
 #   was within 1% below EMA10 and that day closed lower (backtest: 20-day chance of closing under the 底 about 75-100% a year,
 #   against 53-72% for all such names; returns mixed). Shown when it happened in the last 5 bars and still no close above EMA10.
@@ -28,7 +28,7 @@ HIST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "history")
 SEED = os.path.join(HIST, "filter_seed.json")
 ARCH = os.path.join(HIST, "filter_days.json")
 LIFE = os.path.join(HIST, "leader_life.json")
-STREAK, WINDOW, CAP, N, COUNT = 10, 40, None, 10, 260  # CAP None = no limit
+STREAK, WINDOW, CAP, N, COUNT = 10, 40, None, 9, 260  # CAP None = no limit; N = EMA length (2026-12-19: 10 -> 9, the user uses EMA9 everywhere else)
 AFTER, SERIES = 20, 60
 
 
@@ -259,7 +259,7 @@ def main():
         data.pop("leaderLife", None)
         print("leaderLife failed:", ex)
     json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    print("leaders", last, "candidates", total, "shown", len(rows), "resist", data["exLeaders"]["resist"], "aboveEMA10", data["exLeaders"]["above"])
+    print("leaders", last, "candidates", total, "shown", len(rows), "resist", data["exLeaders"]["resist"], "aboveEMA", data["exLeaders"]["above"])
 
 
 if __name__ == "__main__":

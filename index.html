@@ -1561,7 +1561,9 @@ function renderLife() {
   const items = (D.filter && D.filter.items) || [];
   const line = (m, txt) => { const r = el("div", "lifer"), it = items.find(i => i.s === m.s), tk = el("span", "tkb", tick(m.s));
     if (it) { tk.setAttribute("role", "button"); clickable(tk, it); } else tk.classList.add("plain");
-    r.append(tk, el("span", null, txt)); return r; };
+    // 2026-12-19 用戶要求：連榜股同冒起中補返細分行業標籤
+    r.append(tk); const sb = subOf(m.s); if (sb) { const tg = el("span", "tag-sub", subLabel(sb)); tg.title = subLabel(sb); r.append(tg); }
+    r.append(el("span", null, txt)); return r; };
   // 而家嘅領導
   if ((L.active || []).length) {
     const b = blk("而家嘅連榜股");
@@ -1581,6 +1583,8 @@ function renderExLeaders() {
   // 2026-12-12（第二版）用戶要求改為：近排跌出榜、曾連榜 ≥ 10 日嘅前任龍頭；參數由回測揀（backtests/2026-12-12-exleaders.md）：
   // 跌出後 40 個交易日內、EMA10（12/12 改為全部顯示，唔再限 8 隻）。反抽遇阻（網頁叫「轉勢失敗」）有回測支持（20 日內跌穿底約 8 成）；「壞消息唔破底再收返」唔支持，只寫事實
   const md = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)), R = X.rule || {};
+  // 2026-12-19 用戶要求：同其他地方一樣用 EMA9（tools/leaders.py N=9）；標籤跟數據 rule.ema，舊數據照寫返當時用嘅線
+  const EM = "EMA" + (R.ema || 9);
   // 2026-12-12 用戶要求：說明寫返三點、全部顯示、企返 EMA10 加粗高亮、「反抽遇阻」改名「轉勢失敗」
   $("exSub").textContent = "之前嘅 Filter 強勢股，跌出名單之後點走";
   // 2026-12-15 用戶要求：離 52 週高 20% 或以上（-25、-30）唔使再放入名單；舊數據喺網頁度濾，數字由顯示嗰啲重計
@@ -1590,12 +1594,12 @@ function renderExLeaders() {
   // 2026-12-18 用戶話用唔著「轉勢失敗」：summary、chip、解釋全部刪（數據任務照計 r.resist，網頁唔顯示）
   const nAbove = ok.filter(r => r.aboveEma).length;
   const sum = el("div", "magsum"), l1 = el("div", "magscore");
-  l1.append(document.createTextNode("企返 EMA10 上 "), el("b", "num up", String(nAbove)));
+  l1.append(document.createTextNode("企返 " + EM + " 上 "), el("b", "num up", String(nAbove)));
   const ul = el("ul", "maghint"); ul.style.margin = "4px 0"; ul.style.paddingLeft = "18px";
   ["之前連續最少 " + R.streak + " 日喺 Filter 名單上面，即係一段時間嘅強勢股", "近 " + R.window + " 個交易日內跌出咗名單", R.sort === "d52h" ? "離 52 週高位最近嘅排先" : "連榜日數最長嘅排先", "最右邊 %：離 52 週高位幾遠", "離 52 週高位 " + Math.abs(D52MIN) + "% 或以上嘅唔再顯示" + (far ? "（今日 " + far + " 隻）" : "")].forEach(t => ul.append(el("li", null, t)));
   // 2026-12-18 用戶要求：解釋同統計預設收埋，撳先打開
   const exd = el("details", "rmore"); exd.append(el("summary", null, "睇說明（共 " + rows.length + " 隻）"), ul, el("div", null, "共 " + rows.length + " 隻；" + nl + " 隻今日收市創跌出後回調新低"),
-    el("div", "maghint", "急跌未破底只係事實：回測搵唔到佢之後再企返 EMA10 有額外作用"));
+    el("div", "maghint", "急跌未破底只係事實：回測搵唔到佢之後再企返 " + EM + " 有額外作用"));
   sum.append(l1, exd);
   box.append(sum);
   // 2026-12-19 用戶要求：撳前領導股都開到大圖（圖表檔由任務 2 STEP 6 寫；未有就顯示未有圖表）
@@ -1607,7 +1611,7 @@ function renderExLeaders() {
     const row = el("div", "rank" + (i >= half ? " colR" : ""));
     if (r.missing) { row.append(el("span", "num sub", String(i + 1)), el("span", "tk", tick(r.s)), el("span", "sub", "冇數據"), el("span")); box.append(row); return; }
     const mid = el("div"), ch = el("div", "chips"); mid.style.minWidth = "0";
-    const ec = el("span", "chip" + (r.aboveEma ? " up" : ""), (r.aboveEma ? "企返 EMA10 上 " : "EMA10 下 ") + pct(r.vsEma));
+    const ec = el("span", "chip" + (r.aboveEma ? " up" : ""), (r.aboveEma ? "企返 " + EM + " 上 " : EM + " 下 ") + pct(r.vsEma));
     if (r.aboveEma) { ec.style.fontWeight = "700"; ec.style.boxShadow = "inset 0 0 0 1.5px currentColor"; }
     ch.append(ec);
     if (r.newLow) ch.append(el("span", "chip down", "創跌出後回調新低"));
@@ -1895,7 +1899,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-19s";
+const PAGE_VER = "2026-12-19t";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
