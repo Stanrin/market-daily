@@ -40,6 +40,14 @@ section{padding-top:26px;scroll-margin-top:calc(var(--hdr,96px) - 14px)}
 #liquidHead+.crit{margin-bottom:18px}
 .crit .clh{font-weight:600;margin-top:6px}
 .crit .clh:first-child{margin-top:0}
+details.crit>summary{cursor:pointer;width:max-content;list-style:none}
+details.crit>summary::-webkit-details-marker{display:none}
+details.crit>summary::before{content:"▸ ";display:inline-block;width:1.1em}
+details.crit[open]>summary::before{content:"▾ "}
+details.crit[open]>summary{margin-bottom:4px}
+.crit .cl-note{margin-top:6px}
+.tag-ipo{font-size:10.5px;font-weight:700;color:#1a1200;background:#f2b32a;border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap;vertical-align:middle}
+.cl-note .tag-ipo{margin-left:0}
 .crit .cl{margin:2px 0 0;padding-left:16px;line-height:1.55}
 @media(min-width:700px){.crit .cl{columns:2;column-gap:24px}.crit .cl li{break-inside:avoid}}
 h2{font-family:var(--f-display);font-size:19px;font-weight:600;margin:0;text-wrap:balance}
@@ -461,7 +469,7 @@ details.gcritd>summary{cursor:pointer;color:var(--accent);font-size:12.5px;margi
     <div class="empty" id="filterMsg"></div>
     <div class="split">
       <div class="panel"><h3>名單變化背後嘅故事</h3><div id="secPerf"></div><div id="diffBox"></div></div>
-      <div class="panel"><h3 id="liquidHead">Liquid watchlist</h3><div class="crit"><div class="clh">條件</div><ul class="cl"><li>美股主要上市</li><li>市值 ≥ 50 億美元</li><li>30 日平均成交額 > 5 億美元</li><li>收市高過 SMA200、EMA200 同 30 週線</li><li>週線 MACD ≥ 0</li><li>ADR 同 ATR(14) ≥ 2%</li><li>營收按年增長（季度）> 10%</li><li>經調整 EPS（最近一季）> 0</li></ul><div class="clh">新上市未夠數據</div><ul class="cl"><li>冇 SMA200、EMA200 或 30 週線：改睇 SMA50</li><li>冇 30 週線：週線 MACD 改睇日線 MACD ≥ 0</li><li>上市未夠 50 日：改睇 EMA21</li><li>上市未夠 30 日：改睇 10 日平均成交額 > 5 億美元</li><li>上市未夠一年冇營收按年增長數：當通過</li></ul></div><div class="lqbox" id="liquidBox"></div></div>
+      <div class="panel"><h3 id="liquidHead">Liquid watchlist</h3><details class="crit"><summary class="clh">入名單條件</summary><div class="clh">一般</div><ul class="cl"><li>美股主要上市</li><li>市值 ≥ 50 億美元</li><li>30 日平均成交額 > 5 億美元</li><li>收市高過 SMA200、EMA200 同 30 週線</li><li>週線 MACD ≥ 0</li><li>ADR 同 ATR(14) ≥ 2%</li><li>營收按年增長（季度）> 10%</li><li>經調整 EPS（最近一季）> 0</li></ul><div class="clh">新上市未夠數據</div><ul class="cl"><li>冇 SMA200、EMA200 或 30 週線：改睇 SMA50</li><li>冇 30 週線：週線 MACD 改睇日線 MACD ≥ 0</li><li>上市未夠 50 日：改睇 EMA21</li><li>上市未夠 30 日：改睇 10 日平均成交額 > 5 億美元</li><li>上市未夠一年冇營收按年增長數：當通過</li></ul><div class="cl-note"><span class="tag-ipo">IPO</span> = 上市未夠 200 日，用緊上面嘅頂替條件</div></details><div class="lqbox" id="liquidBox"></div></div>
     </div>
   </section>
   <section id="exlead" hidden><div class="sec-head"><h2>前連榜股觀察區</h2><span class="sub" id="exSub"></span></div><div class="panel" style="padding:0" id="exList"></div></section>
@@ -1078,6 +1086,7 @@ function renderFilter() {
   const lb = $("liquidBox"); lb.replaceChildren(); const inF = new Set(items.map(i => i.s));
   $("liquidHead").textContent = "Liquid watchlist（" + (D.liquid || []).length + " 隻，" + (D.liquid || []).filter(s => inF.has(s)).length + " 隻紫色 = 喺強勢股名單）";
   // 同 TradingView Liquid watchlist 一樣次序；每個行業一行，左邊寫行業名（色點 + 名 + 入選/總數）：行業次序同上面名單一樣；每個行業入面通過 Panel 嘅（紫色）排先，再到同行業未入選嘅（按代號）
+  const ipoSet = new Set(D.ipo || []);
   const liq = D.liquid || [], ls = D.liquidSectors || {}, secOf = s => ls[s] || (items.find(i => i.s === s) || {}).sector || "未分類";
   const bySec = new Map();
   liq.forEach(s => { const k = secOf(s); if (!bySec.has(k)) bySec.set(k, []); bySec.get(k).push(s); });
@@ -1087,7 +1096,8 @@ function renderFilter() {
     const nIn = list.filter(s => inF.has(s)).length;
     sw.style.background = SECTOR_COLORS[k] || "#9aa1b0";
     lab.append(sw, el("span", null, k), el("span", "lqn num", nIn + "/" + list.length));
-    const lchip = (s, c) => { const ch = el("span", c, tick(s)), dt = defTag(s); if (dt) ch.append(dt); return ch; };
+    // 2026-12-20 用戶要求：上市未夠 200 日、靠頂替條件入 Liquid 嘅股加「IPO」標記（data.json "ipo"，任務 2 STEP 4E）
+    const lchip = (s, c) => { const ch = el("span", c, tick(s)), dt = defTag(s); if (dt) ch.append(dt); if (ipoSet.has(s)) { const t = el("span", "tag-ipo", "IPO"); t.title = "上市未夠 200 日，用緊頂替條件入 Liquid"; ch.append(t); } return ch; };
     items.filter(it => secOf(it.s) === k && list.includes(it.s)).forEach(it => chips.append(lchip(it.s, "chip av")));
     list.filter(s => !inF.has(s)).sort((a, b) => tick(a).localeCompare(tick(b))).forEach(s => chips.append(lchip(s, "chip")));
     row.append(lab, chips); lb.append(row);
@@ -1917,7 +1927,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-20d";
+const PAGE_VER = "2026-12-20e";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
