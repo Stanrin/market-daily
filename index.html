@@ -713,7 +713,7 @@ function drawChart(cv, P, hover) {
   g.strokeStyle = COL.grid; g.lineWidth = 1; g.fillStyle = COL.axis; g.textAlign = "center";
   let lastM = null; t.forEach((ms, i) => { const m = etDate(ms).slice(5, 7); if (lastM !== null && m !== lastM) { const x = Math.round(X(i)) + .5; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); g.fillText(Number(m) + "月", x, H + B / 2); } lastM = m; });
   g.textAlign = "left";
-  const yAxis = (y0, hh, mn, mx, ticks, f) => { const Y = v => y0 + 6 + (mx - v) / ((mx - mn) || 1) * (hh - 12); g.strokeStyle = COL.grid; g.fillStyle = COL.axis; ticks.forEach(v => { const y = Math.round(Y(v)) + .5; g.beginPath(); g.moveTo(0, y); g.lineTo(plotW, y); g.stroke(); g.fillText(f(v), plotW + 6, y); }); return Y; };
+  const yAxis = (y0, hh, mn, mx, ticks, f) => { const Y = v => y0 + 6 + (mx - v) / ((mx - mn) || 1) * (hh - 12); g.strokeStyle = COL.grid; g.fillStyle = COL.axis; const done = []; [...ticks].sort((a, b) => (b === 0) - (a === 0)).forEach(v => { const y = Math.round(Y(v)) + .5; g.beginPath(); g.moveTo(0, y); g.lineTo(plotW, y); g.stroke(); if (done.every(d => Math.abs(y - d) >= 11)) { g.fillText(f(v), plotW + 6, y); done.push(y); } }); return Y; }; // 2026-12-20：格太矮時刻度字相隔唔夠 11px 就唔寫（0 照寫），唔會疊埋
   const nice = (mn, mx, k) => { const st = (mx - mn) / k, p = Math.pow(10, Math.floor(Math.log10(st || 1))), s = [1, 2, 2.5, 5, 10].map(m => m * p).find(m => m >= st) || st; const a = []; for (let v = Math.ceil(mn / s) * s; v <= mx; v += s) a.push(+v.toFixed(10)); return a; };
   // price pane
   const pw = P.pw && P.pw.st >= off ? P.pw : null;
@@ -743,7 +743,9 @@ function drawChart(cv, P, hover) {
   const lc = c[n - 1], ly = YP(lc); g.fillStyle = COL.ink; g.fillRect(plotW + 1, ly - 9, R - 2, 18); g.fillStyle = "#fff"; g.fillText(pd2(lc), plotW + 6, ly);
   // dollar volume pane (十億美元) + 50 日平均
   const dv = S("dv"), da = S("dvAvg"), dmx = Math.max(...dv.concat(da).filter(x => x != null), 0.000001);
-  const YD = yAxis(top.d, hd, 0, dmx, nice(0, dmx, 2).filter(v => v > 0), v => fmt(v, v < 1 ? 2 : 1));
+  // 2026-12-20 用戶話延伸程度標題同柱疊埋：成交額、MACD、延伸程度三格頂部留 12px 俾標題，柱唔會畫上去
+  const TH = 12;
+  const YD = yAxis(top.d + TH, hd - TH, 0, dmx, nice(0, dmx, 2).filter(v => v > 0), v => fmt(v, v < 1 ? 2 : 1));
   for (let i = 0; i < n; i++) { if (dv[i] == null) continue; const spike = da[i] && dv[i] >= 2 * da[i]; g.fillStyle = spike ? (c[i] >= o[i] ? "#089981" : "#e53935") : (c[i] >= o[i] ? "rgba(38,166,154,.55)" : "rgba(239,83,80,.55)"); /* 放量升實色綠、放量跌實色紅（2026-12-07 用戶要求） */ const y = YD(dv[i]); g.fillRect(X(i) - bw / 2, y, bw, top.d + hd - 6 - y); }
   path(da, YD, "#455a64", 1.3);
   // RSI pane: 80 / 50 / 45
@@ -751,18 +753,18 @@ function drawChart(cv, P, hover) {
   g.fillStyle = "rgba(126,87,194,.08)"; g.fillRect(0, YR(80), plotW, YR(45) - YR(80));
   const zone = (band, above, col) => { g.save(); g.beginPath(); if (above) g.rect(0, top.r, plotW, YR(band) - top.r); else g.rect(0, YR(band), plotW, top.r + hr - YR(band)); g.clip(); g.beginPath(); let s = false, first = null; r.forEach((v, i) => { if (v == null) return; if (!s) { g.moveTo(X(i), YR(band)); first = i; s = true; } g.lineTo(X(i), YR(v)); }); g.lineTo(X(n - 1), YR(band)); g.closePath(); g.fillStyle = col; g.fill(); g.restore(); };
   zone(80, true, "rgba(76,175,80,.45)"); zone(45, false, "rgba(242,54,69,.40)");
-  [[80, "#9e9e9e", [4, 3]], [45, "#9e9e9e", [4, 3]], [50, "#26a69a", []]].forEach(([v, col, dash]) => { const y = Math.round(YR(v)) + .5; g.setLineDash(dash); g.strokeStyle = col; g.beginPath(); g.moveTo(0, y); g.lineTo(plotW, y); g.stroke(); g.setLineDash([]); g.fillStyle = COL.axis; g.fillText(String(v), plotW + 6, y); });
+  [[80, "#9e9e9e", [4, 3]], [45, "#9e9e9e", [4, 3]], [50, "#26a69a", []]].forEach(([v, col, dash]) => { const y = Math.round(YR(v)) + .5; g.setLineDash(dash); g.strokeStyle = col; g.beginPath(); g.moveTo(0, y); g.lineTo(plotW, y); g.stroke(); g.setLineDash([]); g.fillStyle = COL.axis; if (v !== 45 || YR(45) - YR(50) >= 11) g.fillText(String(v), plotW + 6, y); }); // 2026-12-20：50 同 45 太近就唔寫 45
   path(r, YR, "#15171c", 1.3);
   // MACD pane（用全段收市價計，再切返顯示嗰段，同細圖金叉／死叉同一條公式）
   const MS = macdSeries(P.c), mm = MS.m.slice(off), msg = MS.s.slice(off), mh = MS.h.slice(off);
   const mv = mm.concat(msg, mh).filter(x => x != null && isFinite(x)), mmx = Math.max(...mv.map(Math.abs), 1e-9) * 1.08;
-  const YM = yAxis(top.m, hm, -mmx, mmx, [0], () => "0");
+  const YM = yAxis(top.m + TH, hm - TH, -mmx, mmx, [0], () => "0");
   mh.forEach((v, i) => { if (v == null) return; const pv = i ? mh[i - 1] : null, grow = pv == null || Math.abs(v) >= Math.abs(pv); g.fillStyle = v >= 0 ? (grow ? "#26a69a" : "#b2dfdb") : (grow ? "#ef5350" : "#ffcdd2"); const y0 = YM(0), y = YM(v); g.fillRect(X(i) - bw / 2, Math.min(y, y0), bw, Math.max(1, Math.abs(y - y0))); });
   path(mm, YM, "#2962ff", 1.3); path(msg, YM, "#ff6d00", 1.3);
   for (let i = 1; i < n; i++) { if (mh[i] == null || mh[i - 1] == null) continue; const x = mh[i - 1] <= 0 && mh[i] > 0 ? 1 : mh[i - 1] >= 0 && mh[i] < 0 ? -1 : 0; if (!x) continue; g.beginPath(); g.arc(X(i), YM(mm[i]), 3, 0, 7); g.fillStyle = x > 0 ? "#089981" : "#e53935"; g.fill(); }
   // ATRx50 pane
   const ax = S("atrx"), axv = ax.filter(x => x != null); const amx = Math.max(4, ...axv.map(Math.abs)) * 1.05;
-  const YA = yAxis(top.a, ha, -amx, amx, [-3, 0, 3], v => (v > 0 ? "+" : "") + v);
+  const YA = yAxis(top.a + TH, ha - TH, -amx, amx, [-3, 0, 3], v => (v > 0 ? "+" : "") + v);
   [3, -3].forEach(v => { const y = Math.round(YA(v)) + .5; g.setLineDash([4, 3]); g.strokeStyle = v > 0 ? "rgba(242,54,69,.6)" : "rgba(38,166,154,.7)"; g.beginPath(); g.moveTo(0, y); g.lineTo(plotW, y); g.stroke(); g.setLineDash([]); });
   ax.forEach((v, i) => { if (v == null) return; g.fillStyle = v >= 3 ? "#F23645" : v <= -3 ? "#26a69a" : "#b8bec9"; const y0 = YA(0), y = YA(v); g.fillRect(X(i) - bw / 2, Math.min(y, y0), bw, Math.max(1, Math.abs(y - y0))); });
   // pane titles + separators
@@ -1910,7 +1912,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-20a";
+const PAGE_VER = "2026-12-20b";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");

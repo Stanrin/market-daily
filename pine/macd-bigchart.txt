@@ -1,0 +1,29 @@
+//@version=6
+// 收市日報 大圖 MACD（12/26/9）— 2026-12-20 用戶要求由網頁大圖匯出
+// 同網頁一樣：MACD 線 = EMA12 − EMA26（藍），訊號線 = MACD 嘅 EMA9（橙），柱 = MACD − 訊號線
+// 柱顏色：正數綠、負數紅；比上一支長 = 深色，短咗 = 淺色
+// 圓點：柱由負轉正（金叉，綠點）或由正轉負（死叉，紅點），畫喺 MACD 線上面
+indicator("MACD 12/26/9（收市日報大圖）", shorttitle = "MACD 大圖", overlay = false)
+
+fastLen = input.int(12, "快線 EMA", minval = 1)
+slowLen = input.int(26, "慢線 EMA", minval = 1)
+sigLen  = input.int(9, "訊號線 EMA", minval = 1)
+src     = input.source(close, "價格")
+
+[macdLine, sigLine, hist] = ta.macd(src, fastLen, slowLen, sigLen)
+
+grow = na(hist[1]) or math.abs(hist) >= math.abs(hist[1])
+histCol = hist >= 0 ? (grow ? #26a69a : #b2dfdb) : (grow ? #ef5350 : #ffcdd2)
+
+hline(0, "零線", color = color.new(#787b86, 50))
+plot(hist, "柱", color = histCol, style = plot.style_columns)
+plot(macdLine, "MACD", color = #2962ff, linewidth = 2)
+plot(sigLine, "訊號線", color = #ff6d00, linewidth = 2)
+
+bull = hist[1] <= 0 and hist > 0
+bear = hist[1] >= 0 and hist < 0
+plot(bull ? macdLine : na, "金叉", color = #089981, style = plot.style_circles, linewidth = 4)
+plot(bear ? macdLine : na, "死叉", color = #e53935, style = plot.style_circles, linewidth = 4)
+
+alertcondition(bull, "MACD 金叉", "MACD 金叉（柱由負轉正）")
+alertcondition(bear, "MACD 死叉", "MACD 死叉（柱由正轉負）")

@@ -18,7 +18,7 @@ SYMS = ["NDX", "SPX", "DJI", "QQQ", "VOO", "SPY", "XLY", "XLP", "SPHB", "SPLV", 
 # must be tech-related; cap-weighted ones such as SMH/SOXX/CIBR/IGV count). Defensive must be tech-unrelated.
 GROWTH = {"RSPT": "等權重科技 ETF RSPT", "XSW": "等權重軟件 ETF XSW", "XSD": "等權重半導體 ETF XSD",
           "ARKK": "創新科技 ETF ARKK", "SMH": "半導體 ETF SMH", "SOXX": "半導體 ETF SOXX",
-          "CIBR": "資安 ETF CIBR", "IGV": "軟件 ETF IGV", "WCLD": "雲端 ETF WCLD"}
+          "CIBR": "網安 ETF CIBR", "IGV": "軟件 ETF IGV", "WCLD": "雲端 ETF WCLD"}
 DEFENSIVE = ["XLP", "XLU", "XLV", "XLRE"]  # all tech-unrelated
 # the ETFs the website routine fetches each day for this check (the gauge symbols come from its own step 6B)
 FETCH = ["DJ:DJI", "AMEX:XLU", "AMEX:XLV", "AMEX:XLRE", "AMEX:RSPT", "AMEX:XSW", "AMEX:XSD", "CBOE:ARKK",
