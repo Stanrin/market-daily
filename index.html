@@ -1211,13 +1211,13 @@ function stripRows(isPrev) {
   const g = D.gauge, gt = gTrend(g);
   if (gt) sc("risk", gt.cls, "溫度計", gt.env + (gt.layered ? "（總分 " + gSign(gt.net) + "）" : "（進攻 " + gt.up + "・防守 " + gt.dn + "・震盪 " + gt.chop + "）"));
   if (gt && gt.alert) sc("risk", "down", "異常警報", "US10Y " + gt.alert.alert);
-  // 廣度（2026-12-08 用戶要求）：領導股廣度 = Liquid 名單企 EMA21 上嘅比例；全市場廣度 = S&P 500 企 50 日線上嘅比例（S5FI）
+  // 廣度（2026-12-08 用戶要求）：Liquid 廣度 = Liquid 名單企 EMA21 上嘅比例；全市場廣度 = S&P 500 企 50 日線上嘅比例（S5FI）
   const br = D.breadth, pc = v => v >= 60 ? "up" : v < 40 ? "down" : "";
   // 2026-12-10 用戶要求：改用滾動名單（近 20 個交易日曾入 Liquid），跌出名單嘅弱股照計，避免名單縮細令比例虛高
   if (br && br.pctE21 != null) {
     const roll = br.basis === "roll20";
     // 2026-12-12 用戶話句子太長出界：淨係留 % 同一週前，細節放 title
-    const lc = sc("breadth", pc(br.pctE21), "Liquid 領導股廣度", Math.round(br.pctE21) + "%" + (br.weekAgo && br.weekAgo.pctE21 != null ? "（一週前 " + Math.round(br.weekAgo.pctE21) + "%）" : ""));
+    const lc = sc("breadth", pc(br.pctE21), "Liquid 廣度", Math.round(br.pctE21) + "%" + (br.weekAgo && br.weekAgo.pctE21 != null ? "（一週前 " + Math.round(br.weekAgo.pctE21) + "%）" : ""));
     lc.title = "企 EMA21 上嘅比例" + (roll ? "：" + br.e21 + "/" + br.e21n + " 隻，近 20 個交易日曾入 Liquid 嘅股票都計" + (br.weekAgo ? "" : "；新計法，一週後先有對比") : "");
   }
   const s5 = br && br.s5fi != null ? { v: br.s5fi, wk: br.s5fiWeekAgo } : g && g.s5fi ? { v: g.s5fi.v, wk: g.s5fi.wk } : null;
@@ -1408,7 +1408,7 @@ function divChip(row, strip, br, s5, gen) {
     const q5 = (P.c[n - 1] / P.c[n - 6] - 1) * 100; if (!(q5 > 0)) return;
     const bits = [];
     if (s5 && s5.wk != null && s5.v - s5.wk <= -5) bits.push("全市場廣度跌 " + Math.round(s5.wk - s5.v) + " 點");
-    if (br && br.weekAgo && br.weekAgo.pctE21 != null && br.pctE21 - br.weekAgo.pctE21 <= -10) bits.push("Liquid 領導股廣度跌 " + Math.round(br.weekAgo.pctE21 - br.pctE21) + " 點");
+    if (br && br.weekAgo && br.weekAgo.pctE21 != null && br.pctE21 - br.weekAgo.pctE21 <= -10) bits.push("Liquid 廣度跌 " + Math.round(br.weekAgo.pctE21 - br.pctE21) + " 點");
     if (!bits.length) return;
     const c = el("span", "chip", "背馳"); c.append(el("b", null, q.label + " 一週升 " + fmt(q5, 1) + "%，" + bits.join("、")));
     c.title = "回測 2018 年起：呢種背馳之後 20 日 NDX 跌超過 5% 嘅機會冇高過平時（backtests/2026-12-12-breadth-divergence.md），只係提你留意升市由少數股撐";
@@ -1491,7 +1491,7 @@ function renderMag() {
     box.append(row);
   });
 }
-// 2026-12-12 用戶要求：前領導股觀察區（標題 12/12 改「Filter 前領導股觀察區」、廣度改「Liquid 領導股廣度」，講明用邊張名單；tools/leaders.py → D.exLeaders）。QQQ 上次 252 日收市新高嗰陣嘅科技領導股，之後企唔企得穩。
+// 2026-12-12 用戶要求：前領導股觀察區（標題 12/12 改「Filter 前領導股觀察區」、廣度改「Liquid 廣度」，講明用邊張名單；tools/leaders.py → D.exLeaders）。QQQ 上次 252 日收市新高嗰陣嘅科技領導股，之後企唔企得穩。
 // 企穩 = 企 SMA50 上兼離自己高位 15% 以內；失守 = 跌穿 SMA200 或離高位超過 30%；其餘受壓。只係描述：回測（backtests/2026-12-12-group-sync.md 第二輪）持續度唔預測大市
 // 2026-12-14 用戶要求：Mag 7 後面新 section，溫度計「科技 vs 防守」嗰 6 隻 ETF（RSPT/SMH/IGV、XLP/XLV/XLU）20 日對 NDX 波幅調整後表現，
 // 最強排最頂，格式跟「名單變化背後嘅故事」板塊表（tools/gauge.py → D.gauge.etfRel）
@@ -1910,7 +1910,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-19x";
+const PAGE_VER = "2026-12-20a";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
