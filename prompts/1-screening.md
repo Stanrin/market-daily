@@ -72,7 +72,7 @@ Yearly AVWAP 每年 1 月 1 日重新開始，頭幾日數據太少，好容易�
 
 4. 基本面 + Panel：每隻候選跑 Liquid Panel Helper（跟上面嘅節奏，每個 message 2 隻）。
    - 新 Liquid = 市值 plot_5 >= 5（即 50 億美元）、營收 YoY plot_6 > 10、經調整 EPS plot_7 >= 0.000001。經調整 EPS 按年增長（plot_14）唔使理：用戶 2026-12-07 取消咗呢個條件。
-   - plot_6 或 plot_7 係 na 嘅當唔符合，喺最後報告註明隻數。
+   - plot_6 或 plot_7 係 na 嘅當唔符合，喺最後報告註明隻數。唯一例外（用戶 2026-12-20 加）：上市未夠一年嘅股（日線 K 線少過 252 支）冇去年同季可以比，plot_6 係 na 當營收條件通過；市值同經調整 EPS 照樣要過，plot_7 係 na 一樣唔符合。plot_8（SMA200）係 na 嘅一定未夠一年；plot_8 有數但 plot_6 係 na 嘅，用 get_ohlcv（interval 1D，count 260，跟上面節奏）數 K 線支數先決定。靠呢個例外入 Liquid 嘅股，最後報告第 3 行列出。
    - 呢套準則對應用戶 TradingView screener：Mkt cap ≥ 5B、Price × avg vol 30D > 500M、SMA200 < Price、EMA200 < Price、30 週 SMA < Price、Weekly MACD ≥ 0、ADR ≥ 2%、ATR(14) ≥ 2%、Revenue growth Quarterly YoY > 10%、EPS reported FQ（經調整）≥ 0.000001。
 
 5. 安全檢查（同「參考 Liquid」比較，唔好同 watchlist 現有內容比較）。以下任何一樣成立，好可能係數據出錯：
