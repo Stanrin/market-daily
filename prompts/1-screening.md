@@ -19,7 +19,7 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
 - 未做完所有步驟之前，絕對唔好結束回覆（唔好講「等紧」就停）。將每隻結果即時存入一個檔案，唔好重複跑已經有結果嘅隻。
 
 ## 所用 Pine script
-「Liquid Panel Helper」，script_id USER;f6d264763e374a26bc0919c5469bcbc6。頭 4 個篩選數同用戶 Panel 指標 v58 公式一樣；第 5 個係收市高過 EMA9；第 6 個係 RSI 14 >= 40（script version 4.0 起有 plot_12）；第 7 個係收市高過今年開市價（YO）。script version 5.0 起有 plot_13 至 plot_15（plot_13、plot_14 係經調整 EPS 按年增長，用戶 2026-12-07 已經取消呢個 Liquid 條件，唔使理；plot_15 係 filter 第 7 個條件）；version 6.0 起 plot_15 喺今年頭 10 個交易日改計上一年開市價，加 plot_16。
+「Liquid Panel Helper」，script_id USER;f6d264763e374a26bc0919c5469bcbc6。頭 4 個篩選數同用戶 Panel 指標 v58 公式一樣；第 5 個係收市高過 EMA9；第 6 個係 RSI 14 >= 40（script version 4.0 起有 plot_12）；第 7 個係收市高過今年開市價（YO）。script version 5.0 起有 plot_13 至 plot_15（plot_13、plot_14 係經調整 EPS 按年增長，用戶 2026-12-07 已經取消呢個 Liquid 條件，唔使理；plot_15 係 filter 第 7 個條件）；version 6.0 起 plot_15 喺今年頭 10 個交易日改計上一年開市價，加 plot_16；version 7.0 起加 plot_17、plot_18（自由現金流）。
 每次用 run_pine_indicator，timeframe 1D，return_bars 3，讀最後三支已收市 K 線（今日、上一個交易日、再上一個交易日；用 t 分辨，唔好用仲未收市嘅 K 線）。下面數值一律用今日嗰支，只有第 7 步嘅寬限要用埋前兩日嘅 plot_2 同 plot_11：
 - plot_0 Above Yearly AVWAP (1=Y)：Yearly AVWAP = 每年 1 月 1 日起累計嘅 AVWAP
 - plot_1 Dist to 52W High %
@@ -39,6 +39,8 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
 - plot_13 同 plot_14：2026-12-07 起唔再用嚟篩選（用戶取消經調整 EPS 按年增長條件）
 - plot_15 Dist to Yearly Open %：收市距今年第一日開市價（YO）嘅百分比；今年頭 10 個交易日 script 自動改用上一年第一日開市價（同年線嘅 1 月初處理一樣）
 - plot_16 YO uses prior year (1=Y)：1 = plot_15 而家用緊上一年開市價
+- plot_17 FCF TTM (B)：自由現金流，最近 12 個月加埋（十億美元）
+- plot_18 FCF FQ (B)：自由現金流，最近一季（十億美元）
 
 ## 術語
 喺最後報告入面，第一個條件一律寫「年線（Yearly AVWAP）」。另外寫「52W 高位 AVWAP」「52W 低位 AVWAP」「EMA9」「RSI」「年開市價（YO）」。
@@ -71,9 +73,9 @@ Yearly AVWAP 每年 1 月 1 日重新開始，頭幾日數據太少，好容易�
    - 如果結果太大要存檔，用 python 讀檔處理。
 
 4. 基本面 + Panel：每隻候選跑 Liquid Panel Helper（跟上面嘅節奏，每個 message 2 隻）。
-   - 新 Liquid = 市值 plot_5 >= 5（即 50 億美元）、營收 YoY plot_6 > 10、經調整 EPS plot_7 >= 0.000001。經調整 EPS 按年增長（plot_14）唔使理：用戶 2026-12-07 取消咗呢個條件。
+   - 新 Liquid = 市值 plot_5 >= 5（即 50 億美元）、營收 YoY plot_6 > 10、經調整 EPS plot_7 >= 0.000001、自由現金流最近 12 個月 plot_17 > 0（用戶 2026-12-20 加；唔用最近一季，因為季度數上落太大）。plot_17 係 na：上市未夠一年（日線 K 線少過 252 支）嘅改用最近一季 plot_18 > 0，plot_18 都係 na 就唔符合；上市夠一年嘅 plot_17 係 na 當唔符合。如果 plot_17 呢個 plot 根本冇（script 版本唔啱），唔好改 Liquid 同 filter，喺最後報告講明。經調整 EPS 按年增長（plot_14）唔使理：用戶 2026-12-07 取消咗呢個條件。
    - plot_6 或 plot_7 係 na 嘅當唔符合，喺最後報告註明隻數。唯一例外（用戶 2026-12-20 加）：上市未夠一年嘅股（日線 K 線少過 252 支）冇去年同季可以比，plot_6 係 na 當營收條件通過；市值同經調整 EPS 照樣要過，plot_7 係 na 一樣唔符合。plot_8（SMA200）係 na 嘅一定未夠一年；plot_8 有數但 plot_6 係 na 嘅，用 get_ohlcv（interval 1D，count 260，跟上面節奏）數 K 線支數先決定。靠呢個例外入 Liquid 嘅股，最後報告第 3 行列出。
-   - 呢套準則對應用戶 TradingView screener：Mkt cap ≥ 5B、Price × avg vol 30D > 500M、SMA200 < Price、EMA200 < Price、30 週 SMA < Price、Weekly MACD ≥ 0、ADR ≥ 2%、ATR(14) ≥ 2%、Revenue growth Quarterly YoY > 10%、EPS reported FQ（經調整）≥ 0.000001。
+   - 呢套準則對應用戶 TradingView screener：Mkt cap ≥ 5B、Price × avg vol 30D > 500M、SMA200 < Price、EMA200 < Price、30 週 SMA < Price、Weekly MACD ≥ 0、ADR ≥ 2%、ATR(14) ≥ 2%、Revenue growth Quarterly YoY > 10%、EPS reported FQ（經調整）≥ 0.000001、Free cash flow TTM > 0。
 
 5. 安全檢查（同「參考 Liquid」比較，唔好同 watchlist 現有內容比較）。以下任何一樣成立，好可能係數據出錯：
    - 新 Liquid 少過 20 隻；或者
