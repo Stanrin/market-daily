@@ -60,13 +60,13 @@ Yearly AVWAP 每年 1 月 1 日重新開始，頭幾日數據太少，好容易�
    - 參考 Liquid：用 python 讀工作目錄 repo 嘅 data.json，攞 "liquid" 欄位（上一次網頁更新時記錄嘅 Liquid 名單，EXCHANGE:TICKER 格式）。如果檔案讀唔到、冇呢個欄位或者少過 20 隻，就改用「舊 Liquid」；如果「舊 Liquid」都少過 20 隻，就當冇參考 Liquid。
 
 3. 技術面初篩：
-   - run_screener，market america，symbol_types ["stock"]，filters {"AvgValue.Traded_30d": [500000000, null], "ADRP": [2, null], "ATRP": [2, null], "is_primary": true}，columns ["close","SMA200","EMA200","SMA30|1W","MACD.macd|1W","SMA50","MACD.macd"]，limit 1000。
+   - run_screener，market america，symbol_types ["stock"]，filters {"AvgValue.Traded_30d": [500000000, null], "ADRP": [2, null], "ATRP": [2, null], "is_primary": true}，columns ["close","SMA200","EMA200","SMA30|1W","MACD.macd|1W","SMA50","MACD.macd","EMA21"]，limit 1000。
    - 保留 close > SMA200、close > EMA200、close > SMA30|1W 而且 MACD.macd|1W >= 0 嘅股票做候選（30 週線 = 週線圖 30 週 SMA；週線 MACD = 週線圖 MACD 線（12, 26）；今個星期未完，週 K 用今日收市計，係正常做法。用戶 2026-12-05 加 EMA200 同 30 週線，2026-12-06 加週線 MACD >= 0）。除咗下面新上市股嘅頂替，任何一個數攞唔到嘅當唔符合。
    - 新上市股（用戶 2026-12-20 加）：上市未夠耐嘅股攞唔到 SMA200、EMA200、30 週線或者週線 MACD，唔好單單因為咁剔走，改用佢有嘅線頂替（有晒嘅數一律照原本條件，唔准用頂替）：
      (a) 攞唔到 SMA200 或者 EMA200：攞唔到嗰條改用 close > SMA50 頂替；
      (b) 攞唔到 SMA30|1W（未夠 30 個週 K）：30 週線改用 close > SMA50 頂替，週線 MACD 都改用日線 MACD.macd >= 0 頂替（未夠 30 個週 K，週線 MACD 根據唔夠）；
-     (c) 連 SMA50 都攞唔到（上市未夠 50 個交易日）：要 close > SMA20 而且 close > 上市第一日開市價（用 get_ohlcv，interval 1D，count 60，攞第一支 K 線嘅 o；跟上面節奏，每個 message 一個）；SMA20 都攞唔到（未夠 20 日）就唔收。
-   - 未夠 30 個交易日嘅股攞唔到 AvgValue.Traded_30d，會畀上面個 screener 漏咗，所以再跑一次 run_screener：filters {"AvgValue.Traded_10d": [500000000, null], "ADRP": [2, null], "ATRP": [2, null], "is_primary": true}，columns ["close","SMA200","SMA50","SMA20","AvgValue.Traded_30d","MACD.macd"]，limit 1000；只保留 AvgValue.Traded_30d 同 SMA200 都攞唔到嘅股，用上面 (c) 判斷。
+     (c) 連 SMA50 都攞唔到（上市未夠 50 個交易日）：要 close > EMA21 而且 close > 上市第一日開市價（用 get_ohlcv，interval 1D，count 60，攞第一支 K 線嘅 o；跟上面節奏，每個 message 一個）；EMA21 都攞唔到（未夠 21 日）就唔收（用戶 2026-12-20 由 SMA20 改做 EMA21）。
+   - 未夠 30 個交易日嘅股攞唔到 AvgValue.Traded_30d，會畀上面個 screener 漏咗，所以再跑一次 run_screener：filters {"AvgValue.Traded_10d": [500000000, null], "ADRP": [2, null], "ATRP": [2, null], "is_primary": true}，columns ["close","SMA200","SMA50","EMA21","AvgValue.Traded_30d","MACD.macd"]，limit 1000；只保留 AvgValue.Traded_30d 同 SMA200 都攞唔到嘅股，用上面 (c) 判斷。
    - 用咗頂替嘅股（代號同頂替咗邊幾個條件）記低，最後報告第 3 行列出。第 4 步基本面條件一樣要過，冇寬鬆。
    - 如果結果太大要存檔，用 python 讀檔處理。
 
