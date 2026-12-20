@@ -69,8 +69,10 @@ ae = sum(1 for s in e21 if bpx[s]["close"] > bpx[s]["ema21"])
 asm = sum(1 for s in s50 if bpx[s]["close"] > bpx[s]["sma50"])
 today = {"date": td, "basis": basis, "n": len(uni), "liqN": liqn, "e21": ae, "e21n": len(e21), "s50": asm, "s50n": len(s50),
          "pctE21": R(ae / len(e21) * 100) if e21 else None, "pctS50": R(asm / len(s50) * 100) if s50 else None}
-s5 = (d.get("gauge") or {}).get("s5fi") or {}  # 全市場廣度 INDEX:S5FI (2026-12-08)
+s5 = (d.get("gauge") or {}).get("s5fi") or {}  # S&P500 廣度 INDEX:S5FI (2026-12-08; called 全市場廣度 until 2026-12-20)
 today["s5fi"] = s5.get("v")
+nq = (d.get("gauge") or {}).get("ndfi") or {}  # NQ 廣度 INDEX:NDFI (2026-12-20)
+today["ndfi"] = nq.get("v")
 hist = [today] + [h for h in old.get("breadthHist", []) if h.get("date") != td]
 hist = hist[:60]
 d["breadthHist"] = hist
@@ -78,6 +80,7 @@ wk = hist[5] if len(hist) > 5 and hist[5].get("basis", "liquid") == basis else N
 d["breadth"] = dict(today, weekAgo=({"date": wk["date"], "pctE21": wk["pctE21"], "pctS50": wk["pctS50"], "n": wk["n"], "liqN": wk.get("liqN", wk["n"])} if wk else None),
                     missing=len(d.get("liquid", [])) - liqn)
 d["breadth"]["s5fiWeekAgo"] = s5.get("wk")
+d["breadth"]["ndfiWeekAgo"] = nq.get("wk")
 
 # 3. setup success
 h = [set(x["symbols"]) for x in d.get("history", [])]

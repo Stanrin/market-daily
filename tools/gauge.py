@@ -27,7 +27,7 @@ TH, DAYS = 7, 5
 VOLADJ = {"TECHDEF": (["RSPT", "SMH", "IGV"], ["XLP", "XLV", "XLU"])}
 PAIRLBL = {"TECHDEF": "RSPT+SMH+IGV / XLP+XLV+XLU"}
 FFILL = {"MOVE"}  # published late some days: carry its last value forward at most 2 bars
-EXTRA = ["US10Y", "S5FI"]  # not scored: US10Y anomaly alert, S5FI market breadth; carried forward at most 2 bars
+EXTRA = ["US10Y", "S5FI", "NDFI"]  # not scored: US10Y anomaly alert, S5FI / NDFI breadth; carried forward at most 2 bars
 def day(t): return datetime.datetime.fromtimestamp(t + 7200, datetime.timezone.utc).strftime("%Y-%m-%d")
 # every series is keyed by its session date, not its raw bar time: CBOE:VIX/VIX3M, TVC:US10Y and some indices
 # stamp their daily bars at a different time of day from the ETFs (fixed 2026-12-09 after the 12/8 run failed)
@@ -105,7 +105,7 @@ net = round(sum(W[L] * lay[L]["net"] for L in lay), 1)
 of = round(sum(W[L] * lay[L]["n"] for L in lay), 1)
 env = "進攻" if net >= TH else "防守" if net <= -TH else "中性"
 g = {"asOf": day(last_t), "v": 3, "rule": "hyst5", "score": net, "net": net, "of": of, "th": TH, "env": env, "label": env, "layers": lay, "ratios": ratios,
-     "us10y": None, "s5fi": None}
+     "us10y": None, "s5fi": None, "ndfi": None}
 # US10Y anomaly alert (not scored): 5-day change in the yield against its normal swing = stdev of the previous 60 daily changes x sqrt(5)
 # z >= 2 = 失控急升, z <= -2 = 恐慌急插 (backtests/2026-12-08-gauge11-layered.md)
 try:
@@ -126,6 +126,13 @@ try:
     g["s5fi"] = {"v": round(s[common[-1]], 2), "wk": round(s[common[-6]], 2)}
 except Exception as ex:
     print("gauge: S5FI left out:", ex)
+# 2026-12-20 (user): NQ 廣度 = share of Nasdaq-100 stocks above their 50-day average (INDEX:NDFI), shown beside S&P500 廣度, not scored
+try:
+    s = ffill(load("NDFI"))
+    if common[-1] not in s or common[-6] not in s: raise ValueError("stale")
+    g["ndfi"] = {"v": round(s[common[-1]], 2), "wk": round(s[common[-6]], 2)}
+except Exception as ex:
+    print("gauge: NDFI left out:", ex)
 # 2026-12-12 (user; backtests/2026-12-12-group-sync.md round 7): VIX term structure shown on the page, not scored.
 # inv = VIX above VIX3M today; invDays = days in a row inverted; last = latest day VIX went back below VIX3M after >= 3 days
 # inverted, with since = trading days from then to today. Since 2018-12 all 10 such recoveries had QQQ higher 40 days later;
