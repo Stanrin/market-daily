@@ -1150,7 +1150,7 @@ function renderSectors() {
     row.append(sw, el("span", null, name), el("span", "num", t.length + " 隻 · " + Math.round(t.length / total * 100) + "%"));
     // 有細分行業就按細分行業分行顯示（隻數多嘅排先），冇就照舊一行代號
     // 每個代號都撳得：打開同 filter 表一樣嘅詳情（圖表 + 數字）
-    const tkBtns = ts => ts.map(tk => { const it = items.find(i => tick(i.s) === tk), b = el("span", "tkb", tk); if (it) { b.setAttribute("role", "button"); clickable(b, it); } return b; });
+    const tkBtns = ts => ts.map(tk => { const it = items.find(i => tick(i.s) === tk), b = el("span", "tkb", tk); if (it) { b.setAttribute("role", "button"); clickable(b, it); const dt = defTag(it.s), ip = ipoTag(it.s); if (dt) b.append(dt); if (ip) b.append(ip); } return b; });
     const bySub = new Map(); t.forEach(tk => { const s = items.find(i => tick(i.s) === tk); const u = s ? subOf(s.s) : ""; if (!bySub.has(u)) bySub.set(u, []); bySub.get(u).push(tk); });
     if (bySub.size === 1 && bySub.has("")) { const line = el("span", "tks"); line.append(...tkBtns(t)); row.append(line); }
     else [...bySub.entries()].sort((a, b) => b[1].length - a[1].length || (a[0] ? 0 : 1) - (b[0] ? 0 : 1)).forEach(([u, ts]) => {
@@ -1948,7 +1948,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-20j";
+const PAGE_VER = "2026-12-20k";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
