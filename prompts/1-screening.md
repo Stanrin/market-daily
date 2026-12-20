@@ -1,0 +1,170 @@
+每個美股交易日收市後，用 TradingView connector 做以下工作（唔好 send email，只有「出事 email」一段講嘅情況例外）：
+(A) 按用戶準則重建 Liquid watchlist；
+(B) 用 Panel 7 個條件篩選（已入選嘅股有回調寬限），並將通過嘅股票放入「filter」watchlist；
+
+全部用書面繁體中文夾廣東話語氣（例如「嘅」「係」「喺」）。只可以改名叫「Liquid」同「filter」嘅 watchlist，唔好改動任何其他 watchlist。
+
+工作目錄有 GitHub repo Stanrin/market-daily（用戶嘅網頁）。呢個任務只可以讀佢嘅 data.json，絕對唔好改 repo 任何檔案，唔好 commit，唔好 push。
+
+分隔標題：watchlist 入面以「###」開頭嘅項目（例如「###資訊科技」）係另一個網頁任務加嘅行業分隔，唔係股票。記低名單、計隻數、比較同更新時一律略過佢哋，唔好移除或者郁佢哋。
+
+TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 個 script，大約一分鐘內超過 12 次呼叫就會被鎖 10 分鐘。所以：
+- 唔好用 Agent 或者任何 subagent。
+- 節奏：每個 message 最多放 2 個 run_pine_indicator（唔可以多過 2 個，因為同一時間最多 2 個 script），同一個 message 再加一個 Bash：`python3 /tmp/tvx.py | head -3; sleep 10`。等上一批全部返回先發下一批。咁樣一分鐘最多 10 次。其他 TradingView 工具（screener、watchlist）每個 message 一個，同樣加呢個 Bash。
+- 雲端唔准單獨行 `sleep`，一定要跟喺另一個指令後面（好似上面咁）。
+- 出 too_many_runs：用 Bash `python3 /tmp/tvx.py | head -3; sleep 30` 再試同一隻，之後成個任務改返每個 message 只呼叫一個 TradingView 工具。
+- 存結果（唔好自己抄數字）：第一次呼叫 TradingView 之前，將最尾嘅 TVX python 原封不動寫入 /tmp/tvx.py。佢會讀今次 session 自己嘅 log，將每個結果原封不動存入檔案：run_pine_indicator 結果存去 /tmp/tv/pine/<SAFE>.json（<SAFE> = symbol 入面唔係 A-Z、a-z、0-9 或者 . 嘅字元都換做 _，例如 NASDAQ:PANW → NASDAQ_PANW），仲會印出有幾多個同埋每個未有好結果嘅 FAILED 行。要用數字時再行一次佢，然後用 python 由呢啲檔案讀（每個檔案嘅 "values" 係最後幾支 K 線，用 t 分辨，唔好用仲未收市嗰支）。唔好將結果貼入 Bash 或者檔案。後備：如果佢話搵唔到 session log，或者你見到嘅某個結果行兩次之後仍然冇，先至用 Write 將嗰個結果原封不動寫入佢嘅檔案。
+- 出 TOOL_QUOTA_EXCEEDED 或者 cooldown：用 Bash 分幾次 `date; sleep 110` 等夠 11 分鐘，再由得唔到嘅嗰隻繼續。
+- 每日用量用晒：如果同一個呼叫等完兩次 11 分鐘之後仲係 TOOL_QUOTA_EXCEEDED，即係 TradingView 每日用量用晒。即刻停：唔好再呼叫任何 TradingView 工具，唔好再改任何 watchlist（如果已經改咗一部份，就停喺度，唔好補做），最後報告第 3 行寫「TradingView 每日用量用晒」、停喺第幾步，同埋 Liquid 同 filter 有冇改過。
+- 未做完所有步驟之前，絕對唔好結束回覆（唔好講「等紧」就停）。將每隻結果即時存入一個檔案，唔好重複跑已經有結果嘅隻。
+
+## 所用 Pine script
+「Liquid Panel Helper」，script_id USER;f6d264763e374a26bc0919c5469bcbc6。頭 4 個篩選數同用戶 Panel 指標 v58 公式一樣；第 5 個係收市高過 EMA9；第 6 個係 RSI 14 >= 40（script version 4.0 起有 plot_12）；第 7 個係收市高過今年開市價（YO）。script version 5.0 起有 plot_13 至 plot_15（plot_13、plot_14 係經調整 EPS 按年增長，用戶 2026-12-07 已經取消呢個 Liquid 條件，唔使理；plot_15 係 filter 第 7 個條件）；version 6.0 起 plot_15 喺今年頭 10 個交易日改計上一年開市價，加 plot_16。
+每次用 run_pine_indicator，timeframe 1D，return_bars 3，讀最後三支已收市 K 線（今日、上一個交易日、再上一個交易日；用 t 分辨，唔好用仲未收市嘅 K 線）。下面數值一律用今日嗰支，只有第 7 步嘅寬限要用埋前兩日嘅 plot_2 同 plot_11：
+- plot_0 Above Yearly AVWAP (1=Y)：Yearly AVWAP = 每年 1 月 1 日起累計嘅 AVWAP
+- plot_1 Dist to 52W High %
+- plot_2 Dist to 52W-High AVWAP %：由 52 週高位嗰日起計
+- plot_3 Dist to 52W-Low AVWAP %：由 52 週低位嗰日起計
+- plot_4 Close
+- plot_5 市值（十億美元）
+- plot_6 營收季度 YoY %
+- plot_7 EPS reported FQ：即經調整（adjusted）EPS，係 TradingView 業績數據入面同分析師預測比較嗰個數，唔係 GAAP EPS
+- plot_8 SMA200
+- plot_9 Above prior-year AVWAP (1=Y)：上一年全年 Yearly AVWAP
+- plot_10 今年交易日數
+- plot_11 Dist to EMA9 %：收市距 EMA9（9 日 EMA）嘅百分比
+- plot_12 RSI 14
+- plot_13 Adj EPS YoY %：最近一季經調整 EPS 同去年同季比嘅增長 %（去年同季 <= 0 時係 na）
+- plot_14 Adj EPS up YoY (1=Y)：最近一季經調整 EPS 高過去年同季 = 1，唔係 = 0；季度數據唔夠或者相隔唔係大約一年 = na
+- plot_13 同 plot_14：2026-12-07 起唔再用嚟篩選（用戶取消經調整 EPS 按年增長條件）
+- plot_15 Dist to Yearly Open %：收市距今年第一日開市價（YO）嘅百分比；今年頭 10 個交易日 script 自動改用上一年第一日開市價（同年線嘅 1 月初處理一樣）
+- plot_16 YO uses prior year (1=Y)：1 = plot_15 而家用緊上一年開市價
+
+## 術語
+喺最後報告入面，第一個條件一律寫「年線（Yearly AVWAP）」。另外寫「52W 高位 AVWAP」「52W 低位 AVWAP」「EMA9」「RSI」「年開市價（YO）」。
+
+## 1 月初處理
+Yearly AVWAP 每年 1 月 1 日重新開始，頭幾日數據太少，好容易上下跳。
+- 當 NASDAQ:AAPL 嘅 plot_10 <= 10（今年頭 10 個交易日），條件 1 改用 plot_9（上一年 Yearly AVWAP）代替 plot_0。
+- 同時喺最後報告加一句：「今年頭 10 個交易日，年線數據太少，條件 1 暫時改用上一年年線。」
+- 其餘時間用 plot_0。
+- 條件 7（YO）同樣處理：今年頭 10 個交易日，script 嘅 plot_15 已經自動改用上一年開市價（plot_16 = 1），照用 plot_15 > 0 判斷就得（用戶 2026-12-05 要求同年線一樣處理，因為 1 月第一日嘅 YO 就係當日開市價，會令名單亂咁出入）。當 NASDAQ:AAPL 嘅 plot_16 = 1，最後報告加一句：「今年頭 10 個交易日，今年開市價數據太少，條件 7 暫時改用上一年開市價。」
+
+## 步驟
+
+1. 確認有冇新收市：先用 Bash `TZ=America/New_York date +%F` 攞美東日期。呢個任務喺美東時間收市後同一晚跑，所以「今日」一律指呢個美東日期；唔好用 UTC 或者香港日期（嗰陣香港已經係第二日，例如香港星期六朝早其實係處理美國星期五收市）。再用上面 script 跑 NASDAQ:AAPL。如果最後一支已收市 K 線嘅日期（美東時間）唔等於呢個美東日期，即係休市：唔好改 watchlist，直接完，並喺最後報告寫低美東日期同 K 線日期。同時用佢嘅 plot_10 決定今日係咪用 1 月初處理。
+
+2. 記低舊名單同參考名單：
+   - 用 list_watchlists 搵名叫「Liquid」（之前 id 356148526）嘅 watchlist，記低入面所有股票作為「舊 Liquid」；搵名叫「filter」（之前 id 345849327）嘅，記低作為「舊 filter」。兩份都要略過「###」開頭嘅分隔標題。呢兩份只用嚟計要加同要刪邊啲股票。用戶可能手動刪減過佢哋，所以唔好用佢哋做安全檢查。
+   - 已入選名單：用 python 讀工作目錄 repo 嘅 data.json，攞 filter.items 入面嘅 symbol（上一次網頁更新後嘅 filter 名單）。讀唔到就用「舊 filter」。第 7 步嘅回調寬限只適用於呢份名單入面嘅股。
+   - 參考 Liquid：用 python 讀工作目錄 repo 嘅 data.json，攞 "liquid" 欄位（上一次網頁更新時記錄嘅 Liquid 名單，EXCHANGE:TICKER 格式）。如果檔案讀唔到、冇呢個欄位或者少過 20 隻，就改用「舊 Liquid」；如果「舊 Liquid」都少過 20 隻，就當冇參考 Liquid。
+
+3. 技術面初篩：
+   - run_screener，market america，symbol_types ["stock"]，filters {"AvgValue.Traded_30d": [500000000, null], "ADRP": [2, null], "ATRP": [2, null], "is_primary": true}，columns ["close","SMA200","EMA200","SMA30|1W","MACD.macd|1W","SMA50","MACD.macd"]，limit 1000。
+   - 保留 close > SMA200、close > EMA200、close > SMA30|1W 而且 MACD.macd|1W >= 0 嘅股票做候選（30 週線 = 週線圖 30 週 SMA；週線 MACD = 週線圖 MACD 線（12, 26）；今個星期未完，週 K 用今日收市計，係正常做法。用戶 2026-12-05 加 EMA200 同 30 週線，2026-12-06 加週線 MACD >= 0）。除咗下面新上市股嘅頂替，任何一個數攞唔到嘅當唔符合。
+   - 新上市股（用戶 2026-12-20 加）：上市未夠耐嘅股攞唔到 SMA200、EMA200、30 週線或者週線 MACD，唔好單單因為咁剔走，改用佢有嘅線頂替（有晒嘅數一律照原本條件，唔准用頂替）：
+     (a) 攞唔到 SMA200 或者 EMA200：攞唔到嗰條改用 close > SMA50 頂替；
+     (b) 攞唔到 SMA30|1W（未夠 30 個週 K）：30 週線改用 close > SMA50 頂替，週線 MACD 都改用日線 MACD.macd >= 0 頂替（未夠 30 個週 K，週線 MACD 根據唔夠）；
+     (c) 連 SMA50 都攞唔到（上市未夠 50 個交易日）：要 close > SMA20 而且 close > 上市第一日開市價（用 get_ohlcv，interval 1D，count 60，攞第一支 K 線嘅 o；跟上面節奏，每個 message 一個）；SMA20 都攞唔到（未夠 20 日）就唔收。
+   - 未夠 30 個交易日嘅股攞唔到 AvgValue.Traded_30d，會畀上面個 screener 漏咗，所以再跑一次 run_screener：filters {"AvgValue.Traded_10d": [500000000, null], "ADRP": [2, null], "ATRP": [2, null], "is_primary": true}，columns ["close","SMA200","SMA50","SMA20","AvgValue.Traded_30d","MACD.macd"]，limit 1000；只保留 AvgValue.Traded_30d 同 SMA200 都攞唔到嘅股，用上面 (c) 判斷。
+   - 用咗頂替嘅股（代號同頂替咗邊幾個條件）記低，最後報告第 3 行列出。第 4 步基本面條件一樣要過，冇寬鬆。
+   - 如果結果太大要存檔，用 python 讀檔處理。
+
+4. 基本面 + Panel：每隻候選跑 Liquid Panel Helper（跟上面嘅節奏，每個 message 2 隻）。
+   - 新 Liquid = 市值 plot_5 >= 5（即 50 億美元）、營收 YoY plot_6 > 10、經調整 EPS plot_7 >= 0.000001。經調整 EPS 按年增長（plot_14）唔使理：用戶 2026-12-07 取消咗呢個條件。
+   - plot_6 或 plot_7 係 na 嘅當唔符合，喺最後報告註明隻數。
+   - 呢套準則對應用戶 TradingView screener：Mkt cap ≥ 5B、Price × avg vol 30D > 500M、SMA200 < Price、EMA200 < Price、30 週 SMA < Price、Weekly MACD ≥ 0、ADR ≥ 2%、ATR(14) ≥ 2%、Revenue growth Quarterly YoY > 10%、EPS reported FQ（經調整）≥ 0.000001。
+
+5. 安全檢查（同「參考 Liquid」比較，唔好同 watchlist 現有內容比較）。以下任何一樣成立，好可能係數據出錯：
+   - 新 Liquid 少過 20 隻；或者
+   - 有參考 Liquid，而新 Liquid 同參考 Liquid 共同擁有嘅股票，少過參考 Liquid 隻數嘅一半。
+   觸發時：唔好改 Liquid 同 filter watchlist，並喺最後報告用一句講明原因、新 Liquid 同參考 Liquid 嘅隻數。
+   冇觸發就照常繼續。用戶手動刪減或者清空 Liquid / filter watchlist 唔算數據出錯：只要通過以上檢查，就照常將兩個 watchlist 重建返完整名單。
+
+6. 更新 Liquid watchlist：同「舊 Liquid」比較，用 remove_from_watchlist 移除唔再符合嘅股票，用 add_to_watchlist 加入新股票（包括用戶之前手動刪走但仍然符合嘅），令 watchlist 入面嘅股票同新 Liquid 完全一致。搵唔到「Liquid」watchlist 就用 create_watchlist 開一個同名嘅。
+
+7. Panel 篩選（喺新 Liquid 入面）。7 個條件：
+   - 條件 1：平時 plot_0 >= 1；1 月初用 plot_9 >= 1
+   - 條件 2：plot_1 介乎 -20 至 0
+   - 條件 3：plot_2 > 0（收市高過 52W 高位 AVWAP）
+   - 條件 4：plot_3 > 0
+   - 條件 5：plot_11 > 0（收市高過 EMA9）
+   - 條件 6：plot_12 >= 40（RSI 14 唔低過 40）。如果 plot_12 攞唔到（冇呢個 plot），即係 script 版本唔啱：唔好改 filter，喺最後報告講明。
+   - 條件 7：plot_15 > 0（收市高過今年開市價 YO，用戶 2026-12-05 加）。如果 plot_15 攞唔到，即係 script 版本唔啱：唔好改 filter，喺最後報告講明。
+   - 新入選（唔喺「已入選名單」）：要符合全部 7 個條件。
+   - 已入選（喺「已入選名單」而且仍然喺新 Liquid）：條件 1、2、4、6、7 照樣要符合（條件 6、7 冇寬限）；條件 3 同 5 有回調寬限，以下任何一樣成立先算唔通過（條件 3 睇 plot_2，條件 5 睇 plot_11）：
+     (a) 連續 2 日收市喺條線下面（今日同上一個交易日嘅數都 <= 0），而且今日低過條線超過 2%（今日數 < -2）；或者
+     (b) 連續 3 日收市喺條線下面（今日、上一日、再上一日嘅數都 <= 0），唔理低幾多。
+     例如今日 plot_11 = -2.4、上一日 = -0.3：符合 (a)，唔通過。今日 -0.5、上一日 -0.2、再上一日 -0.8：符合 (b)，唔通過。今日 -1.6、上一日 -0.5、再上一日 +0.3：兩樣都唔符合，仲喺寬限內，照留低。
+     前兩日數攞唔到嘅，當冇寬限（即係用新入選嘅標準）。
+   - 冇通過嘅記低邊個條件 fail 同差幾多；靠寬限留低嘅記低係邊個條件、今日同上一日嘅數。
+
+8. 更新 filter watchlist：同「舊 filter」比較，用 remove_from_watchlist 移除唔再通過嘅股票，用 add_to_watchlist 加入新通過嘅股票，令「filter」watchlist 入面嘅股票同今日通過名單完全一致（symbol 用 EXCHANGE:TICKER 格式）。「###」分隔標題唔好郁；新加入嘅股票會排喺最尾，稍後網頁任務會重新排好同更新分隔。
+   - 如果第 5 步安全檢查觸發，或者有超過 10% 股票嘅 Liquid Panel Helper 跑唔到，唔好改 filter，並喺最後報告註明。
+   - 如果今日通過數係 0，照樣移除所有股票，並喺最後報告講明。
+   - 搵唔到「filter」watchlist 就用 create_watchlist 開一個同名嘅。
+
+9. 完成後用 3 行報告（報告本身唔使 email）：第 1 行 新 Liquid 隻數同 filter 通過隻數；第 2 行 filter 新加入、跌出同靠回調寬限留低嘅股票；第 3 行 有冇觸發安全檢查（同用咗邊份參考 Liquid）、1 月初處理、有冇股票跑唔到，同埋邊啲新上市股用咗頂替條件入 Liquid（冇就唔使寫）。
+
+## 出事 email（用戶 2026-12-05 要求；呢個任務只准發呢一種 email）
+如果今次遇到真正問題，喺最後報告之前用 Gmail connector 嘅 send-message 工具發一封 email 去 himhim472@gmail.com。真正問題即係：某個工具或者指令試夠上面准嘅次數之後仲係失敗；因為出錯而提早停（安全檢查觸發、script 版本唔啱、超過 10% 股票跑唔到、TradingView 等完 11 分鐘仍然鎖住或者每日用量用晒）；或者應該改嘅 Liquid / filter 冇改到。正常停唔算問題，唔使發：休市、冇嘢要改。標題：「收市日報出事：6:30 篩選」。內文用廣東話寫幾行短句：停喺第幾步、出咗咩事（關鍵錯誤訊息幾個字）、Liquid 同 filter 有冇改過、而家兩個 watchlist 係咩狀態。唔使連結、唔使分析。只可以用 send-message，唔准讀、搜尋、標籤或者刪任何信。發唔到就再試一次，仲唔得就喺最後報告講明。每次最多發一封。
+
+## TVX python（原封不動寫入 /tmp/tvx.py）
+import json, os, re, glob, sys
+# usage: python3 /tmp/tvx.py
+# Reads this session's own log and saves every TradingView result to /tmp/tv/, so nothing has to be copied by hand:
+#   /tmp/tv/pine/<SAFE>.json   newest successful mcp-tv-run-pine-indicator response per symbol (exactly as returned)
+#   /tmp/tv/ohlcv/<SAFE>__<count>.json   newest successful mcp-tv-get-ohlcv response per symbol and count
+#   /tmp/tv/calendar.json   newest successful mcp-tv-get-economic-calendar response
+# <SAFE> = symbol with every character that is not A-Z, a-z, 0-9 or . replaced by _ (NASDAQ:PANW -> NASDAQ_PANW).
+# It prints how many it has, and the error of every call that has no successful result yet.
+OUT = os.environ.get("TVX_OUT", "/tmp/tv")
+def safe(s): return re.sub(r"[^A-Za-z0-9.]", "_", s)
+logs = [os.environ["TVX_LOG"]] if os.environ.get("TVX_LOG") else glob.glob(os.path.expanduser("~/.claude/projects/*/*.jsonl"))
+if not logs:
+    print("TVX: no session log found - save results by hand"); sys.exit(1)
+log = max(logs, key=os.path.getmtime)
+calls, results = {}, []
+for line in open(log, encoding="utf-8", errors="replace"):
+    try: e = json.loads(line)
+    except Exception: continue
+    m = e.get("message") or {}
+    c = m.get("content")
+    if not isinstance(c, list): continue
+    for b in c:
+        if not isinstance(b, dict): continue
+        if b.get("type") == "tool_use":
+            n = b.get("name", "")
+            k = "pine" if "run-pine-indicator" in n else "ohlcv" if "get-ohlcv" in n else "cal" if "get-economic-calendar" in n else None
+            if k: calls[b.get("id")] = (k, b.get("input") or {})
+        elif b.get("type") == "tool_result":
+            t = b.get("content")
+            if isinstance(t, list): t = "".join(x.get("text", "") for x in t if isinstance(x, dict))
+            results.append((b.get("tool_use_id"), t if isinstance(t, str) else ""))
+for d in ("pine", "ohlcv"): os.makedirs(f"{OUT}/{d}", exist_ok=True)
+ok, err = {}, {}
+for tid, text in results:
+    if tid not in calls: continue
+    k, inp = calls[tid]
+    sym = inp.get("symbol", "")
+    key = (k, sym, inp.get("count") if k == "ohlcv" else None)
+    raw = text
+    mm = re.search(r"saved to ([^\s]+?\.(?:txt|json))", text) if text.startswith("Error: result") else None
+    if mm:
+        try: raw = open(mm.group(1), encoding="utf-8").read()
+        except Exception as x: err[key] = f"saved file unreadable: {x}"; continue
+    try: d = json.loads(raw)
+    except Exception: err[key] = text[:160].replace("\n", " "); continue
+    good = (k == "pine" and d.get("success") is True and isinstance(d.get("last_values"), dict)) or \
+           (k == "ohlcv" and bool(d.get("bars"))) or \
+           (k == "cal" and isinstance(d.get("result"), list))
+    if not good: err[key] = raw[:160].replace("\n", " "); continue
+    ok[key] = raw
+    err.pop(key, None)
+for (k, sym, cnt), raw in ok.items():
+    p = f"{OUT}/pine/{safe(sym)}.json" if k == "pine" else f"{OUT}/ohlcv/{safe(sym)}__{cnt}.json" if k == "ohlcv" else f"{OUT}/calendar.json"
+    open(p, "w", encoding="utf-8").write(raw)
+n = lambda k: sum(1 for x in ok if x[0] == k)
+print(f"TVX pine {n('pine')} ohlcv {n('ohlcv')} calendar {n('cal')}")
+for (k, sym, cnt), msg in err.items():
+    if (k, sym, cnt) not in ok: print(f"FAILED {k} {sym} {cnt or ''}: {msg}")
