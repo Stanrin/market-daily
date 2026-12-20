@@ -358,7 +358,9 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 .cwrap{position:relative;margin-top:6px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
 #cChart{display:block;width:100%;height:min(86vh,780px);min-height:600px;touch-action:pan-y}
 .cmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#fff;color:#5d6370}
-.cinfo{font-size:12px;color:var(--muted);min-height:18px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cinfo{font-size:12px;color:var(--muted);min-height:18px;margin-top:6px;white-space:normal;line-height:1.5;word-spacing:2px}
+@media (max-width:520px){header.top .jump{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}header.top .jump::-webkit-scrollbar{display:none}header.top .jump a{flex:none;padding:3px 10px!important}header.top .wrap{padding-block:6px;row-gap:4px}.tblbox th:first-child,.tblbox td:first-child{position:sticky;left:0;z-index:1;background:var(--surface)}.tblbox table{font-size:11.5px}}
+#dLegend span{cursor:pointer;user-select:none}#dLegend span.off{opacity:.35;text-decoration:line-through}
 /* 2026-12-18 用戶要求：執靚排版（重點內容不變）。只改外觀，唔改任何數據或文字 */
 .panel,.card,.tblbox,.banner,details.flist,.brief .bcol{border-radius:14px}
 section{padding-top:30px}
@@ -487,7 +489,7 @@ details.gcritd>summary{cursor:pointer;color:var(--accent);font-size:12.5px;margi
   <div class="sheet">
     <div class="row1"><span><span class="tk" id="dTitle"></span> <span class="nm" id="dName"></span></span><span class="dnav"><button type="button" id="dPrev" aria-label="上一隻" hidden>‹ 上一隻</button><span class="sub num" id="dPos" hidden></span><button type="button" id="dNext" aria-label="下一隻" hidden>下一隻 ›</button><button type="button" id="dClose">關閉</button></span></div>
     <div class="dsec" id="dSec" hidden></div>
-    <div class="legend" id="dLegend"><span><b style="background:#2962FF"></b>EMA 9</span><span><b style="background:#43A047"></b>EMA 21</span><span><b style="background:#FF9800"></b>SMA 50</span><span><b style="background:#F23645"></b>SMA 200</span><span><b style="background:#26A69A"></b>MO</span><span><b style="background:#E91E63"></b>QO</span><span><b style="background:#673AB7"></b>YO</span><span><b style="background:#8D6E63"></b>PWH／PWL</span></div>
+    <div class="legend" id="dLegend"><span data-k="e9" role="button" tabindex="0"><b style="background:#2962FF"></b>EMA 9</span><span data-k="e21" role="button" tabindex="0"><b style="background:#43A047"></b>EMA 21</span><span data-k="s50" role="button" tabindex="0"><b style="background:#FF9800"></b>SMA 50</span><span data-k="s200" role="button" tabindex="0"><b style="background:#F23645"></b>SMA 200</span><span data-k="mo" role="button" tabindex="0"><b style="background:#26A69A"></b>MO</span><span data-k="qo" role="button" tabindex="0"><b style="background:#E91E63"></b>QO</span><span data-k="yo" role="button" tabindex="0"><b style="background:#673AB7"></b>YO</span><span data-k="pw" role="button" tabindex="0"><b style="background:#8D6E63"></b>PWH／PWL</span></div>
     <div class="cinfo num" id="cInfo"></div>
     <div class="cwrap"><canvas id="cChart"></canvas><div class="empty cmsg" id="cMsg" hidden></div></div>
     <div class="stats" id="dStats"></div>
@@ -714,6 +716,8 @@ function sparkFromChart(cv, P) {
   g.beginPath(); g.arc(X(n - 1), Y(c[n - 1]), 3, 0, 7); g.fillStyle = css(up ? "--up" : "--down"); g.fill();
 }
 let chartState = null;
+const HIDE = new Set();
+setTimeout(() => { const lg = $("dLegend"); if (!lg) return; const tg = s => { if (!s || !s.dataset.k) return; const k = s.dataset.k; HIDE.has(k) ? HIDE.delete(k) : HIDE.add(k); s.classList.toggle("off", HIDE.has(k)); if (chartState) drawChart(chartState.cv, chartState.P, null); }; lg.addEventListener("click", e => tg(e.target.closest("span"))); lg.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tg(e.target.closest("span")); } }); }, 0);
 function drawChart(cv, P, hover) {
   const { g, w, h } = sizeCanvas(cv), R = 58, B = 18, plotW = w - R;
   const n = Math.min(w < 560 ? 90 : 170, P.n), off = P.n - n, cw = (plotW - 36) / n, X = i => (i + 0.5) * cw; // 右邊留 36px 空位放 MO／QO／YO／PWH／PWL 標籤，唔遮 K 線
@@ -723,18 +727,19 @@ function drawChart(cv, P, hover) {
   g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); g.font = "11px " + css("--f-num"); g.textBaseline = "middle";
   const S = k => P[k].slice(off), o = S("o"), hi = S("h"), lo = S("l"), c = S("c"), t = S("t");
   // 2026-12-07 用戶要求：大圖唔再畫 30 週線同年線
-  const lines = [["s200", COL.sma200, 1.6], ["s50", COL.sma50, 1.6], ["e21", COL.ema21, 1.4], ["e9", COL.ema9, 1.4]].map(([k, col, wd]) => [S(k), col, wd]);
-  const opens = [["yo", COL.yo, "YO"], ["qo", COL.qo, "QO"], ["mo", COL.mo, "MO"]].map(([k, col, lb]) => [S(k), col, lb]);
+  // 2026-12-20 用戶要求：圖例撳得開關（HIDE 入面嘅線唔畫）
+  const lines = [["s200", COL.sma200, 1.6], ["s50", COL.sma50, 1.6], ["e21", COL.ema21, 1.4], ["e9", COL.ema9, 1.4]].filter(([k]) => !HIDE.has(k)).map(([k, col, wd]) => [S(k), col, wd]);
+  const opens = [["yo", COL.yo, "YO"], ["qo", COL.qo, "QO"], ["mo", COL.mo, "MO"]].filter(([k]) => !HIDE.has(k)).map(([k, col, lb]) => [S(k), col, lb]);
   // x grid: first bar of each month
   g.strokeStyle = COL.grid; g.lineWidth = 1; g.fillStyle = COL.axis; g.textAlign = "center";
   let lastM = null; t.forEach((ms, i) => { const m = etDate(ms).slice(5, 7); if (lastM !== null && m !== lastM) { const x = Math.round(X(i)) + .5; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); g.fillText(Number(m) + "月", x, H + B / 2); } lastM = m; });
   g.textAlign = "left";
-  const yAxis = (y0, hh, mn, mx, ticks, f) => { const Y = v => y0 + 6 + (mx - v) / ((mx - mn) || 1) * (hh - 12); g.strokeStyle = COL.grid; g.fillStyle = COL.axis; const done = []; [...ticks].sort((a, b) => (b === 0) - (a === 0)).forEach(v => { const y = Math.round(Y(v)) + .5; g.beginPath(); g.moveTo(0, y); g.lineTo(plotW, y); g.stroke(); if (done.every(d => Math.abs(y - d) >= 11)) { g.fillText(f(v), plotW + 6, y); done.push(y); } }); return Y; }; // 2026-12-20：格太矮時刻度字相隔唔夠 11px 就唔寫（0 照寫），唔會疊埋
+  const yAxis = (y0, hh, mn, mx, ticks, f, avoid) => { const Y = v => y0 + 6 + (mx - v) / ((mx - mn) || 1) * (hh - 12); g.strokeStyle = COL.grid; g.fillStyle = COL.axis; const done = avoid != null ? [Math.min(Math.max(Y(avoid), y0 + 9), y0 + hh - 9) + 4] : []; /* 2026-12-20：現價框上下唔寫刻度字 */ [...ticks].sort((a, b) => (b === 0) - (a === 0)).forEach(v => { const y = Math.round(Y(v)) + .5; g.beginPath(); g.moveTo(0, y); g.lineTo(plotW, y); g.stroke(); if (done.every(d => Math.abs(y - d) >= 11)) { g.fillText(f(v), plotW + 6, y); done.push(y); } }); return Y; }; // 2026-12-20：格太矮時刻度字相隔唔夠 11px 就唔寫（0 照寫），唔會疊埋
   const nice = (mn, mx, k) => { const st = (mx - mn) / k, p = Math.pow(10, Math.floor(Math.log10(st || 1))), s = [1, 2, 2.5, 5, 10].map(m => m * p).find(m => m >= st) || st; const a = []; for (let v = Math.ceil(mn / s) * s; v <= mx; v += s) a.push(+v.toFixed(10)); return a; };
   // price pane
-  const pw = P.pw && P.pw.st >= off ? P.pw : null;
+  const pw = P.pw && P.pw.st >= off && !HIDE.has("pw") ? P.pw : null;
   const pv = hi.concat(lo).concat(...lines.map(L => L[0]), opens.map(L => L[0][n - 1]), pw ? [pw.h, pw.l] : []).filter(x => x != null && isFinite(x)); let pmn = Math.min(...pv), pmx = Math.max(...pv); const pp = (pmx - pmn) * 0.03; pmn -= pp; pmx += pp;
-  const pd2 = v => fmt(v, pmx > 1000 ? 0 : 2), YP = yAxis(top.p, hp, pmn, pmx, nice(pmn, pmx, 5), pd2);
+  const pd2 = v => fmt(v, pmx > 1000 ? 0 : 2), YP = yAxis(top.p, hp, pmn, pmx, nice(pmn, pmx, 5), pd2, c[n - 1]);
   const bw = Math.max(1, Math.min(9, cw * 0.66));
   // 2026-12-10 用戶要求：大圖 K 線用返升綠跌紅（同細圖一樣），唔再黑白
   for (let i = 0; i < n; i++) { const up = c[i] >= o[i], x = X(i), col = up ? "#26a69a" : "#ef5350"; g.strokeStyle = col; g.beginPath(); g.moveTo(Math.round(x) + .5, YP(hi[i])); g.lineTo(Math.round(x) + .5, YP(lo[i])); g.stroke(); const y1 = YP(Math.max(o[i], c[i])), y2 = YP(Math.min(o[i], c[i])), bh = Math.max(1, y2 - y1); g.fillStyle = col; g.fillRect(x - bw / 2, y1, bw, bh); }
@@ -755,8 +760,8 @@ function drawChart(cv, P, hover) {
   lines.forEach(([arr, col, wd]) => path(arr, YP, col, wd));
   // 右邊標籤：由上至下排，每個最少相隔 13px，白底令佢企喺線上面都睇得清
   tags.sort((a, b) => a.y - b.y); let prevY = -1e9;
-  tags.forEach(tg => { const ty = Math.max(tg.y, prevY + 13); prevY = ty; const tw = g.measureText(tg.lb).width + 6; g.fillStyle = "rgba(255,255,255,.9)"; g.fillRect(plotW - tw - 2, ty - 6.5, tw, 13); g.fillStyle = tg.col; g.textAlign = "right"; g.fillText(tg.lb, plotW - 5, ty); g.textAlign = "left"; });
-  const lc = c[n - 1], ly = YP(lc); g.fillStyle = COL.ink; g.fillRect(plotW + 1, ly - 9, R - 2, 18); g.fillStyle = "#fff"; g.fillText(pd2(lc), plotW + 6, ly);
+  tags.forEach(tg => { const ty = Math.max(tg.y, prevY + 13); prevY = ty; const tw = g.measureText(tg.lb).width + 6; g.fillStyle = "rgba(255,255,255,.9)"; g.fillRect(plotW - tw - 8, ty - 6.5, tw, 13); g.fillStyle = tg.col; g.textAlign = "right"; g.fillText(tg.lb, plotW - 11, ty); g.textAlign = "left"; }); // 2026-12-20：標籤離開現價框 8px
+  const lc = c[n - 1], ly = Math.min(Math.max(YP(lc), top.p + 9), top.p + hp - 9); /* 現價框唔會凸出畫布 */ g.fillStyle = COL.ink; g.fillRect(plotW + 1, ly - 9, R - 2, 18); g.fillStyle = "#fff"; g.fillText(pd2(lc), plotW + 6, ly);
   // dollar volume pane (十億美元) + 50 日平均
   const dv = S("dv"), da = S("dvAvg"), dmx = Math.max(...dv.concat(da).filter(x => x != null), 0.000001);
   // 2026-12-20 用戶話延伸程度標題同柱疊埋：成交額、MACD、延伸程度三格頂部留 12px 俾標題，柱唔會畫上去
@@ -884,7 +889,7 @@ function miniCandles(cv, P) {
   const vh = Math.round(h * 0.2), ph = h - vh - 3, padT = Math.max(6, Math.round(ph * 0.09)), padB = 4, rm = Math.max(10, Math.round(w * 0.08)), cw = (w - 2 - rm) / n, X = i => 1 + (i + 0.5) * cw;
   const vals = hi.concat(lo, ...L.map(x => x[0])).filter(x => x != null && isFinite(x)); let mn = Math.min(...vals), mx = Math.max(...vals);
   const Y = v => padT + (mx - v) / ((mx - mn) || 1) * (ph - padT - padB);
-  g.fillStyle = "#fff"; g.fillRect(0, 0, w, h);
+  g.fillStyle = cv.dataset.dark ? "#2a2e38" : "#fff"; g.fillRect(0, 0, w, h); // 2026-12-20 用戶話大市 6 張白底太刺眼：大市細圖用深色底
   // 背景水印「代號, 1D」（好似 TradingView 咁，2026-12-07 用戶要求）：淺灰色、畫喺 K 線後面
   if (cv.dataset.s) { const txt = tick(cv.dataset.s) + ", 1D"; let fs = Math.round(w * 0.16); g.font = "600 " + fs + "px sans-serif"; const tw = g.measureText(txt).width; if (tw > w * 0.86) { fs = Math.floor(fs * w * 0.86 / tw); g.font = "600 " + fs + "px sans-serif"; } g.fillStyle = "rgba(120,123,134,.16)"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, w / 2, ph / 2); g.textAlign = "start"; g.textBaseline = "alphabetic"; }
   // 成交額（價 × 量，同大圖一樣，2026-12-07 用戶要求）：升市日綠、跌市日紅（半透明）；放量（成交額 ≥ 前日 50 日均 2 倍）升市日實色綠、跌市日實色紅
@@ -985,7 +990,7 @@ function renderMarketGrid(boxId, list, emptyText) {
     if (sub) { const u = el("span", "tsub", sub); u.title = sub; tk.append(u); }
     const th = el("div", "th"); th.append(tk,el("span", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 2)));
     const ts = el("div", "ts num"); ts.append(el("b", "near", fmt(it.close, pd(it.close))), document.createTextNode(" · 距高 " + pct(it.d52h) + (it.barDate && it.barDate !== D.tradingDate ? " · 截至 " + it.barDate.slice(5) : "")));
-    const cv = el("canvas"); cv.dataset.s = it.s; cv.setAttribute("aria-hidden", "true");
+    const cv = el("canvas"); cv.dataset.s = it.s; cv.setAttribute("aria-hidden", "true"); if (!boxId) cv.dataset.dark = "1";
     const ps = el("div", "ps");
     // 2026-12-12 用戶要求：用返舊大市卡嘅完整標籤（年線、52W 高／低線、EMA9／21、SMA50／200 上定下，加訊號）
     statusChips(ps, it, true);
@@ -1563,9 +1568,13 @@ function renderEtfRel() {
     // 2026-12-15 用戶要求：10 日都要有 hover；兩欄都寫埋 NDX 同期
     if (p != null) c.title = x0 + " " + n + " 日 " + sg(p, 1) + (own ? vol(a0) : "") + "，NDX 同期 " + sg(n === 10 ? E.benchPerf10 : E.benchPerf20, 1) + (own ? vol(E.benchAtrp) : ""); return c;
   };
-  E.rows.forEach(x => {
+  // 2026-12-20 用戶要求：板塊 ETF 都撳得開大圖（圖表由任務 2 STEP 6 起計）
+  const EXCH = { RSPT: "AMEX", IGV: "CBOE", SMH: "NASDAQ", XLV: "AMEX", XLU: "AMEX", XLP: "AMEX" };
+  const eIts = E.rows.map(x => ({ s: (EXCH[x.s] || "AMEX") + ":" + x.s, label: x.s, name: x.name, chg: x.chg }));
+  E.rows.forEach((x, xi) => {
     // 2026-12-18 用戶要求：科技 ETF 嗰幾行微微 highlight（淺底）
     const r = el("tr", x.side === "科技" ? "etftech" : null), c0 = el("td"), sw = el("span", "sw");
+    r.dataset.s = eIts[xi].s; clickable(r, eIts[xi], eIts);
     sw.style.background = x.side === "科技" ? SECTOR_COLORS["資訊科技"] : "#9aa1b0";
     c0.append(sw, el("b", null, x.s), el("div", "etfnm", x.name + " · " + x.side));
     x0 = x.s; a0 = x.atrp;
@@ -1950,7 +1959,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-20l";
+const PAGE_VER = "2026-12-20m";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
