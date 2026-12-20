@@ -102,6 +102,8 @@ tbody tr.gsp td,tbody tr.gsp:hover td{height:18px;padding:0;background:transpare
 .ftile .th .st{font-size:11px;margin-left:2px}
 .sptbl .etfnm{font-size:10.5px;color:var(--muted);margin-left:14px;white-space:nowrap}
 .ftile .th .tk{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ftile .th .tag-ipo{font-size:9.5px;padding:0 3px;margin-left:4px}
+#filterGrid .ftile .th .tk{display:flex;align-items:baseline}#filterGrid .ftile .th .tk>*{flex:none}#filterGrid .ftile .th .tk>.tsub{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}#filterGrid .ftile .th .tk>.nw{margin-left:3px}
 .ftile .th .tsub{font-size:10.5px;font-weight:400;color:var(--muted);margin-left:5px;white-space:nowrap}
 .dsec{display:flex;align-items:center;gap:8px;margin:6px 0 2px;padding:5px 10px;border-radius:6px;font-size:13px;font-weight:600;border-left:5px solid var(--sc,#9aa1b0);background:color-mix(in srgb,var(--sc,#9aa1b0) 14%,var(--surface))}
 .dsec .sub{font-weight:400}
@@ -927,6 +929,11 @@ function defTag(s) {
   const e = DEFH.get(tick(s)); if (!e) return null;
   const t = el("span", "tag-def", e); t.title = e + "（" + DEF_NAME[e] + "）持有呢隻股票" + (DEF_ASOF ? "，持股截至 " + DEF_ASOF : ""); return t;
 }
+// 2026-12-20 用戶要求：強勢股名單都跟 Liquid 一樣加「IPO」標記（data.json "ipo"）
+function ipoTag(s) {
+  if (!(D.ipo || []).includes(s)) return null;
+  const t = el("span", "tag-ipo", "IPO"); t.title = "上市未夠 200 日，用緊頂替條件入 Liquid"; return t;
+}
 function renderFilterGrid(groups, items, added) {
   const box = $("filterGrid"); box.replaceChildren();
   const firstOf = new Map(groups.map(([k, l]) => [l[0], [k, l.length]])), strong = strongSubs().strong;
@@ -937,8 +944,9 @@ function renderFilterGrid(groups, items, added) {
     // ⭐ = 屬於強勢細分行業（同表格一樣嘅準則）
     const sub = subOf(it.s), star = sub && strong.has(sub), tk = el("span", "tk", tick(it.s));
     if (star) { const s = el("span", "st", "⭐"); s.title = "強勢細分行業：" + sub; tk.append(s); }
-    if (added.has(it.s)) tk.append(document.createTextNode(" 新"));
+    if (added.has(it.s)) tk.append(el("span", "nw", "新"));
     const dt = defTag(it.s); if (dt) tk.append(dt);
+    const ip = ipoTag(it.s); if (ip) tk.append(ip);
     // 2026-12-14 用戶要求：細圖 ticker 隔離加返細分行業（放最尾，太長就截短，唔好令頂行斷開）
     if (sub) { const u = el("span", "tsub", sub); u.title = sub; tk.append(u); }
     const th = el("div", "th"); th.append(tk, el("span", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 1)));
@@ -1061,6 +1069,7 @@ function renderFilter() {
     const tr = el("tr", sec(it) === "資訊科技" ? "ithl" : null); tr.dataset.s = it.s; clickable(tr, it, items);
     const td0 = el("td"); td0.append(el("span", "tk", tick(it.s)));
     const dt = defTag(it.s); if (dt) td0.append(dt);
+    const ip = ipoTag(it.s); if (ip) td0.append(ip);
     const sub = subOf(it.s); if (sub) td0.append(el("span", "tag-sub", subLabel(sub)));
     rsTags(it.s).forEach(([c, t, tip]) => { const g = el("span", c, t); if (tip) g.title = tip; td0.append(g); });
     if (added.has(it.s)) td0.append(el("span", "tag-new", "新"));
@@ -1939,7 +1948,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-20i";
+const PAGE_VER = "2026-12-20j";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
