@@ -19,9 +19,9 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
 - 未做完所有步驟之前，絕對唔好結束回覆（唔好講「等紧」就停）。將每隻結果即時存入一個檔案，唔好重複跑已經有結果嘅隻。
 
 ## 所用 Pine script
-「Liquid Panel Helper」，script_id USER;f6d264763e374a26bc0919c5469bcbc6。頭 4 個篩選數同用戶 Panel 指標 v58 公式一樣；第 5 個係收市高過 EMA9；第 6 個係 RSI 14 >= 40（script version 4.0 起有 plot_12）；第 7 個係收市高過今年開市價（YO）。script version 5.0 起有 plot_13 至 plot_15（plot_13、plot_14 係經調整 EPS 按年增長，用戶 2026-12-07 已經取消呢個 Liquid 條件，唔使理；plot_15 係 filter 第 7 個條件）；version 6.0 起 plot_15 喺今年頭 10 個交易日改計上一年開市價，加 plot_16；version 7.0 起加 plot_17、plot_18（自由現金流）。
+「Liquid Panel Helper」，script_id USER;f6d264763e374a26bc0919c5469bcbc6。頭 4 個篩選數同用戶 Panel 指標 v58 公式一樣；第 5 個係收市高過 EMA9；第 6 個係 RSI 14 >= 40（script version 4.0 起有 plot_12）；第 7 個係收市高過今年開市價（YO）。script version 5.0 起有 plot_13 至 plot_15（plot_13、plot_14 係經調整 EPS 按年增長，用戶 2026-12-07 已經取消呢個 Liquid 條件，唔使理；plot_15 係 filter 第 7 個條件）；version 6.0 起 plot_15 喺今年頭 10 個交易日改計上一年開市價，加 plot_16；version 7.0 起加 plot_17、plot_18（自由現金流）；version 8.0（2026-12-21）起 plot_0 改做滾動 252 日 VWAP、plot_15 改做頭 20 個交易日用上一年開市價。
 每次用 run_pine_indicator，timeframe 1D，return_bars 3，讀最後三支已收市 K 線（今日、上一個交易日、再上一個交易日；用 t 分辨，唔好用仲未收市嘅 K 線）。下面數值一律用今日嗰支，只有第 7 步嘅寬限要用埋前兩日嘅 plot_2 同 plot_11：
-- plot_0 Above Yearly AVWAP (1=Y)：Yearly AVWAP = 每年 1 月 1 日起累計嘅 AVWAP
+- plot_0 Above rolling 252D VWAP (1=Y)：年線 = 滾動 252 個交易日嘅 VWAP（用戶 2026-12-21 要求，取代每年 1 月 1 日起計嘅 Yearly AVWAP；上市未夠 252 日嘅新股用上市第一日起計嘅 AVWAP）。script version 8.0 起
 - plot_1 Dist to 52W High %
 - plot_2 Dist to 52W-High AVWAP %：由 52 週高位嗰日起計
 - plot_3 Dist to 52W-Low AVWAP %：由 52 週低位嗰日起計
@@ -30,14 +30,14 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
 - plot_6 營收季度 YoY %
 - plot_7 EPS reported FQ：即經調整（adjusted）EPS，係 TradingView 業績數據入面同分析師預測比較嗰個數，唔係 GAAP EPS
 - plot_8 SMA200
-- plot_9 Above prior-year AVWAP (1=Y)：上一年全年 Yearly AVWAP
+- plot_9：version 8.0 起同 plot_0 一樣，唔使理
 - plot_10 今年交易日數
 - plot_11 Dist to EMA9 %：收市距 EMA9（9 日 EMA）嘅百分比
 - plot_12 RSI 14
 - plot_13 Adj EPS YoY %：最近一季經調整 EPS 同去年同季比嘅增長 %（去年同季 <= 0 時係 na）
 - plot_14 Adj EPS up YoY (1=Y)：最近一季經調整 EPS 高過去年同季 = 1，唔係 = 0；季度數據唔夠或者相隔唔係大約一年 = na
 - plot_13 同 plot_14：2026-12-07 起唔再用嚟篩選（用戶取消經調整 EPS 按年增長條件）
-- plot_15 Dist to Yearly Open %：收市距今年第一日開市價（YO）嘅百分比；今年頭 10 個交易日 script 自動改用上一年第一日開市價（同年線嘅 1 月初處理一樣）
+- plot_15 Dist to Yearly Open %：收市距今年第一日開市價（YO）嘅百分比；今年頭 20 個交易日 script 自動改用上一年第一日開市價（用戶 2026-12-21 由 10 日改做 20 日，即係大約成個 1 月）
 - plot_16 YO uses prior year (1=Y)：1 = plot_15 而家用緊上一年開市價
 - plot_17 FCF TTM (B)：自由現金流，最近 12 個月加埋（十億美元）
 - plot_18 FCF FQ (B)：自由現金流，最近一季（十億美元）
@@ -46,15 +46,13 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
 喺最後報告入面，第一個條件一律寫「年線（Yearly AVWAP）」。另外寫「52W 高位 AVWAP」「52W 低位 AVWAP」「EMA9」「RSI」「年開市價（YO）」。
 
 ## 1 月初處理
-Yearly AVWAP 每年 1 月 1 日重新開始，頭幾日數據太少，好容易上下跳。
-- 當 NASDAQ:AAPL 嘅 plot_10 <= 10（今年頭 10 個交易日），條件 1 改用 plot_9（上一年 Yearly AVWAP）代替 plot_0。
-- 同時喺最後報告加一句：「今年頭 10 個交易日，年線數據太少，條件 1 暫時改用上一年年線。」
-- 其餘時間用 plot_0。
-- 條件 7（YO）同樣處理：今年頭 10 個交易日，script 嘅 plot_15 已經自動改用上一年開市價（plot_16 = 1），照用 plot_15 > 0 判斷就得（用戶 2026-12-05 要求同年線一樣處理，因為 1 月第一日嘅 YO 就係當日開市價，會令名單亂咁出入）。當 NASDAQ:AAPL 嘅 plot_16 = 1，最後報告加一句：「今年頭 10 個交易日，今年開市價數據太少，條件 7 暫時改用上一年開市價。」
+
+- 條件 1（年線）冇 1 月初處理：年線係滾動 252 日 VWAP，唔會喺 1 月重新開始（用戶 2026-12-21 要求），任何時候都用 plot_0。
+- 條件 7（YO）：今年頭 20 個交易日，script 嘅 plot_15 已經自動改用上一年開市價（plot_16 = 1），照用 plot_15 > 0 判斷就得（用戶 2026-12-05 要求，2026-12-21 由 10 日改做 20 日）。當 NASDAQ:AAPL 嘅 plot_16 = 1，最後報告加一句：「今年頭 20 個交易日，條件 7 暫時用上一年開市價。」
 
 ## 步驟
 
-1. 確認有冇新收市：先用 Bash `TZ=America/New_York date +%F` 攞美東日期。呢個任務喺美東時間收市後同一晚跑，所以「今日」一律指呢個美東日期；唔好用 UTC 或者香港日期（嗰陣香港已經係第二日，例如香港星期六朝早其實係處理美國星期五收市）。再用上面 script 跑 NASDAQ:AAPL。如果最後一支已收市 K 線嘅日期（美東時間）唔等於呢個美東日期，即係休市：唔好改 watchlist，直接完，並喺最後報告寫低美東日期同 K 線日期。同時用佢嘅 plot_10 決定今日係咪用 1 月初處理。
+1. 確認有冇新收市：先用 Bash `TZ=America/New_York date +%F` 攞美東日期。呢個任務喺美東時間收市後同一晚跑，所以「今日」一律指呢個美東日期；唔好用 UTC 或者香港日期（嗰陣香港已經係第二日，例如香港星期六朝早其實係處理美國星期五收市）。再用上面 script 跑 NASDAQ:AAPL。如果最後一支已收市 K 線嘅日期（美東時間）唔等於呢個美東日期，即係休市：唔好改 watchlist，直接完，並喺最後報告寫低美東日期同 K 線日期。同時用佢嘅 plot_16 決定今日係咪用 1 月初處理（只影響條件 7）。
 
 2. 記低舊名單同參考名單：
    - 用 list_watchlists 搵名叫「Liquid」（之前 id 356148526）嘅 watchlist，記低入面所有股票作為「舊 Liquid」；搵名叫「filter」（之前 id 345849327）嘅，記低作為「舊 filter」。兩份都要略過「###」開頭嘅分隔標題。呢兩份只用嚟計要加同要刪邊啲股票。用戶可能手動刪減過佢哋，所以唔好用佢哋做安全檢查。
@@ -86,7 +84,7 @@ Yearly AVWAP 每年 1 月 1 日重新開始，頭幾日數據太少，好容易�
 6. 更新 Liquid watchlist：同「舊 Liquid」比較，用 remove_from_watchlist 移除唔再符合嘅股票，用 add_to_watchlist 加入新股票（包括用戶之前手動刪走但仍然符合嘅），令 watchlist 入面嘅股票同新 Liquid 完全一致。搵唔到「Liquid」watchlist 就用 create_watchlist 開一個同名嘅。
 
 7. Panel 篩選（喺新 Liquid 入面）。7 個條件：
-   - 條件 1：平時 plot_0 >= 1；1 月初用 plot_9 >= 1
+   - 條件 1：plot_0 >= 1（收市高過滾動 252 日 VWAP）
    - 條件 2：plot_1 介乎 -20 至 0
    - 條件 3：plot_2 > 0（收市高過 52W 高位 AVWAP）
    - 條件 4：plot_3 > 0
@@ -106,7 +104,14 @@ Yearly AVWAP 每年 1 月 1 日重新開始，頭幾日數據太少，好容易�
    - 如果今日通過數係 0，照樣移除所有股票，並喺最後報告講明。
    - 搵唔到「filter」watchlist 就用 create_watchlist 開一個同名嘅。
 
-9. 完成後用 3 行報告（報告本身唔使 email）：第 1 行 新 Liquid 隻數同 filter 通過隻數；第 2 行 filter 新加入、跌出同靠回調寬限留低嘅股票；第 3 行 有冇觸發安全檢查（同用咗邊份參考 Liquid）、1 月初處理、有冇股票跑唔到，同埋邊啲新上市股用咗頂替條件入 Liquid（冇就唔使寫）。
+8B. Small cap watchlist（用戶 2026-12-21 要求；完全唔影響 Liquid 同 filter，喺第 8 步做完先做）：
+   - 候選：用第 3 步同一個 run_screener 做法，但 filters 改做 {"AvgValue.Traded_30d": [100000000, 500000000], "ADRP": [2, null], "ATRP": [2, null], "is_primary": true}，columns 一樣，limit 1000；用同一套 close > SMA200、EMA200、30 週線、週線 MACD >= 0 保留候選，新上市股頂替同第 3 步一樣（未夠 30 日用 AvgValue.Traded_10d [100000000, 500000000] 再跑一次）。AvgValue.Traded_30d 剛好 >= 500000000 嘅屬 Liquid 範圍，唔好放入嚟。
+   - 基本面：每隻候選跑 Liquid Panel Helper（同第 4 步一樣設定同節奏），條件同新 Liquid 一樣，除咗市值改做 plot_5 >= 1 而且 < 5（10 億至 50 億美元）。營收、經調整 EPS、自由現金流、新上市股例外全部照 Liquid 規則。結果叫「新 Small cap」。
+   - 強勢股篩選：喺新 Small cap 入面用第 7 步嘅 7 個條件同回調寬限；「已入選名單」= 舊 Small cap watchlist 入面「###強勢股」分隔之下、下一個「###」之前嘅股票。
+   - 寫入：搵名叫「Small cap watchlist」嘅 watchlist，冇就用 create_watchlist 開一個。用 update_watchlist 將佢成份換做：「###強勢股」，跟住通過 7 個條件嘅股票（按 plot_1 由高至低），再「###其他」，跟住其餘新 Small cap 股票（按 plot_1 由高至低）。冇通過嘅就淨係寫「###其他」同其餘股票。
+   - 呢一步任何地方出錯（Helper 跑唔到超過 10%、TradingView 用量用晒等），唔好改 Small cap watchlist，喺最後報告第 3 行講明；Liquid 同 filter 已經做好嘅唔受影響。
+
+9. 完成後用 3 行報告（報告本身唔使 email）：第 1 行 新 Liquid 隻數同 filter 通過隻數，同埋新 Small cap 隻數同佢入面通過 7 個條件嘅隻數；第 2 行 filter 新加入、跌出同靠回調寬限留低嘅股票；第 3 行 有冇觸發安全檢查（同用咗邊份參考 Liquid）、1 月初處理、有冇股票跑唔到，同埋邊啲新上市股用咗頂替條件入 Liquid（冇就唔使寫）。
 
 ## 出事 email（用戶 2026-12-05 要求；呢個任務只准發呢一種 email）
 如果今次遇到真正問題，喺最後報告之前用 Gmail connector 嘅 send-message 工具發一封 email 去 himhim472@gmail.com。真正問題即係：某個工具或者指令試夠上面准嘅次數之後仲係失敗；因為出錯而提早停（安全檢查觸發、script 版本唔啱、超過 10% 股票跑唔到、TradingView 等完 11 分鐘仍然鎖住或者每日用量用晒）；或者應該改嘅 Liquid / filter 冇改到。正常停唔算問題，唔使發：休市、冇嘢要改。標題：「收市日報出事：6:30 篩選」。內文用廣東話寫幾行短句：停喺第幾步、出咗咩事（關鍵錯誤訊息幾個字）、Liquid 同 filter 有冇改過、而家兩個 watchlist 係咩狀態。唔使連結、唔使分析。只可以用 send-message，唔准讀、搜尋、標籤或者刪任何信。發唔到就再試一次，仲唔得就喺最後報告講明。每次最多發一封。

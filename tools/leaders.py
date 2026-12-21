@@ -28,6 +28,9 @@ HIST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "history")
 SEED = os.path.join(HIST, "filter_seed.json")
 ARCH = os.path.join(HIST, "filter_days.json")
 LIFE = os.path.join(HIST, "leader_life.json")
+# 2026-12-21 (user): the page no longer counts names back above EMA9 (backtest found no extra value in it); it counts names that
+# made a new closing low since the drop in the last LOWDAYS bars (lowRecent): former leaders still breaking lower.
+LOWDAYS = 5
 STREAK, WINDOW, CAP, N, COUNT = 10, 40, None, 9, 260  # CAP None = no limit; N = EMA length (2026-12-19: 10 -> 9, the user uses EMA9 everywhere else)
 AFTER, SERIES = 20, 60
 
@@ -96,7 +99,7 @@ def analyse(c0, b, last):
     if dates[-1] != last: return dict(c0, missing=True)
     i0 = next((i for i, d in enumerate(dates) if d >= c0["dropped"]), None)
     if i0 is None or i0 < 21: return dict(c0, missing=True)
-    low = c[i0]; lowD = dates[i0]; below3 = False; above = False; resist = None; crash = None
+    low = c[i0]; lowD = dates[i0]; lowI = i0; below3 = False; above = False; resist = None; crash = None
     for i in range(i0, len(c)):
         prev = low
         if c[i] > e[i]: above = True
@@ -106,13 +109,13 @@ def analyse(c0, b, last):
         avg = sum(abs(c[k] / c[k - 1] - 1) for k in range(i - 20, i)) / 20
         if i > i0 and c[i] / c[i - 1] - 1 <= -2 * avg and c[i] > prev:
             crash = i
-        if c[i] < low: low, lowD = c[i], dates[i]
+        if c[i] < low: low, lowD, lowI = c[i], dates[i], i
     if crash is not None and min(c[crash:]) < min(c[i0:crash]): crash = None
     n = len(c) - 1
     r = dict(c0, close=round(c[-1], 4), sinceDrop=round((c[-1] / c[i0 - 1] - 1) * 100, 2), low=round(low, 4), lowDate=lowD,
              vsLow=round((c[-1] / low - 1) * 100, 2), vsEma=round((c[-1] / e[-1] - 1) * 100, 2), aboveEma=c[-1] > e[-1],
              reclaimed=above, resist=dates[resist] if resist is not None and n - resist < 5 and not above else None,
-             crash=dates[crash] if crash is not None else None, days=n - i0 + 1, newLow=lowD == last and n - i0 >= 4,
+             crash=dates[crash] if crash is not None else None, days=n - i0 + 1, newLow=lowD == last and n - i0 >= 4, lowRecent=lowI > i0 and n - lowI < LOWDAYS,
              d52h=round((c[-1] / max(hi[-252:]) - 1) * 100, 2))
     return r
 
@@ -248,7 +251,7 @@ def main():
     far = [r for r in rows if r.get("d52h") is not None and r["d52h"] <= D52_MIN]
     rows = [r for r in rows if not (r.get("d52h") is not None and r["d52h"] <= D52_MIN)]
     ok = [r for r in rows if not r.get("missing")]
-    data["exLeaders"] = {"asOf": last, "total": len(rows), "far": len(far), "rule": {"streak": STREAK, "window": WINDOW, "ema": N, "sort": "d52h", "d52hMin": D52_MIN}, "n": len(ok),
+    data["exLeaders"] = {"asOf": last, "total": len(rows), "far": len(far), "rule": {"streak": STREAK, "window": WINDOW, "ema": N, "sort": "d52h", "d52hMin": D52_MIN, "lowDays": LOWDAYS}, "n": len(ok), "lowRecent": sum(bool(r.get("lowRecent")) for r in ok),
                          "resist": sum(bool(r["resist"]) for r in ok), "above": sum(r["aboveEma"] for r in ok), "rows": rows}
     try:
         archive(data)

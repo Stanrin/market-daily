@@ -463,7 +463,7 @@ details.gcritd>summary{cursor:pointer;color:var(--accent);font-size:12.5px;margi
   </section>
   <section id="portfolio"><div class="sec-head"><h2>持倉</h2></div><div class="fgrid mgrid" id="pfCards"></div></section>
   <section id="filter">
-    <div class="sec-head"><h2>強勢股名單</h2><span class="sub" id="filterSub"></span><span class="crit">條件：① 高過年線 · ② 距 52W 高 -20% 至 0% · ③ 高過 52W 高線 · ④ 高過 52W 低線 · ⑤ 高過 EMA9 · ⑥ RSI ≥ 40 · ⑦ 高過今年開市價（YO）· 每年頭 10 個交易日 ① 同 ⑦ 用上一年嘅年線同開市價</span></div>
+    <div class="sec-head"><h2>強勢股名單</h2><span class="sub" id="filterSub"></span><span class="crit">條件：① 高過年線 · ② 距 52W 高 -20% 至 0% · ③ 高過 52W 高線 · ④ 高過 52W 低線 · ⑤ 高過 EMA9 · ⑥ RSI ≥ 40 · ⑦ 高過今年開市價（YO）· 年線 = 滾動 252 日 VWAP · 每年頭 20 個交易日 ⑦ 用上一年開市價</span></div>
     <div class="panel" style="margin-bottom:12px"><h3>行業分佈</h3><div id="sectorBox" class="sector"></div><p class="sub" style="margin:10px 0 0">行業按 GICS 分類，由 Claude 判斷（TradingView 連接冇提供行業資料）。</p></div>
     <!-- 2026-12-18 用戶要求：Filter 表格預設收埋 -->
     <details class="flist ftblw" id="filterTblW"><summary><span id="filterTblSum">睇名單表格</span> <span class="sub">撳開／收起</span></summary>
@@ -475,6 +475,7 @@ details.gcritd>summary{cursor:pointer;color:var(--accent);font-size:12.5px;margi
     <div class="split">
       <div class="panel"><h3>名單變化背後嘅故事</h3><div id="secPerf"></div><div id="diffBox"></div></div>
       <div class="panel"><h3 id="liquidHead">Liquid watchlist</h3><details class="crit"><summary class="clh">入名單條件</summary><div class="clh">一般</div><ul class="cl"><li>美股主要上市</li><li>市值 ≥ 50 億美元</li><li>30 日平均成交額 > 5 億美元</li><li>收市高過 SMA200、EMA200 同 30 週線</li><li>週線 MACD ≥ 0</li><li>ADR 同 ATR(14) ≥ 2%</li><li>營收按年增長（季度）> 10%</li><li>經調整 EPS（最近一季）> 0</li><li>自由現金流（最近 12 個月）> 0</li></ul><div class="clh">新上市未夠數據</div><ul class="cl"><li>冇 SMA200、EMA200 或 30 週線：改睇 SMA50</li><li>冇 30 週線：週線 MACD 改睇日線 MACD ≥ 0</li><li>上市未夠 50 日：改睇 EMA21</li><li>上市未夠 30 日：改睇 10 日平均成交額 > 5 億美元</li><li>上市未夠一年冇營收按年增長數：當通過</li><li>上市未夠一年冇 12 個月自由現金流：改睇最近一季 > 0</li></ul><div class="cl-note"><span class="tag-ipo">IPO</span> = 上市未夠 200 日，用緊上面嘅頂替條件</div></details><div class="lqbox" id="liquidBox"></div></div>
+      <div class="panel" id="smallPanel" hidden><h3 id="smallHead">Small cap watchlist</h3><details class="crit"><summary class="clh">入名單條件</summary><ul class="cl"><li>同 Liquid 一樣，除咗：</li><li>市值 10 億至 50 億美元</li><li>30 日平均成交額 1 億至 5 億美元</li></ul><div class="cl-note">紫色 = 通過強勢股名單嘅 7 個條件（唔會加入強勢股名單）</div></details><div class="lqbox" id="smallBox"></div></div>
     </div>
   </section>
   <section id="exlead" hidden><div class="sec-head"><h2>前連榜股觀察區</h2><span class="sub" id="exSub"></span></div><div class="panel" style="padding:0" id="exList"></div></section>
@@ -482,7 +483,7 @@ details.gcritd>summary{cursor:pointer;color:var(--accent);font-size:12.5px;margi
   <section id="etfrel" hidden><div class="sec-head"><h2>板塊 ETF</h2><span class="sub">風險溫度計「科技 vs 防守」用嘅 6 隻 ETF，逐隻同 NDX 比；科技排先，每邊按 20 日波幅調整排</span></div><div class="panel" id="etfBox"></div></section>
   <section id="mag7"><div class="sec-head"><h2>Mag 7 強弱排名</h2><span class="sub">按距 52W 高排，最貼近排最頂（右邊數字）；色條係 1 個月表現；成組分數 100 分 = 均線位置 40 + 距 52W 高 20 + 1 個月對 NDX 20 + RSI 20，取所有隻平均</span></div><div class="panel" style="padding:0" id="magList"></div></section>
   <section id="history"><div class="sec-head"><h2>歷史名單</h2><span class="sub">每個交易日嘅 強勢股名單</span></div><div class="hist" id="histBox"></div></section>
-  <p class="fine">每個美股交易日收市後自動更新。年線（Yearly AVWAP）、52W 高／低線（由 52 週高位／低位嗰日起計嘅成交量加權平均價，即 AVWAP）計法同 TradingView「Panel」指標一致；成交額 = 價 × 量（十億美元），同前一日嘅 50 日平均比較，≥ 2 倍為放量。RSI 高過 50 綠色、低過 45 紅色。強勢股名單按行業分組，隻數最多嘅行業排最頂，組內按距 52W 高排，最貼近嘅排最頂。只作個人覆盤參考，唔係投資建議。</p>
+  <p class="fine">每個美股交易日收市後自動更新。年線（滾動 252 日 VWAP，2026-12-21 起；上市未夠 252 日由第一日起計）、52W 高／低線（由 52 週高位／低位嗰日起計嘅成交量加權平均價，即 AVWAP）計法同 TradingView「Panel」指標一致；成交額 = 價 × 量（十億美元），同前一日嘅 50 日平均比較，≥ 2 倍為放量（期權結算日、Russell 重組日、半日市唔計，50 日平均亦唔計呢啲日子）。RSI 高過 50 綠色、低過 45 紅色。強勢股名單按行業分組，隻數最多嘅行業排最頂，組內按距 52W 高排，最貼近嘅排最頂。只作個人覆盤參考，唔係投資建議。</p>
 </main>
 
 <div class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle">
@@ -524,7 +525,7 @@ function flags(it) {
   if (it.close != null && it.ema21 != null && it.chg != null) { const k = 2 / 22, c0 = it.close / (1 + it.chg / 100), e0 = (it.ema21 - k * it.close) / (1 - k);
     if (c0 < e0 && it.close >= it.ema21) f.push(["up", "收復 EMA21"]); else if (c0 >= e0 && it.close < it.ema21) f.push(["down", "跌穿 EMA21"]); }
   // 2026-12-19 用戶要求：放量升市日綠、跌市日紅（同細圖成交額柱一樣），唔再用橙
-  if (it.vr != null && it.vr >= 2) f.push([(it.chg || 0) >= 0 ? "up" : "down", "放量 " + fmt(it.vr, 1) + "×"]);
+  if (it.vr != null && it.vr >= 2 && !volSkip(it.barDate || D.tradingDate)) f.push([(it.chg || 0) >= 0 ? "up" : "down", "放量 " + fmt(it.vr, 1) + "×"]);
   if (it.rsiFlag === 1) f.push(["up", "RSI 升穿 50"]); else if (it.rsiFlag === -1) f.push(["down", "RSI 跌穿 50"]);
   if (it.atrx != null && Math.abs(it.atrx) >= 3) f.push([it.atrx > 0 ? "warn" : "down", "延伸程度 " + (it.atrx > 0 ? "+" : "") + fmt(it.atrx, 1)]);
   return f;
@@ -611,6 +612,19 @@ function drawLines(cv, sp, opts) {
 const COL = { w30: "#8A8F98", pw: "#BCAAA4", mo: "#26A69A", qo: "#E91E63", yo: "#9575CD", ema9: "#5B8CFF", ema21: "#43A047", sma50: "#FF9800", sma200: "#F23645", yav: "#7E57C2", ink: "#e6e8ee", grid: "#363b47", axis: "#9aa1b0", up: "#26a69a", down: "#ef5350" };
 const etY = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" });
 const etDate = ms => etY.format(new Date(ms));
+// 2026-12-21 用戶要求：期權／期貨結算日（每月第 3 個星期五，3、6、9、12 月兼指數基金調倉）、Russell 重組日、半日市嘅成交量唔計放量；50 日平均都唔計呢啲日子（同 tools/context.py vol_skip 一樣）
+function volSkip(ds) {
+  if (!ds) return null; const y = +ds.slice(0, 4), m = +ds.slice(5, 7), d = +ds.slice(8, 10), wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  const easter = Y => { const a = Y % 19, b = Math.floor(Y / 100), c = Y % 100, dd = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - dd - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, mm = Math.floor((a + 11 * h + 22 * l) / 451); return Date.UTC(Y, Math.floor((h + l - 7 * mm + 114) / 31) - 1, (h + l - 7 * mm + 114) % 31 + 1); };
+  const hol = (Y, M, D) => Date.UTC(Y, M - 1, D) === easter(Y) - 2 * 864e5 || (M === 6 && D === 19 && Y >= 2022);
+  if (wd === 5 && d >= 15 && d <= 21 && !hol(y, m, d)) return "期權結算日";
+  const nx = new Date(Date.UTC(y, m - 1, d + 1)); if (wd === 4 && nx.getUTCDate() >= 15 && nx.getUTCDate() <= 21 && hol(nx.getUTCFullYear(), nx.getUTCMonth() + 1, nx.getUTCDate())) return "期權結算日";
+  if (m === 6 && wd === 5 && d + 7 > 30) return "Russell 重組日";
+  if (m === 12 && y >= 2026 && wd === 5 && d >= 8 && d <= 14) return "Russell 重組日";
+  if (m === 11 && wd === 5 && d >= 23 && d <= 29) return "半日市";
+  if ((m === 12 && d === 24 && wd >= 1 && wd <= 5) || (m === 7 && d === 3 && wd >= 1 && wd <= 4)) return "半日市";
+  return null;
+}
 function emaS(a, n) { const k = 2 / (n + 1), o = []; let e = null, seen = 0; a.forEach(x => { if (x == null) { o.push(null); return; } e = e == null ? x : x * k + e * (1 - k); seen++; o.push(seen >= n ? e : null); }); return o; }
 function smaS(a, n) { const o = []; let s = 0, cnt = 0; a.forEach((x, i) => { s += x == null ? 0 : x; cnt += x == null ? 0 : 1; if (i >= n) { const y = a[i - n]; s -= y == null ? 0 : y; cnt -= y == null ? 0 : 1; } o.push(i >= n - 1 && cnt === n ? s / n : null); }); return o; }
 function rsiS(c, n = 14) { const o = new Array(c.length).fill(null); let g = 0, l = 0; for (let i = 1; i < c.length; i++) { const d = c[i] - c[i - 1], u = Math.max(d, 0), w = Math.max(-d, 0); if (i <= n) { g += u; l += w; if (i === n) { g /= n; l /= n; o[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); } } else { g = (g * (n - 1) + u) / n; l = (l * (n - 1) + w) / n; o[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); } } return o; }
@@ -618,16 +632,11 @@ function atrS(h, l, c, n = 14) { const tr = c.map((_, i) => i ? Math.max(h[i] - 
 function prep(j) {
   const t = j.t.map(x => x * 1000), o = j.o, h = j.h, l = j.l, c = j.c, v = j.v.map(x => x || 0), n = c.length;
   const e9 = emaS(c, 9), e21 = emaS(c, 21), s50 = smaS(c, 50), s200 = smaS(c, 200), r = rsiS(c), a = atrS(h, l, c);
-  // 年線 = Yearly AVWAP (anchored at the first bar of each New York year; prior-year anchor for the first 4 bars)
-  const yav = []; let cpv = null, cv = 0, ppv = null, pv = 0, yb = 0, prevYear = null;
-  for (let i = 0; i < n; i++) {
-    const yr = etDate(t[i]).slice(0, 4), tp = (h[i] + l[i] + c[i]) / 3, vol = v[i] > 0 ? v[i] : 1;
-    if (yr !== prevYear) { ppv = cpv; pv = cv; cpv = 0; cv = 0; yb = 0; prevYear = yr; }
-    cpv += tp * vol; cv += vol; yb++;
-    if (ppv != null) { ppv += tp * vol; pv += vol; }
-    yav.push(yb < 5 && ppv != null ? ppv / pv : cpv / cv);
-  }
-  const dv = c.map((x, i) => v[i] > 0 ? x * v[i] / 1e9 : null), dvAvg = [null].concat(smaS(dv, 50).slice(0, -1)); // 前一日嘅 50 日平均（唔包當日）
+  // 年線 = 滾動 252 日 VWAP（2026-12-21 用戶要求，取代每年 1 月 1 日起計嘅 Yearly AVWAP；未夠 252 日 = 上市第一日起計嘅 AVWAP）
+  const yav = []; { let sp = 0, sv = 0; const TP = [], VV = []; for (let i = 0; i < n; i++) { const vol = v[i] > 0 ? v[i] : 1, x = (h[i] + l[i] + c[i]) / 3 * vol; TP.push(x); VV.push(vol); sp += x; sv += vol; if (i >= 252) { sp -= TP[i - 252]; sv -= VV[i - 252]; } yav.push(sp / sv); } }
+  const skip = t.map(x => volSkip(etDate(x)) || "");
+  const dv = c.map((x, i) => v[i] > 0 ? x * v[i] / 1e9 : null), dvAvg = []; // 前一日嘅 50 日平均（唔包當日，亦唔包結算日／重組日／半日市）
+  { const q = []; let s = 0; for (let i = 0; i < n; i++) { dvAvg.push(q.length === 50 ? s / 50 : null); if (dv[i] != null && !skip[i]) { q.push(dv[i]); s += dv[i]; if (q.length > 50) s -= q.shift(); } } }
   const atrx = c.map((x, i) => (s50[i] && a[i]) ? ((x - s50[i]) / s50[i] * 100) / (a[i] / x * 100) : null);
   // MO / QO / YO = 本月、本季、本年第一支 K 線嘅開市價；30 週線 = 30 個週收市嘅 SMA（本週用當日收市）
   const mo = [], qo = [], yo = [], w30 = [], wk = []; let mK = null, qK = null, yK = null, mV = null, qV = null, yV = null, curW = null, curC = null;
@@ -647,7 +656,7 @@ function prep(j) {
     if (e >= 0) { const wkK = weekKey(t[e]); let s = e; while (s > 0 && weekKey(t[s - 1]) === wkK) s--; pw = { h: Math.max(...h.slice(s, e + 1)), l: Math.min(...l.slice(s, e + 1)), st: s }; }
   }
   // 2026-12-12 用戶要求移除波段 SH／SL AVWAP（判斷唔太準）
-  return { t, o, h, l, c, v, n, e9, e21, s50, s200, r, yav, dv, dvAvg, atrx, mo, qo, yo, w30, pw, firstYearIdx: t.findIndex(x => etDate(x).slice(0, 4) === etDate(t[0]).slice(0, 4)) };
+  return { t, o, h, l, c, v, n, skip, e9, e21, s50, s200, r, yav, dv, dvAvg, atrx, mo, qo, yo, w30, pw, firstYearIdx: t.findIndex(x => etDate(x).slice(0, 4) === etDate(t[0]).slice(0, 4)) };
 }
 const chartCache = new Map();
 // 2026-12-17 用戶要求：時光機（第一步）。揀返以前某個交易日，成頁用嗰日收市後嘅 data.json、圖表、標籤同週結（GitHub 歷史版本）。
@@ -763,11 +772,11 @@ function drawChart(cv, P, hover) {
   tags.forEach(tg => { const ty = Math.max(tg.y, prevY + 13); prevY = ty; const tw = g.measureText(tg.lb).width + 6; g.fillStyle = "rgba(42,46,56,.9)"; g.fillRect(plotW - tw - 8, ty - 6.5, tw, 13); g.fillStyle = tg.col; g.textAlign = "right"; g.fillText(tg.lb, plotW - 11, ty); g.textAlign = "left"; }); // 2026-12-20：標籤離開現價框 8px
   const lc = c[n - 1], ly = Math.min(Math.max(YP(lc), top.p + 9), top.p + hp - 9); /* 現價框唔會凸出畫布 */ g.fillStyle = COL.ink; g.fillRect(plotW + 1, ly - 9, R - 2, 18); g.fillStyle = "#15171c"; g.fillText(pd2(lc), plotW + 6, ly);
   // dollar volume pane (十億美元) + 50 日平均
-  const dv = S("dv"), da = S("dvAvg"), dmx = Math.max(...dv.concat(da).filter(x => x != null), 0.000001);
+  const dv = S("dv"), da = S("dvAvg"), sk = S("skip"), dmx = Math.max(...dv.concat(da).filter(x => x != null), 0.000001);
   // 2026-12-20 用戶話延伸程度標題同柱疊埋：成交額、MACD、延伸程度三格頂部留 12px 俾標題，柱唔會畫上去
   const TH = 12;
   const YD = yAxis(top.d + TH, hd - TH, 0, dmx, nice(0, dmx, 2).filter(v => v > 0), v => fmt(v, v < 1 ? 2 : 1));
-  for (let i = 0; i < n; i++) { if (dv[i] == null) continue; const spike = da[i] && dv[i] >= 2 * da[i]; g.fillStyle = spike ? (c[i] >= o[i] ? "#089981" : "#e53935") : (c[i] >= o[i] ? "rgba(38,166,154,.55)" : "rgba(239,83,80,.55)"); /* 放量升實色綠、放量跌實色紅（2026-12-07 用戶要求） */ const y = YD(dv[i]); g.fillRect(X(i) - bw / 2, y, bw, top.d + hd - 6 - y); }
+  for (let i = 0; i < n; i++) { if (dv[i] == null) continue; const spike = !sk[i] && da[i] && dv[i] >= 2 * da[i]; g.fillStyle = spike ? (c[i] >= o[i] ? "#089981" : "#e53935") : (c[i] >= o[i] ? "rgba(38,166,154,.55)" : "rgba(239,83,80,.55)"); /* 放量升實色綠、放量跌實色紅（2026-12-07 用戶要求） */ const y = YD(dv[i]); g.fillRect(X(i) - bw / 2, y, bw, top.d + hd - 6 - y); }
   path(da, YD, "#9aa1b0", 1.3);
   // RSI pane: 80 / 50 / 45
   const r = S("r"), YR = v => top.r + 6 + (90 - Math.max(10, Math.min(90, v))) / 80 * (hr - 12);
@@ -791,7 +800,7 @@ function drawChart(cv, P, hover) {
   // pane titles + separators
   g.fillStyle = COL.axis; g.textAlign = "left";
   const k = hover != null ? hover : n - 1;
-  g.fillText("成交額（十億美元）" + (dv[k] != null ? " " + fmt(dv[k], 2) + " · 前日50日均 " + fmt(da[k], 2) + (da[k] ? "（" + fmt(dv[k] / da[k], 2) + "×" + (dv[k] >= 2 * da[k] ? " 放量" : "") + "）" : "") : ""), 6, top.d + 9);
+  g.fillText("成交額（十億美元）" + (dv[k] != null ? " " + fmt(dv[k], 2) + " · 前日50日均 " + fmt(da[k], 2) + (da[k] ? "（" + fmt(dv[k] / da[k], 2) + "×" + (sk[k] ? " " + sk[k] + "，唔計放量" : dv[k] >= 2 * da[k] ? " 放量" : "") + "）" : "") : ""), 6, top.d + 9);
   g.fillText("延伸程度 " + (ax[k] != null ? fmt(ax[k], 2) : "—"), 6, top.a + 9);
   const md = pmx > 1000 ? 1 : 2, mk = (v, col) => v == null ? "—" : fmt(v, md);
   g.fillText("MACD 12/26/9  ", 6, top.m + 9); let mx0 = 6 + g.measureText("MACD 12/26/9  ").width;
@@ -883,7 +892,7 @@ function setFilterView() { requestAnimationFrame(drawGridVisible); }
 // 細圖：最近半年 K 線 + EMA9（藍）、EMA21（綠）、SMA50（橙），底部成交量（2026-12-07 用戶改）；只畫睇得到嗰幾格，慳流量
 function miniCandles(cv, P) {
   const { g, w, h } = sizeCanvas(cv), n = Math.min(126, P.n), off = P.n - n, S = k => P[k].slice(off); // 約半年（126 個交易日，2026-12-07 用戶由 3 個月改）
-  const o = S("o"), hi = S("h"), lo = S("l"), c = S("c"), dv = S("dv"), da = S("dvAvg");
+  const o = S("o"), hi = S("h"), lo = S("l"), c = S("c"), dv = S("dv"), da = S("dvAvg"), sk = S("skip");
   const L = [[S("s200"), COL.sma200, 1.2], [S("s50"), COL.sma50, 1.2], [S("e21"), COL.ema21, 1.2], [S("e9"), COL.ema9, 1.2]]; // SMA200 紅色（2026-12-07 用戶加）
   // 右邊留約 8% 空位、頂部留約 9% 空位（似 TradingView），最新幾支 K 線唔會黐住邊（2026-12-07 用戶要求）
   const vh = Math.round(h * 0.2), ph = h - vh - 3, padT = Math.max(6, Math.round(ph * 0.09)), padB = 4, rm = Math.max(10, Math.round(w * 0.08)), cw = (w - 2 - rm) / n, X = i => 1 + (i + 0.5) * cw;
@@ -894,7 +903,7 @@ function miniCandles(cv, P) {
   if (cv.dataset.s) { const txt = tick(cv.dataset.s) + ", 1D"; let fs = Math.round(w * 0.16); g.font = "600 " + fs + "px sans-serif"; const tw = g.measureText(txt).width; if (tw > w * 0.86) { fs = Math.floor(fs * w * 0.86 / tw); g.font = "600 " + fs + "px sans-serif"; } g.fillStyle = "rgba(120,123,134,.16)"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, w / 2, ph / 2); g.textAlign = "start"; g.textBaseline = "alphabetic"; }
   // 成交額（價 × 量，同大圖一樣，2026-12-07 用戶要求）：升市日綠、跌市日紅（半透明）；放量（成交額 ≥ 前日 50 日均 2 倍）升市日實色綠、跌市日實色紅
   const vmx = Math.max(...dv.concat(da).filter(x => x != null && isFinite(x)), 1e-9);
-  for (let i = 0; i < n; i++) { if (dv[i] == null) continue; const bh = dv[i] / vmx * (vh - 1), spike = da[i] && dv[i] >= 2 * da[i]; g.fillStyle = spike ? (c[i] >= o[i] ? "#089981" : "#e53935") : c[i] >= o[i] ? "rgba(38,166,154,.5)" : "rgba(239,83,80,.45)"; g.fillRect(X(i) - Math.max(1, cw * 0.62) / 2, h - bh, Math.max(1, cw * 0.62), bh); }
+  for (let i = 0; i < n; i++) { if (dv[i] == null) continue; const bh = dv[i] / vmx * (vh - 1), spike = !sk[i] && da[i] && dv[i] >= 2 * da[i]; g.fillStyle = spike ? (c[i] >= o[i] ? "#089981" : "#e53935") : c[i] >= o[i] ? "rgba(38,166,154,.5)" : "rgba(239,83,80,.45)"; g.fillRect(X(i) - Math.max(1, cw * 0.62) / 2, h - bh, Math.max(1, cw * 0.62), bh); }
   // 2026-12-18 用戶要求：細圖成交額畫返 50 日平均線（紫色）
   { g.beginPath(); let s = false; da.forEach((v, i) => { if (v == null || !isFinite(v)) { s = false; return; } const y = h - v / vmx * (vh - 1); s ? g.lineTo(X(i), y) : g.moveTo(X(i), y); s = true; }); g.strokeStyle = "#b07cd8"; g.lineWidth = 1.2; g.stroke(); }
   const bw = Math.max(1, cw * 0.62);
@@ -1117,6 +1126,21 @@ function renderFilter() {
     list.filter(s => !inF.has(s)).sort((a, b) => tick(a).localeCompare(tick(b))).forEach(s => chips.append(lchip(s, "chip")));
     row.append(lab, chips); lb.append(row);
   });
+  // 2026-12-21 用戶要求：Small cap watchlist（市值 10–50 億、30 日平均成交額 1–5 億美元，其餘同 Liquid；任務 1 第 8B 步），通過強勢股 7 個條件嘅紫色；唔影響強勢股名單同圖
+  const SC = D.smallCap, sp = $("smallPanel"), sb = $("smallBox"); sp.hidden = !SC; sb.replaceChildren();
+  if (SC) {
+    const pass = new Set(SC.pass || []), all = (SC.pass || []).concat(SC.rest || []), ss = SC.sectors || {}, by2 = new Map();
+    $("smallHead").textContent = "Small cap watchlist（" + all.length + " 隻，" + pass.size + " 隻紫色 = 通過強勢股條件" + (SC.asOf && SC.asOf !== D.tradingDate ? "，截至 " + SC.asOf.slice(5) : "") + "）";
+    all.forEach(s => { const k = ss[s] || "未分類"; if (!by2.has(k)) by2.set(k, []); by2.get(k).push(s); });
+    [...by2.keys()].sort((a, b) => secRank(a) - secRank(b) || by2.get(b).length - by2.get(a).length).forEach(k => {
+      const list = by2.get(k), row = el("div", "lqrow"), lab = el("div", "lqsec"), sw = el("span", "sw"), chips = el("div", "taglist");
+      sw.style.background = SECTOR_COLORS[k] || "#9aa1b0";
+      lab.append(sw, el("span", null, k), el("span", "lqn num", list.filter(s => pass.has(s)).length + "/" + list.length));
+      list.filter(s => pass.has(s)).forEach(s => chips.append(el("span", "chip av", tick(s))));
+      list.filter(s => !pass.has(s)).sort((a, b) => tick(a).localeCompare(tick(b))).forEach(s => chips.append(el("span", "chip", tick(s))));
+      row.append(lab, chips); sb.append(row);
+    });
+  }
 }
 const SECTOR_COLORS = { "資訊科技": "#4f6bed", "金融": "#2e9e5b", "醫療保健": "#d0383c", "工業": "#c27c0e", "通訊服務": "#8b5cf6", "非必需消費": "#e8618c", "必需消費": "#0e9aa7", "能源": "#8a6a3b", "公用事業": "#7f9a2e", "房地產": "#64748b", "原材料": "#b8a00b" };
 // 2026-12-19 用戶要求：強勢股名單成個 section 嘅行業排法固定由成長／進攻排到防守（資訊科技、通訊、非必需消費 … 醫療保健、必需消費、公用事業排尾）
@@ -1651,14 +1675,15 @@ function renderExLeaders() {
   const rows = rowsAll.filter(r => !(r.d52h != null && r.d52h <= D52MIN)), far = (X.far || 0) + rowsAll.length - rows.length;
   const ok = rows.filter(r => !r.missing), nl = ok.filter(r => r.newLow).length;
   // 2026-12-18 用戶話用唔著「轉勢失敗」：summary、chip、解釋全部刪（數據任務照計 r.resist，網頁唔顯示）
-  const nAbove = ok.filter(r => r.aboveEma).length;
+  // 2026-12-21 用戶要求：唔再數企返 EMA9（回測搵唔到額外作用，只係雜訊），改數近 5 日仍創跌出後新低嘅前龍頭（tools/leaders.py lowRecent）
+  const LD = R.lowDays || 5, nLow = ok.filter(r => r.lowRecent != null ? r.lowRecent : r.newLow).length;
   const sum = el("div", "magsum"), l1 = el("div", "magscore");
-  l1.append(document.createTextNode("企返 " + EM + " 上 "), el("b", "num up", String(nAbove)));
+  l1.append(document.createTextNode("近 " + LD + " 日仍創跌出後新低 "), el("b", "num down", String(nLow)), document.createTextNode(" / " + ok.length + " 隻"));
   const ul = el("ul", "maghint"); ul.style.margin = "4px 0"; ul.style.paddingLeft = "18px";
   ["之前連續最少 " + R.streak + " 日喺 強勢股名單上面，即係一段時間嘅強勢股", "近 " + R.window + " 個交易日內跌出咗名單", R.sort === "d52h" ? "離 52 週高位最近嘅排先" : "連榜日數最長嘅排先", "最右邊 %：離 52 週高位幾遠", "離 52 週高位 " + Math.abs(D52MIN) + "% 或以上嘅唔再顯示" + (far ? "（今日 " + far + " 隻）" : "")].forEach(t => ul.append(el("li", null, t)));
   // 2026-12-18 用戶要求：解釋同統計預設收埋，撳先打開
   const exd = el("details", "rmore"); exd.append(el("summary", null, "睇說明（共 " + rows.length + " 隻）"), ul, el("div", null, "共 " + rows.length + " 隻；" + nl + " 隻今日收市創跌出後回調新低"),
-    el("div", "maghint", "急跌未破底只係事實：回測搵唔到佢之後再企返 " + EM + " 有額外作用"));
+    el("div", "maghint", "仍創新低 = 近 " + LD + " 個交易日內有一日收市低過跌出名單之後所有收市價"));
   sum.append(l1, exd);
   box.append(sum);
   // 2026-12-19 用戶要求：撳前領導股都開到大圖（圖表檔由任務 2 STEP 6 寫；未有就顯示未有圖表）
@@ -1670,10 +1695,8 @@ function renderExLeaders() {
     const row = el("div", "rank" + (i >= half ? " colR" : "") + (i === half - 1 ? " rowEnd" : ""));
     if (r.missing) { row.append(el("span", "num sub", String(i + 1)), el("span", "tk", tick(r.s)), el("span", "sub", "冇數據"), el("span")); box.append(row); return; }
     const mid = el("div"), ch = el("div", "chips"); mid.style.minWidth = "0";
-    const ec = el("span", "chip" + (r.aboveEma ? " up" : ""), (r.aboveEma ? "企返 " + EM + " 上 " : EM + " 下 ") + pct(r.vsEma));
-    if (r.aboveEma) { ec.style.fontWeight = "700"; ec.style.boxShadow = "inset 0 0 0 1.5px currentColor"; }
-    ch.append(ec);
-    if (r.newLow) ch.append(el("span", "chip down", "創跌出後回調新低"));
+    if (r.newLow) ch.append(el("span", "chip down", "今日創跌出後新低"));
+    else if (r.lowRecent) ch.append(el("span", "chip down", "近 " + LD + " 日創跌出後新低（" + md(r.lowDate) + "）"));
     else if (r.days >= 5) ch.append(el("span", "chip", "離底 " + pct(r.vsLow)));
     else ch.append(el("span", "chip", "啱啱跌出（第 " + r.days + " 日）"));
     if (r.crash) ch.append(el("span", "chip warn", "急跌未破底 " + md(r.crash)));
@@ -1959,7 +1982,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-20o";
+const PAGE_VER = "2026-12-21a";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");

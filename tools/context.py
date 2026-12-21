@@ -15,6 +15,31 @@ def pct(a, b):
 IDX = ("NDX", "SPX", "DJI", "IWM", "QQQ", "VOO")
 BENCH = next((x for x in d.get("market", []) if x.get("label") == "NDX"), None) or next((x for x in d.get("market", []) if x.get("label") == "QQQ"), {})
 def cfile(s): return "".join(ch if ch.isalnum() or ch == "." else "_" for ch in s) + ".json"
+# VOLUME SKIP DAYS (2026-12-21, user): volume on these days is mechanical (options/futures expiry and index-fund rebalancing,
+# Russell reconstitution, half-day sessions), so it never makes a 派發日 or a 跟進日, and the next day's volume is compared with the
+# last normal day before it. Same list in index.html (volSkip) and prompts/5-opus.md.
+def _easter(y):
+    a, b, c = y % 19, y // 100, y % 100; d, e = b // 4, b % 4; f = (b + 8) // 25; g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30; i, k = c // 4, c % 4; l = (32 + 2 * e + 2 * i - h - k) % 7; m = (a + 11 * h + 22 * l) // 451
+    return datetime.date(y, (h + l - 7 * m + 114) // 31, (h + l - 7 * m + 114) % 31 + 1)
+def vol_skip(ds):
+    y, m, dd = int(ds[:4]), int(ds[5:7]), int(ds[8:10]); x = datetime.date(y, m, dd); wd = x.weekday()  # Mon 0 .. Fri 4
+    hol = lambda z: z == _easter(z.year) - datetime.timedelta(days=2) or (z.month == 6 and z.day == 19 and z.year >= 2022)
+    if wd == 4 and 15 <= dd <= 21 and not hol(x): return "期權結算日"  # 3rd Friday: monthly expiry; Mar/Jun/Sep/Dec also index rebalancing
+    nx = x + datetime.timedelta(days=1)
+    if wd == 3 and 15 <= nx.day <= 21 and hol(nx): return "期權結算日"  # 3rd Friday is a holiday: expiry moves to Thursday
+    if m == 6 and wd == 4 and dd + 7 > 30: return "Russell 重組日"  # last Friday of June
+    if m == 12 and y >= 2026 and wd == 4 and 8 <= dd <= 14: return "Russell 重組日"  # second Friday of December, from 2026
+    if m == 11 and wd == 4 and 23 <= dd <= 29: return "半日市"  # day after Thanksgiving
+    if (m == 12 and dd == 24 and wd <= 4) or (m == 7 and dd == 3 and wd <= 3): return "半日市"
+    return None
+def _ds(ts): return datetime.datetime.fromtimestamp(ts, datetime.timezone.utc).strftime("%Y-%m-%d")
+def vol_up(t, v, i):
+    """volume of bar i above the last normal day's volume before it; False on a skip day"""
+    if vol_skip(_ds(t[i])) or not v[i]: return False
+    j = i - 1
+    while j >= 0 and vol_skip(_ds(t[j])): j -= 1
+    return j >= 0 and bool(v[j]) and v[i] > v[j]
 IDXF = [(cfile(it["s"]), it["label"]) for it in d.get("market", []) if it.get("label") in IDX]
 # 1. index key levels (NDX, SPX, DJI, IWM)
 levels = []
@@ -69,10 +94,8 @@ ae = sum(1 for s in e21 if bpx[s]["close"] > bpx[s]["ema21"])
 asm = sum(1 for s in s50 if bpx[s]["close"] > bpx[s]["sma50"])
 today = {"date": td, "basis": basis, "n": len(uni), "liqN": liqn, "e21": ae, "e21n": len(e21), "s50": asm, "s50n": len(s50),
          "pctE21": R(ae / len(e21) * 100) if e21 else None, "pctS50": R(asm / len(s50) * 100) if s50 else None}
-s5 = (d.get("gauge") or {}).get("s5fi") or {}  # S&P500 廣度 INDEX:S5FI (2026-12-08; called 全市場廣度 until 2026-12-20)
+s5 = (d.get("gauge") or {}).get("s5fi") or {}  # 全市場廣度 INDEX:S5FI (2026-12-08)
 today["s5fi"] = s5.get("v")
-nq = (d.get("gauge") or {}).get("ndfi") or {}  # NQ 廣度 INDEX:NDFI (2026-12-20)
-today["ndfi"] = nq.get("v")
 hist = [today] + [h for h in old.get("breadthHist", []) if h.get("date") != td]
 hist = hist[:60]
 d["breadthHist"] = hist
@@ -80,7 +103,6 @@ wk = hist[5] if len(hist) > 5 and hist[5].get("basis", "liquid") == basis else N
 d["breadth"] = dict(today, weekAgo=({"date": wk["date"], "pctE21": wk["pctE21"], "pctS50": wk["pctS50"], "n": wk["n"], "liqN": wk.get("liqN", wk["n"])} if wk else None),
                     missing=len(d.get("liquid", [])) - liqn)
 d["breadth"]["s5fiWeekAgo"] = s5.get("wk")
-d["breadth"]["ndfiWeekAgo"] = nq.get("wk")
 
 # 3. setup success
 h = [set(x["symbols"]) for x in d.get("history", [])]
@@ -129,7 +151,7 @@ def dist(t, c, v, label):
     t, c, v = t[-26:], c[-26:], v[-26:]
     days = []
     for i in range(1, len(c)):
-        if c[i - 1] and v[i] and v[i - 1] and c[i] / c[i - 1] - 1 <= -0.002 and v[i] > v[i - 1]:
+        if c[i - 1] and c[i] / c[i - 1] - 1 <= -0.002 and vol_up(t, v, i):
             if not any(x >= c[i] * 1.05 for x in c[i + 1:]):
                 days.append(datetime.datetime.fromtimestamp(t[i], datetime.timezone.utc).strftime("%Y-%m-%d"))
     last = datetime.datetime.fromtimestamp(t[-1], datetime.timezone.utc).strftime("%Y-%m-%d")
@@ -140,6 +162,10 @@ for fn, label in IDXF:
     if os.path.exists(f):
         q = json.load(open(f, encoding="utf-8")); dd.append(dist(q["t"], q["c"], q["v"], label))
 d["distribution"] = dd
+_nd = os.path.join(cdir, "NASDAQ_NDX.json")
+if os.path.exists(_nd):  # skip days among the last 60 NDX bars, for the text routine
+    _t = json.load(open(_nd, encoding="utf-8"))["t"][-60:]
+    d["volSkip"] = [{"date": _ds(x), "why": vol_skip(_ds(x))} for x in _t if vol_skip(_ds(x))]
 
 # 6. rank moves: rank = place in the filter list by distance to the 52W high (closest = 1), today vs the OLD data.json
 def ranks(items):
@@ -168,7 +194,7 @@ SEED = {"NDX": {"asOf": "2026-12-10", "state": "調整中", "since": "2026-11-12
 PAIR = {"NDX": ("QQQ", "NASDAQ:QQQ"), "SPX": ("VOO", "AMEX:VOO")}
 def ftd_ok(t, c, v):
     D = lambda i: datetime.datetime.fromtimestamp(t[i], datetime.timezone.utc).strftime("%Y-%m-%d")
-    return {D(i): bool(c[i - 1] and c[i] / c[i - 1] - 1 >= 0.0125 and v[i] and v[i - 1] and v[i] > v[i - 1]) for i in range(1, len(c))}
+    return {D(i): bool(c[i - 1] and c[i] / c[i - 1] - 1 >= 0.0125 and vol_up(t, v, i)) for i in range(1, len(c))}
 def mstate(t, c, l, v, label, pair=None):
     n = len(c)
     if n < 300: return None
@@ -178,7 +204,7 @@ def mstate(t, c, l, v, label, pair=None):
     def dc(i):
         k = 0
         for j in range(max(1, i - 24), i + 1):
-            if c[j] / c[j - 1] - 1 <= -0.002 and v[j] and v[j - 1] and v[j] > v[j - 1] and max(c[j + 1:i + 1] or [0]) < c[j] * 1.05: k += 1
+            if c[j] / c[j - 1] - 1 <= -0.002 and vol_up(t, v, j) and max(c[j + 1:i + 1] or [0]) < c[j] * 1.05: k += 1
         return k
     D = lambda i: datetime.datetime.fromtimestamp(t[i], datetime.timezone.utc).strftime("%Y-%m-%d")
     st, low, rd, since, ftd, why, miss = "升市", None, 0, None, None, None, None
@@ -206,7 +232,7 @@ def mstate(t, c, l, v, label, pair=None):
             if l[i] < l[low]: low, rd, und = i, 0, None
             elif rd == 0 and c[i] > c[i - 1]: rd = 1
             elif rd > 0: rd += 1
-            own = c[i] / c[i - 1] - 1 >= 0.0125 and bool(v[i]) and bool(v[i - 1]) and v[i] > v[i - 1]
+            own = c[i] / c[i - 1] - 1 >= 0.0125 and vol_up(t, v, i)
             oth = None if pl is None else (pair or {}).get(D(i))
             need = own if pl is None else bool(own and oth)
             if rd >= 4 and need:
@@ -221,7 +247,7 @@ def mstate(t, c, l, v, label, pair=None):
             "low": round(l[low], 4) if st == "調整中" else None, "lowDate": D(low) if st == "調整中" else None,
             "rallyDay": rd if st == "調整中" else None, "ftdToday": ftd == i, "ftdDate": D(ftd) if ftd is not None else None,
             "ftdMiss": miss, "ftdPair": pl,
-            "dist": dc(i), "distToday": c[i] / c[i - 1] - 1 <= -0.002 and bool(v[i]) and bool(v[i - 1]) and v[i] > v[i - 1],
+            "dist": dc(i), "distToday": c[i] / c[i - 1] - 1 <= -0.002 and vol_up(t, v, i), "volSkip": vol_skip(D(i)),
             "vsSma50": R((c[i] / s50[i] - 1) * 100), "ema21AboveSma50": e21[i] > s50[i], "chg": R((c[i] / c[i - 1] - 1) * 100),
             "ftdUndone": D(und) if st == "調整中" and und is not None else None,
             "offHigh": R((c[i] / max(c[max(0, i - 251):i + 1]) - 1) * 100)}
