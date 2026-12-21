@@ -105,7 +105,7 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
    - 搵唔到「filter」watchlist 就用 create_watchlist 開一個同名嘅。
 
 8B. Small cap watchlist（用戶 2026-12-21 要求；完全唔影響 Liquid 同 filter，喺第 8 步做完先做）：
-   - 候選：用第 3 步同一個 run_screener 做法，但 filters 改做 {"AvgValue.Traded_30d": [100000000, 500000000], "ADRP": [2, null], "ATRP": [2, null], "is_primary": true}，columns 一樣，limit 1000；用同一套 close > SMA200、EMA200、30 週線、週線 MACD >= 0 保留候選，新上市股頂替同第 3 步一樣（未夠 30 日用 AvgValue.Traded_10d [100000000, 500000000] 再跑一次）。AvgValue.Traded_30d 剛好 >= 500000000 嘅屬 Liquid 範圍，唔好放入嚟。
+   - 候選：用第 3 步同一個 run_screener 做法，但 filters 改做 {"AvgValue.Traded_30d": [100000000, 500000000], "ADRP": [2, null], "ATRP": [2, null], "is_primary": true, "close": [10, null]}（股價 >= 10 美元，用戶 2026-12-21 加），columns 一樣，limit 1000；用同一套 close > SMA200、EMA200、30 週線、週線 MACD >= 0 保留候選，新上市股頂替同第 3 步一樣（未夠 30 日用 AvgValue.Traded_10d [100000000, 500000000] 同 close [10, null] 再跑一次）。AvgValue.Traded_30d 剛好 >= 500000000 嘅屬 Liquid 範圍，唔好放入嚟。
    - 基本面：每隻候選跑 Liquid Panel Helper（同第 4 步一樣設定同節奏），條件同新 Liquid 一樣，除咗市值改做 plot_5 >= 1 而且 < 5（10 億至 50 億美元）。營收、經調整 EPS、自由現金流、新上市股例外全部照 Liquid 規則。結果叫「新 Small cap」。
    - 強勢股篩選：喺新 Small cap 入面用第 7 步嘅 7 個條件同回調寬限；「已入選名單」= 舊 Small cap watchlist 入面「###強勢股」分隔之下、下一個「###」之前嘅股票。
    - 寫入：搵名叫「Small cap watchlist」嘅 watchlist，冇就用 create_watchlist 開一個。用 update_watchlist 將佢成份換做：「###強勢股」，跟住通過 7 個條件嘅股票（按 plot_1 由高至低），再「###其他」，跟住其餘新 Small cap 股票（按 plot_1 由高至低）。冇通過嘅就淨係寫「###其他」同其餘股票。

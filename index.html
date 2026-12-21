@@ -475,7 +475,7 @@ details.gcritd>summary{cursor:pointer;color:var(--accent);font-size:12.5px;margi
     <div class="split">
       <div class="panel"><h3>名單變化背後嘅故事</h3><div id="secPerf"></div><div id="diffBox"></div></div>
       <div class="panel"><h3 id="liquidHead">Liquid watchlist</h3><details class="crit"><summary class="clh">入名單條件</summary><div class="clh">一般</div><ul class="cl"><li>美股主要上市</li><li>市值 ≥ 50 億美元</li><li>30 日平均成交額 > 5 億美元</li><li>收市高過 SMA200、EMA200 同 30 週線</li><li>週線 MACD ≥ 0</li><li>ADR 同 ATR(14) ≥ 2%</li><li>營收按年增長（季度）> 10%</li><li>經調整 EPS（最近一季）> 0</li><li>自由現金流（最近 12 個月）> 0</li></ul><div class="clh">新上市未夠數據</div><ul class="cl"><li>冇 SMA200、EMA200 或 30 週線：改睇 SMA50</li><li>冇 30 週線：週線 MACD 改睇日線 MACD ≥ 0</li><li>上市未夠 50 日：改睇 EMA21</li><li>上市未夠 30 日：改睇 10 日平均成交額 > 5 億美元</li><li>上市未夠一年冇營收按年增長數：當通過</li><li>上市未夠一年冇 12 個月自由現金流：改睇最近一季 > 0</li></ul><div class="cl-note"><span class="tag-ipo">IPO</span> = 上市未夠 200 日，用緊上面嘅頂替條件</div></details><div class="lqbox" id="liquidBox"></div></div>
-      <div class="panel" id="smallPanel" hidden><h3 id="smallHead">Small cap watchlist</h3><details class="crit"><summary class="clh">入名單條件</summary><ul class="cl"><li>同 Liquid 一樣，除咗：</li><li>市值 10 億至 50 億美元</li><li>30 日平均成交額 1 億至 5 億美元</li></ul><div class="cl-note">紫色 = 通過強勢股名單嘅 7 個條件（唔會加入強勢股名單）</div></details><div class="lqbox" id="smallBox"></div></div>
+      <div class="panel" id="smallPanel" hidden><h3 id="smallHead">Small cap watchlist</h3><details class="crit"><summary class="clh">入名單條件</summary><ul class="cl"><li>同 Liquid 一樣，除咗：</li><li>市值 10 億至 50 億美元</li><li>30 日平均成交額 1 億至 5 億美元</li><li>股價 ≥ 10 美元</li></ul><div class="cl-note">紫色 = 通過強勢股名單嘅 7 個條件（唔會加入強勢股名單）</div></details><div class="lqbox" id="smallBox"></div></div>
     </div>
   </section>
   <section id="exlead" hidden><div class="sec-head"><h2>前連榜股觀察區</h2><span class="sub" id="exSub"></span></div><div class="panel" style="padding:0" id="exList"></div></section>
@@ -483,7 +483,7 @@ details.gcritd>summary{cursor:pointer;color:var(--accent);font-size:12.5px;margi
   <section id="etfrel" hidden><div class="sec-head"><h2>板塊 ETF</h2><span class="sub">風險溫度計「科技 vs 防守」用嘅 6 隻 ETF，逐隻同 NDX 比；科技排先，每邊按 20 日波幅調整排</span></div><div class="panel" id="etfBox"></div></section>
   <section id="mag7"><div class="sec-head"><h2>Mag 7 強弱排名</h2><span class="sub">按距 52W 高排，最貼近排最頂（右邊數字）；色條係 1 個月表現；成組分數 100 分 = 均線位置 40 + 距 52W 高 20 + 1 個月對 NDX 20 + RSI 20，取所有隻平均</span></div><div class="panel" style="padding:0" id="magList"></div></section>
   <section id="history"><div class="sec-head"><h2>歷史名單</h2><span class="sub">每個交易日嘅 強勢股名單</span></div><div class="hist" id="histBox"></div></section>
-  <p class="fine">每個美股交易日收市後自動更新。年線（滾動 252 日 VWAP，2026-12-21 起；上市未夠 252 日由第一日起計）、52W 高／低線（由 52 週高位／低位嗰日起計嘅成交量加權平均價，即 AVWAP）計法同 TradingView「Panel」指標一致；成交額 = 價 × 量（十億美元），同前一日嘅 50 日平均比較，≥ 2 倍為放量（期權結算日、Russell 重組日、半日市唔計，50 日平均亦唔計呢啲日子）。RSI 高過 50 綠色、低過 45 紅色。強勢股名單按行業分組，隻數最多嘅行業排最頂，組內按距 52W 高排，最貼近嘅排最頂。只作個人覆盤參考，唔係投資建議。</p>
+  <p class="fine">每個美股交易日收市後自動更新。年線（滾動 252 日 VWAP，BTC 用 365 日，2026-12-21 起；上市未夠 252 日由第一日起計）、52W 高／低線（由 52 週高位／低位嗰日起計嘅成交量加權平均價，即 AVWAP）計法同 TradingView「Panel」指標一致；成交額 = 價 × 量（十億美元），同前一日嘅 50 日平均比較，≥ 2 倍為放量（期權結算日、Russell 重組日、半日市唔計，50 日平均亦唔計呢啲日子）。RSI 高過 50 綠色、低過 45 紅色。強勢股名單按行業分組，隻數最多嘅行業排最頂，組內按距 52W 高排，最貼近嘅排最頂。只作個人覆盤參考，唔係投資建議。</p>
 </main>
 
 <div class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle">
@@ -633,7 +633,9 @@ function prep(j) {
   const t = j.t.map(x => x * 1000), o = j.o, h = j.h, l = j.l, c = j.c, v = j.v.map(x => x || 0), n = c.length;
   const e9 = emaS(c, 9), e21 = emaS(c, 21), s50 = smaS(c, 50), s200 = smaS(c, 200), r = rsiS(c), a = atrS(h, l, c);
   // 年線 = 滾動 252 日 VWAP（2026-12-21 用戶要求，取代每年 1 月 1 日起計嘅 Yearly AVWAP；未夠 252 日 = 上市第一日起計嘅 AVWAP）
-  const yav = []; { let sp = 0, sv = 0; const TP = [], VV = []; for (let i = 0; i < n; i++) { const vol = v[i] > 0 ? v[i] : 1, x = (h[i] + l[i] + c[i]) / 3 * vol; TP.push(x); VV.push(vol); sp += x; sv += vol; if (i >= 252) { sp -= TP[i - 252]; sv -= VV[i - 252]; } yav.push(sp / sv); } }
+  // BTC 每日都交易，用 365 日（同 Board Helper 2 一樣）
+  const RL = String(j.s || "").startsWith("COINBASE:") ? 365 : 252;
+  const yav = []; { let sp = 0, sv = 0; const TP = [], VV = []; for (let i = 0; i < n; i++) { const vol = v[i] > 0 ? v[i] : 1, x = (h[i] + l[i] + c[i]) / 3 * vol; TP.push(x); VV.push(vol); sp += x; sv += vol; if (i >= RL) { sp -= TP[i - RL]; sv -= VV[i - RL]; } yav.push(sp / sv); } }
   const skip = t.map(x => volSkip(etDate(x)) || "");
   const dv = c.map((x, i) => v[i] > 0 ? x * v[i] / 1e9 : null), dvAvg = []; // 前一日嘅 50 日平均（唔包當日，亦唔包結算日／重組日／半日市）
   { const q = []; let s = 0; for (let i = 0; i < n; i++) { dvAvg.push(q.length === 50 ? s / 50 : null); if (dv[i] != null && !skip[i]) { q.push(dv[i]); s += dv[i]; if (q.length > 50) s -= q.shift(); } } }
@@ -1982,7 +1984,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-21a";
+const PAGE_VER = "2026-12-21b";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
