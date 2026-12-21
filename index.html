@@ -124,7 +124,7 @@ details.flist{margin-top:12px;background:var(--surface);border:1px solid var(--l
 #briefStrip .chip{white-space:normal}
 .dnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 @media (max-width:520px){.sheet>.row1{position:relative;padding-right:56px}.sheet #dClose{position:absolute;top:-2px;right:0}}
-.mcwrap{flex-basis:100%;max-width:380px;margin-top:2px}.mchart{width:100%;height:auto;display:block;overflow:visible}.mchart path.ln{fill:none;stroke-width:1.6;stroke-linejoin:round}.mchart .mid{stroke:var(--line);stroke-dasharray:3 3}.mchart .grid{stroke:var(--line);stroke-width:.6}.mchart .ax{stroke:var(--line)}.mchart text{font-size:10px;fill:var(--muted);font-family:var(--f-num)}.mchart .a{stroke:var(--accent);fill:var(--accent)}.mchart .b{stroke:var(--muted);fill:var(--muted)}.mchart text.a{stroke:none}.mchart text.b{stroke:none}.mchart .s5{stroke:#5b9cf5;fill:#5b9cf5}.mchart text.s5{stroke:none}.mcleg .s5 i{background:#5b9cf5}.mchart .nq{stroke:#f2b32a;fill:#f2b32a}.mchart text.nq{stroke:none}.mcleg .nq i{background:#f2b32a}.mcleg{display:flex;gap:12px;font-size:11.5px;color:var(--muted)}.mcleg i{display:inline-block;width:12px;height:2px;vertical-align:middle;margin-right:4px}.mcleg .a i{background:var(--accent)}.mcleg .b i{background:var(--muted)}#histChart{margin-bottom:4px}#histChart .mcwrap{max-width:560px}
+.mcwrap{flex-basis:100%;max-width:380px;margin-top:2px}.mchart{width:100%;height:auto;display:block;overflow:visible}.mchart path.ln{fill:none;stroke-width:1.6;stroke-linejoin:round}.mchart .mid{stroke:var(--line);stroke-dasharray:3 3}.mchart .grid{stroke:var(--line);stroke-width:.6}.mchart .ax{stroke:var(--line)}.mchart text{font-size:10px;fill:var(--muted);font-family:var(--f-num)}.mchart .a{stroke:var(--accent);fill:var(--accent)}.mchart .b{stroke:var(--muted);fill:var(--muted)}.mchart text.a{stroke:none}.mchart text.b{stroke:none}.mchart .s5{stroke:#5b9cf5;fill:#5b9cf5}.mchart text.s5{stroke:none}.mcleg .s5 i{background:#5b9cf5}.mchart .nq{stroke:#f2b32a;fill:#f2b32a}.mchart text.nq{stroke:none}.mcleg .nq i{background:#f2b32a}.mchart .sl{stroke:#e27ad6;fill:#e27ad6}.mchart text.sl{stroke:none}.mcleg .sl i{background:#e27ad6}.wkb{font-weight:800;color:#fff;background:#5a4a8a;border-radius:3px;padding:0 3px;margin-right:3px}.mcleg{display:flex;gap:12px;font-size:11.5px;color:var(--muted)}.mcleg i{display:inline-block;width:12px;height:2px;vertical-align:middle;margin-right:4px}.mcleg .a i{background:var(--accent)}.mcleg .b i{background:var(--muted)}#histChart{margin-bottom:4px}#histChart .mcwrap{max-width:560px}
 @media (max-width:520px){.sheet>.row1{flex-wrap:wrap}.dnav{width:100%;flex-wrap:nowrap;justify-content:space-between;margin-top:6px}.ftile{padding:5px 5px 3px}.ftile .th{font-size:12px}.ftile .th .tk{font-size:13.5px}.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.ftile .ts{font-size:11.5px}}
 .tblbox{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
 table{border-collapse:collapse;width:100%;min-width:720px;font-size:13px}
@@ -571,7 +571,7 @@ function sigFallback(box, it) { const r = it.rsiFlag === 1 ? ["up", "RSI 升穿 
 // 2026-12-21 用戶要求：日線同週線標籤分行（週線自己一行，喺日線訊號下面、放量上面）
 function addSigs(box, P) {
   const sr = box.querySelector(".sigrow") || box; let wr = null;
-  chartSigs(P).forEach(([k, lb, tip, wk]) => { const s = el("span", "chip " + k, lb); if (tip) s.title = tip;
+  chartSigs(P).forEach(([k, lb, tip, wk]) => { const s = el("span", "chip " + k, wk ? null : lb); if (wk) s.append(el("b", "wkb", "週線"), document.createTextNode(lb.replace(/^週線 /, ""))); if (tip) s.title = tip;
     if (!wk) { sr.append(s); return; }
     if (!wr) { if (sr === box) { wr = el("div", box.className); wr.style.cssText = box.style.cssText; box.after(wr); } else { wr = el("div", "sigrow wkrow"); sr.after(wr); } }
     wr.append(s); });
@@ -602,7 +602,7 @@ function chartSigs(P) {
 function statusChips(box, it, noEma, sig) {
   // 價格喺邊啲線之上／之下：合併做兩行（▲ 之上、▼ 之下），之後係訊號同 RSI
   const above = [], below = [], y = rel(it.close, it.yav);
-  if (y != null) (y >= 0 ? above : below).push([y >= 0 ? "yl" : null, (it.prior ? "上年" : "") + "年線 " + pct(y)]);
+  if (y != null) (y >= 0 ? above : below).push([y >= 0 ? "yl" : null, "年線"]); // 2026-12-21 用戶要求：唔講高／低過年線幾多 %
   [["hav", "52W高線"], ["lav", "52W低線"], ["ema9", "EMA9"], ["ema21", "EMA21"], ["sma50", "SMA50"], ["sma200", "SMA200"]].forEach(([k, l]) => { const r = rel(it.close, it[k]); if (r != null) (r >= 0 ? above : below).push([null, l]); });
   [[above, "up", "▲"], [below, "down", "▼"]].forEach(([arr, c, mark]) => {
     if (!arr.length) return;
@@ -881,7 +881,7 @@ function openDetail(it, list) {
   showChart(it.s);
   const rows = [
     ["收市", fmt(it.close, pd(it.close))], ["日變", pct(it.chg, 2)],
-    [it.prior ? "年線（上年）" : "年線", it.yav ? fmt(it.yav, pd(it.yav)) + "（" + pct(rel(it.close, it.yav)) + "）" : "—"],
+    [it.prior ? "年線（上年）" : "年線", it.yav ? fmt(it.yav, pd(it.yav)) : "—"],
     ["52W 高線", it.hav ? fmt(it.hav, pd(it.hav)) + "（" + pct(rel(it.close, it.hav)) + "）" : "—"],
     ["52W 低線", it.lav ? fmt(it.lav, pd(it.lav)) + "（" + pct(rel(it.close, it.lav)) + "）" : "—"],
     ["距 52W 高", pct(it.d52h)], ["EMA 9", it.ema9 ? fmt(it.ema9, pd(it.ema9)) + "（" + pct(rel(it.close, it.ema9)) + "）" : "—"], ["EMA 21", it.ema21 ? fmt(it.ema21, pd(it.ema21)) + "（" + pct(rel(it.close, it.ema21)) + "）" : "—"],
@@ -950,7 +950,7 @@ function drawTile(cv) {
   if (cv.dataset.done) return; cv.dataset.done = "1";
   getChart(cv.dataset.s).then(P => { requestAnimationFrame(() => miniCandles(cv, P));
     // 2026-12-18 用戶要求：Filter 細圖都出 MACD 金叉／死叉、RSI 牛／熊背馳（圖表載入咗先加）
-    if (cv.dataset.sig) { const sg = chartSigs(P), t = cv.closest(".ftile"); if (sg.length && t) { let tg = t.querySelector(".tg2") || t.querySelector(".tgs"); if (!tg) { tg = el("div", "tgs"); t.append(tg); } let wtg = null; sg.forEach(([k, lb, tip, wk]) => { const s = el("span", k === "up" ? "tag-up" : k === "down" ? "tag-grace" : "tag-earn", lb); if (tip) s.title = tip; if (wk) { if (!wtg) { wtg = el("div", tg.className); tg.after(wtg); } wtg.append(s); } else tg.append(s); }); } } }).catch(() => { const { g, w, h } = sizeCanvas(cv); g.fillStyle = css("--muted"); g.font = "11px sans-serif"; g.fillText("未有圖表", 6, h / 2); });
+    if (cv.dataset.sig) { const sg = chartSigs(P), t = cv.closest(".ftile"); if (sg.length && t) { let tg = t.querySelector(".tg2") || t.querySelector(".tgs"); if (!tg) { tg = el("div", "tgs"); t.append(tg); } let wtg = null; sg.forEach(([k, lb, tip, wk]) => { const s = el("span", k === "up" ? "tag-up" : k === "down" ? "tag-grace" : "tag-earn", wk ? null : lb); if (wk) s.append(el("b", "wkb", "週線"), document.createTextNode(lb.replace(/^週線 /, ""))); if (tip) s.title = tip; if (wk) { if (!wtg) { wtg = el("div", tg.className); tg.after(wtg); } wtg.append(s); } else tg.append(s); }); } } }).catch(() => { const { g, w, h } = sizeCanvas(cv); g.fillStyle = css("--muted"); g.font = "11px sans-serif"; g.fillText("未有圖表", 6, h / 2); });
 }
 function drawGridVisible() {
   const cvs = [...document.querySelectorAll("#filterGrid canvas")];
@@ -974,6 +974,8 @@ function defTag(s) {
   const e = DEFH.get(tick(s)); if (!e) return null;
   const t = el("span", "tag-def", e); t.title = e + "（" + DEF_NAME[e] + "）持有呢隻股票" + (DEF_ASOF ? "，持股截至 " + DEF_ASOF : ""); return t;
 }
+// 2026-12-21 用戶要求：焦點板塊同名單變化嘅 ticker 都加 XLP／XLU／XLV 同 IPO 標記
+function addTags(node, s) { const dt = defTag(s), ip = ipoTag(s); if (dt) node.append(dt); if (ip) node.append(ip); return node; }
 // 2026-12-20 用戶要求：強勢股名單都跟 Liquid 一樣加「IPO」標記（data.json "ipo"）
 function ipoTag(s) {
   if (!(D.ipo || []).includes(s)) return null;
@@ -1306,9 +1308,12 @@ function stripRows(isPrev) {
     // 2026-12-12 用戶話句子太長出界：淨係留 % 同一週前，細節放 title
     const lc = sc("breadth", pc(br.pctE21), "Liquid 廣度", Math.round(br.pctE21) + "%" + (br.weekAgo && br.weekAgo.pctE21 != null ? "（一週前 " + Math.round(br.weekAgo.pctE21) + "%）" : ""));
     lc.title = "企 EMA21 上嘅比例" + (roll ? "：" + br.e21 + "/" + br.e21n + " 隻，近 20 個交易日曾入 Liquid 嘅股票都計" + (br.weekAgo ? "" : "；新計法，一週後先有對比") : "");
-    // 2026-12-20 用戶要求：Liquid 廣度自己一行，S&P500 廣度同 NQ 廣度另一行
-    const bk = el("span"); bk.style.flexBasis = "100%"; bk.style.height = "0"; bk.setAttribute("aria-hidden", "true"); rows.breadth.box.append(bk);
   }
+  // 2026-12-21 用戶要求：加 Semi-Liquid 廣度（tools/context.py → breadth.semi），同 Liquid 一組；未回測，唔轉色
+  const sm = br && br.semi && br.semi.pct != null ? br.semi : null;
+  if (sm) sc("breadth", "", "Semi-Liquid 廣度", Math.round(sm.pct) + "%" + (sm.weekAgo != null ? "（一週前 " + Math.round(sm.weekAgo) + "%）" : "")).title = "企 EMA21 上嘅比例：" + sm.e21 + "/" + sm.e21n + " 隻，近 20 個交易日曾入 Semi-Liquid 嘅股票都計" + (sm.weekAgo == null ? "；一週後先有對比" : "") + "。未回測，唔轉色";
+  // 2026-12-20 用戶要求：Liquid（同 Semi-Liquid）廣度一行，S&P500 廣度同 NQ 廣度另一行
+  if ((br && br.pctE21 != null) || sm) { const bk = el("span"); bk.style.flexBasis = "100%"; bk.style.height = "0"; bk.setAttribute("aria-hidden", "true"); rows.breadth.box.append(bk); }
   const s5 = br && br.s5fi != null ? { v: br.s5fi, wk: br.s5fiWeekAgo } : g && g.s5fi ? { v: g.s5fi.v, wk: g.s5fi.wk } : null;
   // 2026-12-12 用戶要求：回測（backtests/2026-12-12-s5fi-warn.md）低過 50% 之後 20 日 QQQ 跌超過 5% 嘅機會由約 2 成半升到 3–4 成 → 低過 50 轉紅
   // 2026-12-18 用戶話大升日見到「一週前 41%」以為廣度差咗：加埋上一個交易日（breadthHist 第二項）
@@ -1339,9 +1344,9 @@ function stripRows(isPrev) {
   // 2026-12-17 用戶要求：廣度加細 line chart 睇近兩星期（breadthHist 最近 10 個交易日）。Liquid 線只畫同今日同一計法嘅日子（12/11 起轉咗滾動名單，之前唔比較）
   const bh = (D.breadthHist || []).slice(0, 10).reverse();
   if (bh.length >= 2) { const bas = (br && br.basis) || "liquid";
-    const sa = bh.map(x => (x.basis || "liquid") === bas ? x.pctE21 : null), sb = bh.map(x => x.s5fi), sq = bh.map(x => x.ndfi != null ? x.ndfi : null), av = sa.concat(sb, sq).filter(v => v != null);
+    const sa = bh.map(x => (x.basis || "liquid") === bas ? x.pctE21 : null), sb = bh.map(x => x.s5fi), sq = bh.map(x => x.ndfi != null ? x.ndfi : null), sl = bh.map(x => x.semi != null ? x.semi : null), av = sa.concat(sb, sq, sl).filter(v => v != null);
     const lo = Math.max(0, Math.floor((Math.min(...av) - 5) / 10) * 10), hi = Math.min(100, Math.ceil((Math.max(...av) + 5) / 10) * 10);
-    rows.bchart.box.append(miniChart(bh.map(x => x.date), [{ name: "Liquid 領導股", cls: "a", v: sa, fmt: v => Math.round(v) + "%" }, { name: "S&P500", cls: "s5", v: sb, fmt: v => Math.round(v) + "%" }].concat(sq.some(v => v != null) ? [{ name: "NQ", cls: "nq", v: sq, fmt: v => Math.round(v) + "%" }] : []), { min: lo, max: hi, mid: lo < 50 && hi > 50 ? 50 : null, h: 84, yfmt: v => v + "%" })); }
+    rows.bchart.box.append(miniChart(bh.map(x => x.date), [{ name: "Liquid 領導股", cls: "a", v: sa, fmt: v => Math.round(v) + "%" }].concat(sl.some(v => v != null) ? [{ name: "Semi-Liquid", cls: "sl", v: sl, fmt: v => Math.round(v) + "%" }] : [], [{ name: "S&P500", cls: "s5", v: sb, fmt: v => Math.round(v) + "%" }]).concat(sq.some(v => v != null) ? [{ name: "NQ", cls: "nq", v: sq, fmt: v => Math.round(v) + "%" }] : []), { min: lo, max: hi, mid: lo < 50 && hi > 50 ? 50 : null, h: 84, yfmt: v => v + "%" })); }
   // 大市狀態（QQQ）：調整中就顯示反彈第幾日、有冇跟進日；升市就顯示派發日數
   const msq = (D.marketState || []).find(x => x.label === "NDX") || (D.marketState || []).find(x => x.label === "QQQ");
   if (msq) {
@@ -1380,7 +1385,7 @@ function stripRows(isPrev) {
       const toggle = () => { const was = open && open.c === c; if (open) { open.line.remove(); open.ch.classList.remove("on"); open = null; } if (was) return;
         const line = el("div", "gline");
         // 2026-12-18 用戶要求：ticker 行先，說明行後
-        c.its.forEach(it => { const b = el("span", "tkb", tick(it.s)); b.setAttribute("role", "button"); clickable(b, it, c.its); line.append(b); });
+        c.its.forEach(it => { const b = el("span", "tkb", tick(it.s)); b.setAttribute("role", "button"); clickable(b, it, c.its); addTags(b, it.s); line.append(b); });
         const ds = el("div", "sub", "連續 " + c.st.k + (c.st.all ? " 日或以上" : " 個交易日") + " 有 3 隻或以上" + (c.p20 != null ? " · 成員 20 日升幅中位數 " + pct(c.p20) + (qP != null ? "（NDX " + pct(qP) + "）" : "") : "") + (c.prevDate ? " · " + md3(c.prevDate) + " " + c.prev + " 隻 → 今日 " + c.n + " 隻" : ""));
         ds.style.flexBasis = "100%"; ds.style.width = "100%"; ds.style.marginTop = "4px";
         // 2026-12-20 用戶要求：說明行預設收埋，撳「說明」先打開
@@ -1585,7 +1590,7 @@ function renderMag() {
     const row = el("div", "rank"); row.setAttribute("role", "button"); row.style.cursor = "pointer"; clickable(row, it, items);
     const bar = el("div", "bar"), fi = el("i"), w = Math.abs(it.perf20 || 0) / mx * 50;
     fi.style.left = (it.perf20 || 0) >= 0 ? "50%" : (50 - w) + "%"; fi.style.width = w + "%"; fi.style.background = css((it.perf20 || 0) >= 0 ? "--up" : "--down"); bar.append(fi);
-    const mid = el("div"); mid.style.minWidth = "0"; const ch = el("div", "chips"); ch.style.marginTop = "4px"; statusChips(ch, it, false, true); mid.append(bar, ch); getChart(it.s).then(P => addSigs(ch, P)).catch(() => sigFallback(ch, it));
+    const mid = el("div"); mid.style.minWidth = "0"; const ch = el("div", "chips"); ch.style.marginTop = "4px"; statusChips(ch, it, true, true); mid.append(bar, ch); // 2026-12-21 用戶要求：跟大市卡，唔出收復／跌穿 EMA getChart(it.s).then(P => addSigs(ch, P)).catch(() => sigFallback(ch, it));
     bar.title = "1 個月表現 " + pct(it.perf20);
     row.append(el("span", "num sub", String(i + 1)), el("span", "tk", tick(it.s)), mid, el("span", "num" + (it.d52h != null && it.d52h >= -10 ? " bold" : ""), pct(it.d52h)));
     box.append(row);
@@ -1709,12 +1714,12 @@ function renderExLeaders() {
   // 2026-12-21 用戶要求：唔再數企返 EMA9（回測搵唔到額外作用，只係雜訊），改數近 5 日仍創跌出後新低嘅前龍頭（tools/leaders.py lowRecent）
   const LD = R.lowDays || 5, nLow = ok.filter(r => r.lowRecent != null ? r.lowRecent : r.newLow).length;
   const sum = el("div", "magsum"), l1 = el("div", "magscore");
-  l1.append(document.createTextNode("近 " + LD + " 日仍創跌出後新低 "), el("b", "num down", String(nLow)), document.createTextNode(" / " + ok.length + " 隻"));
+  l1.append(document.createTextNode("近 " + LD + " 日仍創跌出後回調新低 "), el("b", "num down", String(nLow)), document.createTextNode(" / " + ok.length + " 隻"));
   const ul = el("ul", "maghint"); ul.style.margin = "4px 0"; ul.style.paddingLeft = "18px";
   ["之前連續最少 " + R.streak + " 日喺 強勢股名單上面，即係一段時間嘅強勢股", "近 " + R.window + " 個交易日內跌出咗名單", R.sort === "d52h" ? "離 52 週高位最近嘅排先" : "連榜日數最長嘅排先", "最右邊 %：離 52 週高位幾遠", "離 52 週高位 " + Math.abs(D52MIN) + "% 或以上嘅唔再顯示" + (far ? "（今日 " + far + " 隻）" : "")].forEach(t => ul.append(el("li", null, t)));
   // 2026-12-18 用戶要求：解釋同統計預設收埋，撳先打開
   const exd = el("details", "rmore"); exd.append(el("summary", null, "睇說明（共 " + rows.length + " 隻）"), ul, el("div", null, "共 " + rows.length + " 隻；" + nl + " 隻今日收市創跌出後回調新低"),
-    el("div", "maghint", "仍創新低 = 近 " + LD + " 個交易日內有一日收市低過跌出名單之後所有收市價"));
+    el("div", "maghint", "仍創回調新低 = 近 " + LD + " 個交易日內有一日收市低過跌出名單之後所有收市價"));
   sum.append(l1, exd);
   box.append(sum);
   // 2026-12-19 用戶要求：撳前領導股都開到大圖（圖表檔由任務 2 STEP 6 寫；未有就顯示未有圖表）
@@ -1730,8 +1735,8 @@ function renderExLeaders() {
     const ec = el("span", "chip" + (r.aboveEma ? " up" : ""), (r.aboveEma ? "企返 " + EM + " 上 " : EM + " 下 ") + pct(r.vsEma));
     if (r.aboveEma) { ec.style.fontWeight = "700"; ec.style.boxShadow = "inset 0 0 0 1.5px currentColor"; }
     ch.append(ec);
-    if (r.newLow) ch.append(el("span", "chip down", "今日創跌出後新低"));
-    else if (r.lowRecent) ch.append(el("span", "chip down", "近 " + LD + " 日創跌出後新低（" + md(r.lowDate) + "）"));
+    if (r.newLow) ch.append(el("span", "chip down", "今日創跌出後回調新低"));
+    else if (r.lowRecent) ch.append(el("span", "chip down", "近 " + LD + " 日創跌出後回調新低（" + md(r.lowDate) + "）"));
     else if (r.days >= 5) ch.append(el("span", "chip", "離底 " + pct(r.vsLow)));
     else ch.append(el("span", "chip", "啱啱跌出（第 " + r.days + " 日）"));
     if (r.crash) ch.append(el("span", "chip warn", "急跌未破底 " + md(r.crash)));
@@ -1758,13 +1763,13 @@ function flowChips(box, title, list, cls, grp) {
       if (!by.has(o.sec)) by.set(o.sec, []); by.get(o.sec).push(o); });
     [...by.entries()].map(([s, xs]) => [s, xs.sort((a, b) => k(b) - k(a))]).sort((a, b) => secRank(a[0]) - secRank(b[0]) || b[1].length - a[1].length).forEach(([s, xs]) => {
       const h = el("div", "flowsec"), sw = el("i"); sw.style.background = SECTOR_COLORS[s] || "#9aa1b0"; h.append(sw, document.createTextNode(s + " " + xs.length + " 隻")); tl.append(h);
-      xs.forEach(o => { const row = el("div", "flowrow"); row.append(el("span", "chip " + cls, tick(o.s)));
+      xs.forEach(o => { const row = el("div", "flowrow"); row.append(addTags(el("span", "chip " + cls, tick(o.s)), o.s));
         const sub = subOf(o.s), meta = [sub ? subLabel(sub) : null, o.d52 != null ? "距 52 週高 " + pct(o.d52) : null].filter(Boolean).join(" · "); if (meta) row.append(el("span", "sub", meta)); tl.append(row); }); });
     d.append(tl); box.append(d); return;
   }
   list.forEach(x => {
     const o = typeof x === "string" ? { s: x } : x, row = el("div", "flowrow");
-    row.append(el("span", "chip " + cls, tick(o.s)));
+    row.append(addTags(el("span", "chip " + cls, tick(o.s)), o.s));
     const why = (o.broke || []).map(k => (BROKE[k] || k) + (k === "Liquid" && Array.isArray(o.liq) && o.liq.length ? "（" + o.liq.join("、") + "）" : "")).join("、");
     const meta = [o.sector, why].filter(Boolean).join(" · "); if (meta) row.append(el("span", "sub", meta));
     tl.append(row);
@@ -2017,7 +2022,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-21i";
+const PAGE_VER = "2026-12-21j";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");

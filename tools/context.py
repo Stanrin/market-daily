@@ -96,6 +96,28 @@ today = {"date": td, "basis": basis, "n": len(uni), "liqN": liqn, "e21": ae, "e2
          "pctE21": R(ae / len(e21) * 100) if e21 else None, "pctS50": R(asm / len(s50) * 100) if s50 else None}
 s5 = (d.get("gauge") or {}).get("s5fi") or {}  # 全市場廣度 INDEX:S5FI (2026-12-08)
 today["s5fi"] = s5.get("v")
+# 2b. Semi-Liquid breadth (2026-12-21, the user): same rule as Liquid - every name in the Semi-Liquid list on any of the last
+#     20 trading days (data.json semiSeen), share above EMA21. Prices come from the STEP 4F screener file. Skipped (no number)
+#     when no smallCap or when fewer than 90% of the names have prices.
+semi_obj = None
+_sc = d.get("smallCap") or {}
+_snow = list(_sc.get("pass", [])) + list(_sc.get("rest", []))
+if _snow:
+    _days = [td] + [h["date"] for h in old.get("breadthHist", []) if h.get("date") != td][:19]
+    sseen = {s: v for s, v in (old.get("semiSeen") or {}).items() if v in _days}
+    for s in _snow: sseen[s] = td
+    d["semiSeen"] = sseen
+    _sp = "/tmp/tv/screener/name_close_EMA21_SMA50_EMA9.json"
+    _px = {r.get("symbol"): r for r in json.load(open(_sp, encoding="utf-8"))["data"]["rows"]} if os.path.exists(_sp) else {}
+    _ok = [s for s in sseen if s in _px and _px[s].get("close") is not None and _px[s].get("EMA21") is not None]
+    if _ok and len(_ok) >= 0.9 * len(sseen):
+        _up = sum(1 for s in _ok if _px[s]["close"] > _px[s]["EMA21"])
+        today["semi"] = R(_up / len(_ok) * 100)
+        semi_obj = {"pct": today["semi"], "e21": _up, "e21n": len(_ok), "n": len(sseen)}
+    else:
+        print("semi breadth skipped:", len(_ok), "of", len(sseen), "have prices")
+elif old.get("semiSeen"):
+    d["semiSeen"] = old["semiSeen"]
 hist = [today] + [h for h in old.get("breadthHist", []) if h.get("date") != td]
 hist = hist[:60]
 d["breadthHist"] = hist
@@ -103,6 +125,11 @@ wk = hist[5] if len(hist) > 5 and hist[5].get("basis", "liquid") == basis else N
 d["breadth"] = dict(today, weekAgo=({"date": wk["date"], "pctE21": wk["pctE21"], "pctS50": wk["pctS50"], "n": wk["n"], "liqN": wk.get("liqN", wk["n"])} if wk else None),
                     missing=len(d.get("liquid", [])) - liqn)
 d["breadth"]["s5fiWeekAgo"] = s5.get("wk")
+d["breadth"].pop("semi", None)
+if semi_obj:
+    semi_obj["weekAgo"] = hist[5].get("semi") if len(hist) > 5 else None
+    d["breadth"]["semi"] = semi_obj
+print("semi breadth", semi_obj)
 
 # 3. setup success
 h = [set(x["symbols"]) for x in d.get("history", [])]
