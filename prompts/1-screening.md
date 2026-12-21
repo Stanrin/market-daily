@@ -56,7 +56,8 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
 
 2. 記低舊名單同參考名單：
    - 用 list_watchlists 搵名叫「Liquid」（之前 id 356148526）嘅 watchlist，記低入面所有股票作為「舊 Liquid」；搵名叫「filter」（之前 id 345849327）嘅，記低作為「舊 filter」。兩份都要略過「###」開頭嘅分隔標題。呢兩份只用嚟計要加同要刪邊啲股票。用戶可能手動刪減過佢哋，所以唔好用佢哋做安全檢查。
-   - 已入選名單：用 python 讀工作目錄 repo 嘅 data.json，攞 filter.items 入面嘅 symbol（上一次網頁更新後嘅 filter 名單）。讀唔到就用「舊 filter」。第 7 步嘅回調寬限只適用於呢份名單入面嘅股。
+   - 舊 Small cap 強勢股：搵名叫「Small cap watchlist」嘅 watchlist，記低入面「###強勢股」分隔之下、下一個「###」之前嘅股票。冇呢個 watchlist 或者冇呢段就當冇。
+   - 已入選名單：用 python 讀工作目錄 repo 嘅 data.json，攞 filter.items 入面嘅 symbol（上一次網頁更新後嘅 filter 名單）。讀唔到就用「舊 filter」。再加埋「舊 Small cap 強勢股」（用戶 2026-12-21 要求：一隻股由 Small cap 轉入 Liquid，或者由 Liquid 轉落 Small cap，回調寬限跟埋過去；7 個條件係判斷強弱，唔應該因為成交額轉名單而變）。第 7 步同第 8B 步嘅回調寬限只適用於呢份名單入面嘅股。
    - 參考 Liquid：用 python 讀工作目錄 repo 嘅 data.json，攞 "liquid" 欄位（上一次網頁更新時記錄嘅 Liquid 名單，EXCHANGE:TICKER 格式）。如果檔案讀唔到、冇呢個欄位或者少過 20 隻，就改用「舊 Liquid」；如果「舊 Liquid」都少過 20 隻，就當冇參考 Liquid。
 
 3. 技術面初篩：
@@ -107,7 +108,7 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
 8B. Small cap watchlist（用戶 2026-12-21 要求；完全唔影響 Liquid 同 filter，喺第 8 步做完先做）：
    - 候選：用第 3 步同一個 run_screener 做法，但 filters 改做 {"AvgValue.Traded_30d": [100000000, 500000000], "ADRP": [2, null], "ATRP": [2, null], "is_primary": true, "close": [10, null]}（股價 >= 10 美元，用戶 2026-12-21 加），columns 一樣，limit 1000；用同一套 close > SMA200、EMA200、30 週線、週線 MACD >= 0 保留候選，新上市股頂替同第 3 步一樣（未夠 30 日用 AvgValue.Traded_10d [100000000, 500000000] 同 close [10, null] 再跑一次）。AvgValue.Traded_30d 剛好 >= 500000000 嘅屬 Liquid 範圍，唔好放入嚟。
    - 基本面：每隻候選跑 Liquid Panel Helper（同第 4 步一樣設定同節奏），條件同新 Liquid 一樣，除咗市值改做 plot_5 >= 1（10 億美元或以上，冇上限；用戶 2026-12-21 取消 50 億上限，令 Liquid 同 Small cap 按成交額分層，中間冇漏）。成交額照用 AvgValue.Traded_30d 平均（同 Liquid 一致；screener 冇中位數欄）。營收、經調整 EPS、自由現金流、新上市股例外全部照 Liquid 規則。結果叫「新 Small cap」。
-   - 強勢股篩選：喺新 Small cap 入面用第 7 步嘅 7 個條件同回調寬限；「已入選名單」= 舊 Small cap watchlist 入面「###強勢股」分隔之下、下一個「###」之前嘅股票。
+   - 強勢股篩選：喺新 Small cap 入面用第 7 步嘅 7 個條件同回調寬限；「已入選名單」用第 2 步同一份（filter.items 加埋舊 Small cap 強勢股）。
    - 寫入：搵名叫「Small cap watchlist」嘅 watchlist，冇就用 create_watchlist 開一個。用 update_watchlist 將佢成份換做：「###強勢股」，跟住通過 7 個條件嘅股票（按 plot_1 由高至低），再「###其他」，跟住其餘新 Small cap 股票（按 plot_1 由高至低）。冇通過嘅就淨係寫「###其他」同其餘股票。
    - 呢一步任何地方出錯（Helper 跑唔到超過 10%、TradingView 用量用晒等），唔好改 Small cap watchlist，喺最後報告第 3 行講明；Liquid 同 filter 已經做好嘅唔受影響。
 
