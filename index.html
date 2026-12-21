@@ -1697,6 +1697,10 @@ function renderExLeaders() {
     const row = el("div", "rank" + (i >= half ? " colR" : "") + (i === half - 1 ? " rowEnd" : ""));
     if (r.missing) { row.append(el("span", "num sub", String(i + 1)), el("span", "tk", tick(r.s)), el("span", "sub", "冇數據"), el("span")); box.append(row); return; }
     const mid = el("div"), ch = el("div", "chips"); mid.style.minWidth = "0";
+    // 2026-12-21 用戶要求：每行保留 EMA9 上／下標籤（企返 EMA9 照加粗），標題唔再數
+    const ec = el("span", "chip" + (r.aboveEma ? " up" : ""), (r.aboveEma ? "企返 " + EM + " 上 " : EM + " 下 ") + pct(r.vsEma));
+    if (r.aboveEma) { ec.style.fontWeight = "700"; ec.style.boxShadow = "inset 0 0 0 1.5px currentColor"; }
+    ch.append(ec);
     if (r.newLow) ch.append(el("span", "chip down", "今日創跌出後新低"));
     else if (r.lowRecent) ch.append(el("span", "chip down", "近 " + LD + " 日創跌出後新低（" + md(r.lowDate) + "）"));
     else if (r.days >= 5) ch.append(el("span", "chip", "離底 " + pct(r.vsLow)));
@@ -1984,7 +1988,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-21b";
+const PAGE_VER = "2026-12-21c";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
