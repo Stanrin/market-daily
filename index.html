@@ -568,7 +568,14 @@ function rsiDiv(c) {
 // 由圖表數據計嘅訊號（大市／持倉／Filter 細圖共用）：[up/down/warn, 字, 說明]
 // 2026-12-21 用戶要求：RSI 升穿／跌穿 50 跟 MACD 一樣留 3 支 K（今日、1 日前、2 日前）；加週線 MACD 金叉／死叉同週線 RSI 穿 50（同樣 3 支週 K），所有圖表都出
 function sigFallback(box, it) { const r = it.rsiFlag === 1 ? ["up", "RSI 升穿 50"] : it.rsiFlag === -1 ? ["down", "RSI 跌穿 50"] : null; if (r) (box.querySelector(".sigrow") || box).append(el("span", "chip " + r[0], r[1])); }
-function addSigs(box, P) { chartSigs(P).forEach(([k, lb, tip]) => { const s = el("span", "chip " + k, lb); if (tip) s.title = tip; (box.querySelector(".sigrow") || box).append(s); }); }
+// 2026-12-21 用戶要求：日線同週線標籤分行（週線自己一行，喺日線訊號下面、放量上面）
+function addSigs(box, P) {
+  const sr = box.querySelector(".sigrow") || box; let wr = null;
+  chartSigs(P).forEach(([k, lb, tip, wk]) => { const s = el("span", "chip " + k, lb); if (tip) s.title = tip;
+    if (!wk) { sr.append(s); return; }
+    if (!wr) { if (sr === box) { wr = el("div", box.className); wr.style.cssText = box.style.cssText; box.after(wr); } else { wr = el("div", "sigrow wkrow"); sr.after(wr); } }
+    wr.append(s); });
+}
 function crossAgo(d, k) { // d = 同 0 比嘅差（MACD 柱、RSI − 50）；回傳 [方向, 幾多支 K 之前] 或 0，只計最近一次
   const n = d.length - 1;
   for (let a = 0; a < k; a++) { const d1 = d[n - a], d0 = d[n - a - 1]; if (d1 == null || d0 == null) return 0; if (d0 <= 0 && d1 > 0) return [1, a]; if (d0 >= 0 && d1 < 0) return [-1, a]; }
@@ -582,7 +589,7 @@ function weekCloses(P) { // 週 K 收市（星期一開始；今個星期未完�
 }
 function chartSigs(P) {
   const c = (P.c || []).filter(x => x != null && isFinite(x)), o = [], dv = rsiDiv(P.c || []), w = weekCloses(P);
-  const add = (x, pre, up, dn, u) => { if (x) o.push([x[0] > 0 ? "up" : "down", pre + (x[0] > 0 ? up : dn) + (x[1] ? "（" + x[1] + " " + u + "前）" : ""), ""]); };
+  const add = (x, pre, up, dn, u) => { if (x) o.push([x[0] > 0 ? "up" : "down", pre + (x[0] > 0 ? up : dn) + (x[1] ? "（" + x[1] + " " + u + "前）" : ""), "", pre ? "w" : ""]); }; // 第 4 格 "w" = 週線
   const r50 = v => rsiS(v).map(x => x == null ? null : x - 50);
   if (c.length >= 40) add(crossAgo(macdSeries(c).h, 3), "", "MACD 金叉", "MACD 死叉", "日");
   if (c.length >= 30) add(crossAgo(r50(c), 3), "", "RSI 升穿 50", "RSI 跌穿 50", "日");
@@ -943,7 +950,7 @@ function drawTile(cv) {
   if (cv.dataset.done) return; cv.dataset.done = "1";
   getChart(cv.dataset.s).then(P => { requestAnimationFrame(() => miniCandles(cv, P));
     // 2026-12-18 用戶要求：Filter 細圖都出 MACD 金叉／死叉、RSI 牛／熊背馳（圖表載入咗先加）
-    if (cv.dataset.sig) { const sg = chartSigs(P), t = cv.closest(".ftile"); if (sg.length && t) { let tg = t.querySelector(".tg2") || t.querySelector(".tgs"); if (!tg) { tg = el("div", "tgs"); t.append(tg); } sg.forEach(([k, lb, tip]) => { const s = el("span", k === "up" ? "tag-up" : k === "down" ? "tag-grace" : "tag-earn", lb); if (tip) s.title = tip; tg.append(s); }); } } }).catch(() => { const { g, w, h } = sizeCanvas(cv); g.fillStyle = css("--muted"); g.font = "11px sans-serif"; g.fillText("未有圖表", 6, h / 2); });
+    if (cv.dataset.sig) { const sg = chartSigs(P), t = cv.closest(".ftile"); if (sg.length && t) { let tg = t.querySelector(".tg2") || t.querySelector(".tgs"); if (!tg) { tg = el("div", "tgs"); t.append(tg); } let wtg = null; sg.forEach(([k, lb, tip, wk]) => { const s = el("span", k === "up" ? "tag-up" : k === "down" ? "tag-grace" : "tag-earn", lb); if (tip) s.title = tip; if (wk) { if (!wtg) { wtg = el("div", tg.className); tg.after(wtg); } wtg.append(s); } else tg.append(s); }); } } }).catch(() => { const { g, w, h } = sizeCanvas(cv); g.fillStyle = css("--muted"); g.font = "11px sans-serif"; g.fillText("未有圖表", 6, h / 2); });
 }
 function drawGridVisible() {
   const cvs = [...document.querySelectorAll("#filterGrid canvas")];
@@ -2010,7 +2017,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-21h";
+const PAGE_VER = "2026-12-21i";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
