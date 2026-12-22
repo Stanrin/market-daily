@@ -40,6 +40,7 @@ LIFE = os.path.join(HIST, "semi_life.json" if SEMI else "leader_life.json")
 LOWDAYS = 5
 STREAK, WINDOW, CAP, N, COUNT = 10, 40, None, 9, 260  # CAP None = no limit; N = EMA length (2026-12-19: 10 -> 9, the user uses EMA9 everywhere else)
 AFTER, SERIES = 20, 60
+EX_ON = False  # 2026-12-22 the user removed 前連榜股觀察區 from both pages: fetchlist prints nothing and build only keeps the day archives (and smallCap.days); True = compute it again
 LIFE_ON = False  # 2026-12-22 the user removed 連榜股生命週期 from both pages (backtest: the day count says nothing about what follows); True = compute it again
 
 
@@ -269,7 +270,7 @@ def archive(data):
 def main():
     if sys.argv[1] == "fetchlist":
         data = json.load(open(sys.argv[2], encoding="utf-8"))
-        out = [x["s"] for x in candidates(data)[0]]
+        out = [x["s"] for x in candidates(data)[0]] if EX_ON else []
         dates, sets = members(data) if LIFE_ON else ([], [])
         up = filter_sets(data).get(dates[-1], set()) if SEMI and dates else set()
         out += [] if not LIFE_ON else [ep["s"] for ep in episodes(dates, sets) if ep["active"] and ep["s"] not in out and ep["s"] not in up]
@@ -280,18 +281,21 @@ def main():
     data = json.load(open(path, encoding="utf-8"))
     if SEMI and not data.get("smallCap"): print("leaders semi: no smallCap, nothing to do"); return
     out = data["smallCap"] if SEMI else data
-    cand, total = candidates(data)
-    rows = []
-    for c0 in cand:
-        b = bars(folder, c0["s"], last)
-        rows.append(dict(c0, missing=True) if not b else analyse(c0, b, last))
-    rows.sort(key=lambda r: -r["d52h"] if r.get("d52h") is not None else 1e9)
-    # 2026-12-15 the user: names 20% or more below their 52-week high are no longer shown (same line as Filter rule 2)
-    far = [r for r in rows if r.get("d52h") is not None and r["d52h"] <= D52_MIN]
-    rows = [r for r in rows if not (r.get("d52h") is not None and r["d52h"] <= D52_MIN)]
-    ok = [r for r in rows if not r.get("missing")]
-    out["exLeaders"] = {"asOf": last, "total": len(rows), "far": len(far), "rule": {"streak": STREAK, "window": WINDOW, "ema": N, "sort": "d52h", "d52hMin": D52_MIN, "lowDays": LOWDAYS}, "n": len(ok), "lowRecent": sum(bool(r.get("lowRecent")) for r in ok),
-                         "resist": sum(bool(r["resist"]) for r in ok), "above": sum(r["aboveEma"] for r in ok), "rows": rows}
+    if EX_ON:
+        cand, total = candidates(data)
+        rows = []
+        for c0 in cand:
+            b = bars(folder, c0["s"], last)
+            rows.append(dict(c0, missing=True) if not b else analyse(c0, b, last))
+        rows.sort(key=lambda r: -r["d52h"] if r.get("d52h") is not None else 1e9)
+        # 2026-12-15 the user: names 20% or more below their 52-week high are no longer shown (same line as Filter rule 2)
+        far = [r for r in rows if r.get("d52h") is not None and r["d52h"] <= D52_MIN]
+        rows = [r for r in rows if not (r.get("d52h") is not None and r["d52h"] <= D52_MIN)]
+        ok = [r for r in rows if not r.get("missing")]
+        out["exLeaders"] = {"asOf": last, "total": len(rows), "far": len(far), "rule": {"streak": STREAK, "window": WINDOW, "ema": N, "sort": "d52h", "d52hMin": D52_MIN, "lowDays": LOWDAYS}, "n": len(ok), "lowRecent": sum(bool(r.get("lowRecent")) for r in ok),
+                             "resist": sum(bool(r["resist"]) for r in ok), "above": sum(r["aboveEma"] for r in ok), "rows": rows}
+    else:
+        out.pop("exLeaders", None)
     try:
         archive(data)
         out.pop("leaderLife", None)
@@ -307,6 +311,7 @@ def main():
         if out.get("leaderLife"): out["leaderLife"].pop("recent", None)  # not shown on the page
         out["days"] = [{"date": d, "pass": sorted(s)} for d, s in list(zip(dd, ss))[-14:][::-1]]
     json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    if not EX_ON: print("leaders", last, "day archive only"); return
     print("leaders", last, "candidates", total, "shown", len(rows), "resist", out["exLeaders"]["resist"], "aboveEMA", out["exLeaders"]["above"])
 
 
