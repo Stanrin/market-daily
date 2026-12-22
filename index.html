@@ -287,10 +287,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 .stance .ecg .mlab{font-weight:600;color:var(--ink)}
 .stance .score{margin-top:0} .stance .score .srow2{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--ink)}
 .stance .score .chip{font-size:12px;font-weight:500;padding:1px 8px}
-/* 2026-12-17 領導股生命週期 */
-:is(#lifeBox,#semiLifeBox) .lifeblk{padding:8px 0;font-size:13px;line-height:1.55} :is(#lifeBox,#semiLifeBox) .lifeblk+.lifeblk{border-top:1px solid var(--line)}
-:is(#lifeBox,#semiLifeBox) .lifeh{font-weight:600;margin-bottom:4px} :is(#lifeBox,#semiLifeBox) .lifer{display:flex;gap:8px;align-items:baseline;padding:3px 0;font-size:12.5px}
-:is(#lifeBox,#semiLifeBox) .tkb{flex:none} :is(#lifeBox,#semiLifeBox) .tkb.plain{cursor:default}.etftop{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}.etftop .tkb.plain{cursor:default}.etftop .sub{flex:0 0 100%}.etftop .tkb{white-space:nowrap}.etftop .tkb .esub{display:block;font-size:11px;font-weight:500;color:var(--muted);line-height:1.3}#semiText .brief{margin-top:10px}#semiText .brief .strip{margin:0}@media (max-width:360px){.etftop{gap:4px}.etftop .tkb{font-size:12px;padding-left:5px;padding-right:5px}}
+.etftop{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}.etftop .tkb.plain{cursor:default}.etftop .sub{flex:0 0 100%}.etftop .tkb{white-space:nowrap}.etftop .tkb .esub{display:block;font-size:11px;font-weight:500;color:var(--muted);line-height:1.3}#semiText .brief{margin-top:10px}#semiText .brief .strip{margin:0}@media (max-width:360px){.etftop{gap:4px}.etftop .tkb{font-size:12px;padding-left:5px;padding-right:5px}}
 .mchart .c{stroke:var(--down);fill:var(--down)} .mchart text.c{stroke:none} .mcleg .c i{background:var(--down)}
 .stance .ecg .cells{display:flex;flex-wrap:wrap;gap:2px}
 .stance .ecg .cells i{width:9px;height:16px;border-radius:2px;background:var(--line)}
@@ -461,7 +458,7 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
   <select id="tmSel" class="tmsel" aria-label="時光機：揀日子" hidden></select>
   <span class="spacer"></span>
   <nav class="jump" aria-label="跳去">
-    <a class="sv" href="#semi">分析</a><a class="sv" href="#semiCharts">細圖</a><a class="sv" href="#semiList">強勢股名單</a><a class="sv" href="#semiFlow">名單變化</a><a class="sv" href="#semiEx" id="navSemiEx" hidden>前連榜</a><a class="sv" href="#semiLife" id="navSemiLife" hidden>生命週期</a><a class="sv" href="#smallPanel">完整名單</a><a href="#market">大市</a><a href="#today">重點</a><a href="#review" id="navReview" hidden>週結</a><a href="#gauge">溫度計</a><a href="#portfolio">持倉</a><a href="#filter">強勢股</a><a href="#exlead" id="navEx" hidden>前連榜</a><a href="#life" id="navLife" hidden>生命週期</a><a href="#etfrel" id="navEtf" hidden>板塊 ETF</a><a href="#mag7">Mag 7</a><a href="#history">歷史</a>
+    <a class="sv" href="#semi">分析</a><a class="sv" href="#semiCharts">細圖</a><a class="sv" href="#semiList">強勢股名單</a><a class="sv" href="#semiFlow">名單變化</a><a class="sv" href="#semiEx" id="navSemiEx" hidden>前連榜</a><a class="sv" href="#smallPanel">完整名單</a><a href="#market">大市</a><a href="#today">重點</a><a href="#review" id="navReview" hidden>週結</a><a href="#gauge">溫度計</a><a href="#portfolio">持倉</a><a href="#filter">強勢股</a><a href="#exlead" id="navEx" hidden>前連榜</a><a href="#etfrel" id="navEtf" hidden>板塊 ETF</a><a href="#mag7">Mag 7</a><a href="#history">歷史</a>
   </nav>
 </div></header>
 
@@ -533,7 +530,7 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
     </table></div></details>
     <div class="panel" id="semiFlow" style="margin-top:12px"><h3>名單變化背後嘅故事</h3><div id="semiFlowBox"></div></div>
     <div id="semiEx" style="margin-top:20px" hidden><div class="sec-head"><h2>前連榜股觀察區</h2><span class="sub" id="semiExSub"></span></div><div class="panel" style="padding:0" id="semiExList"></div></div>
-    <div id="semiLife" style="margin-top:20px" hidden><div class="sec-head"><h2>連榜股生命週期</h2><span class="sub" id="semiLifeSub"></span></div><div class="panel" id="semiLifeBox"></div></div>
+
     <div class="panel" id="smallPanel" style="margin-top:12px" hidden><h3 id="smallHead">Semi-Liquid watchlist</h3><details class="crit"><summary class="clh">入名單條件</summary><ul class="cl"><li>同 Liquid 一樣，除咗：</li><li>市值 10 億美元或以上</li><li>30 日平均成交額 2 億美元或以上，但唔包已經入咗 Liquid 嘅</li><li>股價 ≥ 10 美元</li></ul><div class="cl-note">紫色 = 通過強勢股名單嘅 7 個條件（唔會加入主頁嘅強勢股名單）</div></details><div class="lqbox" id="smallBox"></div></div>
   </section>
   <section id="journal" style="padding-top:16px">
@@ -548,7 +545,7 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
       <div class="jbtns"><button type="button" id="jrCopy">複製備份</button><button type="button" id="jrDown">下載備份</button><button type="button" id="jrImp">匯入</button><span class="sub" id="jrMsg" role="status"></span></div></details>
   </section>
   <section id="exlead" hidden><div class="sec-head"><h2>前連榜股觀察區</h2><span class="sub" id="exSub"></span></div><div class="panel" style="padding:0" id="exList"></div></section>
-  <section id="life" hidden><div class="sec-head"><h2>連榜股生命週期</h2><span class="sub" id="lifeSub"></span></div><div class="panel" id="lifeBox"></div></section>
+
   <section id="etfrel" hidden><div class="sec-head"><h2>板塊 ETF</h2><span class="sub">風險溫度計「科技 vs 防守」用嘅 6 隻 ETF，逐隻同 NDX 比；科技排先，每邊按 20 日波幅調整排</span></div><div class="panel" id="etfBox"></div></section>
   <section id="mag7"><div class="sec-head"><h2>Mag 7 強弱排名</h2><span class="sub">按距 52W 高排，最貼近排最頂（右邊數字）；色條係 1 個月表現；成組分數 100 分 = 均線位置 40 + 距 52W 高 20 + 1 個月對 NDX 20 + RSI 20，取所有隻平均</span></div><div class="panel" style="padding:0" id="magList"></div></section>
   <section id="history"><div class="sec-head"><h2>歷史名單</h2><span class="sub">每個交易日嘅 強勢股名單</span></div><div class="hist" id="histBox"></div></section>
@@ -670,10 +667,13 @@ function chartSigs(P) {
 }
 function statusChips(box, it, noEma, sig) {
   // 2026-12-22 用戶話資訊太多：縮做一行，只睇 EMA21、SMA50、SMA200（綠 ▲ = 收市喺線上，紅 ▼ = 線下）；其餘線撳開大圖睇
-  const row = el("div", "pos trio");
-  [["ema21", "EMA21"], ["sma50", "SMA50"], ["sma200", "SMA200"]].forEach(([k, l]) => { const r = rel(it.close, it[k]); if (r == null) return;
-    const s = el("span", r >= 0 ? "up" : "down"); s.append(el("i", null, r >= 0 ? "▲" : "▼"), document.createTextNode(l)); s.title = "收市喺 " + l + (r >= 0 ? " 之上" : " 之下"); row.append(s); });
-  if (row.childNodes.length) box.append(row);
+  // 2026-12-22 用戶再要求：下面加多一行 52W 高線、52W 低線
+  [[["ema21", "EMA21"], ["sma50", "SMA50"], ["sma200", "SMA200"]], [["hav", "52W高線"], ["lav", "52W低線"]]].forEach(g => {
+    const row = el("div", "pos trio");
+    g.forEach(([k, l]) => { const r = rel(it.close, it[k]); if (r == null) return;
+      const s = el("span", r >= 0 ? "up" : "down"); s.append(el("i", null, r >= 0 ? "▲" : "▼"), document.createTextNode(l)); s.title = "收市喺 " + l + (r >= 0 ? " 之上" : " 之下"); row.append(s); });
+    if (row.childNodes.length) box.append(row);
+  });
   // 2026-12-19 用戶要求：放量標籤獨立一行（排最尾；之後先到嘅 MACD／RSI 標籤插喺佢前面）
   const fl = flags(it, sig).filter(([, s]) => !(noEma && /EMA(9|21)$/.test(s)));
   // 2026-12-19 用戶話標籤亂：▲、▼ 各佔一行，訊號標籤（RSI、MACD 等）自己一行，放量再下一行
@@ -1166,7 +1166,7 @@ function loadTags() {
   fetch(src("tags.json"), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => {
     if (t === tgKey) return; tgKey = t;
     try { TG = t ? JSON.parse(t) : null; } catch (e) { TG = null; }
-    if (D) { renderMarketGrid("pfCards", D.portfolio, "Portfolio watchlist 冇股票"); renderFilter(); renderSectors(); renderBrief(); renderEtfRel(); renderExLeaders(); renderLife(); renderSemi(); }
+    if (D) { renderMarketGrid("pfCards", D.portfolio, "Portfolio watchlist 冇股票"); renderFilter(); renderSectors(); renderBrief(); renderEtfRel(); renderExLeaders(); renderSemi(); }
   }).catch(() => {});
 }
 // 2026-12-22：主頁同 Semi-Liquid 頁共用一個表格
@@ -1742,56 +1742,7 @@ function renderEtfRel() {
     ? "波幅調整 = 每隻自己 10 日／20 日升跌，除自己平時一日郁幾多（ATR%），再減 NDX 用同一計法嘅數；咁天生郁得少嘅防守股唔會因為大市跌就自動排前。0 以上即係以自己平時波幅計，抗跌過 NDX；+1 或以上用綠框標出。科技排先，每邊按 20 日排。NDX 10 日 " + sg(E.benchPerf10, 1) + "、20 日 " + sg(E.benchPerf20, 1) + vol(E.benchAtrp) + "。"
     : "波幅調整 = 10 日／20 日跑贏 NDX 幾多個自己嘅日均波幅（ATR%）；+1 或以上用綠框標出。科技排先，每邊按 20 日排。NDX 10 日 " + sg(E.benchPerf10, 1) + "、20 日 " + sg(E.benchPerf20, 1) + "。"));
 }
-// 2026-12-17 用戶要求：領導股生命週期 + 新舊交接（tools/leaders.py → D.leaderLife）。一段 = 連續 10 日或以上喺 強勢股名單；
-// 入榜 = 第一日收市，第 10 日 = 夠格做領導嗰日收市，跌出 = 唔再喺名單嘅第一日收市（最早知道佢跌出嘅收市），跌出後 20 日由跌出計。
-// 6/24–12/16 嘅舊段用 Yahoo 收市補（同 TradingView 比最大差 0.024%），之後每日由數據任務計。只寫數字，唔估原因
-function renderLife(semi) {
-  const SC = D.smallCap || {}, L = semi ? SC.leaderLife : D.leaderLife, sec = $(semi ? "semiLife" : "life"), box = $(semi ? "semiLifeBox" : "lifeBox"), nav = $(semi ? "navSemiLife" : "navLife"), LN = semi ? "Semi-Liquid 強勢股名單" : "強勢股名單";
-  sec.hidden = nav.hidden = !L; if (!L) return;
-  box.replaceChildren();
-  const S = L.stats || {}, md = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)), R = L.rule || { streak: 10, after: 20 };
-  // 2026-12-18 用戶要求：改名（同 Filter 標籤嘅「領導股」= 60 日跑贏 NDX 頭 5 隻分開；先叫長駐股，用戶話唔好聽，改「連榜股」），同埋只要重點、唔要一大堆數據
-  $(semi ? "semiLifeSub" : "lifeSub").textContent = "連續 " + R.streak + " 日或以上喺 " + LN + " = 連榜股";
-  const blk = t => { const d = el("div", "lifeblk"); d.append(el("div", "lifeh", t)); box.append(d); return d; };
-  // 新舊交接
-  const se = L.series || [];
-  if (se.length >= 2) {
-    const b = blk("新舊交接（近 " + se.length + " 個交易日）"), last = se[se.length - 1];
-    const hi = Math.max(5, ...se.map(x => Math.max(x.lead, x.rise, x.out)));
-    b.append(miniChart(se.map(x => x.date), [{ name: "連榜股（" + R.streak + " 日+）", cls: "a", v: se.map(x => x.lead), fmt: v => v + " 隻" },
-      { name: "冒起中（連榜 5–" + (R.streak - 1) + " 日）", cls: "b", v: se.map(x => x.rise), fmt: v => v + " 隻" },
-      { name: "近 " + R.after + " 日跌出", cls: "c", v: se.map(x => x.out), fmt: v => v + " 隻" }], { min: 0, max: Math.ceil(hi / 5) * 5, h: 96, yfmt: v => v + "" }));
-  }
-  // 歷來
-  // 2026-12-17 用戶要求減資訊：歷來數字預設收埋，標題講最重要嗰句（第 10 日計到跌出）
-  // 2026-12-18 用戶話「103 次」冇幫助、要白話：唔出次數，改講「每幾隻有 1 隻」
-  // 2026-12-22 用戶質疑「升到第 10 日見頂」，回測證實係數法造成（backtests/2026-12-22-semi-leaders.md）→ Semi-Liquid 唔寫見頂日數
-  if (semi) blk("重點").append(el("div", null, "連榜幾多日唔代表見頂。過去 9 年，股票入名單之後 60 個交易日入面，大約每 4 隻只有 1 隻係頭 10 日就見到最高收市，其餘都係之後先見到。"));
-  else if (S.n) {
-    const b = blk("重點");
-    const per = S.from10Up ? Math.round(S.n / S.from10Up) : 0;
-    b.append(el("div", null, "連榜股多數喺第 " + S.peakDay + " 日左右升到最高。" +
-      (per >= 2 ? "由第 " + R.streak + " 日計到跌出名單，大約每 " + per + " 隻只有 1 隻仲係升。" : "") +
-      "下面「冒起中」嗰班仲未到第 " + R.streak + " 日。"));
-  }
-  const items = (semi ? SC.items : D.filter && D.filter.items) || [];
-  const line = (m, txt) => { const r = el("div", "lifer"), it = items.find(i => i.s === m.s), tk = el("span", "tkb", tick(m.s));
-    if (it) { tk.setAttribute("role", "button"); clickable(tk, it); } else tk.classList.add("plain");
-    // 2026-12-19 用戶要求：連榜股同冒起中補返細分行業標籤
-    r.append(tk); const sb = subOf(m.s); if (sb) { const tg = el("span", "tag-sub", subLabel(sb)); tg.title = subLabel(sb); r.append(tg); }
-    r.append(el("span", null, txt)); return r; };
-  // 而家嘅領導
-  if ((L.active || []).length) {
-    const b = blk("而家嘅連榜股");
-    L.active.forEach(m => b.append(line(m, "第 " + m.days + " 日 · 入榜至今 " + pct(m.endGain))));
-  }
-  // 2026-12-18 用戶要求：列出冒起中（連榜 5–9 日）嘅股，歷來最高位多數喺第 10 日左右，呢班先係仲喺上升段嘅
-  if ((L.rising || []).length) {
-    const b = blk("冒起中（連榜 5–" + (R.streak - 1) + " 日）");
-    L.rising.forEach(m => b.append(line(m, "第 " + m.days + " 日" + (m.gain != null ? " · 入榜至今 " + pct(m.gain) : ""))));
-  }
-  // 2026-12-18 用戶要求只要重點：前連榜股每行嘅「第 10 日計到跌出」、歷來詳細數字、最近完結都刪咗
-}
+// 2026-12-22 用戶要求：兩邊嘅連榜股生命週期拎走（回測：連榜第幾日分唔出之後好壞，backtests/2026-12-22-semi-leaders.md）
 function renderExLeaders(semi) {
   const X = semi ? (D.smallCap || {}).exLeaders : D.exLeaders, sec = $(semi ? "semiEx" : "exlead"), box = $(semi ? "semiExList" : "exList"), nav = $(semi ? "navSemiEx" : "navEx"), LN = semi ? "Semi-Liquid 強勢股名單" : "強勢股名單";
   sec.hidden = nav.hidden = !X; if (!X) return;
@@ -1932,7 +1883,7 @@ function renderSemi() {
   }
   $("semiCharts").hidden = !items.length;
   renderFilterGrid(groups, items, new Set(today ? today.added.map(x => x.s) : []), "semiGrid");
-  renderExLeaders(true); renderLife(true);
+  renderExLeaders(true);
   // 名單變化
   const db = $("semiFlowBox"); db.replaceChildren();
   if (today) {
@@ -2107,7 +2058,7 @@ function render() {
   $("stamp").textContent = D.tradingDate ? D.tradingDate + " 收市 · 更新於 " + new Intl.DateTimeFormat("zh-HK", { timeZone: "Asia/Hong_Kong", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(D.generatedAt)) + " 香港時間" : "未有數據";
   renderMarketGrid();
   renderMarketGrid("pfCards", D.portfolio, "Portfolio watchlist 冇股票");
-  renderFilter(); renderSectors(); renderExLeaders(); renderLife(); renderMag(); renderEtfRel(); renderHistory();
+  renderFilter(); renderSectors(); renderExLeaders(); renderMag(); renderEtfRel(); renderHistory();
   renderBrief(); renderGauge(); renderEvents(); renderReview(); renderSemi();
   placeSections(); setView(false);
 }
@@ -2299,7 +2250,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-22p";
+const PAGE_VER = "2026-12-22q";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");

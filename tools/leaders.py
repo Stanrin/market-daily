@@ -40,6 +40,7 @@ LIFE = os.path.join(HIST, "semi_life.json" if SEMI else "leader_life.json")
 LOWDAYS = 5
 STREAK, WINDOW, CAP, N, COUNT = 10, 40, None, 9, 260  # CAP None = no limit; N = EMA length (2026-12-19: 10 -> 9, the user uses EMA9 everywhere else)
 AFTER, SERIES = 20, 60
+LIFE_ON = False  # 2026-12-22 the user removed 連榜股生命週期 from both pages (backtest: the day count says nothing about what follows); True = compute it again
 
 
 def safe(s): return re.sub(r"[^A-Za-z0-9.]", "_", s)
@@ -269,9 +270,9 @@ def main():
     if sys.argv[1] == "fetchlist":
         data = json.load(open(sys.argv[2], encoding="utf-8"))
         out = [x["s"] for x in candidates(data)[0]]
-        dates, sets = members(data)
+        dates, sets = members(data) if LIFE_ON else ([], [])
         up = filter_sets(data).get(dates[-1], set()) if SEMI and dates else set()
-        out += [ep["s"] for ep in episodes(dates, sets) if ep["active"] and ep["s"] not in out and ep["s"] not in up]
+        out += [] if not LIFE_ON else [ep["s"] for ep in episodes(dates, sets) if ep["active"] and ep["s"] not in out and ep["s"] not in up]
         for s in out: print(s)
         return
     folder, path, last_t = sys.argv[2], sys.argv[3], int(sys.argv[4])
@@ -293,12 +294,14 @@ def main():
                          "resist": sum(bool(r["resist"]) for r in ok), "above": sum(r["aboveEma"] for r in ok), "rows": rows}
     try:
         archive(data)
-        out["leaderLife"] = life(data, folder, last)
-        st = out["leaderLife"]["stats"]
-        print("leaderLife episodes", st["n"], "active", len(out["leaderLife"]["active"]), "no bars", st["missing"])
+        out.pop("leaderLife", None)
+        if LIFE_ON:
+            out["leaderLife"] = life(data, folder, last)
+            st = out["leaderLife"]["stats"]
+            print("leaderLife episodes", st["n"], "active", len(out["leaderLife"]["active"]), "no bars", st["missing"])
     except Exception as ex:
         out.pop("leaderLife", None)
-        print("leaderLife failed:", ex)
+        print("day archive failed:", ex)
     if SEMI:
         dd, ss = own_members(data)
         if out.get("leaderLife"): out["leaderLife"].pop("recent", None)  # not shown on the page
