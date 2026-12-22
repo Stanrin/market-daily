@@ -112,6 +112,8 @@ tbody tr.ithl:not(.grp) td:first-child{box-shadow:inset 3px 0 0 #4f6bed}
 .fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .fgrid .ghd{grid-column:1/-1;font-size:14px;font-weight:700;margin-top:14px;padding:7px 10px;display:flex;align-items:center;gap:8px;border-radius:6px;border-left:5px solid var(--sc,#9aa1b0);background:color-mix(in srgb,var(--sc,#9aa1b0) 16%,var(--surface))}
 .fgrid .ghd:first-child{margin-top:0}
+/* 2026-12-22 用戶要求：細圖按細分行業分組，同 pie chart 下面嘅名單一樣 */
+.fgrid .gsub{grid-column:1/-1;display:flex;align-items:center;gap:6px;margin-top:14px;padding:5px 10px;font-size:13.5px;font-weight:700;border-radius:6px;border-left:4px solid var(--sc,#9aa1b0);background:color-mix(in srgb,var(--sc,#9aa1b0) 20%,var(--surface))}.fgrid .gsub:first-child{margin-top:0}.fgrid .gsub .num{font-weight:500;color:var(--muted)}.fgrid .gsub .gmove{margin-left:auto;font-size:11px;font-weight:600;padding:0 8px;border-radius:999px;background:var(--up-soft);color:var(--up)}
 /* 2026-12-19 用戶要求：強勢股名單每個行業之間隔開啲，易睇啲 */
 .fgrid .ghd:not(:first-child){margin-top:30px}
 tbody tr.gsp td,tbody tr.gsp:hover td{height:18px;padding:0;background:transparent;border:0}
@@ -1046,21 +1048,24 @@ function renderFilterGrid(groups, items, added, boxId) {
   const box = $(boxId || "filterGrid"); box.replaceChildren();
   // 2026-12-22 用戶要求：兩邊細圖都只出資訊科技，其他行業喺表格撳開睇大圖
   groups = groups.filter(g => g[0] === "資訊科技"); items = groups.flatMap(g => g[1]);
+  // 2026-12-22 用戶要求：細圖按細分行業分組，次序同 pie chart 名單一樣（隻數多嘅行先，冇細分行業嘅最後）；組內照舊按距 52 週高排
+  const raw = boxId ? items : (D.filter || {}).items || [], pos = l => Math.min(...l.map(i => raw.indexOf(i))), bySub = new Map();
+  items.forEach(i => { const u = subOf(i.s) || ""; if (!bySub.has(u)) bySub.set(u, []); bySub.get(u).push(i); });
+  const subs = [...bySub.entries()].sort((a, b) => b[1].length - a[1].length || (a[0] ? 0 : 1) - (b[0] ? 0 : 1) || pos(a[1]) - pos(b[1]));
+  items = subs.flatMap(g => g[1]);
   $(boxId ? "semiChSum" : "fListSum").textContent = "資訊科技強勢股細圖（" + items.length + " 隻）";
   if (!items.length) box.append(el("div", "empty", "今日冇資訊科技股票喺強勢股名單。"));
-  const firstOf = new Map(groups.map(([k, l]) => [l[0], [k, l.length]])), strong = strongSubs().strong;
+  const firstOf = new Map(subs.length === 1 && !subs[0][0] ? [] : subs.map(([k, l]) => [l[0], [k, l.length]])), strong = strongSubs().strong;
   items.forEach(it => {
     const sc = SECTOR_COLORS[it.sector || "未分類"] || "#9aa1b0";
-    if (firstOf.has(it)) { const [k, n] = firstOf.get(it), hd = el("div", "ghd" + (k === "資訊科技" ? " ithl" : "")); hd.style.setProperty("--sc", sc); hd.append(document.createTextNode(k + " · " + n + " 隻")); box.append(hd); }
+    if (firstOf.has(it)) { const [k, n] = firstOf.get(it), hd = el("div", "gsub"); hd.style.setProperty("--sc", sc); hd.append(el("span", null, (!boxId && k && strong.has(k) ? "⭐" : "") + (k || "其他")), el("span", "num", n + " 隻"));
+      if (k && n >= 3) { const g = el("span", "gmove", "Group move"); g.title = "同一細分行業有 3 隻或以上喺" + (boxId ? " Semi-Liquid 強勢股名單" : "強勢股名單"); hd.append(g); } box.append(hd); }
     const t = el("div", "ftile" + (it.sector === "資訊科技" ? " ithl" : "")); t.style.setProperty("--sc", sc); t.setAttribute("role", "button"); t.dataset.s = it.s; clickable(t, it, items);
-    // ⭐ = 屬於強勢細分行業（同表格一樣嘅準則）
-    const sub = subOf(it.s), star = !boxId && sub && strong.has(sub), tk = el("span", "tk", tick(it.s));
-    if (star) { const s = el("span", "st", "⭐"); s.title = "強勢細分行業：" + sub; tk.append(s); }
+    // ⭐ 同細分行業名已經喺每組嘅標題，格入面唔再重複
+    const tk = el("span", "tk", tick(it.s));
     if (added.has(it.s)) tk.append(el("span", "nw", "新"));
     const dt = defTag(it.s); if (dt) tk.append(dt);
     const ip = ipoTag(it.s); if (ip) tk.append(ip);
-    // 2026-12-14 用戶要求：細圖 ticker 隔離加返細分行業（放最尾，太長就截短，唔好令頂行斷開）
-    if (sub) { const u = el("span", "tsub", sub); u.title = sub; tk.append(u); }
     const th = el("div", "th"); th.append(tk, el("span", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 1)));
     // 2026-12-10：距 52 週高 0–10% 嘅加粗
     const ts = el("div", "ts num"), dh = el(it.d52h != null && Math.abs(it.d52h) <= 10 ? "b" : "span", null, "距高 " + pct(it.d52h));
@@ -2277,7 +2282,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-22k";
+const PAGE_VER = "2026-12-22l";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
