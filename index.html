@@ -167,7 +167,7 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .tkb{cursor:pointer;padding:2px 6px;border:1px solid var(--line);border-radius:6px;color:var(--ink);line-height:1.5}
 .tkb:hover,.tkb:focus-visible{border-color:var(--accent,#4f6bed);outline:none}
 .magsum{padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}.magsum .magscore{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:2px}.magsum b{color:var(--ink);font-family:var(--f-num);font-size:22px}.magsum .magscore .chip{margin-left:8px;vertical-align:4px}.magsum .maghint{font-size:11.5px;margin-top:3px}
-#filterBody td:first-child{white-space:normal;min-width:8.5em;max-width:15em}
+:is(#filterBody,#semiBody) td:first-child{white-space:normal;min-width:8.5em;max-width:15em}
 .tgs{display:flex;flex-wrap:wrap;gap:3px 4px;margin-top:3px}
 .tgs>span{margin-left:0}
 .imp{display:inline-flex;gap:2px;align-items:center}
@@ -428,7 +428,7 @@ details.gcritd>summary{cursor:pointer;color:var(--accent);font-size:12.5px;margi
   <select id="tmSel" class="tmsel" aria-label="時光機：揀日子" hidden></select>
   <span class="spacer"></span>
   <nav class="jump" aria-label="跳去">
-    <a class="sv" href="#semi">分析</a><a class="sv" href="#semiCharts">強勢股細圖</a><a class="sv" href="#semiFlow">名單變化</a><a class="sv" href="#smallPanel">完整名單</a><a href="#market">大市</a><a href="#today">重點</a><a href="#review" id="navReview" hidden>週結</a><a href="#gauge">溫度計</a><a href="#portfolio">持倉</a><a href="#filter">強勢股</a><a href="#exlead" id="navEx" hidden>前連榜</a><a href="#life" id="navLife" hidden>生命週期</a><a href="#etfrel" id="navEtf" hidden>板塊 ETF</a><a href="#mag7">Mag 7</a><a href="#history">歷史</a>
+    <a class="sv" href="#semi">分析</a><a class="sv" href="#semiList">強勢股名單</a><a class="sv" href="#semiCharts">細圖</a><a class="sv" href="#semiFlow">名單變化</a><a class="sv" href="#smallPanel">完整名單</a><a href="#market">大市</a><a href="#today">重點</a><a href="#review" id="navReview" hidden>週結</a><a href="#gauge">溫度計</a><a href="#portfolio">持倉</a><a href="#filter">強勢股</a><a href="#exlead" id="navEx" hidden>前連榜</a><a href="#life" id="navLife" hidden>生命週期</a><a href="#etfrel" id="navEtf" hidden>板塊 ETF</a><a href="#mag7">Mag 7</a><a href="#history">歷史</a>
   </nav>
 </div></header>
 
@@ -489,6 +489,12 @@ details.gcritd>summary{cursor:pointer;color:var(--accent);font-size:12.5px;margi
   <section id="semi" style="padding-top:16px">
     <div class="sec-head"><h2>Semi-Liquid</h2><span class="sub" id="semiSub"></span></div>
     <div class="panel" id="semiText"></div>
+    <div class="panel" id="semiList" style="margin-top:12px"><h3>強勢股行業分佈</h3><div id="semiSector" class="sector"></div></div>
+    <details class="flist ftblw" id="semiTblW" style="margin:12px 0 0"><summary><span id="semiTblSum">睇名單表格</span> <span class="sub">撳開／收起</span></summary>
+    <div class="tblbox"><table aria-label="Semi-Liquid 強勢股名單">
+      <thead><tr><th>代號</th><th>日變</th><th>距 52W 高</th><th>⑤ EMA9</th><th>③ 52W高線</th><th title="ATR(14) 佔股價幾多 %">ATR%</th><th>成交額（÷前日50日均）</th><th>延伸程度</th></tr></thead>
+      <tbody id="semiBody"></tbody>
+    </table></div></details>
     <details class="flist" id="semiCharts" open style="margin-top:12px"><summary><span id="semiChSum">強勢股細圖</span> <span class="sub">撳開／收起</span></summary><div class="fgrid" id="semiGrid"></div></details>
     <div class="panel" id="semiFlow" style="margin-top:12px"><h3>名單變化背後嘅故事</h3><div id="semiFlowBox"></div></div>
     <div class="panel" id="smallPanel" style="margin-top:12px" hidden><h3 id="smallHead">Semi-Liquid watchlist</h3><details class="crit"><summary class="clh">入名單條件</summary><ul class="cl"><li>同 Liquid 一樣，除咗：</li><li>市值 10 億美元或以上</li><li>30 日平均成交額 1 億美元或以上，但唔包已經入咗 Liquid 嘅</li><li>股價 ≥ 10 美元</li></ul><div class="cl-note">紫色 = 通過強勢股名單嘅 7 個條件（唔會加入主頁嘅強勢股名單）</div></details><div class="lqbox" id="smallBox"></div></div>
@@ -1111,17 +1117,9 @@ function loadTags() {
     if (D) { renderMarketGrid("pfCards", D.portfolio, "Portfolio watchlist 冇股票"); renderFilter(); renderSectors(); renderBrief(); renderSemi(); }
   }).catch(() => {});
 }
-function renderFilter() {
-  // 同行業放埋一齊：隻數最多嘅行業放最頂（隻數一樣就睇組內最貼近 52W 高嗰隻）；行業內按距 52W 高，最貼近嘅排最頂
-  const f = D.filter || {}, p20 = i => i.d52h ?? -999, sec = i => i.sector || "未分類", gm = new Map();
-  (f.items || []).forEach(it => { if (!gm.has(sec(it))) gm.set(sec(it), []); gm.get(sec(it)).push(it); });
-  const groups = [...gm.entries()].map(([k, l]) => [k, l.sort((a, b) => p20(b) - p20(a))])
-    .sort((a, b) => secRank(a[0]) - secRank(b[0]) || b[1].length - a[1].length);
-  const items = groups.flatMap(g => g[1]);
-  $("filterTblSum").textContent = "睇名單表格（" + items.length + " 隻）";
-  $("filterSub").textContent = items.length + " 隻" +(f.updated ? " · 名單更新於 " + f.updated.slice(0, 10) : "");
-  $("fListSum").textContent = "強勢股名單細圖（" + items.length + " 隻）";
-  const added = new Set((D.diff && D.diff.added) || []); const body = $("filterBody"); body.replaceChildren();
+// 2026-12-22：主頁同 Semi-Liquid 頁共用一個表格
+function fillTable(id, groups, items, added, run) {
+  const body = $(id); body.replaceChildren();
   const firstOf = new Map(groups.map(([k, l]) => [l[0], [k, l.length]]));
   items.forEach(it => {
     if (firstOf.has(it)) {
@@ -1130,17 +1128,17 @@ function renderFilter() {
       if (body.childElementCount) { const sp = el("tr", "gsp"), sd = el("td"); sd.colSpan = 8; sp.setAttribute("aria-hidden", "true"); sp.append(sd); body.append(sp); }
       gt.append(gl); gr.append(gt); body.append(gr);
     }
-    const tr = el("tr", sec(it) === "資訊科技" ? "ithl" : null); tr.dataset.s = it.s; clickable(tr, it, items);
+    const tr = el("tr", (it.sector || "未分類") === "資訊科技" ? "ithl" : null); tr.dataset.s = it.s; clickable(tr, it, items);
     const td0 = el("td"); td0.append(el("span", "tk", tick(it.s)));
     const dt = defTag(it.s); if (dt) td0.append(dt);
     const ip = ipoTag(it.s); if (ip) td0.append(ip);
-    const sub = subOf(it.s); if (sub) td0.append(el("span", "tag-sub", subLabel(sub)));
+    const sub = subOf(it.s); if (sub) td0.append(el("span", "tag-sub", id === "semiBody" ? sub : subLabel(sub)));
     rsTags(it.s).forEach(([c, t, tip]) => { const g = el("span", c, t); if (tip) g.title = tip; td0.append(g); });
     if (added.has(it.s)) td0.append(el("span", "tag-new", "新"));
     const et = earnTxt(it); if (et) td0.append(el("span", "tag-earn", et.replace("個交易日後", "日後")));
     if (it.tight) td0.append(el("span", "tag-tight", "收窄波幅"));
     if (it.grace) { const g = el("span", "tag-grace", "回調中"); g.title = "跌穿 52W 高線或 EMA9，暫時留喺名單；連續 2 日收市喺下面兼低過 2%，或者連續 3 日喺下面，就會剔走"; td0.append(g); }
-    const n = streak(it.s); if (n > 1) td0.append(el("span", "streak", "連續 " + n + " 日"));
+    const n = run(it.s); if (n > 1) td0.append(el("span", "streak", "連續 " + n + " 日"));
     // 標籤放喺代號下面一行、可以換行，唔好將日變推到好遠
     const tg = el("div", "tgs"); while (td0.childNodes.length > 1) tg.append(td0.childNodes[1]); if (tg.childNodes.length) td0.append(tg);
     tr.append(td0, el("td", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 2)), el("td", "num" + (it.d52h != null && it.d52h >= -10 && it.d52h <= 0 ? " bold" : ""), pct(it.d52h)));
@@ -1154,6 +1152,18 @@ function renderFilter() {
     tr.append(cond(e, e > 0), cond(h, h > 0), vtd, el("td", "num" + (it.vr != null && it.vr >= 2 ? " bold" : ""), it.dv == null ? "—" : "$" + fmt(it.dv, 2) + "B（" + fmt(it.vr, 2) + "×）"), el("td", "num" + (it.atrx != null && Math.abs(it.atrx) >= 3 ? " warnTxt" : ""), it.atrx == null ? "—" : fmt(it.atrx, 1)));
     body.append(tr);
   });
+}
+function renderFilter() {
+  // 同行業放埋一齊：隻數最多嘅行業放最頂（隻數一樣就睇組內最貼近 52W 高嗰隻）；行業內按距 52W 高，最貼近嘅排最頂
+  const f = D.filter || {}, p20 = i => i.d52h ?? -999, sec = i => i.sector || "未分類", gm = new Map();
+  (f.items || []).forEach(it => { if (!gm.has(sec(it))) gm.set(sec(it), []); gm.get(sec(it)).push(it); });
+  const groups = [...gm.entries()].map(([k, l]) => [k, l.sort((a, b) => p20(b) - p20(a))])
+    .sort((a, b) => secRank(a[0]) - secRank(b[0]) || b[1].length - a[1].length);
+  const items = groups.flatMap(g => g[1]);
+  $("filterTblSum").textContent = "睇名單表格（" + items.length + " 隻）";
+  $("filterSub").textContent = items.length + " 隻" +(f.updated ? " · 名單更新於 " + f.updated.slice(0, 10) : "");
+  $("fListSum").textContent = "強勢股名單細圖（" + items.length + " 隻）";
+  const added = new Set((D.diff && D.diff.added) || []); fillTable("filterBody", groups, items, added, streak);
   renderFilterGrid(groups, items, added); setFilterView(gridMode());
   $("filterMsg").textContent = items.length ? "" : "今日冇股票通過強勢股名單嘅條件。";
   renderFlows();
@@ -1196,16 +1206,16 @@ const SECTOR_COLORS = { "資訊科技": "#4f6bed", "金融": "#2e9e5b", "醫療�
 // 2026-12-19 用戶要求：強勢股名單成個 section 嘅行業排法固定由成長／進攻排到防守（資訊科技、通訊、非必需消費 … 醫療保健、必需消費、公用事業排尾）
 const SECTOR_ORDER = ["資訊科技", "通訊服務", "非必需消費", "工業", "金融", "原材料", "能源", "房地產", "醫療保健", "必需消費", "公用事業"];
 const secRank = k => { const i = SECTOR_ORDER.indexOf(k); return i < 0 ? 99 : i; };
-function renderSectors() {
-  const box = $("sectorBox"); box.replaceChildren();
-  const items = (D.filter && D.filter.items) || [];
+function renderSectors() { drawSectors("sectorBox", (D.filter && D.filter.items) || []); }
+function drawSectors(boxId, items) {
+  const semi = boxId === "semiSector", listName = semi ? "Semi-Liquid 強勢股名單" : "強勢股名單", box = $(boxId); box.replaceChildren();
   if (!items.length || !items.some(i => i.sector)) { box.style.display = "block"; box.append(el("div", "empty", "未有行業資料，下次收市更新後會出現。")); return; }
   box.style.display = "";
   const groups = new Map();
   items.forEach(it => { const k = it.sector || "未分類"; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(tick(it.s)); });
   const list = [...groups.entries()].sort((a, b) => secRank(a[0]) - secRank(b[0]) || b[1].length - a[1].length);
   const total = items.length, NS = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 200 200"); svg.setAttribute("class", "pie"); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "強勢股名單行業分佈");
+  const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 200 200"); svg.setAttribute("class", "pie"); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", listName + "行業分佈");
   const cx = 100, cy = 100, R = 92, r = 56, pt = (rad, a) => [cx + rad * Math.cos(a), cy + rad * Math.sin(a)];
   const seg = (a0, a1, col) => {
     const big = a1 - a0 > Math.PI ? 1 : 0, [x0, y0] = pt(R, a0), [x1, y1] = pt(R, a1), [x2, y2] = pt(r, a1), [x3, y3] = pt(r, a0);
@@ -1222,7 +1232,7 @@ function renderSectors() {
   svg.append(t1, t2);
   const leg = el("div", "sleg");
   // ⭐ = 強勢細分行業（strongSubs）
-  const { strong, qP } = strongSubs();
+  const { strong, qP } = semi ? { strong: new Map(), qP: 0 } : strongSubs();
   const pct = v => (v >= 0 ? "+" : "") + v.toFixed(1) + "%";
   list.forEach(([name, t]) => {
     const row = el("div", "row"), sw = el("span", "sw"); sw.style.background = SECTOR_COLORS[name] || "#9aa1b0";
@@ -1235,7 +1245,7 @@ function renderSectors() {
     else [...bySub.entries()].sort((a, b) => b[1].length - a[1].length || (a[0] ? 0 : 1) - (b[0] ? 0 : 1)).forEach(([u, ts]) => {
       // 2026-12-18 用戶要求：「集體行動」改做 ticker 後面一個 Group move 標籤
       const line = el("span", "tks"); line.append(el("b", "subn", (u && strong.has(u) ? "⭐" : "") + (u || "其他") + " " + ts.length), ...tkBtns(ts));
-      if (u && ts.length >= 3) { const g = el("span", "gmove", "Group move"); g.title = "同一細分行業有 3 隻或以上喺 強勢股名單"; line.append(g); }
+      if (u && ts.length >= 3) { const g = el("span", "gmove", "Group move"); g.title = "同一細分行業有 3 隻或以上喺" + listName; line.append(g); }
       row.append(line);
     });
     leg.append(row);
@@ -1844,6 +1854,12 @@ function renderSemi() {
   const gm = new Map(); items0.forEach(it => { const k = it.sector || "未分類"; if (!gm.has(k)) gm.set(k, []); gm.get(k).push(it); });
   const groups = [...gm.entries()].map(([k, l]) => [k, l.sort((a, b) => (b.d52h ?? -999) - (a.d52h ?? -999))]).sort((a, b) => secRank(a[0]) - secRank(b[0]) || b[1].length - a[1].length), items = groups.flatMap(g => g[1]);
   const fl = SC.flows || [], today = fl[0] && fl[0].date === D.tradingDate ? fl[0] : null;
+  $("semiList").hidden = $("semiTblW").hidden = !items.length; $("semiTblSum").textContent = "睇名單表格（" + items.length + " 隻）";
+  if (items.length) {
+    drawSectors("semiSector", items);
+    const hs = SC.hist || [], run = s => { let n = 0; while (n < hs.length && hs[n].pass.includes(s)) n++; return n; };
+    fillTable("semiBody", groups, items, new Set(today ? today.added.map(x => x.s) : []), run);
+  }
   $("semiCharts").hidden = !items.length; $("semiChSum").textContent = "強勢股細圖（" + items.length + " 隻）";
   renderFilterGrid(groups, items, new Set(today ? today.added.map(x => x.s) : []), "semiGrid");
   // 名單變化
@@ -2093,7 +2109,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-22c";
+const PAGE_VER = "2026-12-22d";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
