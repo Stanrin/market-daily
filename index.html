@@ -58,6 +58,16 @@ h3{font-size:13.5px;font-weight:600;margin:0 0 8px}
 .banner{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:12px 14px;margin-top:16px}
 .banner.warn{border-color:var(--warn);background:var(--warn-soft)}
 .empty{color:var(--muted);font-size:13px;padding:8px 0}
+/* 2026-12-22 用戶要求：交易日誌獨立頁（網址 #journal）；紀錄只存喺瀏覽器 localStorage，唔會上 GitHub */
+body:not(.jr-on) #journal,body.jr-on main>section:not(#journal),body.jr-on nav.jump,body.jr-on main>.fine,body.jr-on #tmSel,body.jr-on #stamp,body.jr-on #pagemsg{display:none!important}
+#journal .panel{margin-top:12px}#journal h3{margin:0 0 8px}
+.jform{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 12px}.jform label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);min-width:0}.jform .wide{grid-column:1/-1}
+.jform input,.jform select,.jform textarea,#jrIO{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-width:0;box-sizing:border-box}.jform textarea,#jrIO{min-height:68px;resize:vertical}
+.jbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.jbtns .pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}.jerr{color:var(--down,#e5484d);font-size:13px}
+.jcard{border-top:1px solid var(--line);padding:10px 0}.jcard:first-child{border-top:0;padding-top:0}.jcard .jh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.jcard .jh b{font-size:16px}.jcard p{margin:6px 0 0;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+#jrStat .tblbox{margin-top:10px}#jrStat td:first-child{white-space:normal}
+@media (max-width:720px){.jform{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){header.top .swap{padding:3px 9px;font-size:13px}}
 /* 2026-12-22 用戶要求：Semi-Liquid 獨立頁（網址 #semi），同主頁共用圖表程式 */
 body:not(.semi-on) #semi,body:not(.semi-on) nav.jump a.sv,body.semi-on main>section:not(#semi),body.semi-on nav.jump a:not(.sv),body.semi-on main>.fine{display:none!important}
 #semi>div[id],#semi>details{scroll-margin-top:calc(var(--hdr,96px) + 8px)}
@@ -423,7 +433,9 @@ details.gcritd>summary{cursor:pointer;color:var(--accent);font-size:12.5px;margi
 
 <header class="top"><div class="wrap">
   <h1>收市日報</h1>
-  <a class="swap" href="#semi" id="navSemi" hidden>Semi-Liquid →</a>
+  <a class="swap" href="#main" id="navMain" hidden>收市日報</a>
+  <a class="swap" href="#semi" id="navSemi" hidden>Semi-Liquid</a>
+  <a class="swap" href="#journal" id="navJr">交易日誌</a>
   <span class="stamp" id="stamp">載入緊…</span>
   <select id="tmSel" class="tmsel" aria-label="時光機：揀日子" hidden></select>
   <span class="spacer"></span>
@@ -498,6 +510,16 @@ details.gcritd>summary{cursor:pointer;color:var(--accent);font-size:12.5px;margi
     </table></div></details>
     <div class="panel" id="semiFlow" style="margin-top:12px"><h3>名單變化背後嘅故事</h3><div id="semiFlowBox"></div></div>
     <div class="panel" id="smallPanel" style="margin-top:12px" hidden><h3 id="smallHead">Semi-Liquid watchlist</h3><details class="crit"><summary class="clh">入名單條件</summary><ul class="cl"><li>同 Liquid 一樣，除咗：</li><li>市值 10 億美元或以上</li><li>30 日平均成交額 1 億美元或以上，但唔包已經入咗 Liquid 嘅</li><li>股價 ≥ 10 美元</li></ul><div class="cl-note">紫色 = 通過強勢股名單嘅 7 個條件（唔會加入主頁嘅強勢股名單）</div></details><div class="lqbox" id="smallBox"></div></div>
+  </section>
+  <section id="journal" style="padding-top:16px">
+    <div class="sec-head"><h2>交易日誌</h2><span class="sub">紀錄只存喺呢部機嘅呢個瀏覽器，唔會放上網；電話同電腦要用備份搬</span></div>
+    <details class="panel" id="jrNew"><summary><b id="jrNewSum">記一單新交易</b></summary><form class="jform" id="jrForm" autocomplete="off" style="margin-top:10px"></form></details>
+    <div class="panel"><h3 id="jrOpenHead">揸緊</h3><div id="jrOpen"></div></div>
+    <div class="panel" id="jrStat"><h3>統計</h3><div id="jrStatBox"></div></div>
+    <details class="panel" id="jrDoneW"><summary><b id="jrDoneSum">已完成</b></summary><div id="jrDone" style="margin-top:10px"></div></details>
+    <details class="panel" id="jrBak"><summary><b>備份同搬機</b></summary><p class="sub" style="margin:8px 0">清除瀏覽器資料會連紀錄一齊冇咗，耐唔耐下載一份。搬去另一部機：喺度複製，去嗰部機貼上，再撳「匯入」。同一單會用最後改嗰個版本。</p>
+      <textarea id="jrIO" aria-label="備份內容" placeholder="將另一部機嘅備份貼喺度"></textarea>
+      <div class="jbtns"><button type="button" id="jrCopy">複製備份</button><button type="button" id="jrDown">下載備份</button><button type="button" id="jrImp">匯入</button><span class="sub" id="jrMsg" role="status"></span></div></details>
   </section>
   <section id="exlead" hidden><div class="sec-head"><h2>前連榜股觀察區</h2><span class="sub" id="exSub"></span></div><div class="panel" style="padding:0" id="exList"></div></section>
   <section id="life" hidden><div class="sec-head"><h2>連榜股生命週期</h2><span class="sub" id="lifeSub"></span></div><div class="panel" id="lifeBox"></div></section>
@@ -1847,7 +1869,7 @@ function renderFlows() {
 // 2026-12-22 用戶要求：Semi-Liquid 獨立頁：分析、強勢股細圖、名單變化故事、完整名單。主頁只留入口同廣度
 const semiOn = () => document.body.classList.contains("semi-on");
 function renderSemi() {
-  const SC = D.smallCap; $("navSemi").hidden = $("semiLink").hidden = !SC;
+  const SC = D.smallCap; $("semiLink").hidden = !SC; $("navSemi").hidden = !SC || semiOn();
   if (!SC) return;
   const md = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)), n = (SC.pass || []).length, all = n + (SC.rest || []).length, items0 = SC.items || [], old = SC.asOf && SC.asOf !== D.tradingDate;
   $("semiLinkTxt").textContent = "Semi-Liquid：" + all + " 隻，" + n + " 隻通過強勢股條件";
@@ -1886,21 +1908,135 @@ function renderSemi() {
   const past = fl.filter(f => f !== today);
   if (past.length) { const d = el("details", "flowlog"); d.append(el("summary", null, "之前嘅變化（" + past.length + " 日）")); past.forEach(f => { const r = el("div", "flowday"); r.append(el("span", "num", f.date), el("span", "num", "+" + (f.added || []).length + " / −" + (f.removed || []).length), el("span", null, f.story || (f.added || []).map(x => tick(x.s)).join(" "))); d.append(r); }); db.append(d); }
 }
+// ---------- 交易日誌（2026-12-22 用戶要求）：每單 {id,u,s,d,px,stop,setup,env,sec,why,xd,xp,xr,note}；u = 最後修改時間，del = 已刪除（匯入時唔會復活）
+const JK = "tradeJournal.v1"; let jrDirty = false, jrEdit = null, jrStance = null;
+function jrLoad() { try { const a = JSON.parse(localStorage.getItem(JK) || "[]"); return Array.isArray(a) ? a.filter(x => x && x.id) : []; } catch (e) { return []; } }
+function jrSave(a) { try { localStorage.setItem(JK, JSON.stringify(a)); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); return true; } catch (e) { return false; } }
+const jrToday = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const jrNum = v => { const x = parseFloat(String(v == null ? "" : v).replace(/,/g, "")); return isFinite(x) && x > 0 ? x : null; };
+const jrItem = tk => D ? [].concat((D.filter || {}).items || [], D.mag7 || [], D.portfolio || [], semiItems()).find(i => tick(i.s) === tk) : null;
+function jrSec(tk) { const it = jrItem(tk); if (it && it.sector) return it.sector; const m = Object.assign({}, (D && D.liquidSectors) || {}, (D && D.smallCap && D.smallCap.sectors) || {}), k = Object.keys(m).find(x => tick(x) === tk); return k ? m[k] : ""; }
+// 當日環境分級：用買入日或之前最近一個有分級嘅交易日（最多早 5 日）
+function jrEnv(d) { if (!jrStance || !d) return ""; const k = Object.keys(jrStance).filter(x => /^\d{4}-/.test(x) && x <= d && jrStance[x]).sort().pop(); return k && (Date.parse(d) - Date.parse(k)) / 864e5 <= 5 ? jrStance[k] : ""; }
+const jrRes = x => { const g = (x.xp / x.px - 1) * 100, r = (x.xp - x.px) / (x.px - x.stop); return { g, r: isFinite(r) ? r : null }; };
+function jrField(f, name, label, node, wide) { const l = el("label", wide ? "wide" : null, label); node.name = name; l.append(node); f.append(l); return node; }
+function jrInput(type, v, mode) { const i = el("input"); i.type = type; if (mode) i.inputMode = mode; if (v != null) i.value = v; return i; }
+function jrSelect(opts, v) { const s = el("select"); opts.forEach(([k, n]) => { const o = el("option", null, n); o.value = k; s.append(o); }); if (v && !opts.some(o => o[0] === v)) { const o = el("option", null, v); o.value = v; s.append(o); } s.value = v || ""; return s; }
+function jrFormFill() {
+  const f = $("jrForm"), x = jrEdit ? jrLoad().find(a => a.id === jrEdit) || {} : {}; f.replaceChildren(); jrDirty = false;
+  $("jrNewSum").textContent = jrEdit ? "修改 " + (x.s || "") : "記一單新交易";
+  const tk = jrField(f, "s", "代號", jrInput("text", x.s)); tk.autocapitalize = "characters"; tk.maxLength = 10;
+  const d = jrField(f, "d", "買入日期", jrInput("date", x.d || jrToday()));
+  jrField(f, "px", "買入價", jrInput("text", x.px, "decimal")); jrField(f, "stop", "止蝕價", jrInput("text", x.stop, "decimal"));
+  const su = jrField(f, "setup", "Setup", jrInput("text", x.setup)); su.setAttribute("list", "jrSetups"); su.maxLength = 30;
+  const dl = el("datalist"); dl.id = "jrSetups"; [...new Set(jrLoad().filter(a => !a.del).map(a => a.setup).filter(Boolean).concat(["突破", "回調企返 EMA9", "回調企返 EMA21", "跟進日"]))].forEach(v => { const o = el("option"); o.value = v; dl.append(o); }); f.append(dl);
+  const env = jrField(f, "env", "當日環境分級", jrSelect([["", "未知"], ["進取", "進取"], ["試探", "試探"], ["防守", "防守"]], x.env));
+  const sec = jrField(f, "sec", "板塊", jrSelect([["", "未分類"]].concat(Object.keys(SECTOR_COLORS).map(k => [k, k])), x.sec));
+  jrField(f, "why", "買入原因", el("textarea"), true).value = x.why || "";
+  let envT = !!jrEdit, secT = !!jrEdit;
+  const auto = () => { if (!envT) env.value = jrEnv(d.value); if (!secT) sec.value = jrSec(tk.value.trim().toUpperCase()) || ""; };
+  env.addEventListener("change", () => { envT = true; }); sec.addEventListener("change", () => { secT = true; });
+  tk.addEventListener("input", auto); d.addEventListener("input", auto); auto(); f.jrAuto = auto;
+  if (jrEdit && x.xd) { jrField(f, "xd", "離場日期", jrInput("date", x.xd)); jrField(f, "xp", "離場價", jrInput("text", x.xp, "decimal")); jrField(f, "xr", "離場原因", jrSelect([["止蝕", "止蝕"], ["止賺", "止賺"], ["其他", "其他"]], x.xr)); jrField(f, "note", "檢討", el("textarea"), true).value = x.note || ""; }
+  const b = el("div", "jbtns wide"), ok = el("button", "pri", jrEdit ? "儲存修改" : "儲存"), er = el("span", "jerr"); ok.type = "submit"; er.id = "jrErr"; er.setAttribute("role", "alert"); b.append(ok);
+  if (jrEdit) { const c = el("button", null, "取消"); c.type = "button"; c.addEventListener("click", () => { jrEdit = null; jrFormFill(); $("jrNew").open = false; }); b.append(c); }
+  b.append(er); f.append(b);
+}
+function jrCheck(v, exit) {
+  if (!exit) {
+    if (!/^[A-Z][A-Z0-9.\-]{0,9}$/.test(v.s)) return "代號未啱";
+    if (!v.d) return "未揀買入日期"; if (!v.px) return "未填買入價"; if (!v.stop) return "未填止蝕價";
+    if (v.stop >= v.px) return "止蝕價要低過買入價"; if (!v.setup) return "未填 setup"; if (!v.why) return "未填買入原因";
+  }
+  if (v.xd || exit) { if (!v.xd) return "未揀離場日期"; if (v.d && v.xd < v.d) return "離場日期早過買入日期"; if (!v.xp) return "未填離場價"; }
+  return "";
+}
+function jrPut(x) { const a = jrLoad(), i = a.findIndex(b => b.id === x.id); x.u = Date.now(); if (i < 0) a.push(x); else a[i] = x; return jrSave(a); }
+function jrCard(x) {
+  const c = el("div", "jcard"), h = el("div", "jh"), it = jrItem(x.s), nm = el("b", it ? "tkb" : null, x.s);
+  if (it) { nm.setAttribute("role", "button"); clickable(nm, it); }
+  h.append(nm, el("span", "sub", x.d + (x.xd ? " 至 " + x.xd : "")));
+  if (x.xd) { const r = jrRes(x); h.append(el("span", "chip " + (r.g >= 0 ? "up" : "down"), pct(r.g) + (r.r != null ? " · " + (r.r > 0 ? "+" : "") + fmt(r.r, 1) + "R" : ""))); h.append(el("span", "chip", x.xr || "其他")); }
+  [x.setup, x.env && "環境" + x.env, x.sec].filter(Boolean).forEach(z => h.append(el("span", "chip", z)));
+  c.append(h, el("div", "sub num", "買入 " + fmt(x.px) + " · 止蝕 " + fmt(x.stop) + "（" + pct((x.stop / x.px - 1) * 100) + "）" + (x.xd ? " · 離場 " + fmt(x.xp) : "")));
+  c.append(el("p", null, x.why)); if (x.note) c.append(el("p", "sub", "檢討：" + x.note));
+  const b = el("div", "jbtns"), mk = (n, fn) => { const k = el("button", null, n); k.type = "button"; k.addEventListener("click", fn); b.append(k); return k; };
+  if (!x.xd) mk("記離場", e => {
+    if (c.querySelector("form")) { c.querySelector("form").remove(); jrDirty = false; return; }
+    const f = el("form", "jform"); f.style.marginTop = "10px"; f.autocomplete = "off";
+    jrField(f, "xd", "離場日期", jrInput("date", jrToday())); jrField(f, "xp", "離場價", jrInput("text", null, "decimal")); jrField(f, "xr", "離場原因", jrSelect([["止蝕", "止蝕"], ["止賺", "止賺"], ["其他", "其他"]], "止蝕")); jrField(f, "note", "檢討（可以唔填）", el("textarea"), true);
+    const bb = el("div", "jbtns wide"), ok = el("button", "pri", "儲存離場"), er = el("span", "jerr"); ok.type = "submit"; er.setAttribute("role", "alert"); bb.append(ok, er); f.append(bb);
+    f.addEventListener("input", () => { jrDirty = true; });
+    f.addEventListener("submit", ev => { ev.preventDefault(); const v = { d: x.d, xd: f.elements.xd.value, xp: jrNum(f.elements.xp.value), xr: f.elements.xr.value, note: f.elements.note.value.trim() }, m = jrCheck(v, true); if (m) { er.textContent = m; return; } if (!jrPut(Object.assign({}, x, v))) { er.textContent = "儲存唔到，瀏覽器唔畀寫入"; return; } jrDirty = false; jrDraw(); });
+    c.append(f);
+  });
+  mk("修改", () => { jrEdit = x.id; jrFormFill(); $("jrNew").open = true; $("jrNew").scrollIntoView({ block: "center" }); });
+  mk("刪除", () => { if (confirm("刪除 " + x.s + " " + x.d + " 呢單紀錄？")) { jrPut({ id: x.id, del: 1 }); if (jrEdit === x.id) { jrEdit = null; jrFormFill(); } jrDraw(); } });
+  c.append(b); return c;
+}
+function jrTable(name, rows, key) {
+  const g = new Map(); rows.forEach(x => { const k = x[key] || (key === "sec" ? "未分類" : "未知"); if (!g.has(k)) g.set(k, []); g.get(k).push(x); });
+  const w = el("div", "tblbox"), t = el("table"), th = el("thead"), hr = el("tr"), tb = el("tbody"); [name, "單數", "賺錢", "平均升跌", "平均 R", "止蝕"].forEach(h => hr.append(el("th", null, h))); th.append(hr);
+  [...g].sort((a, b) => b[1].length - a[1].length).forEach(([k, v]) => {
+    const r = v.map(jrRes), av = z => z.length ? z.reduce((s, q) => s + q, 0) / z.length : null, mg = av(r.map(q => q.g)), mr = av(r.map(q => q.r).filter(q => q != null)), tr = el("tr");
+    tr.append(el("td", null, k), el("td", "num", v.length), el("td", "num", fmt(r.filter(q => q.g > 0).length / v.length * 100, 0) + "%"), el("td", "num " + (mg >= 0 ? "up" : "down"), pct(mg)), el("td", "num " + (mr >= 0 ? "up" : "down"), mr == null ? "—" : (mr > 0 ? "+" : "") + fmt(mr, 1)), el("td", "num", v.filter(q => q.xr === "止蝕").length)); tb.append(tr);
+  });
+  t.append(th, tb); w.append(t); return w;
+}
+function jrDraw() {
+  const a = jrLoad().filter(x => !x.del), op = a.filter(x => !x.xd).sort((x, y) => y.d.localeCompare(x.d)), dn = a.filter(x => x.xd).sort((x, y) => y.xd.localeCompare(x.xd));
+  $("jrOpenHead").textContent = "揸緊（" + op.length + "）"; $("jrDoneSum").textContent = "已完成（" + dn.length + "）";
+  $("jrOpen").replaceChildren(...(op.length ? op.map(jrCard) : [el("div", "empty", "未有紀錄。")])); $("jrDone").replaceChildren(...(dn.length ? dn.map(jrCard) : [el("div", "empty", "未有紀錄。")]));
+  const s = $("jrStatBox"); s.replaceChildren();
+  if (!dn.length) { s.append(el("div", "empty", "有咗離場紀錄先會計：邊種環境順手、邊種 setup 有效、邊個板塊成日止蝕。")); return; }
+  s.append(el("div", "sub", (dn.length < 30 ? "而家得 " + dn.length + " 單，未夠 30 單，數字好易俾一兩單拉歪。" : "共 " + dn.length + " 單。") + "1 R = 買入價同止蝕價嘅距離。"));
+  s.append(jrTable("環境分級", dn, "env"), jrTable("Setup", dn, "setup"), jrTable("板塊", dn, "sec"));
+}
+function jrShow() {
+  if (!jrDirty) jrFormFill(); jrDraw(); if (!jrLoad().some(x => !x.del)) $("jrNew").open = true;
+  if (!jrStance) fetch("stance.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { jrStance = j; const f = $("jrForm"); if (f.jrAuto) f.jrAuto(); }).catch(() => {});
+}
+$("jrForm").addEventListener("input", () => { jrDirty = true; });
+$("jrForm").addEventListener("submit", e => {
+  e.preventDefault(); const f = e.target, g = n => f.elements[n] ? f.elements[n].value.trim() : undefined, old = jrEdit ? jrLoad().find(x => x.id === jrEdit) : null;
+  const v = Object.assign({}, old || { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7) }, { s: g("s").toUpperCase(), d: g("d"), px: jrNum(g("px")), stop: jrNum(g("stop")), setup: g("setup"), env: g("env"), sec: g("sec"), why: g("why") });
+  if (g("xd") !== undefined) Object.assign(v, { xd: g("xd"), xp: jrNum(g("xp")), xr: g("xr"), note: g("note") });
+  const m = jrCheck(v, g("xd") !== undefined); if (m) { $("jrErr").textContent = m; return; }
+  if (!jrPut(v)) { $("jrErr").textContent = "儲存唔到，瀏覽器唔畀寫入"; return; }
+  jrEdit = null; jrFormFill(); $("jrNew").open = false; jrDraw();
+});
+const jrText = () => JSON.stringify({ journal: 1, trades: jrLoad() });
+$("jrCopy").addEventListener("click", () => { const x = jrText(), done = () => { $("jrMsg").textContent = "已複製"; }, man = () => { $("jrIO").value = x; $("jrIO").select(); $("jrMsg").textContent = "自動複製唔到，請自己複製格入面嘅字"; }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(x).then(done, man); else man(); });
+$("jrDown").addEventListener("click", () => { const a = el("a"); a.href = URL.createObjectURL(new Blob([jrText()], { type: "application/json" })); a.download = "trade-journal-" + jrToday() + ".json"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); $("jrMsg").textContent = "已下載"; });
+$("jrImp").addEventListener("click", () => {
+  let j; try { j = JSON.parse($("jrIO").value); } catch (e) { j = null; }
+  if (!j || !j.journal || !Array.isArray(j.trades)) { $("jrMsg").textContent = "呢段唔係日誌備份"; return; }
+  const str = (v, n) => typeof v === "string" ? v.slice(0, n) : "", day = v => /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : "", m = new Map(jrLoad().map(x => [x.id, x])); let c = 0;
+  j.trades.forEach(x => { if (!x || typeof x.id !== "string") return; const u = Number(x.u) || 0, o = m.get(x.id); if (o && (o.u || 0) >= u) return;
+    const y = x.del ? { id: x.id, u, del: 1 } : { id: x.id, u, s: str(x.s, 10), d: day(x.d), px: jrNum(x.px), stop: jrNum(x.stop), setup: str(x.setup, 30), env: str(x.env, 4), sec: str(x.sec, 10), why: str(x.why, 5000) };
+    if (!x.del && x.xd) Object.assign(y, { xd: day(x.xd), xp: jrNum(x.xp), xr: str(x.xr, 4), note: str(x.note, 5000) });
+    if (!y.del && jrCheck(y, !!x.xd)) return; m.set(y.id, y); c++; });
+  $("jrMsg").textContent = jrSave([...m.values()]) ? "匯入咗 " + c + " 單" : "儲存唔到，瀏覽器唔畀寫入"; if (c) $("jrIO").value = ""; jrDraw();
+});
 // 網址尾 #semi…／#smallPanel = Semi-Liquid 頁，其他 = 主頁；返主頁會去返之前睇緊嘅位置
 let mainY = 0;
+const jrOn = () => document.body.classList.contains("jr-on");
 function setView(jump) {
-  const h = location.hash, on = /^#(semi|smallPanel)/.test(h) && !!(D && D.smallCap), was = semiOn();
-  document.body.classList.toggle("semi-on", on);
-  document.title = on ? "Semi-Liquid · 收市日報" : "收市日報"; document.querySelector("header.top h1").textContent = on ? "Semi-Liquid" : "收市日報";
-  const sw = $("navSemi"); sw.textContent = on ? "← 收市日報" : "Semi-Liquid →"; sw.setAttribute("href", on ? "#main" : "#semi");
+  const h = location.hash, jr = /^#journal/.test(h), on = !jr && /^#(semi|smallPanel)/.test(h) && !!(D && D.smallCap), wasS = semiOn(), wasJ = jrOn(), was = wasS || wasJ;
+  document.body.classList.toggle("semi-on", on); document.body.classList.toggle("jr-on", jr);
+  const nm = jr ? "交易日誌" : on ? "Semi-Liquid" : "收市日報";
+  document.title = nm === "收市日報" ? nm : nm + " · 收市日報"; document.querySelector("header.top h1").textContent = nm;
+  $("navMain").hidden = !(on || jr); $("navSemi").hidden = on || !(D && D.smallCap); $("navJr").hidden = jr;
+  if (jr && !wasJ) jrShow();
   if (!jump) return;
   setTimeout(() => {
-    if (on) { const e = h === "#semi" ? null : $(h.slice(1)); if (e) { if (e.tagName === "DETAILS") e.open = true; e.scrollIntoView({ behavior: was ? "smooth" : "instant" }); } else window.scrollTo({ top: 0, behavior: "instant" }); }
+    if (jr) window.scrollTo({ top: 0, behavior: "instant" });
+    else if (on) { const e = h === "#semi" ? null : $(h.slice(1)); if (e) { if (e.tagName === "DETAILS") e.open = true; e.scrollIntoView({ behavior: wasS ? "smooth" : "instant" }); } else window.scrollTo({ top: 0, behavior: "instant" }); }
     else if (was) { const e = h === "#main" || !h ? null : $(h.slice(1)); if (e) e.scrollIntoView({ behavior: "instant" }); else window.scrollTo({ top: mainY, behavior: "instant" }); }
     drawMissing();
   }, 0);
 }
-document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return; if (!semiOn()) mainY = window.scrollY; if (a.getAttribute("href") === location.hash) { e.preventDefault(); setView(true); } });
+document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return; if (!semiOn() && !jrOn()) mainY = window.scrollY; if (a.getAttribute("href") === location.hash) { e.preventDefault(); setView(true); } });
 window.addEventListener("hashchange", () => { if (!$("drawer").hidden) closeDetail(); setView(true); });
 function renderHistory() {
   const box = $("histBox"); box.replaceChildren();
@@ -2123,7 +2259,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-22g";
+const PAGE_VER = "2026-12-22h";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
@@ -2136,7 +2272,7 @@ function checkPage() {
   const url = location.href.split("#")[0];
   fetch(url, { cache: "reload" }).then(r => r.ok ? r.text() : "").then(t => {
     const m = t.match(/const PAGE_VER = "([^"]+)"/);
-    if (!m || m[1] === PAGE_VER) return;
+    if (!m || m[1] === PAGE_VER || jrDirty) return;   // 寫緊日誌未儲存就唔好重新載入
     const k = "pageReload:" + m[1];
     if (sessionStorage.getItem(k)) return;
     sessionStorage.setItem(k, "1"); location.reload();
