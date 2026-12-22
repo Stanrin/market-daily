@@ -261,7 +261,7 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .brief .bcol .headline{font-size:14.5px;margin-bottom:6px}
 .brief .bcol .points{font-size:13.5px;gap:10px;padding-left:18px;line-height:1.5}
 .brief .call{margin:0 0 6px;font-weight:500;line-height:1.5;font-size:14px}
-.gstory{margin:8px 0 12px;padding:9px 14px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;line-height:1.65;font-size:14px;text-wrap:pretty}
+.gtop .gstory{flex-basis:100%;box-sizing:border-box}.gstory{margin:4px 0 0;padding:9px 14px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;line-height:1.65;font-size:14px;text-wrap:pretty}
 table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 .sptbl .adj{font-weight:700;font-size:1.12em;background:rgba(124,92,255,.10)}.sptbl td.adjn{font-weight:400}.sptbl b.etfhot{font-weight:800;font-size:1.12em;padding:1px 6px;border-radius:6px;background:rgba(52,199,89,.18);box-shadow:inset 0 0 0 1.5px currentColor}.sptbl td.adjn b{font-weight:800}.sptbl th.adj{color:var(--ink)}
 .sptbl th,.sptbl td{padding:4px 4px;text-align:right;white-space:nowrap}
@@ -270,7 +270,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 .sptbl .sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
 @media (max-width:520px){table.sptbl{font-size:11.5px}.sptbl th,.sptbl td{padding:4px 2px}.sptbl td:first-child{white-space:normal}.sptbl .sw{margin-right:3px}}
 .stance{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin:0 0 10px;font-size:14px;line-height:1.55}
-.stance .chip{font-size:13px;font-weight:600;padding:2px 10px}
+.stance .stth{font-size:13px;font-weight:600;color:var(--muted)}.stance .sttrig{flex-basis:100%;margin:0;padding-left:1.2em;line-height:1.6}.stance .chip{font-size:13px;font-weight:600;padding:2px 10px}
 .stance .mines{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
 .stance .mines .chip{font-weight:500;font-size:12px;padding:1px 8px;white-space:normal;max-width:100%}
 .stance .mines .mlab{font-weight:600}
@@ -481,10 +481,9 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
   </div></section>
   <section id="gauge" hidden><div class="sec-head"><h2>風險溫度計</h2><span class="sub" id="gDate"></span></div>
     <div class="panel">
-      <details class="gbox" id="gBox"><summary class="gtop"><span class="glight" id="gLight"></span><span class="gscore num" id="gScore"></span><span id="gLabel" class="chip"></span><span class="gmore">明細</span><span class="gbar" id="gBar" hidden><i class="z d"></i><i class="z m"></i><i class="z u"></i><i class="pin"></i><em>防守</em><em>中性</em><em>進攻</em></span></summary>
+      <details class="gbox" id="gBox"><summary class="gtop"><span class="glight" id="gLight"></span><span class="gscore num" id="gScore"></span><span id="gLabel" class="chip"></span><span class="gmore">明細</span><span class="gbar" id="gBar" hidden><i class="z d"></i><i class="z m"></i><i class="z u"></i><i class="pin"></i><em>防守</em><em>中性</em><em>進攻</em></span><span class="gstory" id="gStory" hidden></span></summary>
         <div class="gdots" id="gDots"></div>
         <details class="gcritd"><summary>睇計分說明</summary><p class="crit" id="gCrit"></p></details>
-        <p class="gstory" id="gStory" hidden></p>
         <div class="glist" id="gRatios"></div>
       </details>
     </div>
@@ -1335,7 +1334,7 @@ function focusChips(box, cl0, ln, mk) {
   if (rs.length) { const w = el("div", "resol"); w.append(el("b", null, "主題共振連動"), "　", ...rs.map(([u, a, b], i) => el("span", "nb", u + " (" + a + "+" + b + ")" + (i < rs.length - 1 ? "、" : "")))); box.append(w); }
 }
 function stripRows() {
-  const rows = {}; [["risk", "風險"], ["breadth", "廣度"], ["bchart", "廣度\n走勢"], ["state", "大市"], ["levels", "均線"], ["group", "焦點\n板塊"]].forEach(([k, t]) => { const r = el("div", "srow"); r.box = el("div", "sbox"); r.append(el("span", "slab", t), r.box); rows[k] = r; });
+  const rows = {}; /* 2026-12-22 用戶要求次序：大市、廣度（圖先，再到 %，同一行）、風險、焦點板塊 */ [["state", "大市"], ["breadth", "廣度"], ["risk", "風險"], ["levels", "均線"], ["group", "焦點\n板塊"]].forEach(([k, t]) => { const r = el("div", "srow"); r.box = el("div", "sbox"); r.append(el("span", "slab", t), r.box); rows[k] = r; });
   const sc = (row, cls, k, v) => { const c = el("span", "chip " + cls, k); c.append(el("b", null, v)); rows[row].box.append(c); return c; };
   const g = D.gauge, gt = gTrend(g);
   if (gt) sc("risk", gt.cls, "溫度計", gt.env + (gt.layered ? "（總分 " + gSign(gt.net) + "）" : "（進攻 " + gt.up + "・防守 " + gt.dn + "・震盪 " + gt.chop + "）"));
@@ -1375,7 +1374,7 @@ function stripRows() {
     const sb = bh.map(x => x.s5fi), sq = bh.map(x => x.ndfi != null ? x.ndfi : null), av = sb.concat(sq).filter(v => v != null);
     if (av.length) {
     const lo = Math.max(0, Math.floor((Math.min(...av) - 5) / 10) * 10), hi = Math.min(100, Math.ceil((Math.max(...av) + 5) / 10) * 10);
-    rows.bchart.box.append(miniChart(bh.map(x => x.date), [{ name: "S&P500", cls: "s5", v: sb, fmt: v => Math.round(v) + "%" }].concat(sq.some(v => v != null) ? [{ name: "NQ", cls: "nq", v: sq, fmt: v => Math.round(v) + "%" }] : []), { min: lo, max: hi, mid: lo < 50 && hi > 50 ? 50 : null, h: 84, yfmt: v => v + "%" })); } }
+    rows.breadth.box.prepend(miniChart(bh.map(x => x.date), [{ name: "S&P500", cls: "s5", v: sb, fmt: v => Math.round(v) + "%" }].concat(sq.some(v => v != null) ? [{ name: "NQ", cls: "nq", v: sq, fmt: v => Math.round(v) + "%" }] : []), { min: lo, max: hi, mid: lo < 50 && hi > 50 ? 50 : null, h: 84, yfmt: v => v + "%" })); } }
   // 大市狀態（QQQ）：調整中就顯示反彈第幾日、有冇跟進日；升市就顯示派發日數
   const msq = (D.marketState || []).find(x => x.label === "NDX") || (D.marketState || []).find(x => x.label === "QQQ");
   if (msq) {
@@ -1422,7 +1421,9 @@ function renderBrief() {
   $("readWrap").hidden = !(rc.textContent || ri.children.length);
   // 環境分級（Opus 判斷：進取／試探／防守 + 關鍵證據同觸發點）
   const stEl = $("briefStance"); stEl.replaceChildren(); const stv = b && b.stance;
-  if (stv && stv.level) { stEl.append(el("span", "chip " + (stv.level === "進取" ? "up" : stv.level === "防守" ? "down" : "warn"), (stv.level === "進取" ? "🟢 " : stv.level === "防守" ? "🔴 " : "🟡 ") + stv.level + "模式")); if (stv.text) stEl.append(el("span", null, stv.text)); }
+  if (stv && stv.level) { stEl.append(el("span", "chip " + (stv.level === "進取" ? "up" : stv.level === "防守" ? "down" : "warn"), (stv.level === "進取" ? "🟢 " : stv.level === "防守" ? "🔴 " : "🟡 ") + stv.level + "模式")); // 2026-12-22 用戶話升級條件太長氣：第一行 = 標題，之後每行一個條件
+    const sl = String(stv.text || "").split("\n").filter(Boolean);
+    if (sl.length > 1) { const u = el("ul", "sttrig"); sl.slice(1).forEach(x => u.append(el("li", null, x))); stEl.append(el("b", "stth", sl[0]), u); } else if (sl.length) stEl.append(el("span", null, sl[0])); }
   const ecgBox = el("div", "ecg"), scBox = el("div", "ecg score"); ecgBox.hidden = scBox.hidden = true; stEl.append(ecgBox, scBox); renderEcg(ecgBox, scBox);
   // 2026-12-12 用戶要求：環境分級下面加「地雷」：未來 7 日影響 4–5 分嘅數據（FOMC、CPI、非農、核心 PCE、失業率）同持倉 10 個交易日內業績倒數
   const mines = [], now = nowMs(), md = new Intl.DateTimeFormat("zh-HK", { timeZone: "Asia/Hong_Kong", month: "numeric", day: "numeric", weekday: "short" });
@@ -2115,7 +2116,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-22zj";
+const PAGE_VER = "2026-12-22zk";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
