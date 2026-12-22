@@ -1,4 +1,9 @@
-<!doctype html><html lang="zh-HK" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#171a21"><link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="收市日報"><meta name="application-name" content="收市日報"><style>:root{color-scheme:dark;background:#0f1115;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<!doctype html><html lang="zh-HK" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#171a21"><link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="收市日報"><meta name="application-name" content="收市日報"><style>:root{color-scheme:dark;background:#0f1115;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}/* 2026-12-23 用戶要求：警號標籤要顯眼 → 實色底、粗體；警號嗰行前面加一個 ⚠ */
+.tag-weak,.tag-earn,.sigw .chip.warn{background:#f5b13d!important;color:#1c1300!important;font-weight:700}
+.tag-grace,.sigw .chip.down{background:#d3353a!important;color:#fff!important;font-weight:700}
+#dStats .sigrow{justify-content:flex-start;gap:4px;border:0;padding:0}
+.tgw,.sigw{align-items:center}.tgw:not(:empty)::before,.sigw:not(:empty)::before{content:"\26A0\FE0E";color:var(--warn);font-size:13px;line-height:1;margin-right:1px}
+</style></head><body>
 <title>收市日報</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=Noto+Sans+HK:wght@400;500;700&display=swap">
@@ -841,7 +846,8 @@ function openDetail(it, list) {
   if (r && r.rs20 != null) rows.push(["相對 NDX（20 日／60 日）", (r.rs20 > 0 ? "+" : "") + fmt(r.rs20, 1) + "% ／ " + (r.rs60 > 0 ? "+" : "") + fmt(r.rs60, 1) + "%", r.rs60 >= 0 ? "up" : "down"]);
   const st = $("dStats"); st.replaceChildren(...rows.map(([k, v, c]) => { const d = el("div"); d.append(el("span", null, k), el("span", "num" + (c ? " " + c : ""), v)); return d; }));
   const f = flags(it).concat(rsTags(it.s).map(([c, t]) => [c === "tag-weak" ? "warn" : c === "tag-tight" ? "tight" : c === "tag-lead" ? "av" : "up", t]));
-  const fc = el("div", "chips"); fc.style.gridColumn = "1/-1"; fc.style.border = "0"; f.forEach(([t, s]) => fc.append(el("span", "chip " + t, s))); st.prepend(fc);
+  const fc = el("div", "chips"); fc.style.gridColumn = "1/-1"; fc.style.border = "0"; // 2026-12-23：大圖標籤同細圖一樣歸類：領導股、警號、利好各一行
+  [["sigrow", t => t === "av"], ["sigrow sigw", t => t === "warn" || t === "down"], ["sigrow sigg", t => t !== "av" && t !== "warn" && t !== "down"]].forEach(([c, ok]) => { const r = el("div", c); f.filter(x => ok(x[0])).forEach(([t, s]) => r.append(el("span", "chip " + t, s))); fc.append(r); }); st.prepend(fc);
 }
 function closeDetail() {
   const full = getComputedStyle($("drawer")).position === "static";
@@ -2047,7 +2053,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-23e";
+const PAGE_VER = "2026-12-23f";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
