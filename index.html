@@ -95,6 +95,8 @@ body:not(.semi-on) #semi,body:not(.semi-on) nav.jump a.sv,body.semi-on main>sect
 .lqbox{display:flex;flex-direction:column}
 .lqrow{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;align-items:start;padding:6px 0;border-top:1px dashed var(--line)}
 .lqrow:first-child{border-top:0}
+/* 2026-12-22 用戶要求：watchlist 每個細分行業之間一條隱約嘅線 */
+.lqrow .subln{flex:0 0 100%;height:1px;background:color-mix(in srgb,var(--muted) 22%,transparent)}
 /* 2026-12-18 用戶要求：強勢股名單同 Liquid watchlist 嘅資訊科技 highlight */
 .lqrow.ithl{background:color-mix(in srgb,#4f6bed 14%,transparent);border-left:4px solid #4f6bed;border-radius:6px;padding:6px 6px 6px 8px;margin:2px 0}
 .lqrow.ithl .lqsec{color:var(--ink);font-weight:700}
@@ -190,7 +192,8 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .streak{color:var(--muted);font-size:11.5px;margin-left:6px;font-family:var(--f-body)}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
 @media (max-width:760px){.split{grid-template-columns:1fr}}
-@media (min-width:601px){:is(#exList,#semiExList) .rank{grid-template-columns:24px 76px minmax(0,1fr) 68px}}
+@media (max-width:600px){:is(#exList,#semiExList) .rank{grid-template-columns:24px 92px minmax(0,1fr) 68px}}
+@media (min-width:601px){:is(#exList,#semiExList) .rank{grid-template-columns:24px 92px minmax(0,1fr) 68px}}
 /* 2026-12-19 用戶要求：前連榜觀察區分左右兩邊（左 1–5、右 6–10，直落排）；手機太窄維持一行 */
 /* 2026-12-19 用戶話前連榜格線有問題：單數隻時右欄補一格空位，等直線同左欄一樣長；兩欄最底嗰行都唔畫底線（張卡自己有邊）；窄畫面唔顯示空位 */
 :is(#exList,#semiExList) .excols>.exfill{display:none}:is(#exList,#semiExList) .excols>.rank:has(+ .exfill){border-bottom:0}
@@ -1166,7 +1169,7 @@ function loadTags() {
   fetch(src("tags.json"), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => {
     if (t === tgKey) return; tgKey = t;
     try { TG = t ? JSON.parse(t) : null; } catch (e) { TG = null; }
-    if (D) { renderMarketGrid("pfCards", D.portfolio, "Portfolio watchlist 冇股票"); renderFilter(); renderSectors(); renderBrief(); renderEtfRel(); renderSemi(); }
+    if (D) { renderMarketGrid("pfCards", D.portfolio, "Portfolio watchlist 冇股票"); renderFilter(); renderSectors(); renderBrief(); renderEtfRel(); renderExLeaders(); renderLife(); renderSemi(); }
   }).catch(() => {});
 }
 // 2026-12-22：主頁同 Semi-Liquid 頁共用一個表格
@@ -1233,8 +1236,8 @@ function renderFilter() {
     lab.append(sw, el("span", null, k), el("span", "lqn num", nIn + "/" + list.length));
     // 2026-12-20 用戶要求：上市未夠 200 日、靠頂替條件入 Liquid 嘅股加「IPO」標記（data.json "ipo"，任務 2 STEP 4E）
     const lchip = (s, c) => { const ch = el("span", c, tick(s)), dt = defTag(s); if (dt) ch.append(dt); if (ipoSet.has(s)) { const t = el("span", "tag-ipo", "IPO"); t.title = "上市未夠 200 日，用緊頂替條件入 Liquid"; ch.append(t); } return ch; };
-    items.filter(it => secOf(it.s) === k && list.includes(it.s)).forEach(it => chips.append(lchip(it.s, "chip av")));
-    list.filter(s => !inF.has(s)).sort((a, b) => tick(a).localeCompare(tick(b))).forEach(s => chips.append(lchip(s, "chip")));
+    subLines(chips, items.filter(it => secOf(it.s) === k && list.includes(it.s)).map(it => [it.s, lchip(it.s, "chip av")])
+      .concat(list.filter(s => !inF.has(s)).sort((a, b) => tick(a).localeCompare(tick(b))).map(s => [s, lchip(s, "chip")])));
     row.append(lab, chips); lb.append(row);
   });
   // 2026-12-21 用戶要求：網頁顯示名 Semi-Liquid watchlist（TradingView 嗰張仍叫 Small cap watchlist；市值 10 億或以上（2026-12-21 取消 50 億上限）、30 日平均成交額 2 億或以上（2026-12-22 由 1 億改）但唔包 Liquid（市值 10–50 億而成交額 5 億以上嘅都收，2026-12-21 補漏洞），其餘同 Liquid；任務 1 第 8B 步），通過強勢股 7 個條件嘅紫色；唔影響強勢股名單同圖
@@ -1247,8 +1250,8 @@ function renderFilter() {
       const list = by2.get(k), row = el("div", "lqrow"), lab = el("div", "lqsec"), sw = el("span", "sw"), chips = el("div", "taglist");
       sw.style.background = SECTOR_COLORS[k] || "#9aa1b0";
       lab.append(sw, el("span", null, k), el("span", "lqn num", list.filter(s => pass.has(s)).length + "/" + list.length));
-      list.filter(s => pass.has(s)).forEach(s => chips.append(addTags(el("span", "chip av", tick(s)), s)));
-      list.filter(s => !pass.has(s)).sort((a, b) => tick(a).localeCompare(tick(b))).forEach(s => chips.append(el("span", "chip", tick(s))));
+      subLines(chips, list.filter(s => pass.has(s)).map(s => [s, addTags(el("span", "chip av", tick(s)), s)])
+        .concat(list.filter(s => !pass.has(s)).sort((a, b) => tick(a).localeCompare(tick(b))).map(s => [s, el("span", "chip", tick(s))])));
       row.append(lab, chips); sb.append(row);
     });
   }
@@ -1257,6 +1260,12 @@ const SECTOR_COLORS = { "資訊科技": "#4f6bed", "金融": "#2e9e5b", "醫療�
 // 2026-12-19 用戶要求：強勢股名單成個 section 嘅行業排法固定由成長／進攻排到防守（資訊科技、通訊、非必需消費 … 醫療保健、必需消費、公用事業排尾）
 const SECTOR_ORDER = ["資訊科技", "通訊服務", "非必需消費", "工業", "金融", "原材料", "能源", "房地產", "醫療保健", "必需消費", "公用事業"];
 const secRank = k => { const i = SECTOR_ORDER.indexOf(k); return i < 0 ? 99 : i; };
+// 2026-12-22 用戶要求：watchlist 行業入面再按細分行業分（紫色多嘅先，再到隻數多嘅，冇標籤嘅最後），中間一條隱約嘅線；組內照舊紫色排先
+function subLines(chips, list) {
+  const by = new Map(); list.forEach(([s, n]) => { const u = subOf(s); if (!by.has(u)) by.set(u, []); by.get(u).push(n); });
+  const av = ns => ns.filter(n => n.classList.contains("av")).length;
+  [...by.entries()].sort((a, b) => (a[0] ? 0 : 1) - (b[0] ? 0 : 1) || av(b[1]) - av(a[1]) || b[1].length - a[1].length).forEach(([u, ns], i) => { if (i) chips.append(el("div", "subln")); if (u) ns.forEach(n => { n.title = u; }); chips.append(...ns); });
+}
 function renderSectors() { drawSectors("sectorBox", (D.filter && D.filter.items) || []); }
 function drawSectors(boxId, items) {
   const semi = boxId === "semiSector", listName = semi ? "Semi-Liquid 強勢股名單" : "強勢股名單", box = $(boxId); box.replaceChildren();
@@ -2292,7 +2301,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-22n";
+const PAGE_VER = "2026-12-22o";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
