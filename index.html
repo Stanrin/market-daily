@@ -30,6 +30,8 @@ h1{font-family:var(--f-display);font-size:22px;font-weight:700;margin:0}
 .spacer{flex:1}
 nav.jump{display:flex;gap:6px;flex-wrap:wrap}
 nav.jump a{font-size:13px;color:var(--ink);text-decoration:none;padding:3px 10px;border:1px solid var(--line);border-radius:999px;white-space:nowrap}nav.jump a[hidden]{display:none}
+/* 2026-12-22 用戶要求：Semi-Liquid 掣放標題旁邊，兩頁同一個位切換 */
+header.top .swap{font-size:14px;font-weight:600;color:var(--accent);text-decoration:none;padding:4px 12px;border:1px solid var(--accent);border-radius:999px;white-space:nowrap}header.top .swap[hidden]{display:none}
 nav.jump a:hover{border-color:var(--accent);color:var(--accent)}
 button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:6px 12px}
 button:focus-visible,a:focus-visible,tr:focus-visible,.card:focus-visible,.rank:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -421,11 +423,12 @@ details.gcritd>summary{cursor:pointer;color:var(--accent);font-size:12.5px;margi
 
 <header class="top"><div class="wrap">
   <h1>收市日報</h1>
+  <a class="swap" href="#semi" id="navSemi" hidden>Semi-Liquid →</a>
   <span class="stamp" id="stamp">載入緊…</span>
   <select id="tmSel" class="tmsel" aria-label="時光機：揀日子" hidden></select>
   <span class="spacer"></span>
   <nav class="jump" aria-label="跳去">
-    <a class="sv" href="#main">← 收市日報</a><a class="sv" href="#semi">分析</a><a class="sv" href="#semiCharts">強勢股細圖</a><a class="sv" href="#semiFlow">名單變化</a><a class="sv" href="#smallPanel">完整名單</a><a href="#market">大市</a><a href="#today">重點</a><a href="#review" id="navReview" hidden>週結</a><a href="#gauge">溫度計</a><a href="#portfolio">持倉</a><a href="#filter">強勢股</a><a href="#semi" id="navSemi" hidden>Semi-Liquid</a><a href="#exlead" id="navEx" hidden>前連榜</a><a href="#life" id="navLife" hidden>生命週期</a><a href="#etfrel" id="navEtf" hidden>板塊 ETF</a><a href="#mag7">Mag 7</a><a href="#history">歷史</a>
+    <a class="sv" href="#semi">分析</a><a class="sv" href="#semiCharts">強勢股細圖</a><a class="sv" href="#semiFlow">名單變化</a><a class="sv" href="#smallPanel">完整名單</a><a href="#market">大市</a><a href="#today">重點</a><a href="#review" id="navReview" hidden>週結</a><a href="#gauge">溫度計</a><a href="#portfolio">持倉</a><a href="#filter">強勢股</a><a href="#exlead" id="navEx" hidden>前連榜</a><a href="#life" id="navLife" hidden>生命週期</a><a href="#etfrel" id="navEtf" hidden>板塊 ETF</a><a href="#mag7">Mag 7</a><a href="#history">歷史</a>
   </nav>
 </div></header>
 
@@ -1860,6 +1863,7 @@ function setView(jump) {
   const h = location.hash, on = /^#(semi|smallPanel)/.test(h) && !!(D && D.smallCap), was = semiOn();
   document.body.classList.toggle("semi-on", on);
   document.title = on ? "Semi-Liquid · 收市日報" : "收市日報"; document.querySelector("header.top h1").textContent = on ? "Semi-Liquid" : "收市日報";
+  const sw = $("navSemi"); sw.textContent = on ? "← 收市日報" : "Semi-Liquid →"; sw.setAttribute("href", on ? "#main" : "#semi");
   if (!jump) return;
   setTimeout(() => {
     if (on) { const e = h === "#semi" ? null : $(h.slice(1)); if (e) { if (e.tagName === "DETAILS") e.open = true; e.scrollIntoView({ behavior: was ? "smooth" : "instant" }); } else window.scrollTo({ top: 0, behavior: "instant" }); drawGridVisible(); }
@@ -1896,7 +1900,7 @@ function placeSections() {
   const order = wkend ? ["market", "review", "today", "etfrel", "gauge", "portfolio", "filter", "exlead", "life", "mag7", "history"]
     : ["market", "today", "etfrel", "gauge", "portfolio", "filter", "exlead", "life", "mag7", "history", "review"];
   const main = document.querySelector("main"), fine = main.querySelector("p.fine"), nav = document.querySelector("nav.jump");
-  order.forEach(id => { const s = $(id); if (s) main.insertBefore(s, fine); const a = nav.querySelector('a[href="#' + id + '"]'); if (a) nav.append(a); if (id === "filter") nav.append($("navSemi")); });
+  order.forEach(id => { const s = $(id); if (s) main.insertBefore(s, fine); const a = nav.querySelector('a[href="#' + id + '"]'); if (a) nav.append(a); });
 }
 // 每週／每月總結（review.json，由寫文字嘅任務喺每週／每月最後一個交易日寫）；當日寫嘅預設打開，之後收埋
 let RV = null, rvKey = "";
@@ -2089,7 +2093,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-22b";
+const PAGE_VER = "2026-12-22c";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
