@@ -71,15 +71,16 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
    - 用咗頂替嘅股（代號同頂替咗邊幾個條件）記低，最後報告第 3 行列出。第 4 步基本面條件一樣要過，冇寬鬆。
    - 如果結果太大要存檔，用 python 讀檔處理。
 
-4. 基本面 + Panel：Liquid 同 filter 只收資訊科技股（GICS，用戶 2026-12-22 改；其他行業唔使跑，亦都唔好寫入 screen.json 同 filter）。攞每隻資訊科技候選嘅 Liquid Panel Helper 數值。用戶 2026-12-22 要求慳 TradingView 用量：唔好自己逐隻跑，改用一次計 6 隻嘅「Liquid Panel Helper Batch」，由 repo 嘅 tools/batch.py 安排（只准行，唔准改）：
+4. 基本面 + Panel：Liquid（screen.json 嘅 "liquid"）只收資訊科技股（GICS，用戶 2026-12-22 改）。filter 主要收資訊科技；其他行業嘅股要同一細分行業有 3 隻或以上通過第 7 步先收（第 7C 步，用戶 2026-12-23 加），所以第 3 步全部候選（所有行業）都要攞 Liquid Panel Helper 數值。用戶 2026-12-22 要求慳 TradingView 用量：唔好自己逐隻跑，改用一次計 6 隻嘅「Liquid Panel Helper Batch」，由 repo 嘅 tools/batch.py 安排（只准行，唔准改）：
    - 用 python 將第 3 步全部候選（所有行業）寫入 /tmp/tv/cand_all.json（JSON 名單，EXCHANGE:TICKER），再行 `python3 tools/semi.py tech /tmp/tv/cand_all.json /tmp/tv/cand_liq.json`。佢印出 ALL n TECH m 就係已經將資訊科技候選寫好入 /tmp/tv/cand_liq.json。如果佢印出 NEED_SECTOR，即係有股票未知行業：按你自己知識判斷每隻而家嘅 GICS 行業係咪 Information Technology（用 2023 年之後嘅分類：支付公司計金融；唔肯定就寫 false），將 {"EXCHANGE:TICKER": true 或 false} 加入 /tmp/tv/it_extra.json（保留入面已有嘅項目），再行同一個指令，並喺最後報告第 3 行列出邊幾隻同判斷。
-   - 行 `python3 /tmp/tvx.py | head -3; python3 tools/batch.py helper /tmp/tv/cand_liq.json`，照佢印出嚟嘅做，做完再行同一個指令，一直到佢印出 DONE：
+   - 行 `python3 /tmp/tvx.py | head -3; python3 tools/batch.py helper /tmp/tv/cand_all.json`，照佢印出嚟嘅做，做完再行同一個指令，一直到佢印出 DONE：
      RUN ORIGINAL [...] = 名單入面每隻逐隻跑原本嘅 Liquid Panel Helper（timeframe 1D，return_bars 3）；
      RUN BATCH {...} = 每行一次 run_pine_indicator：script_id USER;3c5e43755a9b43668831958eefe07dc3、symbol COINBASE:BTCUSD、timeframe 1m、return_bars 23、format columns、inputs 照嗰行 JSON 原封不動傳入；
      GIVE UP [...] = 嗰啲股票當跑唔到；
      MISMATCH = 批量數值同原本 script 對唔上，佢會自動叫你改返逐隻跑，照做，並將「批量 script 對數唔啱，已改返逐隻跑」加入出錯清單。
    - 節奏照舊（每個 message 最多 2 個 run_pine_indicator）。批量結果會存成同原本一樣嘅 /tmp/tv/pine/<SAFE>.json（plot_0 至 plot_18、最後三支 K 線嘅 values 都一樣；plot_13、plot_14 冇用所以係 null），之後所有步驟照原本咁讀。
    - 新 Liquid = 資訊科技，而且市值 plot_5 >= 5（即 50 億美元）、營收 YoY plot_6 > 10、經調整 EPS plot_7 >= 0.000001、自由現金流最近 12 個月 plot_17 > 0（用戶 2026-12-20 加；唔用最近一季，因為季度數上落太大）。plot_17 係 na：上市未夠一年（日線 K 線少過 252 支）嘅改用最近一季 plot_18 > 0，plot_18 都係 na 就唔符合；上市夠一年嘅 plot_17 係 na 當唔符合。如果 plot_17 呢個 plot 根本冇（script 版本唔啱），唔好改 screen.json 同 filter，喺最後報告講明。經調整 EPS 按年增長（plot_14）唔使理：用戶 2026-12-07 取消咗呢個條件。
+   - 其他行業 Liquid（用戶 2026-12-23 加）= 喺 cand_all.json 但唔喺 cand_liq.json 嘅股（唔係資訊科技），條件同新 Liquid 一模一樣（包括下面 na 同新上市例外）。佢哋唔寫入 screen.json 嘅 "liquid"，唔計入第 5 步安全檢查，只用嚟做第 7 同 7C 步。
    - plot_6 或 plot_7 係 na 嘅當唔符合，喺最後報告註明隻數。唯一例外（用戶 2026-12-20 加）：上市未夠一年嘅股（日線 K 線少過 252 支）冇去年同季可以比，plot_6 係 na 當營收條件通過；市值同經調整 EPS 照樣要過，plot_7 係 na 一樣唔符合。plot_8（SMA200）係 na 嘅一定未夠一年；plot_8 有數但 plot_6 係 na 嘅，用 get_ohlcv（interval 1D，count 260，跟上面節奏）數 K 線支數先決定。靠呢個例外入 Liquid 嘅股，最後報告第 3 行列出。
    - 呢套準則對應用戶 TradingView screener：Mkt cap ≥ 5B、Price × avg vol 30D > 500M、SMA200 < Price、EMA200 < Price、30 週 SMA < Price、Weekly MACD ≥ 0、ADR ≥ 2%、ATR(14) ≥ 2%、Revenue growth Quarterly YoY > 10%、EPS reported FQ（經調整）≥ 0.000001、Free cash flow TTM > 0。
 
@@ -96,7 +97,7 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
      git fetch origin main && git checkout -B main origin/main && python3 -c 'import json; l=json.load(open("/tmp/tv/new_liq.json")); assert l and len(set(l))==len(l) and all(":" in s for s in l); json.dump({"date":"DATE","liquid":l},open("screen.json","w"),separators=(",",":"))' && git add screen.json && (git diff --cached --quiet || git commit -m "screen: DATE") && git push origin HEAD:main && git show origin/main:screen.json | head -c 60
    - push 俾人拒絕：git pull --rebase origin main 再 push 一次。仲係唔得就加入出錯清單（「Liquid 名單寫唔入 GitHub，網頁會用上一份」），照樣繼續第 7 步。只可以 commit screen.json，唔准開 pull request，唔准 push 去其他 branch。
 
-7. Panel 篩選（喺新 Liquid 入面）。7 個條件：
+7. Panel 篩選（喺新 Liquid 同其他行業 Liquid 入面，兩邊一樣計）。7 個條件：
    - 條件 1：plot_0 >= 1（收市高過滾動 252 日 VWAP）
    - 條件 2：plot_1 介乎 -20 至 0
    - 條件 3：plot_2 > 0（收市高過 52W 高位 AVWAP）
@@ -105,12 +106,19 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
    - 條件 6：plot_12 >= 40（RSI 14 唔低過 40）。如果 plot_12 攞唔到（冇呢個 plot），即係 script 版本唔啱：唔好改 filter，喺最後報告講明。
    - 條件 7：plot_15 > 0（收市高過今年開市價 YO，用戶 2026-12-05 加）。如果 plot_15 攞唔到，即係 script 版本唔啱：唔好改 filter，喺最後報告講明。
    - 新入選（唔喺「已入選名單」）：要符合全部 7 個條件。
-   - 已入選（喺「已入選名單」而且仍然喺新 Liquid）：條件 1、2、4、6、7 照樣要符合（條件 6、7 冇寬限）；條件 3 同 5 有回調寬限，以下任何一樣成立先算唔通過（條件 3 睇 plot_2，條件 5 睇 plot_11）：
+   - 已入選（喺「已入選名單」而且仍然喺新 Liquid 或者其他行業 Liquid）：條件 1、2、4、6、7 照樣要符合（條件 6、7 冇寬限）；條件 3 同 5 有回調寬限，以下任何一樣成立先算唔通過（條件 3 睇 plot_2，條件 5 睇 plot_11）：
      (a) 連續 2 日收市喺條線下面（今日同上一個交易日嘅數都 <= 0），而且今日低過條線超過 2%（今日數 < -2）；或者
      (b) 連續 3 日收市喺條線下面（今日、上一日、再上一日嘅數都 <= 0），唔理低幾多。
      例如今日 plot_11 = -2.4、上一日 = -0.3：符合 (a)，唔通過。今日 -0.5、上一日 -0.2、再上一日 -0.8：符合 (b)，唔通過。今日 -1.6、上一日 -0.5、再上一日 +0.3：兩樣都唔符合，仲喺寬限內，照留低。
      前兩日數攞唔到嘅，當冇寬限（即係用新入選嘅標準）。
    - 冇通過嘅記低邊個條件 fail 同差幾多；靠寬限留低嘅記低係邊個條件、今日同上一日嘅數。
+
+7C. 其他行業要成組先收（用戶 2026-12-23）：第 7 步通過嘅其他行業 Liquid 股，按細分行業分組。細分行業用 repo 嘅 tags.json "sub" 入面已有嘅標籤；冇嘅就按公司主要收入來源，喺以下清單揀一個屬於佢 GICS 行業嘅：通訊服務: 互聯網平台, 媒體娛樂, 遊戲, 電訊; 非必需消費: 電商, 零售, 汽車, 餐飲, 旅遊酒店, 住宅建築, 服飾; 必需消費: 食品飲料, 日用品, 超市量販; 金融: 支付, 交易所數據, 銀行, 保險, 資產管理, 券商, 消費信貸, 加密貨幣; 醫療保健: 製藥, 生物科技, 醫療器械, 醫療服務, 醫療保險; 工業: 國防航天, 運輸物流, 機械, 建築工程, 電力設備, 商業服務, 航空; 能源: 油氣生產, 油氣管道, 油服, 煉油, 核能鈾; 公用事業: 電力公用, 獨立發電; 原材料: 化工, 金屬礦業, 黃金白銀, 建材; 房地產: 數據中心房託, 房地產信託。
+   - 同一細分行業有 3 隻或以上通過嘅，成組加入今日通過名單（第 8 步用）；唔夠 3 隻嘅組全部唔收，就算昨日喺名單都要移除。
+   - 用 python 將收咗嘅寫入 /tmp/tv/other.json（{"EXCHANGE:TICKER": "細分行業"}，冇就寫 {}），再用一個 Bash 指令行以下內容，將 DATE 換做第 1 步嘅美東日期：
+     git fetch origin main && git checkout -B main origin/main && python3 -c 'import json; o=json.load(open("/tmp/tv/other.json")); d=json.load(open("screen.json")); assert d.get("date")=="DATE"; d["other"]=o; json.dump(d,open("screen.json","w"),separators=(",",":"),ensure_ascii=False)' && git add screen.json && (git diff --cached --quiet || git commit -m "screen other: DATE") && git push origin HEAD:main
+   - push 失敗處理同第 6 步。如果第 6 步冇寫到今日嘅 screen.json（安全檢查觸發或者 push 唔到），呢步唔好寫，亦唔好將任何其他行業股加入 filter。
+   - 最後報告第 3 行列出收咗邊幾組（細分行業、隻數、代號），同埋有通過但唔夠 3 隻而冇收嘅組。
 
 8. 更新 filter watchlist：同「舊 filter」比較，用 remove_from_watchlist 移除唔再通過嘅股票，用 add_to_watchlist 加入新通過嘅股票，令「filter」watchlist 入面嘅股票同今日通過名單完全一致（symbol 用 EXCHANGE:TICKER 格式）。「###」分隔標題唔好郁；新加入嘅股票會排喺最尾，稍後網頁任務會重新排好同更新分隔。
    - 如果第 5 步安全檢查觸發，或者有超過 10% 股票嘅 Liquid Panel Helper 跑唔到，唔好改 filter，並喺最後報告註明。

@@ -500,8 +500,8 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
   <section id="portfolio"><div class="sec-head"><h2>持倉</h2></div><div class="fgrid mgrid" id="pfCards"></div></section>
   <section id="filter">
     <div class="sec-head"><h2>強勢股名單</h2><span class="sub" id="filterSub"></span></div>
-    <details class="crit" id="filterCrit"><summary class="clh">入名單條件</summary><div class="clh">基本條件</div><ul class="cl"><li>只收資訊科技股</li><li>美股主要上市</li><li>市值 ≥ 50 億美元</li><li>30 日平均成交額 > 5 億美元</li><li>收市高過 SMA200、EMA200 同 30 週線</li><li>週線 MACD ≥ 0</li><li>ADR 同 ATR(14) ≥ 2%</li><li>營收按年增長（季度）> 10%</li><li>經調整 EPS（最近一季）> 0</li><li>自由現金流（最近 12 個月）> 0</li></ul><div class="clh">強勢條件</div><ul class="cl"><li>① 高過年線（滾動 252 日 VWAP）</li><li>② 距 52W 高 -20% 至 0%</li><li>③ 高過 52W 高線</li><li>④ 高過 52W 低線</li><li>⑤ 高過 EMA9</li><li>⑥ RSI ≥ 40</li><li>⑦ 高過今年開市價（每年頭 20 個交易日用上一年開市價）</li></ul><div class="clh">已經喺名單嘅股</div><ul class="cl"><li>③ 同 ⑤ 有寬限：連續 2 日收市低過條線而當日低超過 2%，或者連續 3 日低過，先會跌出</li><li>其他條件冇寬限，一唔符合就跌出</li></ul><div class="clh">新上市未夠數據</div><ul class="cl"><li>① 年線：由上市第一日起計</li><li>② ③ ④ 嘅 52W 高低位：睇上市之後嘅高低位</li><li>⑦ 今年上市嘅，用上市第一日開市價</li><li>冇 SMA200、EMA200 或 30 週線：改睇 SMA50</li><li>冇 30 週線：週線 MACD 改睇日線 MACD ≥ 0</li><li>上市未夠 50 日：改睇 EMA21</li><li>上市未夠 30 日：改睇 10 日平均成交額 > 5 億美元</li><li>上市未夠一年冇營收按年增長數：當通過</li><li>上市未夠一年冇 12 個月自由現金流：改睇最近一季 > 0</li></ul><div class="cl-note"><span class="tag-ipo">IPO</span> = 上市未夠 200 日，用緊上面嘅頂替條件</div></details>
-    <div class="panel" style="margin-bottom:12px"><h3 id="sectorHead">細分行業分佈</h3><div id="sectorBox" class="sector"></div><p class="sub" style="margin:10px 0 0">只收資訊科技股（GICS）；細分行業由 Claude 判斷。</p></div>
+    <details class="crit" id="filterCrit"><summary class="clh">入名單條件</summary><div class="clh">基本條件</div><ul class="cl"><li>資訊科技股；其他行業要同一細分行業有 3 隻或以上通過強勢條件先收</li><li>美股主要上市</li><li>市值 ≥ 50 億美元</li><li>30 日平均成交額 > 5 億美元</li><li>收市高過 SMA200、EMA200 同 30 週線</li><li>週線 MACD ≥ 0</li><li>ADR 同 ATR(14) ≥ 2%</li><li>營收按年增長（季度）> 10%</li><li>經調整 EPS（最近一季）> 0</li><li>自由現金流（最近 12 個月）> 0</li></ul><div class="clh">強勢條件</div><ul class="cl"><li>① 高過年線（滾動 252 日 VWAP）</li><li>② 距 52W 高 -20% 至 0%</li><li>③ 高過 52W 高線</li><li>④ 高過 52W 低線</li><li>⑤ 高過 EMA9</li><li>⑥ RSI ≥ 40</li><li>⑦ 高過今年開市價（每年頭 20 個交易日用上一年開市價）</li></ul><div class="clh">已經喺名單嘅股</div><ul class="cl"><li>③ 同 ⑤ 有寬限：連續 2 日收市低過條線而當日低超過 2%，或者連續 3 日低過，先會跌出</li><li>其他條件冇寬限，一唔符合就跌出</li></ul><div class="clh">新上市未夠數據</div><ul class="cl"><li>① 年線：由上市第一日起計</li><li>② ③ ④ 嘅 52W 高低位：睇上市之後嘅高低位</li><li>⑦ 今年上市嘅，用上市第一日開市價</li><li>冇 SMA200、EMA200 或 30 週線：改睇 SMA50</li><li>冇 30 週線：週線 MACD 改睇日線 MACD ≥ 0</li><li>上市未夠 50 日：改睇 EMA21</li><li>上市未夠 30 日：改睇 10 日平均成交額 > 5 億美元</li><li>上市未夠一年冇營收按年增長數：當通過</li><li>上市未夠一年冇 12 個月自由現金流：改睇最近一季 > 0</li></ul><div class="cl-note"><span class="tag-ipo">IPO</span> = 上市未夠 200 日，用緊上面嘅頂替條件</div></details>
+    <div class="panel" style="margin-bottom:12px"><h3 id="sectorHead">細分行業分佈</h3><div id="sectorBox" class="sector"></div><p class="sub" style="margin:10px 0 0">主要收資訊科技股（GICS）；其他行業要同一細分行業有 3 隻或以上先會出現。細分行業由 Claude 判斷。</p></div>
     <!-- 2026-12-22 用戶要求：細圖由今日重點下面搬返嚟圓形圖下面，預設打開 -->
     <details class="flist" id="fList" open style="margin-bottom:12px"><summary><span id="fListSum">強勢股名單細圖</span> <span class="sub">撳開／收起</span></summary>
     <p class="sub" style="margin:6px 0 8px">撳任何一隻開大圖；開咗之後用「上一隻／下一隻」掣或者鍵盤 ← →，Esc 關圖。表格喺下面。</p>
@@ -991,18 +991,19 @@ function ipoTag(s) {
 function renderFilterGrid(groups, items, added, boxId) {
   const box = $(boxId || "filterGrid"); box.replaceChildren();
   // 2026-12-22 用戶要求：兩邊細圖都只出資訊科技，其他行業喺表格撳開睇大圖
-  groups = groups.filter(g => g[0] === "資訊科技"); items = groups.flatMap(g => g[1]);
+  // 2026-12-23 用戶要求：主頁其他行業要成組（同一細分行業 3 隻或以上）先入名單，入咗就照出細圖
+  items = groups.flatMap(g => g[1]);
   // 2026-12-22 用戶要求：細圖按細分行業分組，次序同 pie chart 名單一樣（隻數多嘅行先，冇細分行業嘅最後）；組內照舊按距 52 週高排
   const raw = boxId ? items : (D.filter || {}).items || [], pos = l => Math.min(...l.map(i => raw.indexOf(i))), bySub = new Map();
   items.forEach(i => { const u = subOf(i.s) || ""; if (!bySub.has(u)) bySub.set(u, []); bySub.get(u).push(i); });
   const subs = [...bySub.entries()].sort((a, b) => b[1].length - a[1].length || (a[0] ? 0 : 1) - (b[0] ? 0 : 1) || pos(a[1]) - pos(b[1]));
   items = subs.flatMap(g => g[1]);
-  $(boxId ? "semiChSum" : "fListSum").textContent = "資訊科技強勢股細圖（" + items.length + " 隻）";
+  $(boxId ? "semiChSum" : "fListSum").textContent = (items.every(i => i.sector === "資訊科技") ? "資訊科技強勢股細圖（" : "強勢股細圖（") + items.length + " 隻）";
   if (!items.length) box.append(el("div", "empty", "今日冇資訊科技股票喺強勢股名單。"));
   const firstOf = new Map(subs.length === 1 && !subs[0][0] ? [] : subs.map(([k, l]) => [l[0], [k, l.length]])), strong = strongSubs().strong;
   items.forEach(it => {
     const sc = SECTOR_COLORS[it.sector || "未分類"] || "#9aa1b0";
-    if (firstOf.has(it)) { const [k, n] = firstOf.get(it), hd = el("div", "gsub"); hd.style.setProperty("--sc", sc); hd.append(el("span", null, (!boxId && k && strong.has(k) ? "⭐" : "") + (k || "其他")), el("span", "num", n + " 隻"));
+    if (firstOf.has(it)) { const [k, n] = firstOf.get(it), hd = el("div", "gsub"); hd.style.setProperty("--sc", sc); hd.append(el("span", null, (!boxId && k && strong.has(k) ? "⭐" : "") + (k || "其他") + (it.sector && it.sector !== "資訊科技" ? "（" + it.sector + "）" : "")), el("span", "num", n + " 隻"));
       if (k && n >= 3) hd.append(gmTag(k, boxId ? " Semi-Liquid 強勢股名單" : "強勢股名單")); box.append(hd); }
     const t = el("div", "ftile" + (it.sector === "資訊科技" ? " ithl" : "")); t.style.setProperty("--sc", sc); t.setAttribute("role", "button"); t.dataset.s = it.s; clickable(t, it, items);
     // ⭐ 同細分行業名已經喺每組嘅標題，格入面唔再重複；只寫底層業務（例如「儲存」）
@@ -1187,7 +1188,8 @@ function drawSectors(boxId, items) {
   box.style.display = "";
   // 2026-12-22：Semi-Liquid 只剩資訊科技一個行業，所以個圓形圖改用細分行業分
   // 同日用戶要求主頁 Liquid 同強勢股名單都只收資訊科技；時光機睇返舊日子有其他行業，就照舊按行業分
-  const bySubPie = items.some(i => subOf(i.s)) && items.every(i => i.sector === "資訊科技");
+  const bySubPie = items.some(i => subOf(i.s)); // 2026-12-23：其他行業成組先入名單，照用細分行業分，組名後面註明行業
+  const gsec = name => { const it = items.find(i => (subOf(i.s) || "其他") === name); return it && it.sector && it.sector !== "資訊科技" ? "（" + it.sector + "）" : ""; };
   if (!semi) $("sectorHead").textContent = bySubPie ? "細分行業分佈" : "行業分佈";
   const groups = new Map();
   items.forEach(it => { const k = bySubPie ? subOf(it.s) || "其他" : it.sector || "未分類"; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(tick(it.s)); });
@@ -1217,7 +1219,7 @@ function drawSectors(boxId, items) {
   const pct = v => (v >= 0 ? "+" : "") + v.toFixed(1) + "%";
   list.forEach(([name, t]) => {
     const row = el("div", "row"), sw = el("span", "sw"); sw.style.background = colOf(name);
-    row.append(sw, el("span", null, (bySubPie && strong.has(name) ? "⭐" : "") + name), el("span", "num", t.length + " 隻 · " + Math.round(t.length / total * 100) + "%"));
+    row.append(sw, el("span", null, (bySubPie && strong.has(name) ? "⭐" : "") + name + (bySubPie ? gsec(name) : "")), el("span", "num", t.length + " 隻 · " + Math.round(t.length / total * 100) + "%"));
     // 有細分行業就按細分行業分行顯示（隻數多嘅排先），冇就照舊一行代號
     // 每個代號都撳得：打開同 filter 表一樣嘅詳情（圖表 + 數字）
     const tkBtns = ts => ts.map(tk => { const it = items.find(i => tick(i.s) === tk), b = el("span", "tkb", tk); if (it) { b.setAttribute("role", "button"); clickable(b, it); const dt = defTag(it.s), ip = ipoTag(it.s); if (dt) b.append(dt); if (ip) b.append(ip); } return b; });
@@ -1320,7 +1322,7 @@ function focusChips(box, cl0, ln, mk) {
   // 2026-12-18 用戶要求：表現最亮眼（成員 20 日升幅中位數最高）嗰個 highlight；要有 2 個或以上先標
   const pc = cl.filter(c => c.p20 != null), bestC = pc.length >= 2 ? pc.reduce((a, b) => b.p20 > a.p20 ? b : a) : null;
   cl.forEach(c => { const isNew = c.prev != null && c.prev < 3;
-    const ch = mk("tap " + (isNew ? "up" : "") + (c === bestC ? " best" : ""), c.u, c.n + " 隻 · " + (isNew ? "新" : "第 " + c.st.k + (c.st.all ? "+" : "") + " 日") + " ▾");
+    const ch = mk("tap " + (isNew ? "up" : "") + (c === bestC ? " best" : ""), c.u + (c.its[0] && c.its[0].sector && c.its[0].sector !== "資訊科技" ? "（" + c.its[0].sector + "）" : ""), c.n + " 隻 · " + (isNew ? "新" : "第 " + c.st.k + (c.st.all ? "+" : "") + " 日") + " ▾");
     ch.title = c.ts.join("、") + (c.prev != null ? "；" + md3(c.prevDate) + " " + c.prev + " 隻" : "") + "。同一細分行業有 3 隻或以上喺 " + ln + " = 集體行動" + (c === bestC ? "。成員 20 日升幅中位數最高" : "");
     ch.setAttribute("role", "button"); ch.tabIndex = 0;
     const toggle = () => { const was = open && open.c === c; if (open) { open.line.remove(); open.ch.classList.remove("on"); open = null; } if (was) return;
@@ -1670,7 +1672,7 @@ function defBreadth(box) {
 // 2026-12-22 用戶要求：兩邊嘅連榜股生命週期拎走（回測：連榜第幾日分唔出之後好壞，backtests/2026-12-22-semi-leaders.md）
 // 2026-12-22 用戶要求：兩邊嘅前連榜股觀察區都拎走（舊日子都唔再顯示）
 // 名單變化：flowStory（近排嘅故事線）+ 今日新加入／跌出（跌出附原因）+ 每日一句故事嘅紀錄
-const BROKE = { "年線": "跌穿年線", "52W高": "距 52W 高超過 20%", "52W高AVWAP": "跌穿 52W 高線", "52W低AVWAP": "跌穿 52W 低線", "EMA9": "跌穿 EMA9", "RSI": "RSI 低過 40", "YO": "跌穿今年開市價", "Liquid": "唔再符合基本條件", "跌出 Semi-Liquid": "唔再符合基本條件", "升上 Liquid": "市值同成交額夠主頁要求" };
+const BROKE = { "年線": "跌穿年線", "52W高": "距 52W 高超過 20%", "52W高AVWAP": "跌穿 52W 高線", "52W低AVWAP": "跌穿 52W 低線", "EMA9": "跌穿 EMA9", "RSI": "RSI 低過 40", "YO": "跌穿今年開市價", "Liquid": "唔再符合基本條件", "組": "同組唔夠 3 隻或者唔再符合條件", "跌出 Semi-Liquid": "唔再符合基本條件", "升上 Liquid": "市值同成交額夠主頁要求" };
 function flowChips(box, title, list, cls, grp) {
   const d = el("div", "flowgrp"); d.append(el("div", "flowh", title + "（" + list.length + "）"));
   const tl = el("div", "flowlist");
@@ -1678,7 +1680,7 @@ function flowChips(box, title, list, cls, grp) {
   if (grp && list.length) {
     const fi = ((D.filter && D.filter.items) || []).concat(semiItems()), ls = D.liquidSectors || {}, k = o => o.d52 ?? -1e9, by = new Map();
     // 2026-12-22：名單只剩資訊科技，新加入改用細分行業分組（舊日子有其他行業就照舊）
-    const bySub = list.every(x => { const s = x.s || x, f = fi.find(i => i.s === s); return (x.sector || (f && f.sector) || ls[s]) === "資訊科技" && subOf(s); });
+    const bySub = list.every(x => { const s = x.s || x, f = fi.find(i => i.s === s); return subOf(s); });
     list.map(x => typeof x === "string" ? { s: x } : x).forEach(x => { const f = fi.find(i => i.s === x.s), o = { s: x.s, sec: bySub ? subOf(x.s) : x.sector || (f && f.sector) || ls[x.s] || "未分類", d52: f ? f.d52h : null };
       if (!by.has(o.sec)) by.set(o.sec, []); by.get(o.sec).push(o); });
     [...by.entries()].map(([s, xs]) => [s, xs.sort((a, b) => k(b) - k(a))]).sort((a, b) => secRank(a[0]) - secRank(b[0]) || b[1].length - a[1].length).forEach(([s, xs]) => {
@@ -1691,7 +1693,7 @@ function flowChips(box, title, list, cls, grp) {
     const o = typeof x === "string" ? { s: x } : x, row = el("div", "flowrow");
     row.append(addTags(el("span", "chip " + cls, tick(o.s)), o.s));
     const why = (o.broke || []).map(k => (BROKE[k] || k) + (k === "Liquid" && Array.isArray(o.liq) && o.liq.length ? "（" + o.liq.join("、") + "）" : "")).join("、");
-    const meta = [o.sector === "資訊科技" && subFull(o.s, true) || o.sector, why].filter(Boolean).join(" · "); if (meta) row.append(el("span", "sub", meta));
+    const meta = [subFull(o.s, true) ? subFull(o.s, true) + (o.sector && o.sector !== "資訊科技" ? "（" + o.sector + "）" : "") : o.sector, why].filter(Boolean).join(" · "); if (meta) row.append(el("span", "sub", meta));
     tl.append(row);
   });
   if (!list.length) tl.append(el("span", "sub", "冇"));
@@ -2139,7 +2141,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-22zx";
+const PAGE_VER = "2026-12-23a";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
