@@ -147,8 +147,9 @@ details.flist{margin-top:12px;background:var(--surface);border:1px solid var(--l
 #briefStrip .chip{white-space:normal}
 .dnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 @media (max-width:520px){.sheet>.row1{position:relative;padding-right:56px}.sheet #dClose{position:absolute;top:-2px;right:0}}
-.mcwrap{flex-basis:100%;max-width:380px;margin-top:2px}.mchart{width:100%;height:auto;display:block;overflow:visible}.mchart path.ln{fill:none;stroke-width:1.6;stroke-linejoin:round}.mchart .mid{stroke:var(--line);stroke-dasharray:3 3}.mchart .grid{stroke:var(--line);stroke-width:.6}.mchart .ax{stroke:var(--line)}.mchart text{font-size:10px;fill:var(--muted);font-family:var(--f-num)}.mchart .a{stroke:var(--accent);fill:var(--accent)}.mchart .b{stroke:var(--muted);fill:var(--muted)}.mchart text.a{stroke:none}.mchart text.b{stroke:none}.mchart .s5{stroke:#5b9cf5;fill:#5b9cf5}.mchart text.s5{stroke:none}.mcleg .s5 i{background:#5b9cf5}.mchart .nq{stroke:#f2b32a;fill:#f2b32a}.mchart text.nq{stroke:none}.mcleg .nq i{background:#f2b32a}.mchart .sl{stroke:#e27ad6;fill:#e27ad6}.mchart text.sl{stroke:none}.mcleg .sl i{background:#e27ad6}/* 週線標籤：空心細框、同色字；日線照舊實色底 */
-.wkb{font-weight:600;margin-right:4px}.chip.wk,.tag-up.wk,.tag-grace.wk{background:transparent;border-color:transparent;box-shadow:inset 0 0 0 1px currentColor;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 50%,transparent)}.mcleg{display:flex;gap:12px;font-size:11.5px;color:var(--muted)}.mcleg i{display:inline-block;width:12px;height:2px;vertical-align:middle;margin-right:4px}.mcleg .a i{background:var(--accent)}.mcleg .b i{background:var(--muted)}#histChart{margin-bottom:4px}#histChart .mcwrap{max-width:560px}
+.mcwrap{flex-basis:100%;max-width:380px;margin-top:2px}.mchart{width:100%;height:auto;display:block;overflow:visible}.mchart path.ln{fill:none;stroke-width:1.6;stroke-linejoin:round}.mchart .mid{stroke:var(--line);stroke-dasharray:3 3}.mchart .grid{stroke:var(--line);stroke-width:.6}.mchart .ax{stroke:var(--line)}.mchart text{font-size:10px;fill:var(--muted);font-family:var(--f-num)}.mchart .a{stroke:var(--accent);fill:var(--accent)}.mchart .b{stroke:var(--muted);fill:var(--muted)}.mchart text.a{stroke:none}.mchart text.b{stroke:none}.mchart .s5{stroke:#5b9cf5;fill:#5b9cf5}.mchart text.s5{stroke:none}:is(.mcleg,.mcread) .s5 i{background:#5b9cf5}.mchart .nq{stroke:#f2b32a;fill:#f2b32a}.mchart text.nq{stroke:none}:is(.mcleg,.mcread) .nq i{background:#f2b32a}.mchart .sl{stroke:#e27ad6;fill:#e27ad6}.mchart text.sl{stroke:none}:is(.mcleg,.mcread) .sl i{background:#e27ad6}/* 週線標籤：空心細框、同色字；日線照舊實色底 */
+.mchart.hov{touch-action:pan-y;cursor:crosshair}.mchart .hl{stroke:var(--muted);stroke-width:.8}.mchov{pointer-events:none}.mcread{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;min-height:20px;font-size:12.5px;color:var(--muted);margin-bottom:4px}.mcread b,.mcread span{color:var(--ink)}
+.wkb{font-weight:600;margin-right:4px}.chip.wk,.tag-up.wk,.tag-grace.wk{background:transparent;border-color:transparent;box-shadow:inset 0 0 0 1px currentColor;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 50%,transparent)}.mcleg{display:flex;gap:12px;font-size:11.5px;color:var(--muted)}:is(.mcleg,.mcread) i{display:inline-block;width:12px;height:2px;vertical-align:middle;margin-right:4px}:is(.mcleg,.mcread) .a i{background:var(--accent)}:is(.mcleg,.mcread) .b i{background:var(--muted)}#histChart{margin-bottom:4px}#histChart .mcwrap{max-width:560px}
 @media (max-width:520px){.sheet>.row1{flex-wrap:wrap}.dnav{width:100%;flex-wrap:nowrap;justify-content:space-between;margin-top:6px}.ftile{padding:5px 5px 3px}.ftile .th{font-size:12px}.ftile .th .tk{font-size:13.5px}.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.ftile .ts{font-size:11.5px}}
 .tblbox{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
 table{border-collapse:collapse;width:100%;min-width:720px;font-size:13px}
@@ -282,7 +283,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 .stance .score{margin-top:0} .stance .score .srow2{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--ink)}
 .stance .score .chip{font-size:12px;font-weight:500;padding:1px 8px}
 .etftop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0;max-width:460px}.etftop .tkb.plain{cursor:default}.etftop .sub{grid-column:1/-1}.etftop .tkb{white-space:nowrap}.etftop .tkb .esub{display:block;white-space:normal;font-size:11px;font-weight:500;color:var(--muted);line-height:1.3}#semiText .brief{margin-top:10px}#semiText .brief .strip{margin:0}@media (max-width:360px){.etftop{gap:4px}.etftop .tkb{font-size:12px;padding-left:5px;padding-right:5px}}
-.mchart .c{stroke:var(--down);fill:var(--down)} .mchart text.c{stroke:none} .mcleg .c i{background:var(--down)}
+.mchart .c{stroke:var(--down);fill:var(--down)} .mchart text.c{stroke:none} :is(.mcleg,.mcread) .c i{background:var(--down)}
 .stance .ecg .cells{display:flex;flex-wrap:wrap;gap:2px}
 .stance .ecg .cells i{width:9px;height:16px;border-radius:2px;background:var(--line)}
 .stance .ecg .cells i.up{background:var(--up)} .stance .ecg .cells i.warn{background:var(--warn)} .stance .ecg .cells i.down{background:var(--down)}
@@ -1682,7 +1683,7 @@ function defBreadth(box) {
   t.append(th, tb); w.append(t);
   w.append(el("div", "dbst", B.red ? "三隻都有 " + B.th + "% 或以上企喺 EMA21 之上：以往之後 NDX 急跌嘅日子多過平時，盡量減倉、留意風險" : "未轉紅：要三隻都有 " + B.th + "% 或以上企喺 EMA21 之上，而家 " + nOk + " 隻夠"));
   const h = (B.hist || []).slice().reverse(), C = { XLP: "nq", XLU: "sl", XLV: "s5" };
-  if (h.length > 1) w.append(miniChart(h.map(x => x.date), B.rows.map(r => ({ name: r.s, cls: C[r.s] || "a", v: h.map(x => x[r.s] ? x[r.s][1] : null), fmt: v => Math.round(v) + "%" })), { min: 0, max: 100, mid: B.th, h: 120, yfmt: v => v + "%" }));
+  if (h.length > 1) w.append(miniChart(h.map(x => x.date), B.rows.map(r => ({ name: r.s, cls: C[r.s] || "a", v: h.map(x => x[r.s] ? x[r.s][1] : null), fmt: v => Math.round(v) + "%" })), { min: 0, max: 100, mid: B.th, h: 120, yfmt: v => v + "%", hover: "指住或者撳張圖，睇嗰日嘅數字" }));
   w.append(foldNote("每隻成份股計一票，睇佢收市有冇高過自己嘅 EMA21。轉紅條件：XLP、XLU、XLV 三隻同時有 80% 或以上成份股企喺 EMA21 之上。2018 年起回測，出現之後 20 個交易日內 NDX 最差跌 5% 或以上嘅機會：2018 至 2021 年 35%（平時 25%），2022 年起 60%（平時 31%）。證據唔算強：主要嚟自 2021、2022 同 2026 年，9 年入面有 5 年冇比平時差，而且用今日嘅成份股計返以前。單睇一隻 ETF，試過 60% 至 90% 都搵唔到一個數字前後兩段都啱用，所以唔會單獨轉紅。"));
   box.append(w);
 }
@@ -2029,7 +2030,8 @@ function miniChart(dates, series, o) {
   const X = i => L + i * (w - L - R) / Math.max(1, n - 1), Y = v => T + (hi - v) / ((hi - lo) || 1) * (h - T - B);
   const md = x => +x.slice(5, 7) + "/" + +x.slice(8, 10);
   const s = svgEl("svg", { viewBox: "0 0 " + w + " " + h, class: "mchart", role: "img" });
-  const tt = svgEl("title", {}); tt.textContent = dates.map((d, i) => md(d) + " " + series.map(sr => sr.name + " " + (sr.v[i] == null ? "—" : sr.fmt(sr.v[i]))).join("、")).join("\n"); s.append(tt);
+  if (o.hover) s.setAttribute("aria-label", md(dates[n - 1]) + " " + series.map(sr => sr.name + " " + (sr.v[n - 1] == null ? "—" : sr.fmt(sr.v[n - 1]))).join("、"));
+  else { const tt = svgEl("title", {}); tt.textContent = dates.map((d, i) => md(d) + " " + series.map(sr => sr.name + " " + (sr.v[i] == null ? "—" : sr.fmt(sr.v[i]))).join("、")).join("\n"); s.append(tt); }
   if (o.mid != null) s.append(svgEl("line", { x1: L, x2: w - R, y1: Y(o.mid), y2: Y(o.mid), class: "mid" }));
   const yf = o.yfmt || (v => String(v)), tk = [lo, hi].concat(o.mid != null ? [o.mid] : []);
   s.append(svgEl("line", { x1: L, x2: L, y1: T, y2: h - B, class: "ax" }));
@@ -2050,6 +2052,19 @@ function miniChart(dates, series, o) {
   ends.forEach(e => e.t.setAttribute("y", e.y));
   [[0, "start"], [n - 1, "end"]].forEach(([i, a]) => { const t = svgEl("text", { x: i ? w - R : L, y: h - 2, "text-anchor": a, class: "dl" }); t.textContent = md(dates[i]); s.append(t); });
   const box = el("div", "mcwrap"); box.append(s);
+  // 2026-12-22 用戶要求：指住（電腦）或者撳／左右掃（手機）只出嗰日每條線嘅數；唔再一次過列晒所有日子
+  if (o.hover) {
+    const out = el("div", "mcread", o.hover), g = svgEl("g", { class: "mchov" }); s.append(g); box.prepend(out); s.classList.add("hov");
+    const clear = () => { g.replaceChildren(); out.replaceChildren(document.createTextNode(o.hover)); };
+    const show = e => {
+      const b = s.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.round(((e.clientX - b.left) / b.width * w - L) / ((w - L - R) / Math.max(1, n - 1)))));
+      g.replaceChildren(svgEl("line", { x1: X(i), x2: X(i), y1: T, y2: h - B, class: "hl" })); out.replaceChildren(el("b", null, md(dates[i])));
+      series.forEach(sr => { const v = sr.v[i], ok = v != null && isFinite(v), it = el("span", sr.cls); it.append(el("i"), document.createTextNode(sr.name + " " + (ok ? sr.fmt(v) : "—"))); out.append(it); if (ok) g.append(svgEl("circle", { cx: X(i), cy: Y(v), r: 3, class: "dt " + sr.cls })); });
+    };
+    s.addEventListener("pointerdown", show); s.addEventListener("pointermove", show); s.addEventListener("pointercancel", clear);
+    s.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") clear(); });   // 手機放手之後留住個數，撳第二度先清
+    const off = e => { if (!s.isConnected) document.removeEventListener("pointerdown", off); else if (!s.contains(e.target)) clear(); }; document.addEventListener("pointerdown", off);
+  }
   if (o.legend !== false) { const lg = el("div", "mcleg"); series.forEach(sr => { const it = el("span", sr.cls); it.append(el("i"), document.createTextNode(sr.name)); lg.append(it); }); box.append(lg); }
   return box;
 }
@@ -2138,7 +2153,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-22zb";
+const PAGE_VER = "2026-12-22zc";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
