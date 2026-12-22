@@ -1,0 +1,141 @@
+//@version=6
+// TradingView script_id: USER;f69c7670969f45e7b0b7a14a17381f3b
+indicator("Semi-Liquid Panel Batch", overlay = false, max_bars_back = 500)
+// 2026-12-22: 一次過計 12 隻股嘅 7 個條件（計法同 Liquid Panel Helper v8 一樣），用嚟慳 TradingView 用量。圖表用 NASDAQ:AAPL 1D。
+// 每隻四個 plot：mask（唔合格條件加埋）、距 52 週高位 %、市值（十億美元）、日線支數。
+// mask：1 年線、2 距 52 週高位、4 高位 AVWAP、8 低位 AVWAP、16 EMA9、32 RSI、64 年開市價、128 高位 AVWAP 連寬限都唔過、256 EMA9 連寬限都唔過。攞唔到數當唔合格。
+s0 = input.string("NYSE:CHWY", "s0")
+s1 = input.string("NYSE:COMP", "s1")
+s2 = input.string("NASDAQ:NAVN", "s2")
+s3 = input.string("NYSE:S", "s3")
+s4 = input.string("NYSE:KMI", "s4")
+s5 = input.string("NASDAQ:ANT", "s5")
+s6 = input.string("NYSE:SN", "s6")
+s7 = input.string("NASDAQ:SNPS", "s7")
+s8 = input.string("NYSE:SPOT", "s8")
+s9 = input.string("NASDAQ:VRTX", "s9")
+s10 = input.string("NYSE:MSI", "s10")
+s11 = input.string("NYSE:HUM", "s11")
+core() =>
+    float v = nz(volume)
+    float cPV = ta.cum(hlc3 * v)
+    float cV = ta.cum(v)
+    float rv = bar_index >= 252 ? (cV - cV[252] > 0 ? (cPV - cPV[252]) / (cV - cV[252]) : na) : (cV > 0 ? cPV / cV : na)
+    float e9 = ta.ema(close, 9)
+    float r = ta.rsi(close, 14)
+    var float yo = na
+    var float yoPrev = na
+    var int yoBars = 0
+    if bar_index == 0 or year != year[1]
+        yoPrev := yo
+        yo := open
+        yoBars := 0
+    yoBars += 1
+    float yoEff = yoBars <= 20 and not na(yoPrev) ? yoPrev : yo
+    float d52 = na
+    float dh = na
+    float dl = na
+    if bar_index >= last_bar_index - 5
+        int len = 1
+        while len < bar_index and time - time[len] <= 365 * 86400000
+            len += 1
+        float h = high
+        int hk = 0
+        float l = low
+        int lk = 0
+        if len > 1
+            for k = 1 to len - 1
+                if high[k] > h
+                    h := high[k]
+                    hk := k
+                if low[k] < l
+                    l := low[k]
+                    lk := k
+        float a = 0.0
+        float b = 0.0
+        for j = 0 to hk
+            a += hlc3[j] * nz(volume[j])
+            b += nz(volume[j])
+        float c = 0.0
+        float d = 0.0
+        for j = 0 to lk
+            c += hlc3[j] * nz(volume[j])
+            d += nz(volume[j])
+        d52 := (close / h - 1) * 100
+        dh := b > 0 ? (close / (a / b) - 1) * 100 : na
+        dl := d > 0 ? (close / (c / d) - 1) * 100 : na
+    float de = (close / e9 - 1) * 100
+    float dh1 = dh[1]
+    float dh2 = dh[2]
+    float de1 = de[1]
+    float de2 = de[2]
+    bool okH = dh > 0
+    bool okE = de > 0
+    bool gH = not okH and (na(dh) or na(dh1) or na(dh2) or (dh1 <= 0 and (dh < -2 or dh2 <= 0)))
+    bool gE = not okE and (na(de) or na(de1) or na(de2) or (de1 <= 0 and (de < -2 or de2 <= 0)))
+    int m = (close > rv ? 0 : 1) + (d52 >= -20 ? 0 : 2) + (okH ? 0 : 4) + (dl > 0 ? 0 : 8) + (okE ? 0 : 16) + (r >= 40 ? 0 : 32) + (close > yoEff ? 0 : 64) + (gH ? 128 : 0) + (gE ? 256 : 0)
+    [m, d52, close, bar_index + 1]
+f(simple string s) =>
+    [m, d52, c, n] = request.security(s, "D", core(), ignore_invalid_symbol = true, lookahead = barmerge.lookahead_off)
+    float sh = request.financial(s, "TOTAL_SHARES_OUTSTANDING", "FQ", ignore_invalid_symbol = true)
+    [m, d52, sh * c / 1e9, n]
+[m0, h0, c0, n0] = f(s0)
+[m1, h1, c1, n1] = f(s1)
+[m2, h2, c2, n2] = f(s2)
+[m3, h3, c3, n3] = f(s3)
+[m4, h4, c4, n4] = f(s4)
+[m5, h5, c5, n5] = f(s5)
+[m6, h6, c6, n6] = f(s6)
+[m7, h7, c7, n7] = f(s7)
+[m8, h8, c8, n8] = f(s8)
+[m9, h9, c9, n9] = f(s9)
+[m10, h10, c10, n10] = f(s10)
+[m11, h11, c11, n11] = f(s11)
+plot(m0, "mask0")
+plot(m1, "mask1")
+plot(m2, "mask2")
+plot(m3, "mask3")
+plot(m4, "mask4")
+plot(m5, "mask5")
+plot(m6, "mask6")
+plot(m7, "mask7")
+plot(m8, "mask8")
+plot(m9, "mask9")
+plot(m10, "mask10")
+plot(m11, "mask11")
+plot(h0, "d52h0")
+plot(h1, "d52h1")
+plot(h2, "d52h2")
+plot(h3, "d52h3")
+plot(h4, "d52h4")
+plot(h5, "d52h5")
+plot(h6, "d52h6")
+plot(h7, "d52h7")
+plot(h8, "d52h8")
+plot(h9, "d52h9")
+plot(h10, "d52h10")
+plot(h11, "d52h11")
+plot(c0, "mcap0")
+plot(c1, "mcap1")
+plot(c2, "mcap2")
+plot(c3, "mcap3")
+plot(c4, "mcap4")
+plot(c5, "mcap5")
+plot(c6, "mcap6")
+plot(c7, "mcap7")
+plot(c8, "mcap8")
+plot(c9, "mcap9")
+plot(c10, "mcap10")
+plot(c11, "mcap11")
+plot(n0, "bars0")
+plot(n1, "bars1")
+plot(n2, "bars2")
+plot(n3, "bars3")
+plot(n4, "bars4")
+plot(n5, "bars5")
+plot(n6, "bars6")
+plot(n7, "bars7")
+plot(n8, "bars8")
+plot(n9, "bars9")
+plot(n10, "bars10")
+plot(n11, "bars11")

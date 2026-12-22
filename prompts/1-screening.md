@@ -114,7 +114,7 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
      3. `python3 tools/semi.py panel /tmp/tv/cand_semi.json /tmp/tv/new_liq.json` 印出每批 inputs，逐批跑「Semi-Liquid Panel Batch」（script_id USER;f69c7670969f45e7b0b7a14a17381f3b），同樣重試一次。
      4. 行 /tmp/tvx.py，再行 `python3 tools/semi.py final /tmp/tv/cand_semi.json /tmp/tv/new_liq.json /tmp/tv/already.json`。印出 NEED_HELPER 就只為嗰幾隻跑 Liquid Panel Helper，再行多次。佢印出 WATCHLIST 就係要寫入嘅成份，「新 Small cap」= 入面所有股票。印出 ABORT 就當呢步出錯。
    - 一定要跑晒所有批數；批數多、時間長都唔係停嘅理由。
-   - 寫入：搵名叫「Semi-Liquid」嘅 watchlist，冇就用 create_watchlist 開一個。用 update_watchlist 將佢成份換做 semi.py 印出嘅 WATCHLIST，即係：「###強勢股」，跟住通過 7 個條件嘅股票（按 plot_1 由高至低），再「###其他」，跟住其餘新 Small cap 股票（按 plot_1 由高至低）。冇通過嘅就淨係寫「###其他」同其餘股票。之後數據任務會按行業分組重排同加分隔（「###強勢股｜行業」、「###其他｜行業」），呢度唔使理。
+   - 寫入：搵名叫「Semi-Liquid」嘅 watchlist，冇就用 create_watchlist 開一個。將佢成份換做 semi.py 印出嘅 WATCHLIST（update_watchlist 只改到名同描述，唔好用嚟換成份）：先用 get_watchlist 記低舊成份；再用一次 add_to_watchlist 照 WATCHLIST 次序加入全部項目（已經喺度嘅會自動移去最尾，所以次序會啱）；然後用 remove_from_watchlist 移除舊成份入面唔喺 WATCHLIST 嘅所有項目（包括舊嘅「###」分隔標題）；最後讀返一次，要同 WATCHLIST 完全一樣，唔同就修正一次。WATCHLIST 即係：「###強勢股」，跟住通過 7 個條件嘅股票（按 plot_1 由高至低），再「###其他」，跟住其餘新 Small cap 股票（按 plot_1 由高至低）。冇通過嘅就淨係寫「###其他」同其餘股票。之後數據任務會按行業分組重排同加分隔（「###強勢股｜行業」、「###其他｜行業」），呢度唔使理。
    - 呢一步任何地方出錯（Helper 跑唔到超過 10%、TradingView 用量用晒等），唔好改「Semi-Liquid」watchlist，喺最後報告第 3 行講明；Liquid 同 filter 已經做好嘅唔受影響。
    - 安全檢查（用戶 2026-12-21 加，同第 5 步一樣嘅道理）：以下任何一樣成立，唔好改「Semi-Liquid」watchlist，喺最後報告第 3 行用一句講明原因同新舊隻數：
      (a) 第 5 步安全檢查觸發咗（Liquid 數據可能出錯，第 4 步結果唔可信）；
