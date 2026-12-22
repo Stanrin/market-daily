@@ -147,7 +147,7 @@ details.flist{margin-top:12px;background:var(--surface);border:1px solid var(--l
 #briefStrip .chip{white-space:normal}
 .dnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 @media (max-width:520px){.sheet>.row1{position:relative;padding-right:56px}.sheet #dClose{position:absolute;top:-2px;right:0}}
-.resol{flex-basis:100%;font-size:13px;line-height:1.6;padding:6px 10px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0}.resol b{color:var(--accent)}:is(.fgrid .gsub,.sleg .tks) .gmove.reso{background:#7444d6;color:#fff}.mcwrap{flex-basis:100%;max-width:380px;margin-top:2px}.mchart{width:100%;height:auto;display:block;overflow:visible}.mchart path.ln{fill:none;stroke-width:1.6;stroke-linejoin:round}.mchart .mid{stroke:var(--line);stroke-dasharray:3 3}.mchart .grid{stroke:var(--line);stroke-width:.6}.mchart .ax{stroke:var(--line)}.mchart text{font-size:min(10px,calc(11px*var(--mk,1)));fill:var(--muted);font-family:var(--f-num)}.mchart .a{stroke:var(--accent);fill:var(--accent)}.mchart .b{stroke:var(--muted);fill:var(--muted)}.mchart text.a{stroke:none}.mchart text.b{stroke:none}.mchart .s5{stroke:#5b9cf5;fill:#5b9cf5}.mchart text.s5{stroke:none}:is(.mcleg,.mcread) .s5 i{background:#5b9cf5}.mchart .nq{stroke:#f2b32a;fill:#f2b32a}.mchart text.nq{stroke:none}:is(.mcleg,.mcread) .nq i{background:#f2b32a}.mchart .sl{stroke:#e27ad6;fill:#e27ad6}.mchart text.sl{stroke:none}:is(.mcleg,.mcread) .sl i{background:#e27ad6}/* 週線標籤：空心細框、同色字；日線照舊實色底 */
+.resol{flex-basis:100%;font-size:13px;line-height:1.6;padding:6px 10px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0}.resol b{color:var(--accent)}.resol .nb{display:inline-block}.fgrid .gsub .gmove.reso{background:#51427f;color:#e2daf6}.sleg .tks .gmove.reso{background:var(--accent-soft);color:var(--accent)}.mcwrap{flex-basis:100%;max-width:380px;margin-top:2px}.mchart{width:100%;height:auto;display:block;overflow:visible}.mchart path.ln{fill:none;stroke-width:1.6;stroke-linejoin:round}.mchart .mid{stroke:var(--line);stroke-dasharray:3 3}.mchart .grid{stroke:var(--line);stroke-width:.6}.mchart .ax{stroke:var(--line)}.mchart text{font-size:min(10px,calc(11px*var(--mk,1)));fill:var(--muted);font-family:var(--f-num)}.mchart .a{stroke:var(--accent);fill:var(--accent)}.mchart .b{stroke:var(--muted);fill:var(--muted)}.mchart text.a{stroke:none}.mchart text.b{stroke:none}.mchart .s5{stroke:#5b9cf5;fill:#5b9cf5}.mchart text.s5{stroke:none}:is(.mcleg,.mcread) .s5 i{background:#5b9cf5}.mchart .nq{stroke:#f2b32a;fill:#f2b32a}.mchart text.nq{stroke:none}:is(.mcleg,.mcread) .nq i{background:#f2b32a}.mchart .sl{stroke:#e27ad6;fill:#e27ad6}.mchart text.sl{stroke:none}:is(.mcleg,.mcread) .sl i{background:#e27ad6}/* 週線標籤：空心細框、同色字；日線照舊實色底 */
 .mchart.hov{touch-action:pan-y;cursor:crosshair}.mchart .hl{stroke:var(--muted);stroke-width:.8}.mchov{pointer-events:none}.mcread{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;min-height:20px;font-size:12.5px;color:var(--muted);margin-bottom:4px}.mcread b,.mcread span{color:var(--ink)}
 .wkb{font-weight:600;margin-right:4px}.chip.wk,.tag-up.wk,.tag-grace.wk{background:transparent;border-color:transparent;box-shadow:inset 0 0 0 1px currentColor;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 50%,transparent)}.mcleg{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:11.5px;color:var(--muted)}:is(.mcleg,.mcread) i{display:inline-block;width:12px;height:2px;vertical-align:middle;margin-right:4px}:is(.mcleg,.mcread) .a i{background:var(--accent)}:is(.mcleg,.mcread) .b i{background:var(--muted)}#histChart{margin-bottom:4px}#histChart .mcwrap{max-width:560px}
 @media (max-width:520px){.sheet>.row1{flex-wrap:wrap}.dnav{width:100%;flex-wrap:nowrap;justify-content:space-between;margin-top:6px}.ftile{padding:5px 5px 3px}.ftile .th{font-size:12px}.ftile .th .tk{font-size:13.5px}.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.ftile .ts{font-size:11.5px}}
@@ -624,12 +624,13 @@ function rsiDiv(c) {
 }
 // 由圖表數據計嘅訊號（大市／持倉／Filter 細圖共用）：[up/down/warn, 字, 說明]
 // 2026-12-21 用戶要求：RSI 升穿／跌穿 50 跟 MACD 一樣留 3 支 K（今日、1 日前、2 日前）；加週線 MACD 金叉／死叉同週線 RSI 穿 50（同樣 3 支週 K），所有圖表都出
-function sigFallback(box, it) { const r = it.rsiFlag === 1 ? ["up", "RSI 升穿 50"] : it.rsiFlag === -1 ? ["down", "RSI 跌穿 50"] : null; if (r) (box.querySelector(".sigrow") || box).append(el("span", "chip " + r[0], r[1])); }
+function sigFallback(box, it) { const r = it.rsiFlag === 1 ? ["up", "RSI 升穿 50"] : it.rsiFlag === -1 ? ["down", "RSI 跌穿 50"] : null; if (r) (box.querySelector(r[0] === "up" ? ".sigg" : ".sigw") || box).append(el("span", "chip " + r[0], r[1])); }
 // 2026-12-21 用戶要求：日線同週線標籤分行（週線自己一行，喺日線訊號下面、放量上面）
 function addSigs(box, P) {
-  const sr = box.querySelector(".sigrow") || box; let wr = null;
+  // 2026-12-22 用戶要求：標籤歸類，警號一行、利好一行，週線照舊自己一行排最尾
+  const sr = box.querySelector(".sigg") || box, sw = box.querySelector(".sigw") || box; let wr = null;
   chartSigs(P).forEach(([k, lb, tip, wk]) => { const s = el("span", "chip " + k, wk ? null : lb); if (wk) s.classList.add("wk"), s.append(el("b", "wkb", "週線"), document.createTextNode(lb.replace(/^週線 /, ""))); if (tip) s.title = tip;
-    if (!wk) { sr.append(s); return; }
+    if (!wk) { (k === "up" ? sr : sw).append(s); return; }
     if (!wr) { if (sr === box) { wr = el("div", box.className); wr.style.cssText = box.style.cssText; box.after(wr); } else { wr = el("div", "sigrow wkrow"); sr.after(wr); } }
     wr.append(s); });
 }
@@ -668,9 +669,9 @@ function statusChips(box, it, noEma, sig) {
   // 2026-12-19 用戶要求：放量標籤獨立一行（排最尾；之後先到嘅 MACD／RSI 標籤插喺佢前面）
   const fl = flags(it, sig).filter(([, s]) => !(noEma && /EMA(9|21)$/.test(s)));
   // 2026-12-19 用戶話標籤亂：▲、▼ 各佔一行，訊號標籤（RSI、MACD 等）自己一行，放量再下一行
-  const sr = el("div", "sigrow"); box.append(sr);
-  fl.filter(([, s]) => !/^放量/.test(s)).forEach(([t, s]) => sr.append(el("span", "chip " + t, s)));
-  fl.filter(([, s]) => /^放量/.test(s)).forEach(([t, s]) => { const r = el("div", "volrow"); r.append(el("span", "chip " + t, s)); box.append(r); });
+  // 2026-12-22 用戶要求歸類：警號一行、利好一行（放量跟升跌入返自己嗰類）
+  const sw = el("div", "sigrow sigw"), sg = el("div", "sigrow sigg"); box.append(sw, sg);
+  fl.forEach(([t, s]) => (t === "warn" || t === "down" ? sw : sg).append(el("span", "chip " + t, s)));
 }
 function drawLines(cv, sp, opts) {
   if (!sp || !sp.c || sp.c.length < 2) return;
@@ -1006,7 +1007,7 @@ function drawTile(cv) {
   if (cv.dataset.done || !cv.clientWidth) return; cv.dataset.done = "1";
   getChart(cv.dataset.s).then(P => { if (cv.clientWidth) miniCandles(cv, P); else delete cv.dataset.done;
     // 2026-12-18 用戶要求：Filter 細圖都出 MACD 金叉／死叉、RSI 牛／熊背馳（圖表載入咗先加）
-    if (cv.dataset.sig) { delete cv.dataset.sig; const sg = chartSigs(P), t = cv.closest(".ftile"); if (sg.length && t) { let tg = t.querySelector(".tg2") || t.querySelector(".tgs"); if (!tg) { tg = el("div", "tgs"); t.append(tg); } let wtg = null; sg.forEach(([k, lb, tip, wk]) => { const s = el("span", k === "up" ? "tag-up" : k === "down" ? "tag-grace" : "tag-earn", wk ? null : lb); if (wk) s.classList.add("wk"), s.append(el("b", "wkb", "週線"), document.createTextNode(lb.replace(/^週線 /, ""))); if (tip) s.title = tip; if (wk) { if (!wtg) { wtg = el("div", tg.className); tg.after(wtg); } wtg.append(s); } else tg.append(s); }); } } }).catch(() => { if (!cv.clientWidth) { delete cv.dataset.done; return; } const { g, w, h } = sizeCanvas(cv); g.fillStyle = css("--muted"); g.font = "11px sans-serif"; g.fillText("未有圖表", 6, h / 2); });
+    if (cv.dataset.sig) { delete cv.dataset.sig; const sg = chartSigs(P), t = cv.closest(".ftile"); if (sg.length && t) { const tg = t.querySelector(".tgg"), tw = t.querySelector(".tgw"); let wtg = null; sg.forEach(([k, lb, tip, wk]) => { const s = el("span", k === "up" ? "tag-up" : k === "down" ? "tag-grace" : "tag-earn", wk ? null : lb); if (wk) s.classList.add("wk"), s.append(el("b", "wkb", "週線"), document.createTextNode(lb.replace(/^週線 /, ""))); if (tip) s.title = tip; if (wk) { if (!wtg) { wtg = el("div", "sigrow"); tg.after(wtg); } wtg.append(s); } else (k === "up" ? tg : tw).append(s); }); } } }).catch(() => { if (!cv.clientWidth) { delete cv.dataset.done; return; } const { g, w, h } = sizeCanvas(cv); g.fillStyle = css("--muted"); g.font = "11px sans-serif"; g.fillText("未有圖表", 6, h / 2); });
 }
 function drawMissing() { document.querySelectorAll("#marketGrid canvas,#pfCards canvas").forEach(drawTile); drawGridVisible(); }
 function drawGridVisible() {
@@ -1071,9 +1072,9 @@ function renderFilterGrid(groups, items, added, boxId) {
     // 2026-12-10 用戶要求：「距高」下面一行加返領導股／有量突破／冇量突破等標籤
     // 2026-12-18 用戶要求：值得警示嘅一定要喺細圖出（延伸程度、業績、跌穿線、放量等；收窄同回調中上面已經有）
     const wn = flags(it, true).filter(([c, lb]) => (c === "warn" || c === "down" || /^放量/.test(lb)) && !/^回調中/.test(lb)).map(([c, lb]) => [c === "down" ? "tag-grace" : c === "up" ? "tag-up" : "tag-earn", lb, ""]);
-    // 2026-12-19 用戶要求：Filter 細圖標籤都分行：領導股／突破／警示一行，MACD／RSI 訊號一行（drawTile 之後加入 .tg2），放量最尾一行
-    const rt = rsTags(it.s).concat(wn), tg = el("div", "tgs"), r1 = el("div", "sigrow tg1"), r2 = el("div", "sigrow tg2"); tg.append(r1, r2);
-    rt.forEach(([c, lb, tip]) => { const s = el("span", c, lb); if (tip) s.title = tip; if (/^放量/.test(lb)) { const v = el("div", "volrow"); v.append(s); tg.append(v); } else r1.append(s); });
+    // 2026-12-22 用戶要求歸類：領導股一行、警號一行、利好一行；MACD／RSI 訊號由 drawTile 加入返自己嗰類，週線一行排最尾
+    const rt = rsTags(it.s).concat(wn), tg = el("div", "tgs"), r1 = el("div", "sigrow"), rw = el("div", "sigrow tgw"), rg = el("div", "sigrow tgg"); tg.append(r1, rw, rg);
+    rt.forEach(([c, lb, tip]) => { const s = el("span", c, lb); if (tip) s.title = tip; (c === "tag-lead" ? r1 : /^tag-(weak|earn|grace)$/.test(c) ? rw : rg).append(s); });
     t.append(tg);
     box.append(t);
   });
@@ -1377,7 +1378,7 @@ function focusChips(box, cl0, ln, mk) {
     ch.addEventListener("click", toggle); ch.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } }); });
   if (!cl.length) { const z = el("span", "sub", "未有：同一細分行業要有 3 隻或以上喺 " + ln); box.append(z); }
   const rs = resoSubs();
-  if (rs.length) { const w = el("div", "resol"); w.append(el("b", null, "主題共振連動"), document.createTextNode("　" + rs.map(([u, a, b]) => u + "（主頁 " + a + " 隻 + Semi-Liquid " + b + " 隻）").join("、")), el("div", "sub", "兩邊一齊 group move，板塊資金擴散到成個細分行業")); box.append(w); }
+  if (rs.length) { const w = el("div", "resol"); w.append(el("b", null, "主題共振連動"), "　", ...rs.map(([u, a, b], i) => el("span", "nb", u + " (" + a + "+" + b + ")" + (i < rs.length - 1 ? "、" : "")))); box.append(w); }
 }
 function stripRows() {
   const rows = {}; [["risk", "風險"], ["breadth", "廣度"], ["bchart", "廣度\n走勢"], ["state", "大市"], ["levels", "均線"], ["group", "焦點\n板塊"]].forEach(([k, t]) => { const r = el("div", "srow"); r.box = el("div", "sbox"); r.append(el("span", "slab", t), r.box); rows[k] = r; });
@@ -2170,7 +2171,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-22zg";
+const PAGE_VER = "2026-12-22zh";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
