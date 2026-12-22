@@ -454,7 +454,7 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
   <select id="tmSel" class="tmsel" aria-label="時光機：揀日子" hidden></select>
   <span class="spacer"></span>
   <nav class="jump" aria-label="跳去">
-    <a class="sv" href="#semi">分析</a><a class="sv" href="#semiCharts">細圖</a><a class="sv" href="#semiList">強勢股名單</a><a class="sv" href="#semiFlow">名單變化</a><a href="#market">大市</a><a href="#today">重點</a><a href="#review" id="navReview" hidden>週結</a><a href="#gauge">溫度計</a><a href="#portfolio">持倉</a><a href="#filter">強勢股</a><a href="#etfrel" id="navEtf" hidden>板塊 ETF</a><a href="#mag7">Mag 7</a><a href="#history">歷史</a>
+    <a class="sv" href="#semi">分析</a><a class="sv" href="#semiList">強勢股名單</a><a class="sv" href="#semiCharts">細圖</a><a class="sv" href="#semiFlow">名單變化</a><a href="#market">大市</a><a href="#today">重點</a><a href="#review" id="navReview" hidden>週結</a><a href="#gauge">溫度計</a><a href="#portfolio">持倉</a><a href="#filter">強勢股</a><a href="#etfrel" id="navEtf" hidden>板塊 ETF</a><a href="#mag7">Mag 7</a><a href="#history">歷史</a>
   </nav>
 </div></header>
 
@@ -513,8 +513,9 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
   <section id="semi" style="padding-top:16px">
     <div class="sec-head"><h2>Semi-Liquid</h2><span class="sub" id="semiSub"></span></div>
     <div class="panel" id="semiText"></div>
-    <details class="flist" id="semiCharts" open style="margin-top:12px"><summary><span id="semiChSum">強勢股細圖</span> <span class="sub">撳開／收起</span></summary><div class="fgrid" id="semiGrid"></div></details>
     <div class="panel" id="semiList" style="margin-top:12px"><h3>強勢股細分行業分佈</h3><div id="semiSector" class="sector"></div></div>
+    <!-- 2026-12-22 用戶要求：細圖放圓形圖下面，同主頁一樣 -->
+    <details class="flist" id="semiCharts" open style="margin-top:12px"><summary><span id="semiChSum">強勢股細圖</span> <span class="sub">撳開／收起</span></summary><div class="fgrid" id="semiGrid"></div></details>
     <details class="flist ftblw" id="semiTblW" style="margin:12px 0 0"><summary><span id="semiTblSum">睇名單表格</span> <span class="sub">撳開／收起</span></summary>
     <div class="tblbox"><table aria-label="Semi-Liquid 強勢股名單">
       <thead><tr><th>代號</th><th>日變</th><th>距 52W 高</th><th>⑤ EMA9</th><th>③ 52W高線</th><th title="ATR(14)% 同 ADR% 細嗰個至大嗰個（TradingView 數）">ATR/ADR%</th><th>成交額（÷前日50日均）</th><th>延伸程度</th></tr></thead>
@@ -1683,7 +1684,7 @@ function defBreadth(box) {
   t.append(th, tb); w.append(t);
   w.append(el("div", "dbst", B.red ? "三隻都有 " + B.th + "% 或以上企喺 EMA21 之上：以往之後 NDX 急跌嘅日子多過平時，盡量減倉、留意風險" : "未轉紅：要三隻都有 " + B.th + "% 或以上企喺 EMA21 之上，而家 " + nOk + " 隻夠"));
   const h = (B.hist || []).slice().reverse(), C = { XLP: "nq", XLU: "sl", XLV: "s5" };
-  if (h.length > 1) w.append(miniChart(h.map(x => x.date), B.rows.map(r => ({ name: r.s, cls: C[r.s] || "a", v: h.map(x => x[r.s] ? x[r.s][1] : null), fmt: v => Math.round(v) + "%" })), { min: 0, max: 100, mid: B.th, h: 120, yfmt: v => v + "%", hover: "指住或者撳張圖，睇嗰日嘅數字" }));
+  if (h.length > 1) w.append(miniChart(h.map(x => x.date), B.rows.map(r => ({ name: r.s, cls: C[r.s] || "a", v: h.map(x => x[r.s] ? x[r.s][1] : null), fmt: v => Math.round(v) + "%" })), { min: 0, max: 100, mid: B.th, h: 120, yfmt: v => v + "%" }));
   w.append(foldNote("每隻成份股計一票，睇佢收市有冇高過自己嘅 EMA21。轉紅條件：XLP、XLU、XLV 三隻同時有 80% 或以上成份股企喺 EMA21 之上。2018 年起回測，出現之後 20 個交易日內 NDX 最差跌 5% 或以上嘅機會：2018 至 2021 年 35%（平時 25%），2022 年起 60%（平時 31%）。證據唔算強：主要嚟自 2021、2022 同 2026 年，9 年入面有 5 年冇比平時差，而且用今日嘅成份股計返以前。單睇一隻 ETF，試過 60% 至 90% 都搵唔到一個數字前後兩段都啱用，所以唔會單獨轉紅。"));
   box.append(w);
 }
@@ -2030,8 +2031,7 @@ function miniChart(dates, series, o) {
   const X = i => L + i * (w - L - R) / Math.max(1, n - 1), Y = v => T + (hi - v) / ((hi - lo) || 1) * (h - T - B);
   const md = x => +x.slice(5, 7) + "/" + +x.slice(8, 10);
   const s = svgEl("svg", { viewBox: "0 0 " + w + " " + h, class: "mchart", role: "img" });
-  if (o.hover) s.setAttribute("aria-label", md(dates[n - 1]) + " " + series.map(sr => sr.name + " " + (sr.v[n - 1] == null ? "—" : sr.fmt(sr.v[n - 1]))).join("、"));
-  else { const tt = svgEl("title", {}); tt.textContent = dates.map((d, i) => md(d) + " " + series.map(sr => sr.name + " " + (sr.v[i] == null ? "—" : sr.fmt(sr.v[i]))).join("、")).join("\n"); s.append(tt); }
+  const hint = "指住或者撳張圖，睇嗰日嘅數字"; s.setAttribute("aria-label", md(dates[n - 1]) + " " + series.map(sr => sr.name + " " + (sr.v[n - 1] == null ? "—" : sr.fmt(sr.v[n - 1]))).join("、"));
   if (o.mid != null) s.append(svgEl("line", { x1: L, x2: w - R, y1: Y(o.mid), y2: Y(o.mid), class: "mid" }));
   const yf = o.yfmt || (v => String(v)), tk = [lo, hi].concat(o.mid != null ? [o.mid] : []);
   s.append(svgEl("line", { x1: L, x2: L, y1: T, y2: h - B, class: "ax" }));
@@ -2052,10 +2052,10 @@ function miniChart(dates, series, o) {
   ends.forEach(e => e.t.setAttribute("y", e.y));
   [[0, "start"], [n - 1, "end"]].forEach(([i, a]) => { const t = svgEl("text", { x: i ? w - R : L, y: h - 2, "text-anchor": a, class: "dl" }); t.textContent = md(dates[i]); s.append(t); });
   const box = el("div", "mcwrap"); box.append(s);
-  // 2026-12-22 用戶要求：指住（電腦）或者撳／左右掃（手機）只出嗰日每條線嘅數；唔再一次過列晒所有日子
-  if (o.hover) {
-    const out = el("div", "mcread", o.hover), g = svgEl("g", { class: "mchov" }); s.append(g); box.prepend(out); s.classList.add("hov");
-    const clear = () => { g.replaceChildren(); out.replaceChildren(document.createTextNode(o.hover)); };
+  // 2026-12-22 用戶要求：指住（電腦）或者撳／左右掃（手機）只出嗰日每條線嘅數；唔再一次過列晒所有日子。所有走勢線圖（防守板塊廣度、廣度走勢、名單隻數）都一樣
+  {
+    const out = el("div", "mcread", hint), g = svgEl("g", { class: "mchov" }); s.append(g); box.prepend(out); s.classList.add("hov");
+    const clear = () => { g.replaceChildren(); out.replaceChildren(document.createTextNode(hint)); };
     const show = e => {
       const b = s.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.round(((e.clientX - b.left) / b.width * w - L) / ((w - L - R) / Math.max(1, n - 1)))));
       g.replaceChildren(svgEl("line", { x1: X(i), x2: X(i), y1: T, y2: h - B, class: "hl" })); out.replaceChildren(el("b", null, md(dates[i])));
@@ -2153,7 +2153,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-22zc";
+const PAGE_VER = "2026-12-22zd";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
