@@ -1746,7 +1746,7 @@ function renderSemi() {
   $("semiList").hidden = $("semiTblW").hidden = !items.length; $("semiTblSum").textContent = "睇名單表格（" + items.length + " 隻）";
   if (items.length) {
     drawSectors("semiSector", items);
-    const hs = SC.hist || [], run = s => { let n = 0; while (n < hs.length && hs[n].pass.includes(s)) n++; return n; };
+    const hs = SC.days || SC.hist || [], run = s => { let n = 0; while (n < hs.length && hs[n].pass.includes(s)) n++; return n; };
     fillTable("semiBody", groups, items, new Set(today ? today.added.map(x => x.s) : []), run);
   }
   $("semiCharts").hidden = !items.length;
@@ -1755,7 +1755,7 @@ function renderSemi() {
   const db = $("semiFlowBox"); db.replaceChildren();
   if (today) {
     if (today.story) { const s = el("div", "flowstory"), ul = el("ul", "fspts"); today.story.split(/[。；]/).map(x => x.trim()).filter(Boolean).forEach(x => ul.append(el("li", null, x))); s.append(ul); db.append(s); }
-    db.append(el("div", "sub", "強勢股：" + md(today.date) + " 對比 " + md(today.prevDate)));
+    db.append(el("div", "sub", "強勢股：" + md(today.date) + " 對比 " + md(today.prevDate) + (today.est ? "（" + md(today.prevDate) + " 嗰份係用舊數據補計）" : "")));
     flowChips(db, "新加入", today.added || [], "up", true); flowChips(db, "跌出", (today.removed || []).filter(x => !/^升上/.test((x.broke || [])[0] || "")), "down");
     const up = (today.removed || []).filter(x => /^升上/.test((x.broke || [])[0] || "")); if (up.length) flowChips(db, "升上 Liquid", up, "up");
   } else db.append(el("div", "empty", old ? "今日未有新名單，冇得比較。" : "名單由 " + md((SC.hist && SC.hist.length ? SC.hist[SC.hist.length - 1].date : SC.asOf) || D.tradingDate) + " 開始記錄，下一個交易日先有得比較。"));
@@ -1921,7 +1921,7 @@ function render() {
   const pm = $("pagemsg"); pm.replaceChildren();
   if (D.status === "pending") pm.append(el("div", "banner", "第一份日報準備緊，美股收市後會自動出現。"));
   if (D.status === "market_closed") pm.append(el("div", "banner warn", "美股 " + (D.closedDate || "上個交易日") + " 休市，以下係最近一個交易日（" + D.tradingDate + "）嘅數據。"));
-  $("stamp").textContent = D.tradingDate ? D.tradingDate + " 收市 · 更新於 " + new Intl.DateTimeFormat("zh-HK", { timeZone: "Asia/Hong_Kong", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(D.generatedAt)) + " 香港時間" : "未有數據";
+  $("stamp").textContent = D.tradingDate ? D.tradingDate + " 收市數據 · 自動更新於 " + new Intl.DateTimeFormat("zh-HK", { timeZone: "Asia/Hong_Kong", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(D.generatedAt)) + " 香港時間" : "未有數據";
   renderMarketGrid();
   renderMarketGrid("pfCards", D.portfolio, "Portfolio watchlist 冇股票");
   renderFilter(); renderSectors(); renderMag(); renderEtfRel(); renderHistory();
@@ -2137,7 +2137,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-22zs";
+const PAGE_VER = "2026-12-22zt";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
