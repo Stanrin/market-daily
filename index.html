@@ -56,6 +56,11 @@ h3{font-size:13.5px;font-weight:600;margin:0 0 8px}
 .banner{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:12px 14px;margin-top:16px}
 .banner.warn{border-color:var(--warn);background:var(--warn-soft)}
 .empty{color:var(--muted);font-size:13px;padding:8px 0}
+/* 2026-12-22 用戶要求：Semi-Liquid 獨立頁（網址 #semi），同主頁共用圖表程式 */
+body:not(.semi-on) #semi,body:not(.semi-on) nav.jump a.sv,body.semi-on main>section:not(#semi),body.semi-on nav.jump a:not(.sv),body.semi-on main>.fine{display:none!important}
+#semi>div[id],#semi>details{scroll-margin-top:calc(var(--hdr,96px) + 8px)}
+#semi .splist{margin:6px 0 0;padding-left:18px}#semi .splist li{margin:6px 0;line-height:1.6}
+.semilink{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--ink);text-decoration:none;margin-top:12px}.semilink b{color:var(--accent);white-space:nowrap}.semilink[hidden]{display:none}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-width:0}
 .card:hover{border-color:var(--accent)}
@@ -103,7 +108,7 @@ tbody tr.gsp td,tbody tr.gsp:hover td{height:18px;padding:0;background:transpare
 .sptbl .etfnm{font-size:10.5px;color:var(--muted);margin-left:14px;white-space:nowrap}
 .ftile .th .tk{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .ftile .th .tag-ipo{font-size:9.5px;padding:0 3px;margin-left:4px}
-#filterGrid .ftile .th .tk{display:flex;align-items:baseline}#filterGrid .ftile .th .tk>*{flex:none}#filterGrid .ftile .th .tk>.tsub{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}#filterGrid .ftile .th .tk>.nw{margin-left:3px}
+:is(#filterGrid,#semiGrid) .ftile .th .tk{display:flex;align-items:baseline}:is(#filterGrid,#semiGrid) .ftile .th .tk>*{flex:none}:is(#filterGrid,#semiGrid) .ftile .th .tk>.tsub{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}:is(#filterGrid,#semiGrid) .ftile .th .tk>.nw{margin-left:3px}
 .ftile .th .tsub{font-size:10.5px;font-weight:400;color:var(--muted);margin-left:5px;white-space:nowrap}
 .dsec{display:flex;align-items:center;gap:8px;margin:6px 0 2px;padding:5px 10px;border-radius:6px;font-size:13px;font-weight:600;border-left:5px solid var(--sc,#9aa1b0);background:color-mix(in srgb,var(--sc,#9aa1b0) 14%,var(--surface))}
 .dsec .sub{font-weight:400}
@@ -420,7 +425,7 @@ details.gcritd>summary{cursor:pointer;color:var(--accent);font-size:12.5px;margi
   <select id="tmSel" class="tmsel" aria-label="時光機：揀日子" hidden></select>
   <span class="spacer"></span>
   <nav class="jump" aria-label="跳去">
-    <a href="#market">大市</a><a href="#today">重點</a><a href="#review" id="navReview" hidden>週結</a><a href="#gauge">溫度計</a><a href="#portfolio">持倉</a><a href="#filter">強勢股</a><a href="#smallPanel" id="navSemi" hidden>Semi-Liquid</a><a href="#exlead" id="navEx" hidden>前連榜</a><a href="#life" id="navLife" hidden>生命週期</a><a href="#etfrel" id="navEtf" hidden>板塊 ETF</a><a href="#mag7">Mag 7</a><a href="#history">歷史</a>
+    <a class="sv" href="#main">← 收市日報</a><a class="sv" href="#semi">分析</a><a class="sv" href="#semiCharts">強勢股細圖</a><a class="sv" href="#semiFlow">名單變化</a><a class="sv" href="#smallPanel">完整名單</a><a href="#market">大市</a><a href="#today">重點</a><a href="#review" id="navReview" hidden>週結</a><a href="#gauge">溫度計</a><a href="#portfolio">持倉</a><a href="#filter">強勢股</a><a href="#semi" id="navSemi" hidden>Semi-Liquid</a><a href="#exlead" id="navEx" hidden>前連榜</a><a href="#life" id="navLife" hidden>生命週期</a><a href="#etfrel" id="navEtf" hidden>板塊 ETF</a><a href="#mag7">Mag 7</a><a href="#history">歷史</a>
   </nav>
 </div></header>
 
@@ -475,8 +480,15 @@ details.gcritd>summary{cursor:pointer;color:var(--accent);font-size:12.5px;margi
     <div class="split">
       <div class="panel"><h3>名單變化背後嘅故事</h3><div id="secPerf"></div><div id="diffBox"></div></div>
       <div class="panel"><h3 id="liquidHead">Liquid watchlist</h3><details class="crit"><summary class="clh">入名單條件</summary><div class="clh">一般</div><ul class="cl"><li>美股主要上市</li><li>市值 ≥ 50 億美元</li><li>30 日平均成交額 > 5 億美元</li><li>收市高過 SMA200、EMA200 同 30 週線</li><li>週線 MACD ≥ 0</li><li>ADR 同 ATR(14) ≥ 2%</li><li>營收按年增長（季度）> 10%</li><li>經調整 EPS（最近一季）> 0</li><li>自由現金流（最近 12 個月）> 0</li></ul><div class="clh">新上市未夠數據</div><ul class="cl"><li>冇 SMA200、EMA200 或 30 週線：改睇 SMA50</li><li>冇 30 週線：週線 MACD 改睇日線 MACD ≥ 0</li><li>上市未夠 50 日：改睇 EMA21</li><li>上市未夠 30 日：改睇 10 日平均成交額 > 5 億美元</li><li>上市未夠一年冇營收按年增長數：當通過</li><li>上市未夠一年冇 12 個月自由現金流：改睇最近一季 > 0</li></ul><div class="cl-note"><span class="tag-ipo">IPO</span> = 上市未夠 200 日，用緊上面嘅頂替條件</div></details><div class="lqbox" id="liquidBox"></div></div>
-      <div class="panel" id="smallPanel" style="scroll-margin-top:calc(var(--hdr, 96px) + 8px)" hidden><h3 id="smallHead">Semi-Liquid watchlist</h3><details class="crit"><summary class="clh">入名單條件</summary><ul class="cl"><li>同 Liquid 一樣，除咗：</li><li>市值 10 億美元或以上</li><li>30 日平均成交額 1 億美元或以上，但唔包已經入咗 Liquid 嘅</li><li>股價 ≥ 10 美元</li></ul><div class="cl-note">紫色 = 通過強勢股名單嘅 7 個條件（唔會加入強勢股名單）</div></details><div class="lqbox" id="smallBox"></div></div>
     </div>
+    <a class="panel semilink" id="semiLink" href="#semi" hidden><span id="semiLinkTxt"></span><b>睇獨立頁 →</b></a>
+  </section>
+  <section id="semi" style="padding-top:16px">
+    <div class="sec-head"><h2>Semi-Liquid</h2><span class="sub" id="semiSub"></span></div>
+    <div class="panel" id="semiText"></div>
+    <details class="flist" id="semiCharts" open style="margin-top:12px"><summary><span id="semiChSum">強勢股細圖</span> <span class="sub">撳開／收起</span></summary><div class="fgrid" id="semiGrid"></div></details>
+    <div class="panel" id="semiFlow" style="margin-top:12px"><h3>名單變化背後嘅故事</h3><div id="semiFlowBox"></div></div>
+    <div class="panel" id="smallPanel" style="margin-top:12px" hidden><h3 id="smallHead">Semi-Liquid watchlist</h3><details class="crit"><summary class="clh">入名單條件</summary><ul class="cl"><li>同 Liquid 一樣，除咗：</li><li>市值 10 億美元或以上</li><li>30 日平均成交額 1 億美元或以上，但唔包已經入咗 Liquid 嘅</li><li>股價 ≥ 10 美元</li></ul><div class="cl-note">紫色 = 通過強勢股名單嘅 7 個條件（唔會加入主頁嘅強勢股名單）</div></details><div class="lqbox" id="smallBox"></div></div>
   </section>
   <section id="exlead" hidden><div class="sec-head"><h2>前連榜股觀察區</h2><span class="sub" id="exSub"></span></div><div class="panel" style="padding:0" id="exList"></div></section>
   <section id="life" hidden><div class="sec-head"><h2>連榜股生命週期</h2><span class="sub" id="lifeSub"></span></div><div class="panel" id="lifeBox"></div></section>
@@ -901,7 +913,7 @@ function openDetail(it, list) {
 function closeDetail() {
   $("drawer").hidden = true; const last = openIt; openIt = null;
   // 用箭咀行過幾隻之後關圖：焦點同畫面返去最後睇嗰隻（表格行或細圖）
-  const node = last && navList ? document.querySelector((gridMode() ? "#filterGrid" : "#filterBody") + " [data-s=\"" + CSS.escape(last.s) + "\"]") : null;
+  const node = last && navList ? document.querySelector((semiOn() ? "#semiGrid" : gridMode() ? "#filterGrid" : "#filterBody") + " [data-s=\"" + CSS.escape(last.s) + "\"]") : null;
   navList = null;
   if (node) { node.focus({ preventScroll: true }); node.scrollIntoView({ block: "nearest" }); } else if (lastFocus) lastFocus.focus();
 }
@@ -953,7 +965,7 @@ function drawTile(cv) {
     if (cv.dataset.sig) { const sg = chartSigs(P), t = cv.closest(".ftile"); if (sg.length && t) { let tg = t.querySelector(".tg2") || t.querySelector(".tgs"); if (!tg) { tg = el("div", "tgs"); t.append(tg); } let wtg = null; sg.forEach(([k, lb, tip, wk]) => { const s = el("span", k === "up" ? "tag-up" : k === "down" ? "tag-grace" : "tag-earn", wk ? null : lb); if (wk) s.append(el("b", "wkb", "週線"), document.createTextNode(lb.replace(/^週線 /, ""))); if (tip) s.title = tip; if (wk) { if (!wtg) { wtg = el("div", tg.className); tg.after(wtg); } wtg.append(s); } else tg.append(s); }); } } }).catch(() => { const { g, w, h } = sizeCanvas(cv); g.fillStyle = css("--muted"); g.font = "11px sans-serif"; g.fillText("未有圖表", 6, h / 2); });
 }
 function drawGridVisible() {
-  const cvs = [...document.querySelectorAll("#filterGrid canvas")];
+  const cvs = [...document.querySelectorAll("#filterGrid canvas,#semiGrid canvas")];
   if (!("IntersectionObserver" in window)) { cvs.forEach(drawTile); return; }
   if (gridObs) gridObs.disconnect();
   gridObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { gridObs.unobserve(e.target); drawTile(e.target); } }), { rootMargin: "300px 0px" });
@@ -978,18 +990,19 @@ function defTag(s) {
 function addTags(node, s) { const dt = defTag(s), ip = ipoTag(s); if (dt) node.append(dt); if (ip) node.append(ip); return node; }
 // 2026-12-20 用戶要求：強勢股名單都跟 Liquid 一樣加「IPO」標記（data.json "ipo"）
 function ipoTag(s) {
-  if (!(D.ipo || []).includes(s)) return null;
-  const t = el("span", "tag-ipo", "IPO"); t.title = "上市未夠 200 日，用緊頂替條件入 Liquid"; return t;
+  const sm = semiItems().some(i => i.s === s && i.sma200 == null);
+  if (!(D.ipo || []).includes(s) && !sm) return null;
+  const t = el("span", "tag-ipo", "IPO"); t.title = "上市未夠 200 日，用緊頂替條件入 " + (sm ? "Semi-Liquid" : "Liquid"); return t;
 }
-function renderFilterGrid(groups, items, added) {
-  const box = $("filterGrid"); box.replaceChildren();
+function renderFilterGrid(groups, items, added, boxId) {
+  const box = $(boxId || "filterGrid"); box.replaceChildren();
   const firstOf = new Map(groups.map(([k, l]) => [l[0], [k, l.length]])), strong = strongSubs().strong;
   items.forEach(it => {
     const sc = SECTOR_COLORS[it.sector || "未分類"] || "#9aa1b0";
     if (firstOf.has(it)) { const [k, n] = firstOf.get(it), hd = el("div", "ghd" + (k === "資訊科技" ? " ithl" : "")); hd.style.setProperty("--sc", sc); hd.append(document.createTextNode(k + " · " + n + " 隻")); box.append(hd); }
     const t = el("div", "ftile" + (it.sector === "資訊科技" ? " ithl" : "")); t.style.setProperty("--sc", sc); t.setAttribute("role", "button"); t.dataset.s = it.s; clickable(t, it, items);
     // ⭐ = 屬於強勢細分行業（同表格一樣嘅準則）
-    const sub = subOf(it.s), star = sub && strong.has(sub), tk = el("span", "tk", tick(it.s));
+    const sub = subOf(it.s), star = !boxId && sub && strong.has(sub), tk = el("span", "tk", tick(it.s));
     if (star) { const s = el("span", "st", "⭐"); s.title = "強勢細分行業：" + sub; tk.append(s); }
     if (added.has(it.s)) tk.append(el("span", "nw", "新"));
     const dt = defTag(it.s); if (dt) tk.append(dt);
@@ -1012,7 +1025,7 @@ function renderFilterGrid(groups, items, added) {
     t.append(tg);
     box.append(t);
   });
-  if (gridMode()) requestAnimationFrame(drawGridVisible);
+  if (boxId || gridMode()) requestAnimationFrame(drawGridVisible);
 }
 
 // 2026-12-12 用戶要求：大市用同 Filter 一樣嘅細圖，放最頂；下面一行顯示企喺 EMA21／SMA50／SMA200 上（綠）定下（紅）
@@ -1072,7 +1085,8 @@ function strongSubs() {
   return { strong, qP };
 }
 function subLabel(u) { return u && strongSubs().strong.has(u) ? "⭐" + u : u; }
-function rsOf(s) { return TG && TG.rs && D && TG.date === D.tradingDate ? TG.rs[s] || null : null; }
+const semiItems = () => (D && D.smallCap && D.smallCap.items) || [];
+function rsOf(s) { const r = TG && TG.rs && D && TG.date === D.tradingDate ? TG.rs[s] : null; return r || (semiItems().find(i => i.s === s) || {}).rs || null; }
 // 2026-12-18 用戶要求（回測 backtests/2026-12-18-leader-def.md）：領導股由頭 10 隻改做頭 5 隻。網頁自己由 rs60 排，舊日子（Opus 當時標 10 隻）都用同一個定義
 function leaderSet() {
   const items = (D.filter && D.filter.items) || [];
@@ -1091,7 +1105,7 @@ function loadTags() {
   fetch(src("tags.json"), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => {
     if (t === tgKey) return; tgKey = t;
     try { TG = t ? JSON.parse(t) : null; } catch (e) { TG = null; }
-    if (D) { renderMarketGrid("pfCards", D.portfolio, "Portfolio watchlist 冇股票"); renderFilter(); renderSectors(); renderBrief(); }
+    if (D) { renderMarketGrid("pfCards", D.portfolio, "Portfolio watchlist 冇股票"); renderFilter(); renderSectors(); renderBrief(); renderSemi(); }
   }).catch(() => {});
 }
 function renderFilter() {
@@ -1160,16 +1174,16 @@ function renderFilter() {
     row.append(lab, chips); lb.append(row);
   });
   // 2026-12-21 用戶要求：網頁顯示名 Semi-Liquid watchlist（TradingView 嗰張仍叫 Small cap watchlist；市值 10 億或以上（2026-12-21 取消 50 億上限）、30 日平均成交額 1 億或以上但唔包 Liquid（市值 10–50 億而成交額 5 億以上嘅都收，2026-12-21 補漏洞），其餘同 Liquid；任務 1 第 8B 步），通過強勢股 7 個條件嘅紫色；唔影響強勢股名單同圖
-  const SC = D.smallCap, sp = $("smallPanel"), sb = $("smallBox"); sp.hidden = !SC; $("navSemi").hidden = !SC; sb.replaceChildren();
+  const SC = D.smallCap, sp = $("smallPanel"), sb = $("smallBox"); sp.hidden = !SC; sb.replaceChildren();
   if (SC) {
     const pass = new Set(SC.pass || []), all = (SC.pass || []).concat(SC.rest || []), ss = SC.sectors || {}, by2 = new Map();
-    $("smallHead").textContent = "Semi-Liquid watchlist（" + all.length + " 隻，" + pass.size + " 隻紫色 = 通過強勢股條件" + (SC.asOf && SC.asOf !== D.tradingDate ? "，截至 " + SC.asOf.slice(5) : "") + "）";
+    $("smallHead").textContent = "完整名單（" + all.length + " 隻，" + pass.size + " 隻紫色 = 通過強勢股條件" + (SC.asOf && SC.asOf !== D.tradingDate ? "，截至 " + SC.asOf.slice(5) : "") + "）";
     all.forEach(s => { const k = ss[s] || "未分類"; if (!by2.has(k)) by2.set(k, []); by2.get(k).push(s); });
     [...by2.keys()].sort((a, b) => secRank(a) - secRank(b) || by2.get(b).length - by2.get(a).length).forEach(k => {
       const list = by2.get(k), row = el("div", "lqrow"), lab = el("div", "lqsec"), sw = el("span", "sw"), chips = el("div", "taglist");
       sw.style.background = SECTOR_COLORS[k] || "#9aa1b0";
       lab.append(sw, el("span", null, k), el("span", "lqn num", list.filter(s => pass.has(s)).length + "/" + list.length));
-      list.filter(s => pass.has(s)).forEach(s => chips.append(el("span", "chip av", tick(s))));
+      list.filter(s => pass.has(s)).forEach(s => chips.append(addTags(el("span", "chip av", tick(s)), s)));
       list.filter(s => !pass.has(s)).sort((a, b) => tick(a).localeCompare(tick(b))).forEach(s => chips.append(el("span", "chip", tick(s))));
       row.append(lab, chips); sb.append(row);
     });
@@ -1761,7 +1775,7 @@ function flowChips(box, title, list, cls, grp) {
   const tl = el("div", "flowlist");
   // 2026-12-19 用戶要求：新加入跟返板塊分組，組內按離 52 週高位排，愈近排愈前（板塊按隻數多到少）
   if (grp && list.length) {
-    const fi = (D.filter && D.filter.items) || [], ls = D.liquidSectors || {}, k = o => o.d52 ?? -1e9, by = new Map();
+    const fi = ((D.filter && D.filter.items) || []).concat(semiItems()), ls = D.liquidSectors || {}, k = o => o.d52 ?? -1e9, by = new Map();
     list.map(x => typeof x === "string" ? { s: x } : x).forEach(x => { const f = fi.find(i => i.s === x.s), o = { s: x.s, sec: x.sector || (f && f.sector) || ls[x.s] || "未分類", d52: f ? f.d52h : null };
       if (!by.has(o.sec)) by.set(o.sec, []); by.get(o.sec).push(o); });
     [...by.entries()].map(([s, xs]) => [s, xs.sort((a, b) => k(b) - k(a))]).sort((a, b) => secRank(a[0]) - secRank(b[0]) || b[1].length - a[1].length).forEach(([s, xs]) => {
@@ -1804,6 +1818,56 @@ function renderFlows() {
   }
   if (!fl.length && !fs) db.append(el("p", "sub", "由下一次收市更新開始，每日會記低邊啲股票入選、跌出、跌出原因，同埋背後嘅故事。"));
 }
+// 2026-12-22 用戶要求：Semi-Liquid 獨立頁：分析、強勢股細圖、名單變化故事、完整名單。主頁只留入口同廣度
+const semiOn = () => document.body.classList.contains("semi-on");
+function renderSemi() {
+  const SC = D.smallCap; $("navSemi").hidden = $("semiLink").hidden = !SC;
+  if (!SC) return;
+  const md = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)), n = (SC.pass || []).length, all = n + (SC.rest || []).length, items0 = SC.items || [], old = SC.asOf && SC.asOf !== D.tradingDate;
+  $("semiLinkTxt").textContent = "Semi-Liquid：" + all + " 隻，" + n + " 隻通過強勢股條件";
+  $("semiSub").textContent = all + " 隻，" + n + " 隻通過強勢股條件" + (old ? " · 名單截至 " + md(SC.asOf) + "，未更新" : "") + " · 成交額細過 Liquid 嘅股票";
+  // 分析
+  const tb = $("semiText"), tx = SC.text; tb.replaceChildren(el("h3", null, "今日分析"));
+  const br = D.breadth || {}, sm = br.semi, row = el("div", "chips");
+  const bc = (k, v, w) => { const c = el("span", "chip", k); c.append(el("b", null, " " + Math.round(v) + "%" + (w != null ? "（一週前 " + Math.round(w) + "%）" : ""))); c.title = "企 EMA21 上嘅比例，近 20 個交易日曾入名單嘅股票都計"; row.append(c); };
+  if (sm && sm.pct != null) bc("Semi-Liquid 廣度", sm.pct, sm.weekAgo);
+  if (br.pctE21 != null) bc("Liquid 廣度", br.pctE21, br.weekAgo && br.weekAgo.pctE21);
+  if (row.childElementCount) tb.append(row);
+  if (tx && tx.date === D.tradingDate) {
+    if (tx.title) { const h = el("div", "flowstory etfttl"); h.style.marginTop = "10px"; h.append(el("b", null, tx.title)); tb.append(h); }
+    const ul = el("ul", "splist"); (tx.points || []).forEach(p => ul.append(el("li", null, p))); tb.append(ul);
+  } else tb.append(el("div", "empty", "分析文字整理中，稍後更新。"));
+  // 細圖：行業次序同主頁一樣，行業內按距 52 週高排
+  const gm = new Map(); items0.forEach(it => { const k = it.sector || "未分類"; if (!gm.has(k)) gm.set(k, []); gm.get(k).push(it); });
+  const groups = [...gm.entries()].map(([k, l]) => [k, l.sort((a, b) => (b.d52h ?? -999) - (a.d52h ?? -999))]).sort((a, b) => secRank(a[0]) - secRank(b[0]) || b[1].length - a[1].length), items = groups.flatMap(g => g[1]);
+  const fl = SC.flows || [], today = fl[0] && fl[0].date === D.tradingDate ? fl[0] : null;
+  $("semiCharts").hidden = !items.length; $("semiChSum").textContent = "強勢股細圖（" + items.length + " 隻）";
+  renderFilterGrid(groups, items, new Set(today ? today.added.map(x => x.s) : []), "semiGrid");
+  // 名單變化
+  const db = $("semiFlowBox"); db.replaceChildren();
+  if (today) {
+    if (today.story) { const s = el("div", "flowstory"), ul = el("ul", "fspts"); today.story.split(/[。；]/).map(x => x.trim()).filter(Boolean).forEach(x => ul.append(el("li", null, x))); s.append(ul); db.append(s); }
+    db.append(el("div", "sub", "強勢股：" + md(today.date) + " 對比 " + md(today.prevDate)));
+    flowChips(db, "新加入", today.added || [], "up", true); flowChips(db, "跌出", (today.removed || []).filter(x => !/^升上/.test((x.broke || [])[0] || "")), "down");
+    const up = (today.removed || []).filter(x => /^升上/.test((x.broke || [])[0] || "")); if (up.length) flowChips(db, "升上 Liquid", up, "up");
+  } else db.append(el("div", "empty", old ? "今日未有新名單，冇得比較。" : "名單由 " + md((SC.hist && SC.hist.length ? SC.hist[SC.hist.length - 1].date : SC.asOf) || D.tradingDate) + " 開始記錄，下一個交易日先有得比較。"));
+  const past = fl.filter(f => f !== today);
+  if (past.length) { const d = el("details", "flowlog"); d.append(el("summary", null, "之前嘅變化（" + past.length + " 日）")); past.forEach(f => { const r = el("div", "flowday"); r.append(el("span", "num", f.date), el("span", "num", "+" + (f.added || []).length + " / −" + (f.removed || []).length), el("span", null, f.story || (f.added || []).map(x => tick(x.s)).join(" "))); d.append(r); }); db.append(d); }
+}
+// 網址尾 #semi…／#smallPanel = Semi-Liquid 頁，其他 = 主頁；返主頁會去返之前睇緊嘅位置
+let mainY = 0;
+function setView(jump) {
+  const h = location.hash, on = /^#(semi|smallPanel)/.test(h) && !!(D && D.smallCap), was = semiOn();
+  document.body.classList.toggle("semi-on", on);
+  document.title = on ? "Semi-Liquid · 收市日報" : "收市日報"; document.querySelector("header.top h1").textContent = on ? "Semi-Liquid" : "收市日報";
+  if (!jump) return;
+  setTimeout(() => {
+    if (on) { const e = h === "#semi" ? null : $(h.slice(1)); if (e) { if (e.tagName === "DETAILS") e.open = true; e.scrollIntoView({ behavior: was ? "smooth" : "instant" }); } else window.scrollTo({ top: 0, behavior: "instant" }); drawGridVisible(); }
+    else if (was) { const e = h === "#main" || !h ? null : $(h.slice(1)); if (e) e.scrollIntoView({ behavior: "instant" }); else window.scrollTo({ top: mainY, behavior: "instant" }); }
+  }, 0);
+}
+document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return; if (!semiOn()) mainY = window.scrollY; if (a.getAttribute("href") === location.hash) { e.preventDefault(); setView(true); } });
+window.addEventListener("hashchange", () => { if (!$("drawer").hidden) closeDetail(); setView(true); });
 function renderHistory() {
   const box = $("histBox"); box.replaceChildren();
   if (!(D.history || []).length) { box.append(el("div", "empty", "未有紀錄。")); return; }
@@ -1820,8 +1884,8 @@ function render() {
   renderMarketGrid();
   renderMarketGrid("pfCards", D.portfolio, "Portfolio watchlist 冇股票");
   renderFilter(); renderSectors(); renderExLeaders(); renderLife(); renderMag(); renderEtfRel(); renderHistory();
-  renderBrief(); renderGauge(); renderEvents(); renderReview();
-  placeSections();
+  renderBrief(); renderGauge(); renderEvents(); renderReview(); renderSemi();
+  placeSections(); setView(false);
 }
 // 2026-12-18 用戶要求：週結搬去大市後面、重點前面；其他時候週結搬去最尾（歷史後面），板塊 ETF 頂返週結原本位置（重點後面）。跳去掣跟同一個次序
 // 2026-12-19 用戶更正：唔係睇香港星期幾，係日報更新到一週最後一個交易日（週結／月結寫喺同一日）先搬上前，
@@ -2025,7 +2089,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-22a";
+const PAGE_VER = "2026-12-22b";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
@@ -2056,7 +2120,7 @@ function load(first) {
       if (!first && D && raw === lastRaw) return;
       const d = JSON.parse(raw); lastRaw = raw;
       const y = window.scrollY; D = d; chartCache.clear(); if (!TM) LIVE_TD = d.tradingDate; render(); if (!TM) tmFill();
-      if (!first) { window.scrollTo(0, y); if (openIt) { const s = openIt.s, all = [].concat(D.market || [], D.portfolio || [], D.mag7 || [], (D.filter || {}).items || []); const n = all.find(i => i.s === s); if (n) openDetail(n); else closeDetail(); } }
+      if (!first) { window.scrollTo(0, y); if (openIt) { const s = openIt.s, all = [].concat(D.market || [], D.portfolio || [], D.mag7 || [], (D.filter || {}).items || [], semiItems()); const n = all.find(i => i.s === s); if (n) openDetail(n); else closeDetail(); } }
     })
     .catch(() => { if (first) { $("pagemsg").append(el("div", "banner warn", "讀唔到今日數據，請稍後再重新載入。")); $("stamp").textContent = "未有數據"; } })
     .finally(() => { loading = false; });

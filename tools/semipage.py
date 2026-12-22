@@ -40,8 +40,9 @@ def rs(ch, nd, item):
 def build(dpath, opath, cdir):
     d = rj(dpath); old = rj(opath) if os.path.exists(opath) else {}
     SC = d.get("smallCap"); td = d["tradingDate"]
-    if not SC: print("SEMI no smallCap in data.json, nothing to do"); return
     osc = old.get("smallCap") or {}
+    if not SC and osc: SC = d["smallCap"] = {k: osc[k] for k in ("asOf", "pass", "rest", "sectors")}  # list not readable today: keep the last one, marked old
+    if not SC: print("SEMI no smallCap in data.json, nothing to do"); return
     src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "context.py"), encoding="utf-8").read()
     ns = {"datetime": datetime}; exec(src[src.index("HOL = {"):src.index("for grp in")], ns)  # one NYSE holiday list only
     nd = chart(cdir, "NASDAQ:NDX")
