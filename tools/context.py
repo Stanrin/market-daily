@@ -356,6 +356,34 @@ try:
 except Exception as ex:
     print("subPerf error (left out):", ex)
 
+# 7b. Mega 8 composite score (2026-12-22, user; backtests/2026-12-22-mega8-score-check.md). Same formula as magScore in index.html; lines a new
+# listing does not have yet (SPCX: SMA200) are left out and the rest scaled up to 40. The label (受壓 under 50, 中性 50-59, 健康 60+) changes only
+# when the score is 5 points past the line, so it does not flip on every small move. "from" = the label of the day before (used on a rerun).
+def mega_score(x, qp):
+    cl = lambda v, a, b: max(a, min(b, v))
+    have = [(x[k], w) for k, w in (("ema9", 4), ("ema21", 5), ("sma50", 7), ("sma200", 8), ("yav", 6), ("hav", 5), ("lav", 5)) if x.get(k) is not None]
+    ma = sum(w for v, w in have if x["close"] > v) * 40 / sum(w for _, w in have) if have else 0
+    hi = 0 if x.get("d52h") is None else cl((x["d52h"] + 25) / 25, 0, 1) * 20
+    rs = 10 if x.get("perf20") is None or qp is None else cl((x["perf20"] - qp + 10) / 20, 0, 1) * 20
+    rr = 0 if x.get("rsi") is None else cl((x["rsi"] - 30) / 25, 0, 1) * 20
+    return ma + int(hi + .5) + int(rs + .5) + int(rr + .5)
+MLAB = ("受壓", "中性", "健康")
+def mega_label(score, prev, b=5):
+    band = lambda v: 0 if v < 50 else 2 if v >= 60 else 1
+    n = band(score)
+    if prev not in MLAB: return MLAB[n]
+    p = MLAB.index(prev)
+    return MLAB[max(p, band(score - b)) if n > p else min(p, band(score + b)) if n < p else p]
+try:
+    mg = [x for x in d.get("mag7", []) if x.get("close") is not None]
+    if mg:
+        om = old.get("mega8") or {}; frm = om.get("from") if om.get("date") == td else om.get("label")
+        sc = int(sum(mega_score(x, BENCH.get("perf20")) for x in mg) / len(mg) + .5)
+        d["mega8"] = {"date": td, "score": sc, "label": mega_label(sc, frm), "from": frm}
+        print("mega8", d["mega8"])
+except Exception as ex:
+    print("mega8 error (left out):", ex)
+
 # 8. daily record for later testing (exit tolerance etc.): every Liquid name's values today
 os.makedirs("records", exist_ok=True)
 rec = {"date": td, "filter": sorted(filt), "liquid": d.get("liquid", []),

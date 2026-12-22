@@ -422,7 +422,7 @@ details.gcritd>summary{cursor:pointer;color:var(--accent);font-size:12.5px;margi
 .magsum .mbar{position:relative;height:8px;border-radius:4px;background:var(--line);margin:2px 0 8px;max-width:420px}
 .magsum .mbar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--muted)}
 .magsum .mbar.up i{background:var(--up)}.magsum .mbar.warn i{background:var(--warn)}.magsum .mbar.down i{background:var(--down)}
-.magsum .mbar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.5}.magsum .mbar .t50{left:50%}.magsum .mbar .t60{left:60%}
+.magsum .mbar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.5}
 .brief .strip .chip.best{border:1.5px solid var(--up)}
 .brief .strip .chip.tap.on{border-color:var(--ink)}
 .brief .strip .srow+.srow{padding-top:7px}
@@ -1550,7 +1550,8 @@ function renderSummaryText(box, text) {
 function magScore(it) {
   const cl = (v, a, b) => Math.max(a, Math.min(b, v));
   const W = [["ema9", 4], ["ema21", 5], ["sma50", 7], ["sma200", 8], ["yav", 6], ["hav", 5], ["lav", 5]];
-  const ma = W.reduce((s, [k, w]) => s + (rel(it.close, it[k]) > 0 ? w : 0), 0);
+  // 2026-12-22 用戶要求：新上市未有嘅均線（SPCX 未有 SMA200）唔計，其餘按比例計返 40 分；同 tools/context.py mega_score 一樣
+  const have = W.filter(([k]) => it[k] != null), ma = have.length ? have.reduce((s, [k, w]) => s + (rel(it.close, it[k]) > 0 ? w : 0), 0) * 40 / have.reduce((s, [, w]) => s + w, 0) : 0;
   const hi = it.d52h == null ? 0 : Math.round(cl((it.d52h + 25) / 25, 0, 1) * 20);
   const q = benchItem(), d = it.perf20 == null || !q || q.perf20 == null ? null : it.perf20 - q.perf20;
   const rs = d == null ? 10 : Math.round(cl((d + 10) / 20, 0, 1) * 20);
@@ -1563,18 +1564,22 @@ function renderMag() {
   if (!items.length) { box.append(el("div", "empty", "未有數據")); box.firstChild.style.padding = "10px 12px"; return; }
   const mx = Math.max(...items.map(i => Math.abs(i.perf20 || 0)), 1);
   // 成組綜合分數 = 所有隻嘅平均；加埋幾多隻企 SMA50 / SMA200 上
-  const avg = Math.round(items.reduce((s, i) => s + i._sc.total, 0) / items.length);
+  // 2026-12-22 用戶要求：分數同標籤由每日程式寫入 D.mega8（標籤過界 5 分先轉，要記住前一日標籤）；舊資料先喺度計
+  const M8 = D.mega8 && D.mega8.date === D.tradingDate ? D.mega8 : null;
+  const avg = M8 ? M8.score : Math.round(items.reduce((s, i) => s + i._sc.total, 0) / items.length);
   const n50 = items.filter(i => rel(i.close, i.sma50) > 0).length, n200 = items.filter(i => rel(i.close, i.sma200) > 0).length;
   // 2026-12-10 用戶指定格式：綜合評分：41/100 8 隻入面 2 隻企 SMA50 上、4 隻企 SMA200 上
   // 2026-12-10（第二次）：綜合評分獨立一行、放大
   const sum = el("div", "magsum"), l1 = el("div", "magscore big");
   // 2026-12-10 回測（backtests/2026-12-10-mag7-score.md，7 隻舊 Mag 7，2018 起）：≥60 健康、50–59 中性、<50 受壓
-  const lv = avg >= 60 ? ["up", "健康"] : avg >= 50 ? ["warn", "中性"] : ["down", "受壓"];
+  const lb = M8 ? M8.label : avg >= 60 ? "健康" : avg >= 50 ? "中性" : "受壓", lv = [lb === "健康" ? "up" : lb === "中性" ? "warn" : "down", lb];
+  // 刻度 = 而家個標籤要去到幾多分先轉
+  const tk2 = lb === "健康" ? [45, 55] : lb === "中性" ? [45, 65] : [55, 65];
   // 2026-12-18 用戶要求：綜合評分顯眼啲 → 大字、跟分級顏色，下面加一條分數條（50、60 有刻度）
   l1.append(el("span", "mlab2", "綜合評分"), el("b", "num " + lv[0], String(avg)), el("span", "of", "/100"), el("span", "chip " + lv[0], lv[1]));
-  const bar = el("div", "mbar " + lv[0]), fill = el("i"); fill.style.width = Math.max(0, Math.min(100, avg)) + "%"; bar.append(fill, el("u", "t50"), el("u", "t60"));
+  const bar = el("div", "mbar " + lv[0]), fill = el("i"); fill.style.width = Math.max(0, Math.min(100, avg)) + "%"; bar.append(fill); tk2.forEach(v => { const u = el("u"); u.style.left = v + "%"; bar.append(u); });
   sum.append(l1, bar,el("div", null, items.length + " 隻入面 " + n50 + " 隻企 SMA50 上、" + n200 + " 隻企 SMA200 上"),
-    foldNote("回測 2018 年起：60 分或以上 = 健康，之後 20 日 NDX 跌超過 5% 嘅機會約 2 成；50–59 = 中性，約 3 成；低過 50 = 受壓，約 4 成半"));   // 2026-12-18 用戶要求收埋
+    foldNote("60 分或以上 = 健康，50–59 = 中性，低過 50 = 受壓。為免喺邊界跳嚟跳去，要過界 5 分先轉標籤：向上要 55 分先轉中性、65 分先轉健康；向下要跌穿 55 分先離開健康、跌穿 45 分先轉受壓。分數條上兩條刻度，就係而家要去到幾多分先轉。回測 2018 年起，之後 20 日 NDX 跌超過 5% 嘅機會：健康約 2 成，中性約 3 成，受壓約 4 成半；講嘅係風險大細，唔係升跌方向"));   // 2026-12-18 用戶要求收埋
   box.append(sum);
   items.forEach((it, i) => {
     // 2026-12-19 用戶要求：Mag 7 都可以撳開大圖（任務 2 由當日起幫 Mag 7 寫圖表檔；未有圖表嗰隻會顯示「未有圖表」）
@@ -2132,7 +2137,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-22zr";
+const PAGE_VER = "2026-12-22zs";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
