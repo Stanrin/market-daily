@@ -1,0 +1,133 @@
+//@version=6
+// TradingView script_id: USER;3de167edb17642ef84d9e9ab68a58de1
+indicator("Board Helper Batch", overlay = false, max_bars_back = 500, calc_bars_count = 300)
+// 2026-12-22: Board Helper 2 v4 嘅計法，一次計 20 隻股票/ETF（唔包指數、黃金、加密貨幣）。圖表用 COINBASE:BTCUSD 1m（要喺股市收市後跑）。
+// 每隻股一個 plot；同一隻股嘅唔同數值打橫擺喺最後幾十支 1 分鐘 K 線：plot_0 = 行號，行號 0–36 = Board Helper 2 嘅 plot_0–36，37 = 日線時間（unix 秒），38 = 日線支數。
+s0 = input.string("NASDAQ:AAPL", "s0")
+s1 = input.string("NASDAQ:MSFT", "s1")
+s2 = input.string("NASDAQ:ANT", "s2")
+s3 = input.string("NASDAQ:CSCO", "s3")
+s4 = input.string("NYSE:ANET", "s4")
+s5 = input.string("NASDAQ:QQQ", "s5")
+s6 = input.string("AMEX:VOO", "s6")
+s7 = input.string("NASDAQ:HONA", "s7")
+s8 = input.string("AMEX:RSPT", "s8")
+s9 = input.string("CBOE:IGV", "s9")
+s10 = input.string("NYSE:GE", "s10")
+s11 = input.string("NYSE:SPOT", "s11")
+s12 = input.string("NASDAQ:NXPI", "s12")
+s13 = input.string("NYSE:NET", "s13")
+s14 = input.string("AMEX:IWM", "s14")
+s15 = input.string("NASDAQ:TXN", "s15")
+s16 = input.string("NYSE:U", "s16")
+s17 = input.string("NYSE:PWR", "s17")
+s18 = input.string("NASDAQ:META", "s18")
+s19 = input.string("NYSE:LLY", "s19")
+core() =>
+    int len = 252
+    int lenA = math.min(len, bar_index + 1)
+    float e9 = ta.ema(close, 9)
+    float e21 = ta.ema(close, 21)
+    float r = ta.rsi(close, 14)
+    float a = ta.atr(14)
+    float a5 = ta.atr(5)
+    float a50 = ta.atr(50)
+    float s50 = ta.sma(close, 50)
+    float s200 = ta.sma(close, 200)
+    float vol = na(volume) or volume == 0 ? 1.0 : volume
+    var int ybars = 0
+    var float yo = na
+    var float yoPrev = na
+    if bar_index == 0 or year(time, "America/New_York") != year(time[1], "America/New_York")
+        ybars := 0
+        yoPrev := yo
+        yo := open
+    ybars += 1
+    float cumPV = ta.cum(hlc3 * vol)
+    float cumV = ta.cum(vol)
+    float yav = bar_index >= len ? (cumPV - cumPV[len]) / (cumV - cumV[len]) : cumPV / cumV
+    bool yoUsePrior = ybars <= 20 and not na(yoPrev)
+    float yoEff = yoUsePrior ? yoPrev : yo
+    int hiOff = -ta.highestbars(high, lenA)
+    int loOff = -ta.lowestbars(low, lenA)
+    float hiV = ta.highest(high, lenA)
+    float h10 = ta.highest(high, 10)
+    float l10 = ta.lowest(low, 10)
+    float dv = na(volume) or volume == 0 ? na : close * volume / 1e9
+    float dvAvg = ta.sma(dv, 50)[1]
+    float distPct = (close - s50) / s50 * 100
+    float atrPct = a / close * 100
+    int emaFlag = close[1] < e9[1] and close > e9 ? 1 : close[1] > e9[1] and close < e9 ? -1 : 0
+    int rsiFlag = r[1] < 50 and r >= 50 ? 1 : r[1] > 50 and r <= 50 ? -1 : 0
+    float perf20 = (close / close[20] - 1) * 100
+    float chg = (close / close[1] - 1) * 100
+    float pT = time[1] / 1000
+    float pO = open[1]
+    float pH = high[1]
+    float pL = low[1]
+    float pC = close[1]
+    float pV = volume[1]
+    float earn = earnings.future_time
+    array<float> out = na
+    if bar_index >= last_bar_index - 1
+        float sp = 0.0
+        float sv = 0.0
+        for i = 0 to hiOff
+            float w = na(volume[i]) or volume[i] == 0 ? 1.0 : volume[i]
+            sp += hlc3[i] * w
+            sv += w
+        float hav = sp / sv
+        sp := 0.0
+        sv := 0.0
+        for i = 0 to loOff
+            float w = na(volume[i]) or volume[i] == 0 ? 1.0 : volume[i]
+            sp += hlc3[i] * w
+            sv += w
+        float lav = sp / sv
+        out := array.from(close, e9, yav, r, hav, lav, (close / hiV - 1) * 100, dv / dvAvg, distPct / atrPct, float(emaFlag), float(rsiFlag), perf20, 0.0, e21, distPct, atrPct, dv, dvAvg, s50, s200, chg, float(hiOff), earn, a5 / a50, (h10 - l10) / a, open, high, low, volume, pT, pO, pH, pL, pC, pV, yoEff, yoUsePrior ? 1.0 : 0.0, time / 1000.0, float(bar_index + 1))
+    out
+int row = last_bar_index - bar_index - 1
+f(simple string s) =>
+    array<float> x = request.security(s, "D", core(), ignore_invalid_symbol = true, lookahead = barmerge.lookahead_off)
+    row >= 0 and row <= 38 and not na(x) ? x.get(row) : na
+v0 = f(s0)
+v1 = f(s1)
+v2 = f(s2)
+v3 = f(s3)
+v4 = f(s4)
+v5 = f(s5)
+v6 = f(s6)
+v7 = f(s7)
+v8 = f(s8)
+v9 = f(s9)
+v10 = f(s10)
+v11 = f(s11)
+v12 = f(s12)
+v13 = f(s13)
+v14 = f(s14)
+v15 = f(s15)
+v16 = f(s16)
+v17 = f(s17)
+v18 = f(s18)
+v19 = f(s19)
+plot(row, "row")
+plot(v0, "v0")
+plot(v1, "v1")
+plot(v2, "v2")
+plot(v3, "v3")
+plot(v4, "v4")
+plot(v5, "v5")
+plot(v6, "v6")
+plot(v7, "v7")
+plot(v8, "v8")
+plot(v9, "v9")
+plot(v10, "v10")
+plot(v11, "v11")
+plot(v12, "v12")
+plot(v13, "v13")
+plot(v14, "v14")
+plot(v15, "v15")
+plot(v16, "v16")
+plot(v17, "v17")
+plot(v18, "v18")
+plot(v19, "v19")

@@ -25,6 +25,7 @@ for line in open(log, encoding="utf-8", errors="replace"):
         if b.get("type") == "tool_use":
             n = b.get("name", "")
             k = "pine" if "run-pine-indicator" in n else "ohlcv" if "get-ohlcv" in n else "cal" if "get-economic-calendar" in n else "scr" if "run-screener" in n else None
+            if k == "pine" and (b.get("input") or {}).get("script_id") in ("USER;3de167edb17642ef84d9e9ab68a58de1", "USER;3c5e43755a9b43668831958eefe07dc3"): k = None  # batch runs: tools/batch.py reads them
             if k: calls[b.get("id")] = (k, b.get("input") or {})
         elif b.get("type") == "tool_result":
             t = b.get("content")

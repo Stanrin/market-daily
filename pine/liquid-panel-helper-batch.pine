@@ -1,0 +1,116 @@
+//@version=6
+// TradingView script_id: USER;3c5e43755a9b43668831958eefe07dc3
+indicator("Liquid Panel Helper Batch", overlay = false, max_bars_back = 500, calc_bars_count = 300)
+// 2026-12-22: Liquid Panel Helper v8 嘅計法，一次計 6 隻股。圖表用 COINBASE:BTCUSD 1m（要喺股市收市後跑）。
+// 每隻股三個 plot（今日、上一日、再上一日）；plot_0 = 行號，行號 0–18 = Liquid Panel Helper 嘅 plot_0–18（13、14 唔再用，留空），19 = 日線時間（unix 秒），20 = 日線支數。
+s0 = input.string("NYSE:SPOT", "s0")
+s1 = input.string("NASDAQ:HALO", "s1")
+s2 = input.string("NASDAQ:ANT", "s2")
+s3 = input.string("NASDAQ:HONA", "s3")
+s4 = input.string("NYSE:CHWY", "s4")
+s5 = input.string("NASDAQ:AAPL", "s5")
+core(simple string s) =>
+    float v = nz(volume)
+    float cPV = ta.cum(hlc3 * v)
+    float cV = ta.cum(v)
+    float rv = bar_index >= 252 ? (cV - cV[252] > 0 ? (cPV - cPV[252]) / (cV - cV[252]) : na) : (cV > 0 ? cPV / cV : na)
+    float e9 = ta.ema(close, 9)
+    float r = ta.rsi(close, 14)
+    float s200 = ta.sma(close, 200)
+    var float yo = na
+    var float yoPrev = na
+    var int yoBars = 0
+    if bar_index == 0 or year != year[1]
+        yoPrev := yo
+        yo := open
+        yoBars := 0
+    yoBars += 1
+    bool prior = yoBars <= 20 and not na(yoPrev)
+    float yoEff = prior ? yoPrev : yo
+    float revQ = request.financial(s, "TOTAL_REVENUE", "FQ", gaps = barmerge.gaps_on, ignore_invalid_symbol = true)
+    var array<float> aRev = array.new<float>()
+    var array<int> tRev = array.new<int>()
+    if not na(revQ)
+        aRev.push(revQ)
+        tRev.push(time)
+    float revYoY = na
+    int n = aRev.size()
+    if n >= 5
+        float d = (tRev.get(n - 1) - tRev.get(n - 5)) / 86400000.0
+        if math.abs(d - 365) <= 65 and aRev.get(n - 5) > 0
+            revYoY := (aRev.get(n - 1) / aRev.get(n - 5) - 1) * 100
+    float shs = request.financial(s, "TOTAL_SHARES_OUTSTANDING", "FQ", ignore_invalid_symbol = true)
+    float eps = request.earnings(s, earnings.actual, ignore_invalid_symbol = true)
+    float fcfT = request.financial(s, "FREE_CASH_FLOW", "TTM", ignore_invalid_symbol = true)
+    float fcfQ = request.financial(s, "FREE_CASH_FLOW", "FQ", ignore_invalid_symbol = true)
+    float d52 = na
+    float dh = na
+    float dl = na
+    if bar_index >= last_bar_index - 5
+        int len = 1
+        while len < bar_index and time - time[len] <= 365 * 86400000
+            len += 1
+        float h = high
+        int hk = 0
+        float l = low
+        int lk = 0
+        if len > 1
+            for k = 1 to len - 1
+                if high[k] > h
+                    h := high[k]
+                    hk := k
+                if low[k] < l
+                    l := low[k]
+                    lk := k
+        float a = 0.0
+        float b = 0.0
+        for j = 0 to hk
+            a += hlc3[j] * nz(volume[j])
+            b += nz(volume[j])
+        float c = 0.0
+        float e = 0.0
+        for j = 0 to lk
+            c += hlc3[j] * nz(volume[j])
+            e += nz(volume[j])
+        d52 := (close / h - 1) * 100
+        dh := b > 0 ? (close / (a / b) - 1) * 100 : na
+        dl := e > 0 ? (close / (c / e) - 1) * 100 : na
+    float up = close > rv ? 1.0 : 0.0
+    array<float> cur = array.from(up, d52, dh, dl, close, shs * close / 1e9, revYoY, eps, s200, up, float(yoBars), (close / e9 - 1) * 100, r, na, na, (close / yoEff - 1) * 100, prior ? 1.0 : 0.0, fcfT / 1e9, fcfQ / 1e9, time / 1000.0, float(bar_index + 1))
+    var array<float> out = array.new<float>()
+    if bar_index >= last_bar_index - 5
+        out := array.concat(cur, out)
+        if out.size() > 63
+            out := out.slice(0, 63).copy()
+    out.size() > 0 ? out.copy() : na
+int row = last_bar_index - bar_index - 1
+f(simple string s) =>
+    array<float> x = request.security(s, "D", core(s), ignore_invalid_symbol = true, lookahead = barmerge.lookahead_off)
+    bool ok = row >= 0 and row <= 20 and not na(x)
+    int z = ok ? x.size() : 0
+    [z > row ? x.get(row) : na, z > row + 21 ? x.get(row + 21) : na, z > row + 42 ? x.get(row + 42) : na]
+[a0, b0, c0] = f(s0)
+[a1, b1, c1] = f(s1)
+[a2, b2, c2] = f(s2)
+[a3, b3, c3] = f(s3)
+[a4, b4, c4] = f(s4)
+[a5, b5, c5] = f(s5)
+plot(row, "row")
+plot(a0, "a0")
+plot(b0, "b0")
+plot(c0, "c0")
+plot(a1, "a1")
+plot(b1, "b1")
+plot(c1, "c1")
+plot(a2, "a2")
+plot(b2, "b2")
+plot(c2, "c2")
+plot(a3, "a3")
+plot(b3, "b3")
+plot(c3, "c3")
+plot(a4, "a4")
+plot(b4, "b4")
+plot(c4, "c4")
+plot(a5, "a5")
+plot(b5, "b5")
+plot(c5, "c5")
