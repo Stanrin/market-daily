@@ -339,6 +339,22 @@ try:
     print("sectorPerf", [(x["sector"], x["n"], x["chg"], x["vsQqq20"], x["rsAdj20"], x["atrp"], x["pctE21"]) for x in d["sectorPerf"]])
 except Exception as ex:
     print("sectorPerf error (left out):", ex)
+# 9b. the same by 細分行業 (tags.json sub), since Liquid takes 資訊科技 only (2026-12-22, the user)
+try:
+    _sub = json.load(open("tags.json", encoding="utf-8")).get("sub", {}); g2 = {}
+    for s in luni: g2.setdefault(_sub.get(s) or "未分類", []).append(s)
+    sp = []
+    for k, ss in g2.items():
+        e = [s for s in ss if liq[s].get("close") is not None and liq[s].get("ema21") is not None]
+        c1, p20 = med([liq[s].get("chg") for s in ss]), med([liq[s].get("perf20") for s in ss])
+        z = [liq[s]["perf20"] / liq[s]["atrp"] - qp / qa for s in ss if qa and qp is not None and liq[s].get("perf20") is not None and (liq[s].get("atrp") or 0) > 0]
+        sp.append({"sub": k, "n": len(ss), "inFilter": sum(1 for s in ss if s in filt), "chg": R(c1), "perf20": R(p20),
+                   "pctE21": R(sum(1 for s in e if liq[s]["close"] > liq[s]["ema21"]) / len(e) * 100) if e else None,
+                   "vsQqq1": R(c1 - qc) if c1 is not None and qc is not None else None, "vsQqq20": R(p20 - qp) if p20 is not None and qp is not None else None,
+                   "rsAdj20": R(med(z)) if z else None})
+    d["subPerf"] = sorted(sp, key=lambda x: -(x["rsAdj20"] if x["rsAdj20"] is not None else -999))
+except Exception as ex:
+    print("subPerf error (left out):", ex)
 
 # 8. daily record for later testing (exit tolerance etc.): every Liquid name's values today
 os.makedirs("records", exist_ok=True)

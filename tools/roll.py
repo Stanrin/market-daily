@@ -8,13 +8,15 @@ commits = {}
 for line in log:  # newest first: keep the newest "data: <date>" commit of each earlier date
     h, _, s = line.partition(" ")
     if s.startswith("data: ") and s[6:] < td and s[6:] not in commits: commits[s[6:]] = h
-dates = sorted(set(commits) | {td}, reverse=True)[:20]
-cut = dates[-1]
 old = json.load(open("/tmp/old_data.json", encoding="utf-8")) if os.path.exists("/tmp/old_data.json") else {}
+# 2026-12-22 fix: the cloud copy of the repo holds only the newest commits, so the 20-day window had shrunk to about 2 days;
+# the trading dates now also come from the OLD data.json breadthHist (60 days).
+dates = sorted(set(commits) | {h["date"] for h in old.get("breadthHist", []) if h["date"] < td} | {td}, reverse=True)[:20]
+cut = dates[-1]
 seen = dict(old.get("liqSeen") or {})
 if not seen:  # first run: rebuild it from each earlier day's data.json
     for dt in dates:
-        if dt == td: continue
+        if dt == td or dt not in commits: continue
         try: dd = json.loads(subprocess.run(["git", "show", commits[dt] + ":data.json"], capture_output=True, text=True).stdout)
         except Exception: continue
         for x in dd.get("liquid", []): seen[x] = max(seen.get(x, ""), dt)
