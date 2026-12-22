@@ -1,0 +1,152 @@
+# Semi-Liquid page (2026-12-22, the user: Semi-Liquid gets its own page with charts, its strong list, list changes and analysis).
+#   python3 tools/semipage.py build data.json OLD_DATA.json charts   (data routine, STEP 7D: after charts.py and context.py)
+#   python3 tools/semipage.py facts data.json tags.json              (text routine: the numbers its Semi-Liquid text may use)
+# build adds to data.json "smallCap": items (one per PASS symbol, same fields as a filter item, plus "rs"), hist (PASS list per day),
+# flows (names in and out of PASS per day, with the reason) and text (null until the text routine writes it).
+# Values come only from the HELPER results in /tmp/tv/pine and the chart files. Nothing here touches the filter list.
+import datetime, json, os, re, sys
+TV = os.environ.get("TVX_OUT", "/tmp/tv")
+safe = lambda s: re.sub(r"[^A-Za-z0-9.]", "_", s)
+rj = lambda p: json.load(open(p, encoding="utf-8"))
+KEEP = 60
+med = lambda xs: None if not xs else (lambda s: round((s[(len(s) - 1) // 2] + s[len(s) // 2]) / 2, 1))(sorted(xs))
+
+def chart(cdir, s):
+    p = os.path.join(cdir, safe(s) + ".json")
+    return rj(p) if os.path.exists(p) else None
+
+def rs(ch, nd, item):
+    """same definitions as prompts/5-opus.md STEP 2B (1)"""
+    q = dict(zip(nd["t"], nd["c"]))
+    day = lambda t: datetime.datetime.fromtimestamp(t, datetime.timezone.utc).strftime("%Y-%m-%d")
+    qd = {day(t): c for t, c in q.items()}
+    a = [(c, qd[day(t)]) for t, c in zip(ch["t"], ch["c"]) if day(t) in qd]
+    if len(a) < 21: return None
+    chg = lambda k, n: (a[-1][k] / a[-1 - n][k] - 1) * 100
+    o = {"rs20": round(chg(0, 20) - chg(1, 20), 1), "rs60": round(chg(0, 60) - chg(1, 60), 1) if len(a) > 60 else None}
+    line = [x / y for x, y in a][-251:]
+    o["rsNewHigh"] = line[-1] >= max(line)
+    o["rsLeads"] = o["rsNewHigh"] and item.get("d52h") is not None and item["d52h"] < -2
+    c, v, n = ch["c"], ch["v"], len(ch["c"])
+    o["bo"] = None
+    for i in range(n - 1, max(n - 11, 50), -1):  # the latest new 52-week closing high of the last 10 bars
+        if c[i] > max(c[max(0, i - 251):i]):
+            av = sum(v[i - 50:i]) / 50
+            o["bo"] = round(v[i] / av, 2) if av else None
+            break
+    o["dry"] = round((sum(v[-10:]) / 10) / (sum(v[-60:-10]) / 50), 2) if item.get("tight") and n >= 60 and sum(v[-60:-10]) else None
+    return o
+
+def build(dpath, opath, cdir):
+    d = rj(dpath); old = rj(opath) if os.path.exists(opath) else {}
+    SC = d.get("smallCap"); td = d["tradingDate"]
+    if not SC: print("SEMI no smallCap in data.json, nothing to do"); return
+    osc = old.get("smallCap") or {}
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "context.py"), encoding="utf-8").read()
+    ns = {"datetime": datetime}; exec(src[src.index("HOL = {"):src.index("for grp in")], ns)  # one NYSE holiday list only
+    nd = chart(cdir, "NASDAQ:NDX")
+    ndxT = nd["t"][-1] if nd else None
+    F4 = dict(close=0, ema9=1, yav=2, hav=4, lav=5, ema21=13, sma50=18, sma200=19)
+    F2 = dict(chg=20, rsi=3, d52h=6, vr=7, dv=16, dvAvg=17, atrx=8, dist50=14, atrp=15, perf20=11, tr=23, rng10=24)
+    names = {i["s"]: i.get("name") for i in osc.get("items") or []}
+    def item(s):
+        p = f"{TV}/pine/{safe(s)}.json"
+        if not os.path.exists(p): return None
+        r = rj(p); lv = r["last_values"]; P = lambda k: lv["plots"].get(f"plot_{k}")
+        if P(0) is None: return None
+        it = {"s": s, "name": r.get("description") or names.get(s) or ""}
+        it.update({k: None if P(i) is None else round(P(i), 4) for k, i in F4.items()})
+        it.update({k: None if P(i) is None else round(P(i), 2) for k, i in F2.items()})
+        it.update(emaFlag=P(9), rsiFlag=P(10), prior=0, barDate=(datetime.datetime.fromtimestamp(lv["t"], datetime.timezone.utc) + datetime.timedelta(hours=6)).strftime("%Y-%m-%d"))
+        e = P(22); it["earn"] = (datetime.datetime.fromtimestamp(e / 1000, datetime.timezone.utc) - datetime.timedelta(hours=5)).strftime("%Y-%m-%d") if e else None
+        it["earnTD"] = ns["tdays"](td, it["earn"]) if it["earn"] else None
+        it["tight"] = it["tr"] is not None and it["rng10"] is not None and it["tr"] <= 0.75 and it["rng10"] <= 3
+        it["yo"] = None if P(35) is None else round(P(35), 4)
+        return it
+    items, miss = [], []
+    for s in SC["pass"]:
+        it = item(s)
+        if not it or it["barDate"] != td: miss.append(s); continue
+        c = it["close"]
+        it["grace"] = (it["hav"] is not None and c <= it["hav"]) or (it["ema9"] is not None and c <= it["ema9"])
+        it["sector"] = SC["sectors"].get(s) or "未分類"
+        ch = chart(cdir, s)
+        it["rs"] = rs(ch, nd, it) if ch and nd and ch["t"][-1] == ndxT and abs(ch["c"][-1] - c) < 0.006 else None
+        it.pop("yo"); items.append(it)
+    SC["items"] = items; SC["text"] = None
+    fresh = SC.get("asOf") == td  # an old watchlist (the screening failed) must not count as a day without changes
+    hist = [h for h in osc.get("hist") or ([{"date": osc["asOf"], "pass": osc.get("pass") or []}] if osc.get("asOf") else []) if h["date"] != td or not fresh]
+    flows = [f for f in osc.get("flows") or [] if f["date"] != td or not fresh]
+    if fresh:
+        prev = next((h for h in hist if h["date"] < td), None)
+        if prev:
+            now, was, lst = set(SC["pass"]), set(prev["pass"]), set(SC["pass"]) | set(SC["rest"])
+            wasAll = set(osc.get("pass") or []) | set(osc.get("rest") or [])
+            fl = {i["s"] for i in d["filter"]["items"]}; liq = set(d["liquid"]); osec = osc.get("sectors") or {}
+            add = [{"s": s, "sector": SC["sectors"].get(s), "fresh": s not in wasAll} for s in SC["pass"] if s not in was]
+            rem = []
+            for s in prev["pass"]:
+                if s in now: continue
+                if s in fl: b = ["升上強勢股名單"]
+                elif s in liq: b = ["升上 Liquid"]
+                elif s not in lst: b = ["跌出 Semi-Liquid"]
+                else:
+                    i = item(s); b = []
+                    if i:
+                        c = i["close"]; le = lambda k: i[k] is not None and c <= i[k]
+                        b = [n for n, x in (("年線", le("yav")), ("52W高", i["d52h"] is not None and i["d52h"] < -20), ("52W高AVWAP", le("hav")), ("52W低AVWAP", le("lav")),
+                                            ("EMA9", le("ema9")), ("RSI", i["rsi"] is not None and i["rsi"] < 40), ("YO", le("yo"))) if x]
+                rem.append({"s": s, "sector": SC["sectors"].get(s) or osec.get(s) or (d.get("liquidSectors") or {}).get(s), "broke": b})
+            flows.insert(0, {"date": td, "prevDate": prev["date"], "added": add, "removed": rem, "story": None})
+        hist.insert(0, {"date": td, "pass": SC["pass"]})
+    SC["hist"], SC["flows"] = hist[:KEEP], flows[:KEEP]
+    json.dump(d, open(dpath, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    f0 = SC["flows"][0] if SC["flows"] and SC["flows"][0]["date"] == td else None
+    print(f"SEMI items {len(items)} of {len(SC['pass'])}, rs {sum(1 for i in items if i['rs'])}, missing {miss}, days {len(SC['hist'])}, "
+          + (f"in {len(f0['added'])} out {len(f0['removed'])}" if f0 else "no earlier list to compare") + ("" if fresh else f", LIST IS OLD ({SC.get('asOf')})"))
+
+def facts(dpath, tpath):
+    d = rj(dpath); SC = d.get("smallCap") or {}; its = SC.get("items") or []; sub = (rj(tpath) if os.path.exists(tpath) else {}).get("sub") or {}
+    if not its: print("SEMI FACTS none"); return
+    td = d["tradingDate"]; tk = lambda s: s.split(":")[1]; nm = lambda i: f"{tk(i['s'])}({sub.get(i['s'], '?')})"
+    ndx = next(x for x in d["market"] if x["label"] == "NDX"); q = ndx["perf20"]; allS = SC["pass"] + SC["rest"]
+    b = (d.get("breadth") or {}).get("semi"); lb = d.get("breadth") or {}
+    print(f"list asOf {SC['asOf']} tradingDate {td}: strong {len(SC['pass'])} of {len(allS)}; NDX day {ndx['chg']}% 20d {q}%")
+    if b: print(f"Semi-Liquid 廣度 (above EMA21) {b['pct']}% ({b['e21']}/{b['e21n']}), week ago {b['weekAgo']}; Liquid 廣度 {lb.get('pctE21')}%, week ago {(lb.get('weekAgo') or {}).get('pctE21')}")
+    print("sector: strong/all, median 20d % vs NDX, sub-sectors of the strong ones")
+    for k in sorted(set(SC["sectors"].values()), key=lambda k: -sum(i["sector"] == k for i in its)):
+        g = [i for i in its if i["sector"] == k]; c = {}
+        for i in g: c[sub.get(i["s"], "?")] = c.get(sub.get(i["s"], "?"), 0) + 1
+        m = med([i["perf20"] - q for i in g if i["perf20"] is not None])
+        print(f"  {k}: {len(g)}/{sum(SC['sectors'].get(s) == k for s in allS)}, {m}, {c}")
+    L = lambda t, xs: print(f"{t} ({len(xs)}):", "; ".join(xs) or "none")
+    by = sorted([i for i in its if i["d52h"] is not None], key=lambda i: -i["d52h"])
+    L("within 2% of the 52W high", [f"{nm(i)} {i['d52h']}%" for i in by if i["d52h"] >= -2])
+    r = [i for i in its if i.get("rs")]
+    L("RS line at a 250-day high (* = price still more than 2% below its high)", [nm(i) + ("*" if i["rs"]["rsLeads"] else "") for i in r if i["rs"]["rsNewHigh"]])
+    L("top 5 by 60d vs NDX", [f"{nm(i)} +{i['rs']['rs60']}%" for i in sorted([x for x in r if x["rs"]["rs60"] is not None], key=lambda x: -x["rs"]["rs60"])[:5]])
+    L("new 52W closing high in 10 days on volume 1.4x or more", [f"{nm(i)} {i['rs']['bo']}x" for i in r if (i["rs"]["bo"] or 0) >= 1.4])
+    L("same, on volume below average", [f"{nm(i)} {i['rs']['bo']}x" for i in r if i["rs"]["bo"] is not None and i["rs"]["bo"] < 1])
+    L("放量 today (2x or more)", [f"{nm(i)} {i['vr']}x, day {i['chg']}%" for i in its if (i["vr"] or 0) >= 2])
+    L("收窄波幅", [nm(i) for i in its if i["tight"]])
+    L("回調中", [nm(i) for i in its if i["grace"]])
+    L("stretched above SMA50 (3 ATR units or more)", [f"{nm(i)} {i['atrx']}" for i in its if (i["atrx"] or 0) >= 3])
+    L("earnings within 10 trading days", [f"{nm(i)} {i['earn']}" for i in its if i["earnTD"] is not None and i["earnTD"] <= 10])
+    F = SC.get("flows") or []
+    if not F: print("changes: only one list so far, nothing to compare yet"); return
+    f = F[0]
+    if f["date"] == td:
+        print(f"changes against {f['prevDate']}: in {len(f['added'])} out {len(f['removed'])}")
+        L("  in", [f"{tk(x['s'])}({x['sector']}/{sub.get(x['s'], '?')}){' new on the Semi-Liquid list' if x['fresh'] else ' was on the list, now strong'}" for x in f["added"]])
+        L("  out", [f"{tk(x['s'])}({x['sector']}) {'、'.join(x['broke']) or 'reason unknown'}" for x in f["removed"]])
+    net = {}
+    for x in F[:10]:
+        for a in x["added"]: net[a["sector"]] = net.get(a["sector"], 0) + 1
+        for a in x["removed"]: net[a["sector"]] = net.get(a["sector"], 0) - 1
+    print(f"net change by sector over {len(F[:10])} day(s) since {F[:10][-1]['prevDate']}: {net}")
+    H = SC["hist"]; st = {s: next((n for n, h in enumerate(H) if s not in h["pass"]), len(H)) for s in SC["pass"]}
+    print(f"on the strong list every day of the {len(H)} days kept: {[tk(s) for s, n in st.items() if n == len(H)][:15]}")
+
+if __name__ == "__main__":
+    if sys.argv[1] == "build": build(sys.argv[2], sys.argv[3], sys.argv[4])
+    else: facts(sys.argv[2], sys.argv[3])
