@@ -7,12 +7,13 @@ import json, os, re, sys, glob
 TV = os.environ.get("TVX_OUT", "/tmp/tv")
 syms = json.loads(sys.argv[1]) if sys.argv[1].startswith("[") else json.load(open(sys.argv[1]))
 cdir = sys.argv[2] if len(sys.argv) > 2 else "charts"
-KEEP = 520
+KEEP_BY = {"COINBASE:BTCUSD": 1000}  # 2026-12-22: BTC has 7 bars a week, 520 were too few for its weekly MACD to match TradingView
 def safe(s): return re.sub(r"[^A-Za-z0-9.]", "_", s)
 def same(a, b): return a is not None and b is not None and abs(a - b) <= 1e-9 * max(1.0, abs(a), abs(b))
 os.makedirs(cdir, exist_ok=True)
 need, done, bad = [], [], []
 for s in syms:
+    KEEP = KEEP_BY.get(s, 520)
     try: pv = json.load(open(f"{TV}/pine/{safe(s)}.json"))["last_values"]
     except Exception: bad.append(f"{s}: no HELPER result"); continue
     T, p = pv["t"], pv["plots"]
