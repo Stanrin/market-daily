@@ -4,7 +4,7 @@
 
 全部用書面繁體中文夾廣東話語氣（例如「嘅」「係」「喺」）。只可以改名叫「Liquid」同「filter」嘅 watchlist，唔好改動任何其他 watchlist。
 
-工作目錄有 GitHub repo Stanrin/market-daily（用戶嘅網頁）。呢個任務只可以讀佢嘅 data.json，絕對唔好改 repo 任何檔案，唔好 commit，唔好 push。
+工作目錄有 GitHub repo Stanrin/market-daily（用戶嘅網頁）。呢個任務只可以讀佢嘅 data.json 同行 tools/semi.py（第 8B 步），絕對唔好改 repo 任何檔案，唔好 commit，唔好 push。
 
 分隔標題：watchlist 入面以「###」開頭嘅項目（例如「###資訊科技」）係另一個網頁任務加嘅行業分隔，唔係股票。記低名單、計隻數、比較同更新時一律略過佢哋，唔好移除或者郁佢哋。
 
@@ -107,12 +107,14 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
 
 8B. Small cap 名單，寫入名叫「Semi-Liquid」嘅 watchlist（用戶 2026-12-21 要求，用戶已經自己開咗呢個 watchlist；完全唔影響 Liquid 同 filter，喺第 8 步做完先做）：
    - 候選：用第 3 步同一個 run_screener 做法，但 filters 改做 {"AvgValue.Traded_30d": [100000000, 500000000], "ADRP": [2, null], "ATRP": [2, null], "is_primary": true, "close": [10, null]}（股價 >= 10 美元，用戶 2026-12-21 加），columns 一樣，limit 1000；用同一套 close > SMA200、EMA200、30 週線、週線 MACD >= 0 保留候選，新上市股頂替同第 3 步一樣（未夠 30 日用 AvgValue.Traded_10d [100000000, 500000000] 同 close [10, null] 再跑一次）。AvgValue.Traded_30d 剛好 >= 500000000 嘅由下面「高成交細市值」處理，呢度唔好重複放入。
-   - 高成交細市值（用戶 2026-12-21 加，補漏洞：市值 10 億至 50 億但成交額 >= 5 億嘅，Liquid 因市值唔夠唔收，Small cap 因成交額太高唔收）：直接用第 4 步已經跑好嘅 Liquid 候選結果，唔使再跑 Helper。plot_5 >= 1 而且 < 5、close >= 10，而且營收、經調整 EPS、自由現金流、新上市股例外全部照 Liquid 規則通過嘅，放入新 Small cap。即係 Small cap = 市值 >= 10 億、30 日平均成交額 >= 1 億、股價 >= 10，但唔包已經入咗新 Liquid 嘅。
-   - 初篩（用戶 2026-12-22：候選有二百幾隻，逐隻跑 Helper 太慢）：候選每 12 隻一批，跑 script「Semi-Liquid Prefilter」（script_id USER;db8dd752939d471e8590ae9bf8014d33），symbol 一律用 NASDAQ:AAPL，timeframe 1D，return_bars 1，inputs 用 {"in_0": "EXCHANGE:TICKER", ..., "in_11": "EXCHANGE:TICKER"}，12 個一定要全部填；最後一批唔夠 12 隻就重複最後嗰隻填滿。先用 python 將每批嘅 inputs 印出嚟再照用，唔好自己諗。節奏同 Helper 一樣（每個 message 最多 2 個，加 Bash）。結果由 /tmp/tvx.py 存去 /tmp/tv/pre.json，格式 {symbol: {"drop": 1 或 0, "rev":.., "eps":.., "fcf":..}}。drop = 1 即係營收、經調整 EPS 或者自由現金流有數而且唔合格，直接剔走，唔使跑 Helper；drop = 0 就留低跑 Helper（有數攞唔到嘅都會留低，由 Helper 照規則決定）。某批試兩次都跑唔到，嗰批全部當 drop = 0。
-   - 一定要跑晒：初篩後留低嘅每一隻都要跑完 Helper 先算做完呢步，就算有一百隻都要一批批跑到完。隻數多、批數多、時間長都唔係停嘅理由，亦唔算出錯；只有 TradingView 每日用量用晒，或者跑唔到嘅超過 10%，先可以停。數據任務喺香港時間 7:30 開始，時間係夠嘅。
-   - 基本面：初篩留低嘅每隻候選跑 Liquid Panel Helper（同第 4 步一樣設定同節奏），條件同新 Liquid 一樣，除咗市值改做 plot_5 >= 1（10 億美元或以上，冇上限；用戶 2026-12-21 取消 50 億上限，令 Liquid 同 Small cap 按成交額分層，中間冇漏）。成交額照用 AvgValue.Traded_30d 平均（同 Liquid 一致；screener 冇中位數欄）。營收、經調整 EPS、自由現金流、新上市股例外全部照 Liquid 規則。結果叫「新 Small cap」。
-   - 強勢股篩選：喺新 Small cap 入面用第 7 步嘅 7 個條件同回調寬限；「已入選名單」用第 2 步同一份（filter.items 加埋舊 Small cap 強勢股）。
-   - 寫入：搵名叫「Semi-Liquid」嘅 watchlist，冇就用 create_watchlist 開一個。用 update_watchlist 將佢成份換做：「###強勢股」，跟住通過 7 個條件嘅股票（按 plot_1 由高至低），再「###其他」，跟住其餘新 Small cap 股票（按 plot_1 由高至低）。冇通過嘅就淨係寫「###其他」同其餘股票。之後數據任務會按行業分組重排同加分隔（「###強勢股｜行業」、「###其他｜行業」），呢度唔使理。
+   - 規則（用戶 2026-12-21）：Semi-Liquid = 市值 plot_5 >= 1（10 億美元，冇上限）、30 日平均成交額 >= 1 億、股價 >= 10，營收、經調整 EPS、自由現金流、新上市股例外全部同新 Liquid 一樣，但唔包已經入咗新 Liquid 嘅。市值 10 億至 50 億而成交額 >= 5 億嘅 Liquid 候選都計入（下面個 script 會自己由第 4 步結果搵）。強勢股 = 第 7 步嘅 7 個條件同回調寬限，「已入選名單」用第 2 步同一份。
+   - 做法（用戶 2026-12-22：慳 TradingView 用量，唔准再逐隻跑 Helper）：用兩個一次查 12 隻嘅 script，判斷全部由 repo 嘅 tools/semi.py 做（只准行，唔准改）。兩個 script 都係 symbol NASDAQ:AAPL、timeframe 1D、return_bars 1、format columns，inputs 照 semi.py 印出嚟嘅 JSON 原封不動傳入。節奏同 Helper 一樣（每個 message 最多 2 個，加 Bash）。
+     1. 用 python 寫三個 JSON 名單（EXCHANGE:TICKER）：/tmp/tv/cand_semi.json（上面 screener 保留嘅候選）、/tmp/tv/new_liq.json（新 Liquid）、/tmp/tv/already.json（已入選名單）。
+     2. `python3 tools/semi.py pre /tmp/tv/cand_semi.json /tmp/tv/new_liq.json` 印出每批 inputs，逐批跑「Semi-Liquid Prefilter」（script_id USER;db8dd752939d471e8590ae9bf8014d33）。之後行一次 /tmp/tvx.py，再行同一個指令，仲有印出嘅批就重試一次；仲係唔得就照去下一步。
+     3. `python3 tools/semi.py panel /tmp/tv/cand_semi.json /tmp/tv/new_liq.json` 印出每批 inputs，逐批跑「Semi-Liquid Panel Batch」（script_id USER;f69c7670969f45e7b0b7a14a17381f3b），同樣重試一次。
+     4. 行 /tmp/tvx.py，再行 `python3 tools/semi.py final /tmp/tv/cand_semi.json /tmp/tv/new_liq.json /tmp/tv/already.json`。印出 NEED_HELPER 就只為嗰幾隻跑 Liquid Panel Helper，再行多次。佢印出 WATCHLIST 就係要寫入嘅成份，「新 Small cap」= 入面所有股票。印出 ABORT 就當呢步出錯。
+   - 一定要跑晒所有批數；批數多、時間長都唔係停嘅理由。
+   - 寫入：搵名叫「Semi-Liquid」嘅 watchlist，冇就用 create_watchlist 開一個。用 update_watchlist 將佢成份換做 semi.py 印出嘅 WATCHLIST，即係：「###強勢股」，跟住通過 7 個條件嘅股票（按 plot_1 由高至低），再「###其他」，跟住其餘新 Small cap 股票（按 plot_1 由高至低）。冇通過嘅就淨係寫「###其他」同其餘股票。之後數據任務會按行業分組重排同加分隔（「###強勢股｜行業」、「###其他｜行業」），呢度唔使理。
    - 呢一步任何地方出錯（Helper 跑唔到超過 10%、TradingView 用量用晒等），唔好改「Semi-Liquid」watchlist，喺最後報告第 3 行講明；Liquid 同 filter 已經做好嘅唔受影響。
    - 安全檢查（用戶 2026-12-21 加，同第 5 步一樣嘅道理）：以下任何一樣成立，唔好改「Semi-Liquid」watchlist，喺最後報告第 3 行用一句講明原因同新舊隻數：
      (a) 第 5 步安全檢查觸發咗（Liquid 數據可能出錯，第 4 步結果唔可信）；
@@ -131,7 +133,7 @@ import json, os, re, glob, sys
 # Reads this session's own log and saves every TradingView result to /tmp/tv/, so nothing has to be copied by hand:
 #   /tmp/tv/pine/<SAFE>.json   newest successful mcp-tv-run-pine-indicator response per symbol (exactly as returned)
 #   /tmp/tv/ohlcv/<SAFE>__<count>.json   newest successful mcp-tv-get-ohlcv response per symbol and count
-#   /tmp/tv/pre.json   Semi-Liquid Prefilter results, one entry per symbol
+#   /tmp/tv/pre.json, pan.json   Semi-Liquid Prefilter / Panel Batch results, one entry per symbol
 #   /tmp/tv/calendar.json   newest successful mcp-tv-get-economic-calendar response
 # <SAFE> = symbol with every character that is not A-Z, a-z, 0-9 or . replaced by _ (NASDAQ:PANW -> NASDAQ_PANW).
 # It prints how many it has, and the error of every call that has no successful result yet.
@@ -153,7 +155,7 @@ for line in open(log, encoding="utf-8", errors="replace"):
         if b.get("type") == "tool_use":
             n = b.get("name", "")
             k = "pine" if "run-pine-indicator" in n else "ohlcv" if "get-ohlcv" in n else "cal" if "get-economic-calendar" in n else None
-            if k == "pine" and (b.get("input") or {}).get("script_id") == "USER;db8dd752939d471e8590ae9bf8014d33": k = "pre"
+            if k == "pine": k = {"USER;db8dd752939d471e8590ae9bf8014d33": "pre", "USER;f69c7670969f45e7b0b7a14a17381f3b": "pan"}.get((b.get("input") or {}).get("script_id"), k)
             if k: calls[b.get("id")] = (k, b.get("input") or {})
         elif b.get("type") == "tool_result":
             t = b.get("content")
@@ -165,7 +167,7 @@ for tid, text in results:
     if tid not in calls: continue
     k, inp = calls[tid]
     sym = inp.get("symbol", "")
-    if k == "pre":
+    if k in ("pre", "pan"):
         pin = inp.get("inputs") or {}
         if isinstance(pin, str): pin = json.loads(pin)
         sym = ",".join(str(pin.get(f"in_{i}", "")) for i in range(12))
@@ -177,24 +179,28 @@ for tid, text in results:
         except Exception as x: err[key] = f"saved file unreadable: {x}"; continue
     try: d = json.loads(raw)
     except Exception: err[key] = text[:160].replace("\n", " "); continue
-    good = (k in ("pine", "pre") and d.get("success") is True and isinstance(d.get("last_values"), dict)) or \
+    good = (k in ("pine", "pre", "pan") and d.get("success") is True and isinstance(d.get("last_values"), dict)) or \
            (k == "ohlcv" and bool(d.get("bars"))) or \
            (k == "cal" and isinstance(d.get("result"), list))
     if not good: err[key] = raw[:160].replace("\n", " "); continue
     ok[key] = raw
     err.pop(key, None)
-pre = {}
+pre, pan = {}, {}
 for (k, sym, cnt), raw in ok.items():
-    if k != "pre": continue
+    if k not in ("pre", "pan"): continue
     v = json.loads(raw)["last_values"]["plots"]
     for i, s in enumerate(sym.split(",")):
-        if s: pre[s] = {"drop": 1 if v.get(f"plot_{i}") == 1 else 0, "rev": v.get(f"plot_{12+i}"), "eps": v.get(f"plot_{24+i}"), "fcf": v.get(f"plot_{36+i}")}
+        if not s: continue
+        g = [v.get(f"plot_{12*j+i}") for j in range(4)]
+        if k == "pre": pre[s] = {"drop": 1 if g[0] == 1 else 0, "rev": g[1], "eps": g[2], "fcf": g[3]}
+        else: pan[s] = {"mask": g[0], "d52h": g[1], "mcap": g[2], "bars": g[3]}
 if pre: json.dump(pre, open(f"{OUT}/pre.json", "w", encoding="utf-8"))
+if pan: json.dump(pan, open(f"{OUT}/pan.json", "w", encoding="utf-8"))
 for (k, sym, cnt), raw in ok.items():
-    if k == "pre": continue
+    if k in ("pre", "pan"): continue
     p = f"{OUT}/pine/{safe(sym)}.json" if k == "pine" else f"{OUT}/ohlcv/{safe(sym)}__{cnt}.json" if k == "ohlcv" else f"{OUT}/calendar.json"
     open(p, "w", encoding="utf-8").write(raw)
 n = lambda k: sum(1 for x in ok if x[0] == k)
-print(f"TVX pine {n('pine')} ohlcv {n('ohlcv')} calendar {n('cal')} prefilter {len(pre)} symbols, keep {sum(1 for x in pre.values() if not x['drop'])}")
+print(f"TVX pine {n('pine')} ohlcv {n('ohlcv')} calendar {n('cal')} prefilter {len(pre)} symbols, keep {sum(1 for x in pre.values() if not x['drop'])}, panel {len(pan)}")
 for (k, sym, cnt), msg in err.items():
     if (k, sym, cnt) not in ok: print(f"FAILED {k} {sym} {cnt or ''}: {msg}")
