@@ -618,7 +618,7 @@ function rsiDiv(c) {
     }
     return false;
   };
-  return test(-1) ? 1 : test(1) ? -1 : 0;
+  return test(-1) ? 1 : 0; // 2026-12-22 用戶要求拎走熊背馳：計返每隻股自己波幅之後同隨機冇分別（backtests/2026-12-22-rsi-div.md）
 }
 // 由圖表數據計嘅訊號（大市／持倉／Filter 細圖共用）：[up/down/warn, 字, 說明]
 // 2026-12-21 用戶要求：RSI 升穿／跌穿 50 跟 MACD 一樣留 3 支 K（今日、1 日前、2 日前）；加週線 MACD 金叉／死叉同週線 RSI 穿 50（同樣 3 支週 K），所有圖表都出
@@ -652,7 +652,7 @@ function chartSigs(P) {
   // 2026-12-21 用戶要求：週線只留 2 支週 K（今個星期、1 週前），再下一週就唔出
   if (w.length >= 40) add(crossAgo(macdSeries(w).h, 2), "週線 ", "MACD 金叉", "MACD 死叉", "週");
   if (w.length >= 30) add(crossAgo(r50(w), 2), "週線 ", "RSI 升穿 50", "RSI 跌穿 50", "週");
-  if (dv) o.push([dv > 0 ? "up" : "warn", dv > 0 ? "RSI 牛背馳" : "RSI 熊背馳", dv > 0 ? "收市創 30 日新低，但 RSI 高過之前低位（嗰陣 RSI 低過 40）" : "收市創 30 日新高，但 RSI 低過之前高位（嗰陣 RSI 高過 60）"]);
+  if (dv) o.push(["up", "RSI 牛背馳", "收市創 30 日新低，但 RSI 高過之前低位（嗰陣 RSI 低過 40）"]);
   return o;
 }
 function maRows(box, it) {
@@ -962,7 +962,7 @@ function drawTile(cv) {
   // 2026-12-22：收埋咗嘅圖（另一頁嗰批）闊度係 0，唔可以畫，亦唔可以當畫咗；轉返頁時 drawMissing 會補畫
   if (cv.dataset.done || !cv.clientWidth) return; cv.dataset.done = "1";
   getChart(cv.dataset.s).then(P => { if (cv.clientWidth) miniCandles(cv, P); else delete cv.dataset.done;
-    // 2026-12-18 用戶要求：Filter 細圖都出 MACD 金叉／死叉、RSI 牛／熊背馳（圖表載入咗先加）
+    // 2026-12-18 用戶要求：Filter 細圖都出 MACD 金叉／死叉、RSI 牛背馳（圖表載入咗先加）
     if (cv.dataset.sig) { delete cv.dataset.sig; const sg = chartSigs(P), t = cv.closest(".ftile"); if (sg.length && t) { const tg = t.querySelector(".tgg"), tw = t.querySelector(".tgw"); let wtg = null; sg.forEach(([k, lb, tip, wk]) => { const s = el("span", k === "up" ? "tag-up" : k === "down" ? "tag-grace" : "tag-earn", wk ? null : lb); if (wk) s.classList.add("wk"), s.append(el("b", "wkb", "週線"), document.createTextNode(lb.replace(/^週線 /, ""))); if (tip) s.title = tip; if (wk) { if (!wtg) { wtg = el("div", "sigrow"); tg.after(wtg); } wtg.append(s); } else (k === "up" ? tg : tw).append(s); }); } } }).catch(() => { if (!cv.clientWidth) { delete cv.dataset.done; return; } const { g, w, h } = sizeCanvas(cv); g.fillStyle = css("--muted"); g.font = "11px sans-serif"; g.fillText("未有圖表", 6, h / 2); });
 }
 function drawMissing() { document.querySelectorAll("#marketGrid canvas,#pfCards canvas").forEach(drawTile); drawGridVisible(); }
@@ -2134,7 +2134,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-22zn";
+const PAGE_VER = "2026-12-22zo";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
