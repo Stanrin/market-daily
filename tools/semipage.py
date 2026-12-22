@@ -64,6 +64,7 @@ def build(dpath, opath, cdir):
         it["tight"] = it["tr"] is not None and it["rng10"] is not None and it["tr"] <= 0.75 and it["rng10"] <= 3
         it["yo"] = None if P(35) is None else round(P(35), 4)
         return it
+    ap = os.environ.get("ADRP", "/tmp/adrp.json"); adr = rj(ap) if os.path.exists(ap) else {}  # written by the data routine, STEP 4C
     items, miss = [], []
     for s in SC["pass"]:
         it = item(s)
@@ -73,7 +74,7 @@ def build(dpath, opath, cdir):
         it["sector"] = SC["sectors"].get(s) or "未分類"
         ch = chart(cdir, s)
         it["rs"] = rs(ch, nd, it) if ch and nd and ch["t"][-1] == ndxT and abs(ch["c"][-1] - c) < 0.006 else None
-        it.pop("yo"); items.append(it)
+        it["adrp"] = adr.get(s); it.pop("yo"); items.append(it)
     SC["items"] = items; SC["text"] = None
     fresh = SC.get("asOf") == td  # an old watchlist (the screening failed) must not count as a day without changes
     hist = [h for h in osc.get("hist") or ([{"date": osc["asOf"], "pass": osc.get("pass") or []}] if osc.get("asOf") else []) if h["date"] != td or not fresh]
@@ -103,6 +104,7 @@ def build(dpath, opath, cdir):
     SC["hist"], SC["flows"] = hist[:KEEP], flows[:KEEP]
     json.dump(d, open(dpath, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     f0 = SC["flows"][0] if SC["flows"] and SC["flows"][0]["date"] == td else None
+    print("SEMI adr", sum(x["adrp"] is not None for x in items), "of", len(items))
     print(f"SEMI items {len(items)} of {len(SC['pass'])}, rs {sum(1 for i in items if i['rs'])}, missing {miss}, days {len(SC['hist'])}, "
           + (f"in {len(f0['added'])} out {len(f0['removed'])}" if f0 else "no earlier list to compare") + ("" if fresh else f", LIST IS OLD ({SC.get('asOf')})"))
 
