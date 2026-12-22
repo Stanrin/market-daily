@@ -39,11 +39,13 @@ for tid, text in results:
     sym = inp.get("symbol", "") if k != "scr" else "_".join(safe(c) for c in (inp.get("columns") or []))
     key = (k, sym, inp.get("count") if k == "ohlcv" else None)
     raw = text
-    mm = re.search(r"saved to ([^\s]+?\.(?:txt|json))", text) if text.startswith("Error: result") else None
+    mm = re.search(r"saved to:? ([^\s]+?\.(?:txt|json))", text) if text.startswith(("Error: result", "<persisted-output>")) else None  # long results are saved to a file
     if mm:
         try: raw = open(mm.group(1), encoding="utf-8").read()
         except Exception as x: err[key] = f"saved file unreadable: {x}"; continue
-    try: d = json.loads(raw)
+    try:
+        d = json.loads(raw)
+        if isinstance(d, list): raw = "".join(b.get("text", "") for b in d if isinstance(b, dict)); d = json.loads(raw)
     except Exception: err[key] = text[:160].replace("\n", " "); continue
     good = (k == "pine" and d.get("success") is True and isinstance(d.get("last_values"), dict)) or \
            (k == "ohlcv" and bool(d.get("bars"))) or \

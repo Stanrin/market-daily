@@ -141,7 +141,8 @@ details.flist{margin-top:12px;background:var(--surface);border:1px solid var(--l
 #briefStrip .chip{white-space:normal}
 .dnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 @media (max-width:520px){.sheet>.row1{position:relative;padding-right:56px}.sheet #dClose{position:absolute;top:-2px;right:0}}
-.mcwrap{flex-basis:100%;max-width:380px;margin-top:2px}.mchart{width:100%;height:auto;display:block;overflow:visible}.mchart path.ln{fill:none;stroke-width:1.6;stroke-linejoin:round}.mchart .mid{stroke:var(--line);stroke-dasharray:3 3}.mchart .grid{stroke:var(--line);stroke-width:.6}.mchart .ax{stroke:var(--line)}.mchart text{font-size:10px;fill:var(--muted);font-family:var(--f-num)}.mchart .a{stroke:var(--accent);fill:var(--accent)}.mchart .b{stroke:var(--muted);fill:var(--muted)}.mchart text.a{stroke:none}.mchart text.b{stroke:none}.mchart .s5{stroke:#5b9cf5;fill:#5b9cf5}.mchart text.s5{stroke:none}.mcleg .s5 i{background:#5b9cf5}.mchart .nq{stroke:#f2b32a;fill:#f2b32a}.mchart text.nq{stroke:none}.mcleg .nq i{background:#f2b32a}.mchart .sl{stroke:#e27ad6;fill:#e27ad6}.mchart text.sl{stroke:none}.mcleg .sl i{background:#e27ad6}.wkb{font-weight:800;color:#fff;background:#5a4a8a;border-radius:3px;padding:0 3px;margin-right:3px}.mcleg{display:flex;gap:12px;font-size:11.5px;color:var(--muted)}.mcleg i{display:inline-block;width:12px;height:2px;vertical-align:middle;margin-right:4px}.mcleg .a i{background:var(--accent)}.mcleg .b i{background:var(--muted)}#histChart{margin-bottom:4px}#histChart .mcwrap{max-width:560px}
+.mcwrap{flex-basis:100%;max-width:380px;margin-top:2px}.mchart{width:100%;height:auto;display:block;overflow:visible}.mchart path.ln{fill:none;stroke-width:1.6;stroke-linejoin:round}.mchart .mid{stroke:var(--line);stroke-dasharray:3 3}.mchart .grid{stroke:var(--line);stroke-width:.6}.mchart .ax{stroke:var(--line)}.mchart text{font-size:10px;fill:var(--muted);font-family:var(--f-num)}.mchart .a{stroke:var(--accent);fill:var(--accent)}.mchart .b{stroke:var(--muted);fill:var(--muted)}.mchart text.a{stroke:none}.mchart text.b{stroke:none}.mchart .s5{stroke:#5b9cf5;fill:#5b9cf5}.mchart text.s5{stroke:none}.mcleg .s5 i{background:#5b9cf5}.mchart .nq{stroke:#f2b32a;fill:#f2b32a}.mchart text.nq{stroke:none}.mcleg .nq i{background:#f2b32a}.mchart .sl{stroke:#e27ad6;fill:#e27ad6}.mchart text.sl{stroke:none}.mcleg .sl i{background:#e27ad6}/* 週線標籤：空心細框、同色字；日線照舊實色底 */
+.wkb{font-weight:600;margin-right:4px}.chip.wk,.tag-up.wk,.tag-grace.wk{background:transparent;border-color:transparent;box-shadow:inset 0 0 0 1px currentColor;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 50%,transparent)}.mcleg{display:flex;gap:12px;font-size:11.5px;color:var(--muted)}.mcleg i{display:inline-block;width:12px;height:2px;vertical-align:middle;margin-right:4px}.mcleg .a i{background:var(--accent)}.mcleg .b i{background:var(--muted)}#histChart{margin-bottom:4px}#histChart .mcwrap{max-width:560px}
 @media (max-width:520px){.sheet>.row1{flex-wrap:wrap}.dnav{width:100%;flex-wrap:nowrap;justify-content:space-between;margin-top:6px}.ftile{padding:5px 5px 3px}.ftile .th{font-size:12px}.ftile .th .tk{font-size:13.5px}.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.ftile .ts{font-size:11.5px}}
 .tblbox{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
 table{border-collapse:collapse;width:100%;min-width:720px;font-size:13px}
@@ -282,7 +283,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 /* 2026-12-17 領導股生命週期 */
 #lifeBox .lifeblk{padding:8px 0;font-size:13px;line-height:1.55} #lifeBox .lifeblk+.lifeblk{border-top:1px solid var(--line)}
 #lifeBox .lifeh{font-weight:600;margin-bottom:4px} #lifeBox .lifer{display:flex;gap:8px;align-items:baseline;padding:3px 0;font-size:12.5px}
-#lifeBox .tkb{flex:none} #lifeBox .tkb.plain{cursor:default}.etftop{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}.etftop .tkb.plain{cursor:default}
+#lifeBox .tkb{flex:none} #lifeBox .tkb.plain{cursor:default}.etftop{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}.etftop .tkb.plain{cursor:default}.etftop .sub{flex:0 0 100%}.etftop .tkb{white-space:nowrap}@media (max-width:360px){.etftop{gap:4px}.etftop .tkb{font-size:12px;padding-left:5px;padding-right:5px}}
 .mchart .c{stroke:var(--down);fill:var(--down)} .mchart text.c{stroke:none} .mcleg .c i{background:var(--down)}
 .stance .ecg .cells{display:flex;flex-wrap:wrap;gap:2px}
 .stance .ecg .cells i{width:9px;height:16px;border-radius:2px;background:var(--line)}
@@ -448,7 +449,7 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
 
 <header class="top"><div class="wrap">
   <h1 class="vh">收市日報</h1>
-  <nav class="pages" aria-label="揀頁"><a class="swap" href="#main" id="navMain" aria-current="page">收市日報</a><a class="swap" href="#semi" id="navSemi" hidden>Semi-Liquid</a><a class="swap" href="#journal" id="navJr">交易日誌</a></nav>
+  <nav class="pages" aria-label="揀頁"><a class="swap" href="#main" id="navMain" aria-current="page">收市日報</a><a class="swap" href="#semi" id="navSemi" hidden>Semi-Liquid</a><a class="swap" href="#journal" id="navJr" hidden>交易日誌</a></nav>
   <span class="stamp" id="stamp">載入緊…</span>
   <select id="tmSel" class="tmsel" aria-label="時光機：揀日子" hidden></select>
   <span class="spacer"></span>
@@ -628,7 +629,7 @@ function sigFallback(box, it) { const r = it.rsiFlag === 1 ? ["up", "RSI 升穿 
 // 2026-12-21 用戶要求：日線同週線標籤分行（週線自己一行，喺日線訊號下面、放量上面）
 function addSigs(box, P) {
   const sr = box.querySelector(".sigrow") || box; let wr = null;
-  chartSigs(P).forEach(([k, lb, tip, wk]) => { const s = el("span", "chip " + k, wk ? null : lb); if (wk) s.append(el("b", "wkb", "週線"), document.createTextNode(lb.replace(/^週線 /, ""))); if (tip) s.title = tip;
+  chartSigs(P).forEach(([k, lb, tip, wk]) => { const s = el("span", "chip " + k, wk ? null : lb); if (wk) s.classList.add("wk"), s.append(el("b", "wkb", "週線"), document.createTextNode(lb.replace(/^週線 /, ""))); if (tip) s.title = tip;
     if (!wk) { sr.append(s); return; }
     if (!wr) { if (sr === box) { wr = el("div", box.className); wr.style.cssText = box.style.cssText; box.after(wr); } else { wr = el("div", "sigrow wkrow"); sr.after(wr); } }
     wr.append(s); });
@@ -1008,7 +1009,7 @@ function drawTile(cv) {
   if (cv.dataset.done || !cv.clientWidth) return; cv.dataset.done = "1";
   getChart(cv.dataset.s).then(P => { if (cv.clientWidth) miniCandles(cv, P); else delete cv.dataset.done;
     // 2026-12-18 用戶要求：Filter 細圖都出 MACD 金叉／死叉、RSI 牛／熊背馳（圖表載入咗先加）
-    if (cv.dataset.sig) { delete cv.dataset.sig; const sg = chartSigs(P), t = cv.closest(".ftile"); if (sg.length && t) { let tg = t.querySelector(".tg2") || t.querySelector(".tgs"); if (!tg) { tg = el("div", "tgs"); t.append(tg); } let wtg = null; sg.forEach(([k, lb, tip, wk]) => { const s = el("span", k === "up" ? "tag-up" : k === "down" ? "tag-grace" : "tag-earn", wk ? null : lb); if (wk) s.append(el("b", "wkb", "週線"), document.createTextNode(lb.replace(/^週線 /, ""))); if (tip) s.title = tip; if (wk) { if (!wtg) { wtg = el("div", tg.className); tg.after(wtg); } wtg.append(s); } else tg.append(s); }); } } }).catch(() => { if (!cv.clientWidth) { delete cv.dataset.done; return; } const { g, w, h } = sizeCanvas(cv); g.fillStyle = css("--muted"); g.font = "11px sans-serif"; g.fillText("未有圖表", 6, h / 2); });
+    if (cv.dataset.sig) { delete cv.dataset.sig; const sg = chartSigs(P), t = cv.closest(".ftile"); if (sg.length && t) { let tg = t.querySelector(".tg2") || t.querySelector(".tgs"); if (!tg) { tg = el("div", "tgs"); t.append(tg); } let wtg = null; sg.forEach(([k, lb, tip, wk]) => { const s = el("span", k === "up" ? "tag-up" : k === "down" ? "tag-grace" : "tag-earn", wk ? null : lb); if (wk) s.classList.add("wk"), s.append(el("b", "wkb", "週線"), document.createTextNode(lb.replace(/^週線 /, ""))); if (tip) s.title = tip; if (wk) { if (!wtg) { wtg = el("div", tg.className); tg.after(wtg); } wtg.append(s); } else tg.append(s); }); } } }).catch(() => { if (!cv.clientWidth) { delete cv.dataset.done; return; } const { g, w, h } = sizeCanvas(cv); g.fillStyle = css("--muted"); g.font = "11px sans-serif"; g.fillText("未有圖表", 6, h / 2); });
 }
 function drawMissing() { document.querySelectorAll("#marketGrid canvas,#pfCards canvas").forEach(drawTile); drawGridVisible(); }
 function drawGridVisible() {
@@ -2050,9 +2051,10 @@ function spy() {
 window.addEventListener("scroll", () => { if (!spyT) spyT = requestAnimationFrame(spy); }, { passive: true });
 // 網址尾 #semi…／#smallPanel = Semi-Liquid 頁，其他 = 主頁；返主頁會去返之前睇緊嘅位置
 let mainY = 0;
+const JR_SHOW = false; // 2026-12-22 用戶要求：交易日誌先收埋（功能同瀏覽器入面嘅紀錄都保留）；想用返就改 true，再拎走 #navJr 嘅 hidden
 const jrOn = () => document.body.classList.contains("jr-on");
 function setView(jump) {
-  const h = location.hash, jr = /^#journal/.test(h), on = !jr && /^#(semi|smallPanel)/.test(h) && !!(D && D.smallCap), wasS = semiOn(), wasJ = jrOn(), was = wasS || wasJ;
+  const h = location.hash, jr = JR_SHOW && /^#journal/.test(h), on = !jr && /^#(semi|smallPanel)/.test(h) && !!(D && D.smallCap), wasS = semiOn(), wasJ = jrOn(), was = wasS || wasJ;
   document.body.classList.toggle("semi-on", on); document.body.classList.toggle("jr-on", jr);
   const nm = jr ? "交易日誌" : on ? "Semi-Liquid" : "收市日報";
   document.title = nm === "收市日報" ? nm : nm + " · 收市日報"; document.querySelector("header.top h1").textContent = nm;
@@ -2275,7 +2277,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-22j";
+const PAGE_VER = "2026-12-22k";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
