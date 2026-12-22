@@ -1740,7 +1740,7 @@ function renderEtfRel() {
 }
 // 2026-12-22 用戶要求：防守板塊廣度走勢圖。XLP／XLU／XLV 各自有幾多成成份股企喺 EMA9／EMA21 之上（tools/defbreadth.py → data.json defBreadth）
 // 轉紅門檻由回測揀（backtests/2026-12-22-def-breadth.md）：單睇一隻 ETF 冇一個數字前後兩段都啱用，三隻同時 80% 或以上企 EMA21 先啱
-let DB_LINE = 0; // 2026-12-22 用戶要求：EMA9 排先，再到 EMA21（0 = EMA9，1 = EMA21）
+let DB_LINE = 1; // 2026-12-22 用戶要求：按鈕 EMA9 排先，但一打開顯示 EMA21（EMA9 雜訊多，轉紅都係睇 EMA21）；0 = EMA9，1 = EMA21
 function defBreadth(box) {
   const B = D.defBreadth; if (!B || !(B.rows || []).length) return;
   const w = el("div", "defbr" + (B.red ? " hot" : "")), nOk = B.rows.filter(r => r.e21 >= B.th).length, md = s => +s.slice(5, 7) + "/" + +s.slice(8, 10);
@@ -2270,7 +2270,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-22t";
+const PAGE_VER = "2026-12-22u";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
