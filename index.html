@@ -282,7 +282,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 .stance .ecg .mlab{font-weight:600;color:var(--ink)}
 .stance .score{margin-top:0} .stance .score .srow2{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--ink)}
 .stance .score .chip{font-size:12px;font-weight:500;padding:1px 8px}
-#semiText .brief{margin-top:10px}#semiText .brief .strip{margin:0}
+#semiText .brief{margin-top:10px;padding:0}#semiText .brief .strip{margin:0}
 .mchart .c{stroke:var(--down);fill:var(--down)} .mchart text.c{stroke:none} :is(.mcleg,.mcread) .c i{background:var(--down)}
 .stance .ecg .cells{display:flex;flex-wrap:wrap;gap:2px}
 .stance .ecg .cells i{width:9px;height:16px;border-radius:2px;background:var(--line)}
@@ -545,7 +545,7 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
 
 
   <section id="etfrel" hidden><div class="sec-head"><h2>板塊 ETF</h2></div><div class="panel" id="etfBox"></div></section>
-  <section id="mag7"><div class="sec-head"><h2>Mega 8 強弱排名</h2><span class="sub">按距 52W 高排，最貼近排最頂（右邊數字）；色條係 1 個月表現；成組分數 100 分 = 均線位置 40 + 距 52W 高 20 + 1 個月對 NDX 20 + RSI 20，取所有隻平均</span></div><div class="panel" style="padding:0" id="magList"></div></section>
+  <section id="mag7"><div class="sec-head"><h2>Mega 8 強弱排名</h2><span class="sub">按距 52W 高排，最貼近排最頂（右邊數字）；色條係 1 個月表現</span></div><div class="panel" style="padding:0" id="magList"></div></section>
   <section id="history"><div class="sec-head"><h2>歷史名單</h2><span class="sub">每個交易日嘅 強勢股名單</span></div><div class="hist" id="histBox"></div></section>
   <p class="fine">每個美股交易日收市後自動更新。年線（滾動 252 日 VWAP，BTC 用 365 日，2026-12-21 起；上市未夠 252 日由第一日起計）、52W 高／低線（由 52 週高位／低位嗰日起計嘅成交量加權平均價，即 AVWAP）計法同 TradingView「Panel」指標一致；成交額 = 價 × 量（十億美元），同前一日嘅 50 日平均比較，≥ 2 倍為放量（期權結算日、Russell 重組日、半日市唔計，50 日平均亦唔計呢啲日子）。RSI 高過 50 綠色、低過 45 紅色。強勢股按細分行業分組，隻數最多嘅排最頂，組內按距 52W 高排，最貼近嘅排最頂。只作個人覆盤參考，唔係投資建議。</p>
 </main>
@@ -1191,6 +1191,8 @@ function drawSectors(boxId, items) {
   if (!semi) $("sectorHead").textContent = bySubPie ? "細分行業分佈" : "行業分佈";
   const groups = new Map();
   items.forEach(it => { const k = bySubPie ? subOf(it.s) || "其他" : it.sector || "未分類"; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(tick(it.s)); });
+  // 同細圖、焦點板塊一樣：組內按距 52 週高排，愈近排愈前（組同組嘅次序照舊）
+  const dh = new Map(items.map(i => [tick(i.s), i.d52h ?? -999])); groups.forEach(g => g.sort((a, b) => dh.get(b) - dh.get(a)));
   const list = [...groups.entries()].sort((a, b) => bySubPie ? (a[0] === "其他") - (b[0] === "其他") || b[1].length - a[1].length : secRank(a[0]) - secRank(b[0]) || b[1].length - a[1].length);
   const colOf = name => bySubPie ? Object.values(SECTOR_COLORS)[list.findIndex(x => x[0] === name) % 11] : SECTOR_COLORS[name] || "#9aa1b0";
   const total = items.length, NS = "http://www.w3.org/2000/svg";
@@ -1579,7 +1581,7 @@ function renderMag() {
   l1.append(el("span", "mlab2", "綜合評分"), el("b", "num " + lv[0], String(avg)), el("span", "of", "/100"), el("span", "chip " + lv[0], lv[1]));
   const bar = el("div", "mbar " + lv[0]), fill = el("i"); fill.style.width = Math.max(0, Math.min(100, avg)) + "%"; bar.append(fill); tk2.forEach(v => { const u = el("u"); u.style.left = v + "%"; bar.append(u); });
   sum.append(l1, bar,el("div", null, items.length + " 隻入面 " + n50 + " 隻企 SMA50 上、" + n200 + " 隻企 SMA200 上"),
-    foldNote("60 分或以上 = 健康，50–59 = 中性，低過 50 = 受壓。為免喺邊界跳嚟跳去，要過界 5 分先轉標籤：向上要 55 分先轉中性、65 分先轉健康；向下要跌穿 55 分先離開健康、跌穿 45 分先轉受壓。分數條上兩條刻度，就係而家要去到幾多分先轉。回測 2018 年起，之後 20 日 NDX 跌超過 5% 嘅機會：健康約 2 成，中性約 3 成，受壓約 4 成半；講嘅係風險大細，唔係升跌方向"));   // 2026-12-18 用戶要求收埋
+    foldNote("綜合評分 100 分 = 均線位置 40 + 距 52W 高 20 + 1 個月對 NDX 20 + RSI 20，取 8 隻平均。60 分或以上 = 健康，50–59 = 中性，低過 50 = 受壓。為免喺邊界跳嚟跳去，要過界 5 分先轉標籤：向上要 55 分先轉中性、65 分先轉健康；向下要跌穿 55 分先離開健康、跌穿 45 分先轉受壓。分數條上兩條刻度，就係而家要去到幾多分先轉。回測 2018 年起，之後 20 日 NDX 跌超過 5% 嘅機會：健康約 2 成，中性約 3 成，受壓約 4 成半；講嘅係風險大細，唔係升跌方向"));   // 2026-12-18 用戶要求收埋
   box.append(sum);
   items.forEach((it, i) => {
     // 2026-12-19 用戶要求：Mag 7 都可以撳開大圖（任務 2 由當日起幫 Mag 7 寫圖表檔；未有圖表嗰隻會顯示「未有圖表」）
@@ -1668,7 +1670,7 @@ function defBreadth(box) {
 // 2026-12-22 用戶要求：兩邊嘅連榜股生命週期拎走（回測：連榜第幾日分唔出之後好壞，backtests/2026-12-22-semi-leaders.md）
 // 2026-12-22 用戶要求：兩邊嘅前連榜股觀察區都拎走（舊日子都唔再顯示）
 // 名單變化：flowStory（近排嘅故事線）+ 今日新加入／跌出（跌出附原因）+ 每日一句故事嘅紀錄
-const BROKE = { "年線": "跌穿年線", "52W高": "距 52W 高超過 20%", "52W高AVWAP": "跌穿 52W 高線", "52W低AVWAP": "跌穿 52W 低線", "EMA9": "跌穿 EMA9", "RSI": "RSI 低過 40", "YO": "跌穿今年開市價", "Liquid": "唔再符合基本條件" };
+const BROKE = { "年線": "跌穿年線", "52W高": "距 52W 高超過 20%", "52W高AVWAP": "跌穿 52W 高線", "52W低AVWAP": "跌穿 52W 低線", "EMA9": "跌穿 EMA9", "RSI": "RSI 低過 40", "YO": "跌穿今年開市價", "Liquid": "唔再符合基本條件", "跌出 Semi-Liquid": "唔再符合基本條件", "升上 Liquid": "市值同成交額夠主頁要求" };
 function flowChips(box, title, list, cls, grp) {
   const d = el("div", "flowgrp"); d.append(el("div", "flowh", title + "（" + list.length + "）"));
   const tl = el("div", "flowlist");
@@ -1680,7 +1682,7 @@ function flowChips(box, title, list, cls, grp) {
     list.map(x => typeof x === "string" ? { s: x } : x).forEach(x => { const f = fi.find(i => i.s === x.s), o = { s: x.s, sec: bySub ? subOf(x.s) : x.sector || (f && f.sector) || ls[x.s] || "未分類", d52: f ? f.d52h : null };
       if (!by.has(o.sec)) by.set(o.sec, []); by.get(o.sec).push(o); });
     [...by.entries()].map(([s, xs]) => [s, xs.sort((a, b) => k(b) - k(a))]).sort((a, b) => secRank(a[0]) - secRank(b[0]) || b[1].length - a[1].length).forEach(([s, xs]) => {
-      const h = el("div", "flowsec"), sw = el("i"); sw.style.background = SECTOR_COLORS[s] || "#9aa1b0"; if (!bySub) h.append(sw); h.append(document.createTextNode((bySub ? subLabel(s) : s) + " " + xs.length + " 隻")); tl.append(h);
+      const h = el("div", "flowsec"), sw = el("i"); sw.style.background = SECTOR_COLORS[s] || "#9aa1b0"; if (!bySub) h.append(sw); h.append(document.createTextNode((bySub ? (box.id === "semiFlowBox" ? s : subLabel(s)) : s) + " " + xs.length + " 隻")); tl.append(h);
       xs.forEach(o => { const row = el("div", "flowrow"); row.append(addTags(el("span", "chip " + cls, tick(o.s)), o.s));
         const sub = subOf(o.s), meta = [bySub ? bizOf(o.s) : sub ? subFull(o.s) : null, o.d52 != null ? "距 52 週高 " + pct(o.d52) : null].filter(Boolean).join(" · "); if (meta) row.append(el("span", "sub", meta)); tl.append(row); }); });
     d.append(tl); box.append(d); return;
@@ -1755,9 +1757,9 @@ function renderSemi() {
   const db = $("semiFlowBox"); db.replaceChildren();
   if (today) {
     if (today.story) { const s = el("div", "flowstory"), ul = el("ul", "fspts"); today.story.split(/[。；]/).map(x => x.trim()).filter(Boolean).forEach(x => ul.append(el("li", null, x))); s.append(ul); db.append(s); }
-    db.append(el("div", "sub", "強勢股：" + md(today.date) + " 對比 " + md(today.prevDate) + (today.est ? "（" + md(today.prevDate) + " 嗰份係用舊數據補計）" : "")));
+    db.append(el("div", "sub", today.date + " 對比 " + today.prevDate + (today.est ? "（" + md(today.prevDate) + " 嗰份係用舊數據補計）" : "")));
     flowChips(db, "新加入", today.added || [], "up", true); flowChips(db, "跌出", (today.removed || []).filter(x => !/^升上/.test((x.broke || [])[0] || "")), "down");
-    const up = (today.removed || []).filter(x => /^升上/.test((x.broke || [])[0] || "")); if (up.length) flowChips(db, "升上 Liquid", up, "up");
+    const up = (today.removed || []).filter(x => /^升上/.test((x.broke || [])[0] || "")); if (up.length) flowChips(db, "轉去主頁範圍", up, "up");
   } else db.append(el("div", "empty", old ? "今日未有新名單，冇得比較。" : "名單由 " + md((SC.hist && SC.hist.length ? SC.hist[SC.hist.length - 1].date : SC.asOf) || D.tradingDate) + " 開始記錄，下一個交易日先有得比較。"));
   const past = fl.filter(f => f !== today);
   if (past.length) { const d = el("details", "flowlog"); d.append(el("summary", null, "之前嘅變化（" + past.length + " 日）")); past.forEach(f => { const r = el("div", "flowday"); r.append(el("span", "num", f.date), el("span", "num", "+" + (f.added || []).length + " / −" + (f.removed || []).length), el("span", null, f.story || (f.added || []).map(x => tick(x.s)).join(" "))); d.append(r); }); db.append(d); }
@@ -2137,7 +2139,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-22zw";
+const PAGE_VER = "2026-12-22zx";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
