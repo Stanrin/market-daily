@@ -4,6 +4,11 @@ src, last_t, out = sys.argv[1], int(sys.argv[2]), sys.argv[3]
 # 2026-12-08 (the user's design; backtests/2026-12-08-gauge11-layered.md): readings in two layers,
 # 底層結構 (slow, weight 1.5) and 表層風險偏好 (fast, weight 1).
 # 2026-12-14 (user): QQQ/VOO replaced by the indexes NDX/SPX (NDX.json, SPX.json); the 2026-12-10 backtest was rechecked on them.
+# 2026-12-22 (user; backtests/2026-12-22-gauge-video-check.md): every reading is now the average of 18 settings (EMA 10/15/21/30/40/50 x
+# 3/5/8 days in a row to turn) instead of EMA21 x 5 days only: s = -1 (all 防守) .. +1 (all 進攻), k = how many of the 18 say 進攻,
+# s5 = s five days ago, st = 進攻 / 防守 when at least 12 of the 18 agree, else 中性, tdays = trading days in that state; net = 1.5 x sum of base s + sum of surface s.
+# The dollar is DXY, not UUP: UUP drops about 3% on its yearly December dividend, which read as a falling dollar.
+# Until 2026-12-21 (v 3):
 # 2026-12-10 (user; backtests/2026-12-10-gauge12-qqq-persist.md): QQQ/VOO back in the surface layer (11 readings), and a trend now
 # holds until 5 trading days in a row on the other side of its EMA21 (a short dip no longer resets it to 震盪). Each reading is 進攻
 # or 防守; tdays = trading days since that trend began; against = days in a row it now sits on the wrong side (0 if none).
@@ -11,7 +16,7 @@ src, last_t, out = sys.argv[1], int(sys.argv[2]), sys.argv[3]
 # (a, b, name, meaning, inverted, layer): b None = the series itself; inverted = below its EMA21 counts as 進取
 PAIRS = [("HYG","IEF","垃圾債 vs 國債","信貸市場有冇擔心",False,"base"),
          ("CPER","GLD","銅 vs 金","經濟增長 vs 避險",False,"base"),
-         ("UUP",None,"美元","美元強＝資金避險",True,"base"),
+         ("DXY",None,"美元","美元強＝資金避險",True,"base"),
          ("MOVE",None,"債市波動 MOVE","國債市場驚唔驚",True,"base"),
          ("VIX","VIX3M","VIX 期限結構","短期恐慌高過 3 個月＝市場驚",True,"base"),
          ("XLY","XLP","非必需 vs 必需消費","消費者肯唔肯花錢",False,"surf"),
@@ -21,14 +26,15 @@ PAIRS = [("HYG","IEF","垃圾債 vs 國債","信貸市場有冇擔心",False,"ba
          ("TECHDEF",None,"科技 vs 防守","波幅調整後，科技 ETF 跑贏防守 ETF = 資金肯冒險",False,"surf"),
          ("NDX","SPX","動力股環境","NDX 跑贏 SPX = 資金追科技成長",False,"surf")]
 W = {"base": 1.5, "surf": 1.0}
-TH, DAYS = 7, 5
+TH, EMAS, RUNS, BARS = 7, (10, 15, 21, 30, 40, 50), (3, 5, 8), 300  # BARS: enough history for EMA50 to settle
 # TECHDEF = equal-weight daily return of each side, scaled to 1% daily volatility by the stdev of its previous 20 daily returns,
 # compounded into an index; the reading is tech index / defensive index
 VOLADJ = {"TECHDEF": (["RSPT", "SMH", "IGV"], ["XLP", "XLV", "XLU"])}
 PAIRLBL = {"TECHDEF": "RSPT+SMH+IGV / XLP+XLV+XLU"}
-FFILL = {"MOVE"}  # published late some days: carry its last value forward at most 2 bars
+FFILL = {"MOVE", "DXY"}  # published late some days: carry its last value forward at most 2 bars
 EXTRA = ["US10Y", "S5FI", "NDFI"]  # not scored: US10Y anomaly alert, S5FI / NDFI breadth; carried forward at most 2 bars
-def day(t): return datetime.datetime.fromtimestamp(t + 7200, datetime.timezone.utc).strftime("%Y-%m-%d")
+# +3h: TVC:DXY stamps Monday at 21:00-22:00 UTC on Sunday
+def day(t): return datetime.datetime.fromtimestamp(t + 10800, datetime.timezone.utc).strftime("%Y-%m-%d")
 # every series is keyed by its session date, not its raw bar time: CBOE:VIX/VIX3M, TVC:US10Y and some indices
 # stamp their daily bars at a different time of day from the ETFs (fixed 2026-12-09 after the 12/8 run failed)
 def load(k):
@@ -41,7 +47,7 @@ for a, b, _, _, _, _ in PAIRS:
         if k is None or k in px: continue
         if k in FFILL and not os.path.exists(os.path.join(src, k + ".json")): continue
         px[k] = load(k)
-common = sorted(set.intersection(*[set(v) for k, v in px.items() if k not in FFILL]))[-120:]
+common = sorted(set.intersection(*[set(v) for k, v in px.items() if k not in FFILL]))[-BARS:]
 if len(common) < 70 or common[-1] != day(last_t): sys.exit("gauge: not enough aligned bars or last bar mismatch")
 def ffill(raw):
     o, lastv, gap = {}, None, 99
@@ -75,36 +81,43 @@ ratios = []
 lay = {"base": {"up": 0, "dn": 0, "chop": 0}, "surf": {"up": 0, "dn": 0, "chop": 0}}
 for a, b, name, mean, inv, layer in PAIRS:
     r = [px[a][t] / px[b][t] if b else px[a][t] for t in common if t in px[a]]
-    k, e, ema = 2 / 22, None, []
-    for x in r:
-        e = x if e is None else x * k + e * (1 - k)
-        ema.append(e)
-    above = [x > m for x, m in zip(r, ema)]
+    def emas(p):
+        e, o = None, []
+        for x in r: e = x if e is None else x * 2 / (p + 1) + e * (p - 1) / (p + 1); o.append(e)
+        return o
+    ema = emas(21)
     i = len(r) - 1
-    good = [(not x) if inv else x for x in above]  # True = on the risk-on side today
-    on = good[i]
-    days = 1
-    while i - days >= 0 and good[i - days] == good[i]: days += 1
-    trend, start = None, None
-    for j in range(DAYS - 1, len(good)):
-        w = good[j - DAYS + 1:j + 1]
-        nt = True if all(w) else False if not any(w) else trend
-        if nt is not None and nt != trend: trend, start = nt, j - DAYS + 1
-    st = "震盪" if trend is None else "進攻" if trend else "防守"
-    tdays = None if start is None else i - start + 1
-    against = 0 if trend is None or on == trend else days
+    good = [(x <= m) if inv else (x > m) for x, m in zip(r, ema)]  # True = on the risk-on side of its EMA21 today
+    on, days = good[i], 1
+    while i - days >= 0 and good[i - days] == on: days += 1
+    s, k = [0] * len(r), 0
+    for p in EMAS:
+        side = [(x <= m) if inv else (x > m) for x, m in zip(r, emas(p))]
+        for d in RUNS:
+            t, run = 0, 0
+            for j, z in enumerate(side):
+                run = run + 1 if j and z == side[j - 1] else 1
+                if run >= d: t = 1 if z else -1
+                s[j] += t
+            k += t == 1
+    n18 = len(EMAS) * len(RUNS)
+    sgn = [1 if 3 * v >= n18 else -1 if 3 * v <= -n18 else 0 for v in s]  # a side needs at least 12 of the 18, else 中性
+    st = "進攻" if sgn[i] > 0 else "防守" if sgn[i] < 0 else "中性"
+    tdays = 1
+    while i - tdays >= 0 and sgn[i - tdays] == sgn[i]: tdays += 1
     lay[layer]["up" if st == "進攻" else "dn" if st == "防守" else "chop"] += 1
+    lay[layer]["sum"] = lay[layer].get("sum", 0) + s[i] / n18
     base = r[-N]
     ratios.append({"pair": PAIRLBL.get(a, a + (" / " + b if b else "")), "name": name, "mean": mean, "on": on, "inv": inv, "days": days,
-                   "tdays": tdays, "against": against, "layer": layer, "w": W[layer], "st": st,
+                   "tdays": tdays, "s": round(s[i] / n18, 2), "s5": round(s[i - 5] / n18, 2), "k": k, "layer": layer, "w": W[layer], "st": st,
                    "chg20": round((r[i] / r[i - 20] - 1) * 100, 2),
                    "r": [round(x / base * 100, 2) for x in r[-N:]],
                    "ma": [round(x / base * 100, 2) for x in ema[-N:]]})
-for L in lay: lay[L].update(net=lay[L]["up"] - lay[L]["dn"], w=W[L], n=sum(1 for x in ratios if x["layer"] == L))
+for L in lay: lay[L].update(net=round(lay[L].pop("sum", 0), 2), w=W[L], n=sum(1 for x in ratios if x["layer"] == L))
 net = round(sum(W[L] * lay[L]["net"] for L in lay), 1)
 of = round(sum(W[L] * lay[L]["n"] for L in lay), 1)
 env = "進攻" if net >= TH else "防守" if net <= -TH else "中性"
-g = {"asOf": day(last_t), "v": 3, "rule": "hyst5", "score": net, "net": net, "of": of, "th": TH, "env": env, "label": env, "layers": lay, "ratios": ratios,
+g = {"asOf": day(last_t), "v": 4, "rule": "avg18", "score": net, "net": net, "of": of, "th": TH, "env": env, "label": env, "layers": lay, "ratios": ratios,
      "us10y": None, "s5fi": None, "ndfi": None}
 # US10Y anomaly alert (not scored): 5-day change in the yield against its normal swing = stdev of the previous 60 daily changes x sqrt(5)
 # z >= 2 = 失控急升, z <= -2 = 恐慌急插 (backtests/2026-12-08-gauge11-layered.md)
@@ -191,5 +204,5 @@ except Exception as ex:
     print("gauge: ETF table left out:", ex)
 json.dump(g, open(out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print("gauge", g["asOf"], "net", net, "of", of, env, "base", lay["base"], "surf", lay["surf"], "us10y", g["us10y"] and {k: g["us10y"][k] for k in ("v", "chg5bp", "z", "alert")}, "s5fi", g["s5fi"],
-      [(x["name"], x["st"], x["tdays"], x["against"]) for x in ratios],
+      [(x["name"], x["st"], x["tdays"], x["s"], x["s5"]) for x in ratios],
       "etfRel", g.get("etfRel") and [(r["s"], r["adj10"], r["adj20"]) for r in g["etfRel"]["rows"]])

@@ -2057,6 +2057,8 @@ function gSpark(r, ma, on) {
 // 舊格式數據（冇 env）照舊規則：同等比重，進攻減防守 ≥4 進攻、≤-4 防守。
 // 2026-12-10（用戶，回測見 backtests/2026-12-10-gauge12-qqq-persist.md）：加返 QQQ/VOO（動力股環境，表層），
 // 改用「反向連續 5 日先轉勢」：短暫跌穿唔會打返做震盪（gauge.rule = "hyst5"，tdays = 趨勢第幾日，against = 今日連續企錯邊幾日），門檻 ±7。
+// 2026-12-22（用戶，回測見 backtests/2026-12-22-gauge-video-check.md）：每項改用 18 組設定平均（gauge.rule = "avg18"，s = -1 至 +1，s5 = 5 日前），
+// 夠 12 組同一邊先算進攻／防守，否則中性；美元由 UUP 改用 DXY（UUP 每年 12 月派息會當咗美元跌）。
 const G_DAYS = 5;
 function gState(r) { return r.st || (r.days >= G_DAYS ? (r.on ? "進攻" : "防守") : "震盪"); }
 const gSign = x => (x > 0 ? "+" : "") + (Math.round(x * 10) / 10).toFixed(Number.isInteger(x) ? 0 : 1);
@@ -2068,7 +2070,7 @@ function gTrend(g) {
   const env = layered ? g.env : net >= 4 ? "進攻" : net <= -4 ? "防守" : "中性";
   return { up, dn, chop: s.length - up - dn, net, th, of: g.of, env, layered, cls: env === "進攻" ? "up" : env === "防守" ? "down" : "" };
 }
-const G_LAYERS = [["base", "底層結構", "慢變・每項 1.5 分"], ["surf", "表層風險偏好", "快變・每項 1 分"]];
+const G_LAYERS = [["base", "底層結構", "慢變・每項最多 1.5 分"], ["surf", "表層風險偏好", "快變・每項最多 1 分"]];
 // 2026-12-14 用戶要求：「科技 vs 防守」同「動力股環境」放喺表層風險偏好最頂
 const G_FIRST = ["RSPT+SMH+IGV / XLP+XLV+XLU", "NDX / SPX", "QQQ / VOO"];
 function gLayerRows(g, k) {
@@ -2077,12 +2079,13 @@ function gLayerRows(g, k) {
 }
 function gRow(r) {
   const row = el("div", "grow"), nm = el("div", "gname");
-  nm.append(el("b", null, r.name), el("span", "gmean", r.mean + " · " + r.pair + (r.inv ? " · 反向：企 EMA21 下面先係進取" : "")));
+  nm.append(el("b", null, r.name), el("span", "gmean", r.mean + " · " + r.pair + (r.inv ? " · 反向：跌先係進取" : "")));
   const s0 = gState(r), side = r.on ? "企進取邊" : "企防守邊";
   const txt = r.tdays != null ? s0 + " · 第 " + r.tdays + " 日" : s0 + " · " + side + "第 " + r.days + " 日";
   // 2026-12-14 用戶話標籤出咗界：「企錯邊」嗰句搬去標籤下面一行細字
   const st = el("div", "gstate");
   st.append(el("span", "chip " + (s0 === "進攻" ? "up" : s0 === "防守" ? "down" : ""), txt));
+  if (r.s != null && r.s5 != null && Math.abs(r.s - r.s5) >= .33) st.append(el("span", "gagainst", "近 5 日轉向" + (r.s > r.s5 ? "進攻" : "防守")));
   if (r.tdays != null && r.against) st.append(el("span", "gagainst", "企錯邊第 " + r.against + " 日，再 " + (G_DAYS - r.against) + " 日轉勢"));
   const ch = el("span", "num gchg " + ((r.inv ? -r.chg20 : r.chg20) >= 0 ? "up" : "down"), r.chg20 == null ? "—" : (r.chg20 > 0 ? "+" : "") + Number(r.chg20).toFixed(1) + "%");
   ch.title = "20 日變化";
@@ -2103,7 +2106,9 @@ function renderGauge() {
   if (gt.layered) G_LAYERS.forEach(([k], i) => { if (i) dots.append(el("span", "sep")); gLayerRows(g, k).forEach(r => dots.append(dot(r))); });
   else g.ratios.forEach(r => dots.append(dot(r)));
   const hy = g.rule === "hyst5";
-  $("gCrit").textContent = hy
+  $("gCrit").textContent = g.rule === "avg18"
+    ? "每條指標用 6 條長短唔同嘅均線（10 至 50 日）配 3 種確認日數（3、5、8 日），一共 18 組一齊睇：大部分企進取嗰邊 = 進攻，大部分企另一邊 = 防守，意見分歧 = 中性。計分用 18 組嘅平均：底層結構每項最多 1.5 分、表層風險偏好每項最多 1 分，進攻加分、防守減分。總分 ≥ +" + gt.th + " = 進攻環境，≤ -" + gt.th + " = 防守環境，其餘 = 中性（滿分 ±" + gt.of + "）。標住「反向」嘅跌先係進取。圖入面嗰條均線係 EMA21"
+    : hy
     ? "每條指標連續 " + G_DAYS + " 個交易日企喺 EMA21 進取嗰邊就轉做進攻，連續 " + G_DAYS + " 日企另一邊先轉做防守；中間短暫跌穿唔會改變趨勢。底層結構每項 1.5 分、表層風險偏好每項 1 分，進攻加分、防守減分，總分 ≥ +" + gt.th + " = 進攻環境，≤ -" + gt.th + " = 防守環境，其餘 = 中性（滿分 ±" + gt.of + "）。標住「反向」嘅企 EMA21 下面先係進取"
     : gt.layered
     ? "每條指標要連續 " + G_DAYS + " 個交易日企喺 EMA21 同一邊先算趨勢：企進取嗰邊 = 進攻，企另一邊 = 防守，未夠 " + G_DAYS + " 日 = 震盪。底層結構每項 1.5 分、表層風險偏好每項 1 分，進攻加分、防守減分，總分 ≥ +" + gt.th + " = 進攻環境，≤ -" + gt.th + " = 防守環境，其餘 = 中性（滿分 ±" + gt.of + "）。標住「反向」嘅企 EMA21 下面先係進取"
@@ -2117,7 +2122,7 @@ function renderGauge() {
     G_LAYERS.forEach(([k, name, note]) => {
       const L = (g.layers || {})[k], grp = el("div", "ggroup"), h = el("div", "glayer");
       h.append(el("span", null, name), el("span", "sub", note));
-      if (L) h.append(el("span", "chip " + (L.net > 0 ? "up" : L.net < 0 ? "down" : ""), "進攻 " + L.up + "・防守 " + L.dn + (L.chop ? "・震盪 " + L.chop : "") + " → " + gSign(L.net * L.w) + " 分"));
+      if (L) h.append(el("span", "chip " + (L.net > 0 ? "up" : L.net < 0 ? "down" : ""), "進攻 " + L.up + "・防守 " + L.dn + (L.chop ? (g.rule === "avg18" ? "・中性 " : "・震盪 ") + L.chop : "") + " → " + gSign(L.net * L.w) + " 分"));
       grp.append(h);
       gLayerRows(g, k).forEach(r => grp.append(gRow(r)));
       box.append(grp);
@@ -2127,7 +2132,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-22zq";
+const PAGE_VER = "2026-12-22zr";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
