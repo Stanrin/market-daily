@@ -127,7 +127,7 @@ tbody tr.gsp td,tbody tr.gsp:hover td{height:18px;padding:0;background:transpare
 .ftile .th .tk{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .ftile .th .tag-ipo{font-size:9.5px;padding:0 3px;margin-left:4px}
 :is(#filterGrid,#semiGrid) .ftile .th .tk{display:flex;align-items:baseline}:is(#filterGrid,#semiGrid) .ftile .th .tk>*{flex:none}:is(#filterGrid,#semiGrid) .ftile .th .tk>.tsub{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}:is(#filterGrid,#semiGrid) .ftile .th .tk>.nw{margin-left:3px}
-.ftile .th .tsub{font-size:10.5px;font-weight:400;color:var(--muted);margin-left:5px;white-space:nowrap}
+:is(.ftile .th,.tkb) .tsub{font-size:10.5px;font-weight:400;color:var(--muted);margin-left:5px;white-space:nowrap}
 .dsec{display:flex;align-items:center;gap:8px;margin:6px 0 2px;padding:5px 10px;border-radius:6px;font-size:13px;font-weight:600;border-left:5px solid var(--sc,#9aa1b0);background:color-mix(in srgb,var(--sc,#9aa1b0) 14%,var(--surface))}
 .dsec .sub{font-weight:400}
 .dsec .nw{margin-left:auto;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--sc,#9aa1b0);color:#fff}
@@ -1058,7 +1058,7 @@ function renderFilterGrid(groups, items, added, boxId) {
     if (firstOf.has(it)) { const [k, n] = firstOf.get(it), hd = el("div", "gsub"); hd.style.setProperty("--sc", sc); hd.append(el("span", null, (!boxId && k && strong.has(k) ? "⭐" : "") + (k || "其他")), el("span", "num", n + " 隻"));
       if (k && n >= 3) { const g = el("span", "gmove", "Group move"); g.title = "同一細分行業有 3 隻或以上喺" + (boxId ? " Semi-Liquid 強勢股名單" : "強勢股名單"); hd.append(g); } box.append(hd); }
     const t = el("div", "ftile" + (it.sector === "資訊科技" ? " ithl" : "")); t.style.setProperty("--sc", sc); t.setAttribute("role", "button"); t.dataset.s = it.s; clickable(t, it, items);
-    // ⭐ 同細分行業名已經喺每組嘅標題，格入面唔再重複；有底層業務嘅先寫（例如「儲存」）
+    // ⭐ 同細分行業名已經喺每組嘅標題，格入面唔再重複；只寫底層業務（例如「儲存」）
     const tk = el("span", "tk", tick(it.s)), bz = bizOf(it.s); if (bz) tk.append(el("span", "tsub", bz));
     if (added.has(it.s)) tk.append(el("span", "nw", "新"));
     const dt = defTag(it.s); if (dt) tk.append(dt);
@@ -1354,7 +1354,7 @@ function focusChips(box, cl0, ln, mk) {
     const toggle = () => { const was = open && open.c === c; if (open) { open.line.remove(); open.ch.classList.remove("on"); open = null; } if (was) return;
       const line = el("div", "gline");
       // 2026-12-18 用戶要求：ticker 行先，說明行後
-      c.its.forEach(it => { const b = el("span", "tkb", tick(it.s)); b.setAttribute("role", "button"); clickable(b, it, c.its); addTags(b, it.s); line.append(b); });
+      c.its.forEach(it => { const b = el("span", "tkb", tick(it.s)); b.setAttribute("role", "button"); clickable(b, it, c.its); addTags(b, it.s); const z = bizOf(it.s); if (z) b.append(el("span", "tsub", z)); line.append(b); });
       const ds = el("div", "sub", "連續 " + c.st.k + (c.st.all ? " 日或以上" : " 個交易日") + " 有 3 隻或以上" + (c.p20 != null ? " · 成員 20 日升幅中位數 " + pct(c.p20) + (qP != null ? "（NDX " + pct(qP) + "）" : "") : "") + (c.prevDate ? " · " + md3(c.prevDate) + " " + c.prev + " 隻 → 今日 " + c.n + " 隻" : ""));
       ds.style.flexBasis = "100%"; ds.style.width = "100%"; ds.style.marginTop = "4px";
       // 2026-12-20 用戶要求：說明行預設收埋，撳「說明」先打開
@@ -1706,7 +1706,7 @@ function flowChips(box, title, list, cls, grp) {
     [...by.entries()].map(([s, xs]) => [s, xs.sort((a, b) => k(b) - k(a))]).sort((a, b) => secRank(a[0]) - secRank(b[0]) || b[1].length - a[1].length).forEach(([s, xs]) => {
       const h = el("div", "flowsec"), sw = el("i"); sw.style.background = SECTOR_COLORS[s] || "#9aa1b0"; if (!bySub) h.append(sw); h.append(document.createTextNode((bySub ? subLabel(s) : s) + " " + xs.length + " 隻")); tl.append(h);
       xs.forEach(o => { const row = el("div", "flowrow"); row.append(addTags(el("span", "chip " + cls, tick(o.s)), o.s));
-        const sub = subOf(o.s), meta = [sub && !bySub ? subLabel(sub) : null, o.d52 != null ? "距 52 週高 " + pct(o.d52) : null].filter(Boolean).join(" · "); if (meta) row.append(el("span", "sub", meta)); tl.append(row); }); });
+        const sub = subOf(o.s), meta = [bySub ? bizOf(o.s) : sub ? subFull(o.s) : null, o.d52 != null ? "距 52 週高 " + pct(o.d52) : null].filter(Boolean).join(" · "); if (meta) row.append(el("span", "sub", meta)); tl.append(row); }); });
     d.append(tl); box.append(d); return;
   }
   list.forEach(x => {
@@ -2141,7 +2141,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-22x";
+const PAGE_VER = "2026-12-22y";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
