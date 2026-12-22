@@ -87,6 +87,8 @@ body:not(.semi-on) #semi,body:not(.semi-on) nav.jump a.sv,body.semi-on main>sect
 .chips .pos.up{color:var(--up)} .chips .pos.down{color:var(--down)}
 .chips .pos .pm{font-size:10px} .chips .pos .yl{color:var(--accent);font-weight:600}
 .chips .pos span{white-space:nowrap}
+.pos.trio{display:flex;flex-wrap:wrap;gap:0 7px}.pos.trio .up{color:var(--up)}.pos.trio .down{color:var(--down)}.pos.trio i{font-style:normal;font-size:.75em;margin-right:1px}
+.mgrid .ftile .pos.trio{flex-wrap:nowrap;gap:0 5px}.mgrid .ftile .ps .pos.trio span{font-size:10.5px;letter-spacing:-.2px}
 .chip{font-size:11.5px;padding:1px 7px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
 .chip.up{background:var(--up-soft);border-color:transparent;color:var(--up)}
 .chip.down{background:var(--down-soft);border-color:transparent;color:var(--down)}
@@ -667,16 +669,11 @@ function chartSigs(P) {
   return o;
 }
 function statusChips(box, it, noEma, sig) {
-  // 價格喺邊啲線之上／之下：合併做兩行（▲ 之上、▼ 之下），之後係訊號同 RSI
-  const above = [], below = [], y = rel(it.close, it.yav);
-  if (y != null) (y >= 0 ? above : below).push([y >= 0 ? "yl" : null, "年線"]); // 2026-12-21 用戶要求：唔講高／低過年線幾多 %
-  [["hav", "52W高線"], ["lav", "52W低線"], ["ema9", "EMA9"], ["ema21", "EMA21"], ["sma50", "SMA50"], ["sma200", "SMA200"]].forEach(([k, l]) => { const r = rel(it.close, it[k]); if (r != null) (r >= 0 ? above : below).push([null, l]); });
-  [[above, "up", "▲"], [below, "down", "▼"]].forEach(([arr, c, mark]) => {
-    if (!arr.length) return;
-    const row = el("div", "pos " + c); row.append(el("span", "pm", mark + " "));
-    arr.forEach(([cls, t], i) => { if (i) row.append(document.createTextNode(" · ")); row.append(el("span", cls, t)); });
-    box.append(row);
-  });
+  // 2026-12-22 用戶話資訊太多：縮做一行，只睇 EMA21、SMA50、SMA200（綠 ▲ = 收市喺線上，紅 ▼ = 線下）；其餘線撳開大圖睇
+  const row = el("div", "pos trio");
+  [["ema21", "EMA21"], ["sma50", "SMA50"], ["sma200", "SMA200"]].forEach(([k, l]) => { const r = rel(it.close, it[k]); if (r == null) return;
+    const s = el("span", r >= 0 ? "up" : "down"); s.append(el("i", null, r >= 0 ? "▲" : "▼"), document.createTextNode(l)); s.title = "收市喺 " + l + (r >= 0 ? " 之上" : " 之下"); row.append(s); });
+  if (row.childNodes.length) box.append(row);
   // 2026-12-19 用戶要求：放量標籤獨立一行（排最尾；之後先到嘅 MACD／RSI 標籤插喺佢前面）
   const fl = flags(it, sig).filter(([, s]) => !(noEma && /EMA(9|21)$/.test(s)));
   // 2026-12-19 用戶話標籤亂：▲、▼ 各佔一行，訊號標籤（RSI、MACD 等）自己一行，放量再下一行
@@ -1678,7 +1675,8 @@ function renderMag() {
     const row = el("div", "rank"); row.setAttribute("role", "button"); row.style.cursor = "pointer"; clickable(row, it, items);
     const bar = el("div", "bar"), fi = el("i"), w = Math.abs(it.perf20 || 0) / mx * 50;
     fi.style.left = (it.perf20 || 0) >= 0 ? "50%" : (50 - w) + "%"; fi.style.width = w + "%"; fi.style.background = css((it.perf20 || 0) >= 0 ? "--up" : "--down"); bar.append(fi);
-    const mid = el("div"); mid.style.minWidth = "0"; const ch = el("div", "chips"); ch.style.marginTop = "4px"; statusChips(ch, it, true, true); mid.append(bar, ch); // 2026-12-21 用戶要求：跟大市卡，唔出收復／跌穿 EMA getChart(it.s).then(P => addSigs(ch, P)).catch(() => sigFallback(ch, it));
+    const mid = el("div"); mid.style.minWidth = "0"; const ch = el("div", "chips"); ch.style.marginTop = "4px"; statusChips(ch, it, true, true); mid.append(bar, ch); // 2026-12-21 用戶要求：跟大市卡，唔出收復／跌穿 EMA
+    getChart(it.s).then(P => addSigs(ch, P)).catch(() => sigFallback(ch, it));
     bar.title = "1 個月表現 " + pct(it.perf20);
     row.append(el("span", "num sub", String(i + 1)), el("span", "tk", tick(it.s)), mid, el("span", "num" + (it.d52h != null && it.d52h >= -10 ? " bold" : ""), pct(it.d52h)));
     box.append(row);
@@ -2301,7 +2299,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-22o";
+const PAGE_VER = "2026-12-22p";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
