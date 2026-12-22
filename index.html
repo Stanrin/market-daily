@@ -147,7 +147,7 @@ details.flist{margin-top:12px;background:var(--surface);border:1px solid var(--l
 #briefStrip .chip{white-space:normal}
 .dnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 @media (max-width:520px){.sheet>.row1{position:relative;padding-right:56px}.sheet #dClose{position:absolute;top:-2px;right:0}}
-.resol{flex-basis:100%;font-size:13px;line-height:1.6;padding:6px 10px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0}.resol b{color:var(--accent)}.resol .nb{display:inline-block}.fgrid .gsub .gmove.reso{background:#51427f;color:#e2daf6}.sleg .tks .gmove.reso{background:var(--accent-soft);color:var(--accent)}.mcwrap{flex-basis:100%;max-width:380px;margin-top:2px}.mchart{width:100%;height:auto;display:block;overflow:visible}.mchart path.ln{fill:none;stroke-width:1.6;stroke-linejoin:round}.mchart .mid{stroke:var(--line);stroke-dasharray:3 3}.mchart .grid{stroke:var(--line);stroke-width:.6}.mchart .ax{stroke:var(--line)}.mchart text{font-size:min(10px,calc(11px*var(--mk,1)));fill:var(--muted);font-family:var(--f-num)}.mchart .a{stroke:var(--accent);fill:var(--accent)}.mchart .b{stroke:var(--muted);fill:var(--muted)}.mchart text.a{stroke:none}.mchart text.b{stroke:none}.mchart .s5{stroke:#5b9cf5;fill:#5b9cf5}.mchart text.s5{stroke:none}:is(.mcleg,.mcread) .s5 i{background:#5b9cf5}.mchart .nq{stroke:#f2b32a;fill:#f2b32a}.mchart text.nq{stroke:none}:is(.mcleg,.mcread) .nq i{background:#f2b32a}.mchart .sl{stroke:#e27ad6;fill:#e27ad6}.mchart text.sl{stroke:none}:is(.mcleg,.mcread) .sl i{background:#e27ad6}/* 週線標籤：空心細框、同色字；日線照舊實色底 */
+.resol{flex-basis:100%;font-size:13px;line-height:1.6;padding:6px 10px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0}.resol b{color:var(--accent)}.resol ul{margin:2px 0 0;padding-left:18px}.fgrid .gsub .gmove.reso{background:#51427f;color:#e2daf6}.sleg .tks .gmove.reso{background:var(--accent-soft);color:var(--accent)}.mcwrap{flex-basis:100%;max-width:380px;margin-top:2px}.mchart{width:100%;height:auto;display:block;overflow:visible}.mchart path.ln{fill:none;stroke-width:1.6;stroke-linejoin:round}.mchart .mid{stroke:var(--line);stroke-dasharray:3 3}.mchart .grid{stroke:var(--line);stroke-width:.6}.mchart .ax{stroke:var(--line)}.mchart text{font-size:min(10px,calc(11px*var(--mk,1)));fill:var(--muted);font-family:var(--f-num)}.mchart .a{stroke:var(--accent);fill:var(--accent)}.mchart .b{stroke:var(--muted);fill:var(--muted)}.mchart text.a{stroke:none}.mchart text.b{stroke:none}.mchart .s5{stroke:#5b9cf5;fill:#5b9cf5}.mchart text.s5{stroke:none}:is(.mcleg,.mcread) .s5 i{background:#5b9cf5}.mchart .nq{stroke:#f2b32a;fill:#f2b32a}.mchart text.nq{stroke:none}:is(.mcleg,.mcread) .nq i{background:#f2b32a}.mchart .sl{stroke:#e27ad6;fill:#e27ad6}.mchart text.sl{stroke:none}:is(.mcleg,.mcread) .sl i{background:#e27ad6}/* 週線標籤：空心細框、同色字；日線照舊實色底 */
 .mchart.hov{touch-action:pan-y;cursor:crosshair}.mchart .hl{stroke:var(--muted);stroke-width:.8}.mchov{pointer-events:none}.mcread{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;min-height:20px;font-size:12.5px;color:var(--muted);margin-bottom:4px}.mcread b,.mcread span{color:var(--ink)}
 .wkb{font-weight:600;margin-right:4px}.chip.wk,.tag-up.wk,.tag-grace.wk{background:transparent;border-color:transparent;box-shadow:inset 0 0 0 1px currentColor;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 50%,transparent)}.mcleg{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:11.5px;color:var(--muted)}:is(.mcleg,.mcread) i{display:inline-block;width:12px;height:2px;vertical-align:middle;margin-right:4px}:is(.mcleg,.mcread) .a i{background:var(--accent)}:is(.mcleg,.mcread) .b i{background:var(--muted)}#histChart{margin-bottom:4px}#histChart .mcwrap{max-width:560px}
 @media (max-width:520px){.sheet>.row1{flex-wrap:wrap}.dnav{width:100%;flex-wrap:nowrap;justify-content:space-between;margin-top:6px}.ftile{padding:5px 5px 3px}.ftile .th{font-size:12px}.ftile .th .tk{font-size:13.5px}.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.ftile .ts{font-size:11.5px}}
@@ -196,7 +196,7 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
 @media (max-width:760px){.split{grid-template-columns:1fr}}
 .ps>.pos{flex-basis:100%}.sigrow{display:flex;flex-wrap:wrap;gap:3px;flex-basis:100%;width:100%;margin-top:3px}.sigrow:empty{display:none}.volrow{display:block;flex-basis:100%;width:100%;margin-top:3px}.earnln{font-size:13px;color:var(--muted);margin:10px 0 4px}.earnln b{color:var(--ink)}.earnln b.warn{color:var(--warn)}.earnln b.down{color:var(--down)}
-.flowstory ul.fspts{margin:6px 0 0;padding-left:18px}.flowstory ul.fspts li{margin:3px 0;line-height:1.5}
+.fspts.flowtoday{margin:4px 0 0;padding-left:18px}.fspts.flowtoday li{margin:3px 0;line-height:1.5}.flowstory ul.fspts{margin:6px 0 0;padding-left:18px}.flowstory ul.fspts li{margin:3px 0;line-height:1.5}
 /* 手機：頂部跳去一行打橫掃（唔再兩行食位）；Mag 7 每行改做上下兩層，詳情用返全寬 */
 @media (max-width:600px){
   /* 2026-12-12 用戶話「歷史」突出畫面、Filter 後半被遮：改做兩行格仔，全部睇得晒 */
@@ -270,7 +270,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 .sptbl .sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
 @media (max-width:520px){table.sptbl{font-size:11.5px}.sptbl th,.sptbl td{padding:4px 2px}.sptbl td:first-child{white-space:normal}.sptbl .sw{margin-right:3px}}
 .stance{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin:0 0 10px;font-size:14px;line-height:1.55}
-.stance .stth{font-size:13px;font-weight:600;color:var(--muted)}.stance .sttrig{flex-basis:100%;margin:0;padding-left:1.2em;line-height:1.6}.stance .chip{font-size:13px;font-weight:600;padding:2px 10px}
+.stance .stbox{flex-basis:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg)}.stance .stth{display:block;margin-bottom:2px;font-size:13px;font-weight:600;color:var(--muted)}.stance .sttrig{margin:0;padding-left:1.2em;line-height:1.6}.stance .chip{font-size:13px;font-weight:600;padding:2px 10px}
 .stance .mines{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
 .stance .mines .chip{font-weight:500;font-size:12px;padding:1px 8px;white-space:normal;max-width:100%}
 .stance .mines .mlab{font-weight:600}
@@ -655,7 +655,7 @@ function chartSigs(P) {
   if (dv) o.push([dv > 0 ? "up" : "warn", dv > 0 ? "RSI 牛背馳" : "RSI 熊背馳", dv > 0 ? "收市創 30 日新低，但 RSI 高過之前低位（嗰陣 RSI 低過 40）" : "收市創 30 日新高，但 RSI 低過之前高位（嗰陣 RSI 高過 60）"]);
   return o;
 }
-function statusChips(box, it, noEma, sig) {
+function maRows(box, it) {
   // 2026-12-22 用戶話資訊太多：縮做一行，只睇 EMA21、SMA50、SMA200（綠 ▲ = 收市喺線上，紅 ▼ = 線下）；其餘線撳開大圖睇
   // 2026-12-22 用戶再要求：下面加多一行 52W 高線、52W 低線；同日再加返 EMA9，分三行：EMA、SMA、52W
   [[["ema9", "EMA9"], ["ema21", "EMA21"]], [["sma50", "SMA50"], ["sma200", "SMA200"]], [["hav", "52W高線"], ["lav", "52W低線"]]].forEach(g => {
@@ -664,6 +664,9 @@ function statusChips(box, it, noEma, sig) {
       const s = el("span", r >= 0 ? "up" : "down"); s.append(el("i", null, r >= 0 ? "▲" : "▼"), document.createTextNode(l)); s.title = "收市喺 " + l + (r >= 0 ? " 之上" : " 之下"); row.append(s); });
     if (row.childNodes.length) box.append(row);
   });
+}
+function statusChips(box, it, noEma, sig) {
+  maRows(box, it);
   // 2026-12-19 用戶要求：放量標籤獨立一行（排最尾；之後先到嘅 MACD／RSI 標籤插喺佢前面）
   const fl = flags(it, sig).filter(([, s]) => !(noEma && /EMA(9|21)$/.test(s)));
   // 2026-12-19 用戶話標籤亂：▲、▼ 各佔一行，訊號標籤（RSI、MACD 等）自己一行，放量再下一行
@@ -1024,10 +1027,7 @@ function renderFilterGrid(groups, items, added, boxId) {
     t.append(th, cv, ts);
     // 2026-12-10 用戶要求：「距高」下面一行加返領導股／有量突破／冇量突破等標籤
     // 2026-12-18 用戶要求：值得警示嘅一定要喺細圖出（延伸程度、業績、跌穿線、放量等；收窄同回調中上面已經有）
-    const wn = flags(it, true).filter(([c, lb]) => (c === "warn" || c === "down" || /^放量/.test(lb)) && !/^回調中/.test(lb)).map(([c, lb]) => [c === "down" ? "tag-grace" : c === "up" ? "tag-up" : "tag-earn", lb, ""]);
-    // 2026-12-22 用戶要求歸類：領導股一行、警號一行、利好一行；MACD／RSI 訊號由 drawTile 加入返自己嗰類，週線一行排最尾
-    const rt = rsTags(it.s).concat(wn), tg = el("div", "tgs"), r1 = el("div", "sigrow"), rw = el("div", "sigrow tgw"), rg = el("div", "sigrow tgg"); tg.append(r1, rw, rg);
-    rt.forEach(([c, lb, tip]) => { const s = el("span", c, lb); if (tip) s.title = tip; (c === "tag-lead" ? r1 : /^tag-(weak|earn|grace)$/.test(c) ? rw : rg).append(s); });
+    const tg = tagRows(it);
     t.append(tg);
     box.append(t);
   });
@@ -1038,6 +1038,14 @@ function renderFilterGrid(groups, items, added, boxId) {
 // 2026-12-14 用戶要求：大市改用指數 NDX（納指 100）、SPX、DJI（有成交額嘅指數代號），加 IWM，共 6 格；
 // 所有以前用 QQQ／VOO 做基準嘅計算同字眼改做 NDX／SPX。舊 data.json 冇 NDX 就退返用 QQQ。
 function benchItem() { const m = D.market || []; return m.find(x => x.label === "NDX") || m.find(x => x.label === "QQQ"); }
+// 強勢股、Semi-Liquid 同持倉細圖共用嘅標籤（2026-12-22 用戶要求持倉都跟同一套規則）
+function tagRows(it) {
+  const wn = flags(it, true).filter(([c, lb]) => (c === "warn" || c === "down" || /^放量/.test(lb)) && !/^回調中/.test(lb)).map(([c, lb]) => [c === "down" ? "tag-grace" : c === "up" ? "tag-up" : "tag-earn", lb, ""]);
+  // 2026-12-22 用戶要求歸類：領導股一行、警號一行、利好一行；MACD／RSI 訊號由 drawTile 加入返自己嗰類，週線一行排最尾
+  const rt = rsTags(it.s).concat(wn), tg = el("div", "tgs"), r1 = el("div", "sigrow"), rw = el("div", "sigrow tgw"), rg = el("div", "sigrow tgg"); tg.append(r1, rw, rg);
+  rt.forEach(([c, lb, tip]) => { const s = el("span", c, lb); if (tip) s.title = tip; (c === "tag-lead" ? r1 : /^tag-(weak|earn|grace)$/.test(c) ? rw : rg).append(s); });
+  return tg;
+}
 // 2026-12-18 用戶要求：持倉都用同大市一樣嘅蠟燭細圖（boxId、items、空嘅時候嘅字；持倉 ticker 後面加細分行業）
 function renderMarketGrid(boxId, list, emptyText) {
   const box = $(boxId || "marketGrid"); box.replaceChildren();
@@ -1054,9 +1062,15 @@ function renderMarketGrid(boxId, list, emptyText) {
     const cv = el("canvas"); cv.dataset.s = it.s; cv.setAttribute("aria-hidden", "true"); if (!boxId) cv.dataset.dark = "1";
     const ps = el("div", "ps");
     // 2026-12-12 用戶要求：用返舊大市卡嘅完整標籤（年線、52W 高／低線、EMA9／21、SMA50／200 上定下，加訊號）
-    statusChips(ps, it, true, true);
-    getChart(it.s).then(P => addSigs(ps, P)).catch(() => sigFallback(ps, it));
-    t.append(th, cv, ts, ps); box.append(t);
+    if (boxId) { // 持倉：均線行照舊，下面用返強勢股細圖嗰套標籤（MACD／RSI 由 drawTile 加入）
+      maRows(ps, it); cv.dataset.sig = "1";
+      const x = (it.tight ? " · 收窄波幅" : "") + (it.grace ? " · 回調中" : ""); if (x) ts.append(document.createTextNode(x));
+      t.append(th, cv, ts, ps, tagRows(it)); box.append(t);
+    } else {
+      statusChips(ps, it, true, true);
+      getChart(it.s).then(P => addSigs(ps, P)).catch(() => sigFallback(ps, it));
+      t.append(th, cv, ts, ps); box.append(t);
+    }
     setTimeout(() => drawTile(cv), 0);
   });
 }
@@ -1331,7 +1345,7 @@ function focusChips(box, cl0, ln, mk) {
     ch.addEventListener("click", toggle); ch.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } }); });
   if (!cl.length) { const z = el("span", "sub", "未有：同一細分行業要有 3 隻或以上喺 " + ln); box.append(z); }
   const rs = resoSubs();
-  if (rs.length) { const w = el("div", "resol"); w.append(el("b", null, "主題共振連動"), "　", ...rs.map(([u, a, b], i) => el("span", "nb", u + " (" + a + "+" + b + ")" + (i < rs.length - 1 ? "、" : "")))); box.append(w); }
+  if (rs.length) { const w = el("div", "resol"); const u = el("ul"); rs.forEach(([n, a, b]) => u.append(el("li", null, n + " (" + a + "+" + b + ")"))); w.append(el("b", null, "主題共振連動"), u); box.append(w); }
 }
 function stripRows() {
   const rows = {}; /* 2026-12-22 用戶要求次序：大市、廣度（圖先，再到 %，同一行）、風險、焦點板塊 */ [["state", "大市"], ["breadth", "廣度"], ["risk", "風險"], ["levels", "均線"], ["group", "焦點\n板塊"]].forEach(([k, t]) => { const r = el("div", "srow"); r.box = el("div", "sbox"); r.append(el("span", "slab", t), r.box); rows[k] = r; });
@@ -1423,7 +1437,7 @@ function renderBrief() {
   const stEl = $("briefStance"); stEl.replaceChildren(); const stv = b && b.stance;
   if (stv && stv.level) { stEl.append(el("span", "chip " + (stv.level === "進取" ? "up" : stv.level === "防守" ? "down" : "warn"), (stv.level === "進取" ? "🟢 " : stv.level === "防守" ? "🔴 " : "🟡 ") + stv.level + "模式")); // 2026-12-22 用戶話升級條件太長氣：第一行 = 標題，之後每行一個條件
     const sl = String(stv.text || "").split("\n").filter(Boolean);
-    if (sl.length > 1) { const u = el("ul", "sttrig"); sl.slice(1).forEach(x => u.append(el("li", null, x))); stEl.append(el("b", "stth", sl[0]), u); } else if (sl.length) stEl.append(el("span", null, sl[0])); }
+    if (sl.length > 1) { const u = el("ul", "sttrig"); sl.slice(1).forEach(x => u.append(el("li", null, x))); const bx = el("div", "stbox"); bx.append(el("b", "stth", sl[0]), u); stEl.append(bx); } else if (sl.length) stEl.append(el("span", null, sl[0])); }
   const ecgBox = el("div", "ecg"), scBox = el("div", "ecg score"); ecgBox.hidden = scBox.hidden = true; stEl.append(ecgBox, scBox); renderEcg(ecgBox, scBox);
   // 2026-12-12 用戶要求：環境分級下面加「地雷」：未來 7 日影響 4–5 分嘅數據（FOMC、CPI、非農、核心 PCE、失業率）同持倉 10 個交易日內業績倒數
   const mines = [], now = nowMs(), md = new Intl.DateTimeFormat("zh-HK", { timeZone: "Asia/Hong_Kong", month: "numeric", day: "numeric", weekday: "short" });
@@ -1690,7 +1704,7 @@ function renderFlows() {
   if (fs && fs.text) { const s = el("div", "flowstory"); if (fs.title) s.append(el("b", null, fs.title)); const pts = fs.text.split(/[。；]/).map(x => x.trim()).filter(Boolean), ul = el("ul", "fspts"); pts.forEach(x => ul.append(el("li", null, x))); s.append(ul); db.append(s); }
   if (today) {
     db.append(el("div", "sub", D.tradingDate + " 對比 " + (today.prevDate || "上一份")));
-    if (today.story) db.append(el("p", "flowtoday", today.story));
+    if (today.story) { const ul = el("ul", "fspts flowtoday"); today.story.split(/[。；]/).map(x => x.trim()).filter(Boolean).forEach(x => ul.append(el("li", null, x))); db.append(ul); } // 2026-12-22 用戶要求：改做點列
     flowChips(db, "新加入", today.added || [], "up", true); flowChips(db, "跌出名單", today.removed || [], "down");
   } else if (D.diff) {
     db.append(el("div", "sub", "對比 " + D.diff.prevDate));
@@ -2116,7 +2130,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-22zk";
+const PAGE_VER = "2026-12-22zl";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
