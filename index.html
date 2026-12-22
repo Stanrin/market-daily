@@ -347,9 +347,6 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 .gbox>.crit{margin:6px 0 4px}
 .glayer{margin:14px 0 2px;font-size:13px;font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .glayer .sub{font-weight:400}
-.galert{margin:12px 0 4px;padding:6px 12px 4px;border:1px dashed var(--line);border-radius:10px}
-.galert .glayer{margin-top:4px}
-.galert .grow{border-top:0}
 .ggroup{margin:12px 0;padding:2px 12px 2px;border:1px solid var(--line);border-radius:10px}
 .ggroup .glayer{margin:8px 0 6px;font-size:14px}
 .gdots{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
@@ -473,7 +470,7 @@ details.gcritd>summary{cursor:pointer;color:var(--accent);font-size:12.5px;margi
   </div></section>
   <section id="gauge" hidden><div class="sec-head"><h2>風險溫度計</h2><span class="sub" id="gDate"></span></div>
     <div class="panel">
-      <details class="gbox" id="gBox"><summary class="gtop"><span class="glight" id="gLight"></span><span class="gscore num" id="gScore"></span><span id="gLabel" class="chip"></span><span id="gAlert" class="chip down" hidden></span><span class="gmore">明細</span></summary>
+      <details class="gbox" id="gBox"><summary class="gtop"><span class="glight" id="gLight"></span><span class="gscore num" id="gScore"></span><span id="gLabel" class="chip"></span><span class="gmore">明細</span></summary>
         <div class="gdots" id="gDots"></div>
         <details class="gcritd"><summary>睇計分說明</summary><p class="crit" id="gCrit"></p></details>
         <p class="gstory" id="gStory" hidden></p>
@@ -1353,7 +1350,6 @@ function stripRows(isPrev) {
   const sc = (row, cls, k, v) => { const c = el("span", "chip " + cls, k); c.append(el("b", null, v)); rows[row].box.append(c); return c; };
   const g = D.gauge, gt = gTrend(g);
   if (gt) sc("risk", gt.cls, "溫度計", gt.env + (gt.layered ? "（總分 " + gSign(gt.net) + "）" : "（進攻 " + gt.up + "・防守 " + gt.dn + "・震盪 " + gt.chop + "）"));
-  if (gt && gt.alert) sc("risk", "down", "異常警報", "US10Y " + gt.alert.alert);
   // 廣度（2026-12-08 用戶要求）：Liquid 廣度 = Liquid 名單企 EMA21 上嘅比例；全市場廣度 = S&P 500 企 50 日線上嘅比例（S5FI）
   const br = D.breadth, pc = v => v >= 60 ? "up" : v < 40 ? "down" : "";
   // 2026-12-10 用戶要求：改用滾動名單（近 20 個交易日曾入 Liquid），跌出名單嘅弱股照計，避免名單縮細令比例虛高
@@ -2173,7 +2169,6 @@ function gSpark(r, ma, on) {
 // 2026-12-08 起分兩層加權（用戶設計，回測見 backtests/2026-12-08-gauge11-layered.md），由任務 2 嘅 gauge.py 計好：
 // 每項連續 5 個交易日企 EMA21 同一邊先算趨勢（進攻／防守），未夠就係震盪；
 // 底層結構每項 1.5 分、表層風險偏好每項 1 分，總分 ≥ +6 進攻、≤ -6 防守、其餘中性。QQQ/VOO 已抽走。
-// US10Y 唔計分，係異常警報（5 日變動 z ≥ 2 失控急升、≤ -2 恐慌急插）。
 // 舊格式數據（冇 env）照舊規則：同等比重，進攻減防守 ≥4 進攻、≤-4 防守。
 // 2026-12-10（用戶，回測見 backtests/2026-12-10-gauge12-qqq-persist.md）：加返 QQQ/VOO（動力股環境，表層），
 // 改用「反向連續 5 日先轉勢」：短暫跌穿唔會打返做震盪（gauge.rule = "hyst5"，tdays = 趨勢第幾日，against = 今日連續企錯邊幾日），門檻 ±7。
@@ -2186,8 +2181,7 @@ function gTrend(g) {
   const layered = g.env != null && g.net != null;
   const net = layered ? g.net : up - dn, th = layered ? g.th : 4;
   const env = layered ? g.env : net >= 4 ? "進攻" : net <= -4 ? "防守" : "中性";
-  const u = g.us10y && g.us10y.alert ? g.us10y : null;
-  return { up, dn, chop: s.length - up - dn, net, th, of: g.of, env, layered, alert: u, cls: env === "進攻" ? "up" : env === "防守" ? "down" : "" };
+  return { up, dn, chop: s.length - up - dn, net, th, of: g.of, env, layered, cls: env === "進攻" ? "up" : env === "防守" ? "down" : "" };
 }
 const G_LAYERS = [["base", "底層結構", "慢變・每項 1.5 分"], ["surf", "表層風險偏好", "快變・每項 1 分"]];
 // 2026-12-14 用戶要求：「科技 vs 防守」同「動力股環境」放喺表層風險偏好最頂
@@ -2218,7 +2212,6 @@ function renderGauge() {
   $("gLight").className = "glight " + gt.cls;
   $("gScore").textContent = gt.layered ? "總分 " + gSign(gt.net) : "進攻 " + gt.up + " · 防守 " + gt.dn + " · 震盪 " + gt.chop;
   const lab = $("gLabel"); lab.textContent = gt.env; lab.className = "chip " + gt.cls;
-  const al = $("gAlert"); al.hidden = !gt.alert; al.textContent = gt.alert ? "US10Y " + gt.alert.alert : "";
   const dots = $("gDots"); dots.replaceChildren();
   const dot = r => el("span", "gdot " + (gState(r) === "進攻" ? "on" : gState(r) === "防守" ? "off" : "chop"));
   if (gt.layered) G_LAYERS.forEach(([k], i) => { if (i) dots.append(el("span", "sep")); gLayerRows(g, k).forEach(r => dots.append(dot(r))); });
@@ -2232,19 +2225,7 @@ function renderGauge() {
   const gs = $("gStory"); gs.textContent = typeof D.gaugeStory === "string" ? D.gaugeStory : ""; gs.hidden = !gs.textContent;
   const box = $("gRatios"); box.replaceChildren();
   if (gt.layered) {
-    // 2026-12-10 用戶話 US10Y 擺喺科技 vs 防守下面好易誤會係計分項：改放喺計分指標之前，獨立虛線框
-    const u = g.us10y;
-    if (u) {
-      const card = el("div", "galert"), h = el("div", "glayer");
-      h.append(el("span", null, "異常警報（唔計入總分）"), el("span", "sub", "只係提醒債息有冇失控，同上面總分無關"));
-      const row = el("div", "grow"), nm = el("div", "gname");
-      nm.append(el("b", null, "美國 10 年債息 US10Y"), el("span", "gmean", "5 日變動對比近 60 日正常波動：超過 " + u.th + " 倍 = 異常 · 而家 " + Number(u.v).toFixed(2) + "%"));
-      const ch = el("span", "num gchg " + (u.alert ? "down" : ""), (u.chg5bp > 0 ? "+" : "") + Number(u.chg5bp).toFixed(0) + "bp"); ch.title = "5 日變化";
-      const st = el("span", "chip " + (u.alert ? "down" : ""), u.alert ? u.alert + " · " + Number(u.z).toFixed(1) + " 倍" : "正常 · " + (u.z == null ? "—" : Number(u.z).toFixed(1) + " 倍"));
-      const r = u.r || [];
-      row.append(nm, r.length > 1 ? gSpark(r, [], !u.alert) : el("span"), ch, st);
-      card.append(h, row); box.append(card);
-    }
+    // 2026-12-22 用戶要求：拎走 US10Y 異常警報（隨機對照後同隨機日子冇分別，backtests/2026-12-22-unverified-list.md）
     // 2026-12-10（第二次）：每層用獨立框包住，層名放喺框頂，唔會似係上一項（VIX）嘅說明
     G_LAYERS.forEach(([k, name, note]) => {
       const L = (g.layers || {})[k], grp = el("div", "ggroup"), h = el("div", "glayer");
@@ -2259,7 +2240,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-22h";
+const PAGE_VER = "2026-12-22i";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
