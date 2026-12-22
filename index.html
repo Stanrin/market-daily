@@ -475,13 +475,6 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
     <div id="watchWrap"><h3>持倉留意</h3><ul class="watch" id="briefWatch"></ul></div>
     <details class="more"><summary>睇完整總結</summary><div id="sumBox" class="summary"></div></details>
   </div></section>
-  <!-- 2026-12-22 用戶要求：今日重點搬上資訊科技強勢股細圖上面 -->
-  <section id="techcharts">
-    <!-- 2026-12-12 用戶要求：Filter 細圖搬到「大市」下面，可以摺埋，2026-12-22 起預設打開；表格留喺 Filter 嗰格 -->
-    <details class="flist" id="fList" open><summary><span id="fListSum">強勢股名單細圖</span> <span class="sub">撳開／收起</span></summary>
-    <p class="sub" style="margin:6px 0 8px">撳任何一隻開大圖；開咗之後用「上一隻／下一隻」掣或者鍵盤 ← →，Esc 關圖。表格喺下面強勢股名單嗰格。</p>
-    <div class="fgrid" id="filterGrid"></div>
-    </details></section>
   <section id="review" hidden><div class="panel">
     <details class="rv" id="rvWeek" hidden><summary><span class="rvh"></span> <span class="sub" id="rvWeekSub"></span></summary><p class="rvt" id="rvWeekTitle"></p><div class="summary" id="rvWeekBody"></div></details>
     <details class="rv" id="rvMonth" hidden><summary><span class="rvh"></span> <span class="sub" id="rvMonthSub"></span></summary><p class="rvt" id="rvMonthTitle"></p><div class="summary" id="rvMonthBody"></div></details>
@@ -501,6 +494,11 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
     <div class="sec-head"><h2>強勢股名單</h2><span class="sub" id="filterSub"></span></div>
     <details class="crit" id="filterCrit"><summary class="clh">入名單條件</summary><div class="clh">基本條件</div><ul class="cl"><li>只收資訊科技股</li><li>美股主要上市</li><li>市值 ≥ 50 億美元</li><li>30 日平均成交額 > 5 億美元</li><li>收市高過 SMA200、EMA200 同 30 週線</li><li>週線 MACD ≥ 0</li><li>ADR 同 ATR(14) ≥ 2%</li><li>營收按年增長（季度）> 10%</li><li>經調整 EPS（最近一季）> 0</li><li>自由現金流（最近 12 個月）> 0</li></ul><div class="clh">強勢條件</div><ul class="cl"><li>① 高過年線（滾動 252 日 VWAP）</li><li>② 距 52W 高 -20% 至 0%</li><li>③ 高過 52W 高線</li><li>④ 高過 52W 低線</li><li>⑤ 高過 EMA9</li><li>⑥ RSI ≥ 40</li><li>⑦ 高過今年開市價（每年頭 20 個交易日用上一年開市價）</li></ul><div class="clh">已經喺名單嘅股</div><ul class="cl"><li>③ 同 ⑤ 有寬限：連續 2 日收市低過條線而當日低超過 2%，或者連續 3 日低過，先會跌出</li><li>其他條件冇寬限，一唔符合就跌出</li></ul><div class="clh">新上市未夠數據</div><ul class="cl"><li>① 年線：由上市第一日起計</li><li>② ③ ④ 嘅 52W 高低位：睇上市之後嘅高低位</li><li>⑦ 今年上市嘅，用上市第一日開市價</li><li>冇 SMA200、EMA200 或 30 週線：改睇 SMA50</li><li>冇 30 週線：週線 MACD 改睇日線 MACD ≥ 0</li><li>上市未夠 50 日：改睇 EMA21</li><li>上市未夠 30 日：改睇 10 日平均成交額 > 5 億美元</li><li>上市未夠一年冇營收按年增長數：當通過</li><li>上市未夠一年冇 12 個月自由現金流：改睇最近一季 > 0</li></ul><div class="cl-note"><span class="tag-ipo">IPO</span> = 上市未夠 200 日，用緊上面嘅頂替條件</div></details>
     <div class="panel" style="margin-bottom:12px"><h3 id="sectorHead">細分行業分佈</h3><div id="sectorBox" class="sector"></div><p class="sub" style="margin:10px 0 0">只收資訊科技股（GICS）；細分行業由 Claude 判斷。</p></div>
+    <!-- 2026-12-22 用戶要求：細圖由今日重點下面搬返嚟圓形圖下面，預設打開 -->
+    <details class="flist" id="fList" open style="margin-bottom:12px"><summary><span id="fListSum">強勢股名單細圖</span> <span class="sub">撳開／收起</span></summary>
+    <p class="sub" style="margin:6px 0 8px">撳任何一隻開大圖；開咗之後用「上一隻／下一隻」掣或者鍵盤 ← →，Esc 關圖。表格喺下面。</p>
+    <div class="fgrid" id="filterGrid"></div>
+    </details>
     <!-- 2026-12-18 用戶要求：Filter 表格預設收埋 -->
     <details class="flist ftblw" id="filterTblW"><summary><span id="filterTblSum">睇名單表格</span> <span class="sub">撳開／收起</span></summary>
     <div class="tblbox" id="filterTbl" style="margin-bottom:12px"><table aria-label="強勢股名單">
@@ -1958,8 +1956,8 @@ function render() {
 function placeSections() {
   const wkend = !!(D && RV && ["weekly", "monthly"].some(k => RV[k] && RV[k].date === D.tradingDate));
   // 2026-12-19 用戶要求：板塊 ETF 一直排溫度計前面，只有週結會郁位
-  const order = wkend ? ["market", "review", "today", "techcharts", "etfrel", "gauge", "portfolio", "filter", "exlead", "life", "mag7", "history"]
-    : ["market", "today", "techcharts", "etfrel", "gauge", "portfolio", "filter", "exlead", "life", "mag7", "history", "review"];
+  const order = wkend ? ["market", "review", "today", "etfrel", "gauge", "portfolio", "filter", "exlead", "life", "mag7", "history"]
+    : ["market", "today", "etfrel", "gauge", "portfolio", "filter", "exlead", "life", "mag7", "history", "review"];
   const main = document.querySelector("main"), fine = main.querySelector("p.fine"), nav = document.querySelector("nav.jump");
   order.forEach(id => { const s = $(id); if (s) main.insertBefore(s, fine); const a = nav.querySelector('a[href="#' + id + '"]'); if (a) nav.append(a); });
 }
@@ -2140,7 +2138,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-22za";
+const PAGE_VER = "2026-12-22zb";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
