@@ -406,7 +406,7 @@ details.ftblw .tblbox{margin-bottom:0!important;border:0;box-shadow:none}
 .mgrid .ps span,.mgrid .ftile .tgs span{font-size:11.5px;padding:1px 6px}
 .mgrid .ftile .pos,.mgrid .ftile .ps .pos span{font-size:12.5px;padding:0;line-height:1.6}
 #etfBox tr.etftech td{background:rgba(139,92,246,.08)}
-.defbr{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:10px}.defbr.hot{border-color:var(--down);box-shadow:inset 3px 0 0 var(--down)}.defbr .dbh{display:block;font-size:14px}.defbr.hot .dbh,.defbr.hot .dbst{color:var(--down)}.defbr .sptbl{margin:4px 0 6px}.defbr .dbst{font-size:12.5px;color:var(--muted);margin-bottom:8px}.defbr .mcwrap{max-width:560px}.dbsw{display:flex;gap:6px;margin-bottom:4px}.dbsw button{font:inherit;font-size:12px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}.dbsw button[aria-pressed=true]{color:var(--ink);border-color:var(--accent)}
+.etfcmp{margin-bottom:10px}.etfcmp b{font-size:14px}.defbr{margin-bottom:16px;padding:12px;border:1px solid var(--line);border-radius:10px}.defbr.hot{border-color:var(--down);box-shadow:inset 3px 0 0 var(--down)}.defbr .dbh{display:block;font-size:14px}.defbr.hot .dbh,.defbr.hot .dbst{color:var(--down)}.defbr .sptbl{margin:4px 0 6px}.defbr .dbst{font-size:12.5px;color:var(--muted);margin-bottom:8px}.defbr .mcwrap{max-width:560px}.dbsw{display:flex;gap:6px;margin-bottom:4px}.dbsw button{font:inherit;font-size:12px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}.dbsw button[aria-pressed=true]{color:var(--ink);border-color:var(--accent)}
 details.gcritd>summary{cursor:pointer;color:var(--accent);font-size:12.5px;margin-top:6px}
 .sleg .tks .gmove{margin-left:6px;font-family:var(--f-body);font-size:11px;font-weight:600;padding:0 7px;border-radius:999px;background:var(--up-soft);color:var(--up)}
 /* 2026-12-18 用戶要求：Mag 7 綜合評分顯眼啲 */
@@ -537,7 +537,7 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
   </section>
 
 
-  <section id="etfrel" hidden><div class="sec-head"><h2>板塊 ETF</h2><span class="sub">風險溫度計「科技 vs 防守」用嘅 6 隻 ETF，逐隻同 NDX 比；科技排先，每邊按 20 日波幅調整排</span></div><div class="panel" id="etfBox"></div></section>
+  <section id="etfrel" hidden><div class="sec-head"><h2>板塊 ETF</h2></div><div class="panel" id="etfBox"></div></section>
   <section id="mag7"><div class="sec-head"><h2>Mag 7 強弱排名</h2><span class="sub">按距 52W 高排，最貼近排最頂（右邊數字）；色條係 1 個月表現；成組分數 100 分 = 均線位置 40 + 距 52W 高 20 + 1 個月對 NDX 20 + RSI 20，取所有隻平均</span></div><div class="panel" style="padding:0" id="magList"></div></section>
   <section id="history"><div class="sec-head"><h2>歷史名單</h2><span class="sub">每個交易日嘅 強勢股名單</span></div><div class="hist" id="histBox"></div></section>
   <p class="fine">每個美股交易日收市後自動更新。年線（滾動 252 日 VWAP，BTC 用 365 日，2026-12-21 起；上市未夠 252 日由第一日起計）、52W 高／低線（由 52 週高位／低位嗰日起計嘅成交量加權平均價，即 AVWAP）計法同 TradingView「Panel」指標一致；成交額 = 價 × 量（十億美元），同前一日嘅 50 日平均比較，≥ 2 倍為放量（期權結算日、Russell 重組日、半日市唔計，50 日平均亦唔計呢啲日子）。RSI 高過 50 綠色、低過 45 紅色。強勢股按細分行業分組，隻數最多嘅排最頂，組內按距 52W 高排，最貼近嘅排最頂。只作個人覆盤參考，唔係投資建議。</p>
@@ -1620,6 +1620,8 @@ function renderEtfRel() {
   const E = D.gauge && D.gauge.etfRel, sec = $("etfrel"), box = $("etfBox"), nav = $("navEtf");
   sec.hidden = nav.hidden = !(E && E.rows && E.rows.length); if (sec.hidden) return;
   box.replaceChildren();
+  defBreadth(box);   // 2026-12-22 用戶要求：防守板塊廣度放最頂，之後先到 ETF 比較
+  { const h = el("div", "etfcmp"); h.append(el("b", null, "ETF 比較"), el("div", "sub", "風險溫度計「科技 vs 防守」用嘅 6 隻 ETF，逐隻同 NDX 比；科技排先，每邊按 20 日波幅調整排")); box.append(h); }
   // 2026-12-14 用戶要求（第二次）：跟板塊表計法；只要今日、10 日同 20 日波幅調整；科技排先；+1 或以上（跑贏 NDX 一個日均波幅）加粗
   // 分析文字只要標題（etfStory.title，任務 5 寫），日期要係今日先顯示
   const es = D.etfStory; if (es && es.title && es.date === D.tradingDate) { const s = el("div", "flowstory etfttl"); s.append(el("b", null, es.title)); box.append(s); }
@@ -1669,7 +1671,6 @@ function renderEtfRel() {
   box.append(t, foldNote(own
     ? "波幅調整 = 每隻自己 10 日／20 日升跌，除自己平時一日郁幾多（ATR%），再減 NDX 用同一計法嘅數；咁天生郁得少嘅防守股唔會因為大市跌就自動排前。0 以上即係以自己平時波幅計，抗跌過 NDX；+1 或以上用綠框標出。科技排先，每邊按 20 日排。NDX 10 日 " + sg(E.benchPerf10, 1) + "、20 日 " + sg(E.benchPerf20, 1) + vol(E.benchAtrp) + "。"
     : "波幅調整 = 10 日／20 日跑贏 NDX 幾多個自己嘅日均波幅（ATR%）；+1 或以上用綠框標出。科技排先，每邊按 20 日排。NDX 10 日 " + sg(E.benchPerf10, 1) + "、20 日 " + sg(E.benchPerf20, 1) + "。"));
-  defBreadth(box);
 }
 // 2026-12-22 用戶要求：防守板塊廣度走勢圖。XLP／XLU／XLV 各自有幾多成成份股企喺 EMA21 之上（tools/defbreadth.py → data.json defBreadth）
 // 轉紅門檻由回測揀（backtests/2026-12-22-def-breadth.md）：單睇一隻 ETF 冇一個數字前後兩段都啱用，三隻同時 80% 或以上企 EMA21 先啱
@@ -2153,7 +2154,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-22zd";
+const PAGE_VER = "2026-12-22ze";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
