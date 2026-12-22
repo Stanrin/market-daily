@@ -113,7 +113,7 @@ tbody tr.ithl:not(.grp) td:first-child{box-shadow:inset 3px 0 0 #4f6bed}
 .fgrid .ghd{grid-column:1/-1;font-size:14px;font-weight:700;margin-top:14px;padding:7px 10px;display:flex;align-items:center;gap:8px;border-radius:6px;border-left:5px solid var(--sc,#9aa1b0);background:color-mix(in srgb,var(--sc,#9aa1b0) 16%,var(--surface))}
 .fgrid .ghd:first-child{margin-top:0}
 /* 2026-12-22 用戶要求：細圖按細分行業分組，同 pie chart 下面嘅名單一樣 */
-.fgrid .gsub{grid-column:1/-1;display:flex;align-items:center;gap:6px;margin-top:14px;padding:5px 10px;font-size:13.5px;font-weight:700;border-radius:6px;border-left:4px solid var(--sc,#9aa1b0);background:color-mix(in srgb,var(--sc,#9aa1b0) 20%,var(--surface))}.fgrid .gsub:first-child{margin-top:0}.fgrid .gsub .num{font-weight:500;color:var(--muted)}.fgrid .gsub .gmove{margin-left:auto;font-size:11px;font-weight:600;padding:0 8px;border-radius:999px;background:var(--up-soft);color:var(--up)}
+.fgrid .gsub{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:26px;padding:8px 12px;font-size:16px;font-weight:700;border-radius:8px;background:#d9dce6;color:#14161c}.fgrid .gsub:first-child{margin-top:4px}.fgrid .gsub .num{font-size:13px;font-weight:600;color:#4a4f5e;font-family:var(--f-body)}.fgrid .gsub .gmove{margin-left:auto;font-size:11.5px;font-weight:700;padding:1px 9px;border-radius:999px;background:#1d7a55;color:#fff}
 /* 2026-12-19 用戶要求：強勢股名單每個行業之間隔開啲，易睇啲 */
 .fgrid .ghd:not(:first-child){margin-top:30px}
 tbody tr.gsp td,tbody tr.gsp:hover td{height:18px;padding:0;background:transparent;border:0}
@@ -525,7 +525,7 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
       <tbody id="semiBody"></tbody>
     </table></div></details>
     <div class="panel" id="semiFlow" style="margin-top:12px"><h3>名單變化背後嘅故事</h3><div id="semiFlowBox"></div></div>
-    <div class="panel" id="smallPanel" style="margin-top:12px" hidden><h3 id="smallHead">Semi-Liquid watchlist</h3><details class="crit"><summary class="clh">入名單條件</summary><ul class="cl"><li>同 Liquid 一樣，除咗：</li><li>市值 10 億美元或以上</li><li>30 日平均成交額 1 億美元或以上，但唔包已經入咗 Liquid 嘅</li><li>股價 ≥ 10 美元</li></ul><div class="cl-note">紫色 = 通過強勢股名單嘅 7 個條件（唔會加入主頁嘅強勢股名單）</div></details><div class="lqbox" id="smallBox"></div></div>
+    <div class="panel" id="smallPanel" style="margin-top:12px" hidden><h3 id="smallHead">Semi-Liquid watchlist</h3><details class="crit"><summary class="clh">入名單條件</summary><ul class="cl"><li>同 Liquid 一樣，除咗：</li><li>市值 10 億美元或以上</li><li>30 日平均成交額 2 億美元或以上，但唔包已經入咗 Liquid 嘅</li><li>股價 ≥ 10 美元</li></ul><div class="cl-note">紫色 = 通過強勢股名單嘅 7 個條件（唔會加入主頁嘅強勢股名單）</div></details><div class="lqbox" id="smallBox"></div></div>
   </section>
   <section id="journal" style="padding-top:16px">
     <div class="sec-head"><h2>交易日誌</h2><span class="sub">紀錄只存喺呢部機嘅呢個瀏覽器，唔會放上網；電話同電腦要用備份搬</span></div>
@@ -1233,7 +1233,7 @@ function renderFilter() {
     list.filter(s => !inF.has(s)).sort((a, b) => tick(a).localeCompare(tick(b))).forEach(s => chips.append(lchip(s, "chip")));
     row.append(lab, chips); lb.append(row);
   });
-  // 2026-12-21 用戶要求：網頁顯示名 Semi-Liquid watchlist（TradingView 嗰張仍叫 Small cap watchlist；市值 10 億或以上（2026-12-21 取消 50 億上限）、30 日平均成交額 1 億或以上但唔包 Liquid（市值 10–50 億而成交額 5 億以上嘅都收，2026-12-21 補漏洞），其餘同 Liquid；任務 1 第 8B 步），通過強勢股 7 個條件嘅紫色；唔影響強勢股名單同圖
+  // 2026-12-21 用戶要求：網頁顯示名 Semi-Liquid watchlist（TradingView 嗰張仍叫 Small cap watchlist；市值 10 億或以上（2026-12-21 取消 50 億上限）、30 日平均成交額 2 億或以上（2026-12-22 由 1 億改）但唔包 Liquid（市值 10–50 億而成交額 5 億以上嘅都收，2026-12-21 補漏洞），其餘同 Liquid；任務 1 第 8B 步），通過強勢股 7 個條件嘅紫色；唔影響強勢股名單同圖
   const SC = D.smallCap, sp = $("smallPanel"), sb = $("smallBox"); sp.hidden = !SC; sb.replaceChildren();
   if (SC) {
     const pass = new Set(SC.pass || []), all = (SC.pass || []).concat(SC.rest || []), ss = SC.sectors || {}, by2 = new Map();
@@ -2282,7 +2282,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-22l";
+const PAGE_VER = "2026-12-22m";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
