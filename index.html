@@ -147,7 +147,7 @@ details.flist{margin-top:12px;background:var(--surface);border:1px solid var(--l
 #briefStrip .chip{white-space:normal}
 .dnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 @media (max-width:520px){.sheet>.row1{position:relative;padding-right:56px}.sheet #dClose{position:absolute;top:-2px;right:0}}
-.mcwrap{flex-basis:100%;max-width:380px;margin-top:2px}.mchart{width:100%;height:auto;display:block;overflow:visible}.mchart path.ln{fill:none;stroke-width:1.6;stroke-linejoin:round}.mchart .mid{stroke:var(--line);stroke-dasharray:3 3}.mchart .grid{stroke:var(--line);stroke-width:.6}.mchart .ax{stroke:var(--line)}.mchart text{font-size:min(10px,calc(11px*var(--mk,1)));fill:var(--muted);font-family:var(--f-num)}.mchart .a{stroke:var(--accent);fill:var(--accent)}.mchart .b{stroke:var(--muted);fill:var(--muted)}.mchart text.a{stroke:none}.mchart text.b{stroke:none}.mchart .s5{stroke:#5b9cf5;fill:#5b9cf5}.mchart text.s5{stroke:none}:is(.mcleg,.mcread) .s5 i{background:#5b9cf5}.mchart .nq{stroke:#f2b32a;fill:#f2b32a}.mchart text.nq{stroke:none}:is(.mcleg,.mcread) .nq i{background:#f2b32a}.mchart .sl{stroke:#e27ad6;fill:#e27ad6}.mchart text.sl{stroke:none}:is(.mcleg,.mcread) .sl i{background:#e27ad6}/* 週線標籤：空心細框、同色字；日線照舊實色底 */
+.resol{flex-basis:100%;font-size:13px;line-height:1.6;padding:6px 10px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0}.resol b{color:var(--accent)}:is(.fgrid .gsub,.sleg .tks) .gmove.reso{background:#7444d6;color:#fff}.mcwrap{flex-basis:100%;max-width:380px;margin-top:2px}.mchart{width:100%;height:auto;display:block;overflow:visible}.mchart path.ln{fill:none;stroke-width:1.6;stroke-linejoin:round}.mchart .mid{stroke:var(--line);stroke-dasharray:3 3}.mchart .grid{stroke:var(--line);stroke-width:.6}.mchart .ax{stroke:var(--line)}.mchart text{font-size:min(10px,calc(11px*var(--mk,1)));fill:var(--muted);font-family:var(--f-num)}.mchart .a{stroke:var(--accent);fill:var(--accent)}.mchart .b{stroke:var(--muted);fill:var(--muted)}.mchart text.a{stroke:none}.mchart text.b{stroke:none}.mchart .s5{stroke:#5b9cf5;fill:#5b9cf5}.mchart text.s5{stroke:none}:is(.mcleg,.mcread) .s5 i{background:#5b9cf5}.mchart .nq{stroke:#f2b32a;fill:#f2b32a}.mchart text.nq{stroke:none}:is(.mcleg,.mcread) .nq i{background:#f2b32a}.mchart .sl{stroke:#e27ad6;fill:#e27ad6}.mchart text.sl{stroke:none}:is(.mcleg,.mcread) .sl i{background:#e27ad6}/* 週線標籤：空心細框、同色字；日線照舊實色底 */
 .mchart.hov{touch-action:pan-y;cursor:crosshair}.mchart .hl{stroke:var(--muted);stroke-width:.8}.mchov{pointer-events:none}.mcread{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;min-height:20px;font-size:12.5px;color:var(--muted);margin-bottom:4px}.mcread b,.mcread span{color:var(--ink)}
 .wkb{font-weight:600;margin-right:4px}.chip.wk,.tag-up.wk,.tag-grace.wk{background:transparent;border-color:transparent;box-shadow:inset 0 0 0 1px currentColor;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 50%,transparent)}.mcleg{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:11.5px;color:var(--muted)}:is(.mcleg,.mcread) i{display:inline-block;width:12px;height:2px;vertical-align:middle;margin-right:4px}:is(.mcleg,.mcread) .a i{background:var(--accent)}:is(.mcleg,.mcread) .b i{background:var(--muted)}#histChart{margin-bottom:4px}#histChart .mcwrap{max-width:560px}
 @media (max-width:520px){.sheet>.row1{flex-wrap:wrap}.dnav{width:100%;flex-wrap:nowrap;justify-content:space-between;margin-top:6px}.ftile{padding:5px 5px 3px}.ftile .th{font-size:12px}.ftile .th .tk{font-size:13.5px}.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.ftile .ts{font-size:11.5px}}
@@ -522,7 +522,7 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
       <tbody id="semiBody"></tbody>
     </table></div></details>
     <div class="panel" id="semiFlow" style="margin-top:12px"><h3>名單變化背後嘅故事</h3><div id="semiFlowBox"></div></div>
-    <div class="panel" id="smallPanel" style="margin-top:12px" hidden><details class="crit"><summary class="clh">入名單條件</summary><ul class="cl"><li>同主頁強勢股名單一樣，除咗：</li><li>市值 10 億美元或以上</li><li>30 日平均成交額 2 億美元或以上</li><li>股價 ≥ 10 美元</li></ul><div class="cl-note">市值同成交額已經夠主頁要求嘅股票，唔會喺呢頁出現</div></details></div>
+    <div class="panel" id="smallPanel" style="margin-top:12px" hidden><details class="crit"><summary class="clh">入名單條件</summary><ul class="cl"><li>同主頁強勢股名單一樣，除咗：</li><li>市值 10 億美元或以上</li><li>30 日平均成交額 1 億美元或以上</li><li>股價 ≥ 10 美元</li></ul><div class="cl-note">市值同成交額已經夠主頁要求嘅股票，唔會喺呢頁出現</div></details></div>
   </section>
   <section id="journal" style="padding-top:16px">
     <div class="sec-head"><h2>交易日誌</h2><span class="sub">紀錄只存喺呢部機嘅呢個瀏覽器，唔會放上網；電話同電腦要用備份搬</span></div>
@@ -1054,7 +1054,7 @@ function renderFilterGrid(groups, items, added, boxId) {
   items.forEach(it => {
     const sc = SECTOR_COLORS[it.sector || "未分類"] || "#9aa1b0";
     if (firstOf.has(it)) { const [k, n] = firstOf.get(it), hd = el("div", "gsub"); hd.style.setProperty("--sc", sc); hd.append(el("span", null, (!boxId && k && strong.has(k) ? "⭐" : "") + (k || "其他")), el("span", "num", n + " 隻"));
-      if (k && n >= 3) { const g = el("span", "gmove", "Group move"); g.title = "同一細分行業有 3 隻或以上喺" + (boxId ? " Semi-Liquid 強勢股名單" : "強勢股名單"); hd.append(g); } box.append(hd); }
+      if (k && n >= 3) hd.append(gmTag(k, boxId ? " Semi-Liquid 強勢股名單" : "強勢股名單")); box.append(hd); }
     const t = el("div", "ftile" + (it.sector === "資訊科技" ? " ithl" : "")); t.style.setProperty("--sc", sc); t.setAttribute("role", "button"); t.dataset.s = it.s; clickable(t, it, items);
     // ⭐ 同細分行業名已經喺每組嘅標題，格入面唔再重複；只寫底層業務（例如「儲存」）
     const tk = el("span", "tk", tick(it.s)), bz = bizOf(it.s); if (bz) tk.append(el("span", "tsub", bz));
@@ -1260,11 +1260,11 @@ function drawSectors(boxId, items) {
     // 每個代號都撳得：打開同 filter 表一樣嘅詳情（圖表 + 數字）
     const tkBtns = ts => ts.map(tk => { const it = items.find(i => tick(i.s) === tk), b = el("span", "tkb", tk); if (it) { b.setAttribute("role", "button"); clickable(b, it); const dt = defTag(it.s), ip = ipoTag(it.s); if (dt) b.append(dt); if (ip) b.append(ip); } return b; });
     const bySub = new Map(); t.forEach(tk => { const s = items.find(i => tick(i.s) === tk); const u = s ? subOf(s.s) : ""; if (!bySub.has(u)) bySub.set(u, []); bySub.get(u).push(tk); });
-    if (bySubPie || (bySub.size === 1 && bySub.has(""))) { const line = el("span", "tks"); line.append(...tkBtns(t)); if (bySubPie && name !== "其他" && t.length >= 3) { const g = el("span", "gmove", "Group move"); g.title = "同一細分行業有 3 隻或以上喺" + listName; line.append(g); } row.append(line); }
+    if (bySubPie || (bySub.size === 1 && bySub.has(""))) { const line = el("span", "tks"); line.append(...tkBtns(t)); if (bySubPie && name !== "其他" && t.length >= 3) line.append(gmTag(name, listName)); row.append(line); }
     else [...bySub.entries()].sort((a, b) => b[1].length - a[1].length || (a[0] ? 0 : 1) - (b[0] ? 0 : 1)).forEach(([u, ts]) => {
       // 2026-12-18 用戶要求：「集體行動」改做 ticker 後面一個 Group move 標籤
       const line = el("span", "tks"); line.append(el("b", "subn", (u && strong.has(u) ? "⭐" : "") + (u || "其他") + " " + ts.length), ...tkBtns(ts));
-      if (u && ts.length >= 3) { const g = el("span", "gmove", "Group move"); g.title = "同一細分行業有 3 隻或以上喺" + listName; line.append(g); }
+      if (u && ts.length >= 3) line.append(gmTag(u, listName));
       row.append(line);
     });
     leg.append(row);
@@ -1339,6 +1339,17 @@ function clusters(its0, hist0) {
       st: streak(u), p20: med(its.map(i => i.perf20)) }))
     .sort((a, b) => b.st.k - a.st.k || b.n - a.n);
 }
+// 2026-12-22 用戶要求：同一細分行業喺主頁同 Semi-Liquid 強勢股名單都有 group move（各 3 隻或以上）= 主題共振連動，板塊資金擴散到成個細分行業
+function resoSubs() {
+  const X = D.smallCap; if (!TG || !TG.sub || !X || X.asOf !== D.tradingDate) return [];
+  const n = l => { const m = new Map(); l.forEach(s => { const u = subOf(s); if (u) m.set(u, (m.get(u) || 0) + 1); }); return m; };
+  const a = n(((D.filter || {}).items || []).map(i => i.s)), b = n(X.pass || []);
+  return [...a].filter(([u, k]) => k >= 3 && b.get(u) >= 3).map(([u, k]) => [u, k, b.get(u)]).sort((x, y) => y[1] + y[2] - x[1] - x[2]);
+}
+function gmTag(u, ln) {
+  const r = resoSubs().find(x => x[0] === u), g = el("span", "gmove" + (r ? " reso" : ""), r ? "主題共振" : "Group move");
+  g.title = r ? "主頁 " + r[1] + " 隻、Semi-Liquid " + r[2] + " 隻，兩邊都有 group move" : "同一細分行業有 3 隻或以上喺" + ln; return g;
+}
 // 焦點板塊標籤（2026-12-22 用戶要求 Semi-Liquid 都有，抽出嚟兩邊共用）
 function focusChips(box, cl0, ln, mk) {
   // 2026-12-18 用戶要求：最亮眼排最頂，跟住按成員 20 日升幅中位數由高到低（冇數嘅排尾）
@@ -1365,6 +1376,8 @@ function focusChips(box, cl0, ln, mk) {
       ch.after(line); ch.classList.add("on"); open = { c, ch, line }; };
     ch.addEventListener("click", toggle); ch.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } }); });
   if (!cl.length) { const z = el("span", "sub", "未有：同一細分行業要有 3 隻或以上喺 " + ln); box.append(z); }
+  const rs = resoSubs();
+  if (rs.length) { const w = el("div", "resol"); w.append(el("b", null, "主題共振連動"), document.createTextNode("　" + rs.map(([u, a, b]) => u + "（主頁 " + a + " 隻 + Semi-Liquid " + b + " 隻）").join("、")), el("div", "sub", "兩邊一齊 group move，板塊資金擴散到成個細分行業")); box.append(w); }
 }
 function stripRows() {
   const rows = {}; [["risk", "風險"], ["breadth", "廣度"], ["bchart", "廣度\n走勢"], ["state", "大市"], ["levels", "均線"], ["group", "焦點\n板塊"]].forEach(([k, t]) => { const r = el("div", "srow"); r.box = el("div", "sbox"); r.append(el("span", "slab", t), r.box); rows[k] = r; });
@@ -2157,7 +2170,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-22zf";
+const PAGE_VER = "2026-12-22zg";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
