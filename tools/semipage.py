@@ -113,15 +113,16 @@ def facts(dpath, tpath):
     if not its: print("SEMI FACTS none"); return
     td = d["tradingDate"]; tk = lambda s: s.split(":")[1]; nm = lambda i: f"{tk(i['s'])}({sub.get(i['s'], '?')})"
     ndx = next(x for x in d["market"] if x["label"] == "NDX"); q = ndx["perf20"]; allS = SC["pass"] + SC["rest"]
-    b = (d.get("breadth") or {}).get("semi"); lb = d.get("breadth") or {}
     print(f"list asOf {SC['asOf']} tradingDate {td}: strong {len(SC['pass'])} of {len(allS)}; NDX day {ndx['chg']}% 20d {q}%")
-    if b: print(f"Semi-Liquid 廣度 (above EMA21) {b['pct']}% ({b['e21']}/{b['e21n']}), week ago {b['weekAgo']}; Liquid 廣度 {lb.get('pctE21')}%, week ago {(lb.get('weekAgo') or {}).get('pctE21')}")
     print("sector: strong/all, median 20d % vs NDX, sub-sectors of the strong ones")
     for k in sorted(set(SC["sectors"].values()), key=lambda k: -sum(i["sector"] == k for i in its)):
         g = [i for i in its if i["sector"] == k]; c = {}
         for i in g: c[sub.get(i["s"], "?")] = c.get(sub.get(i["s"], "?"), 0) + 1
         m = med([i["perf20"] - q for i in g if i["perf20"] is not None])
         print(f"  {k}: {len(g)}/{sum(SC['sectors'].get(s) == k for s in allS)}, {m}, {c}")
+    c = {}
+    for i in its: c.setdefault(sub.get(i["s"], "?"), []).append(i)
+    print("焦點板塊 (3 or more strong names in one sub-sector):", "; ".join(f"{k} {len(v)}, median 20d {med([i['perf20'] for i in v if i['perf20'] is not None])}%" for k, v in sorted(c.items(), key=lambda x: -len(x[1])) if len(v) >= 3 and k != "?") or "none")
     L = lambda t, xs: print(f"{t} ({len(xs)}):", "; ".join(xs) or "none")
     by = sorted([i for i in its if i["d52h"] is not None], key=lambda i: -i["d52h"])
     L("within 2% of the 52W high", [f"{nm(i)} {i['d52h']}%" for i in by if i["d52h"] >= -2])

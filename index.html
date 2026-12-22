@@ -190,11 +190,11 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .streak{color:var(--muted);font-size:11.5px;margin-left:6px;font-family:var(--f-body)}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
 @media (max-width:760px){.split{grid-template-columns:1fr}}
-@media (min-width:601px){#exList .rank{grid-template-columns:24px 76px minmax(0,1fr) 68px}}
+@media (min-width:601px){:is(#exList,#semiExList) .rank{grid-template-columns:24px 76px minmax(0,1fr) 68px}}
 /* 2026-12-19 用戶要求：前連榜觀察區分左右兩邊（左 1–5、右 6–10，直落排）；手機太窄維持一行 */
 /* 2026-12-19 用戶話前連榜格線有問題：單數隻時右欄補一格空位，等直線同左欄一樣長；兩欄最底嗰行都唔畫底線（張卡自己有邊）；窄畫面唔顯示空位 */
-#exList .excols>.exfill{display:none}#exList .excols>.rank:has(+ .exfill){border-bottom:0}
-@media (min-width:1000px){#exList .excols>.rank:has(+ .exfill){border-bottom:1px solid var(--line)}#exList .excols{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;column-gap:0}#exList .excols>.rank:nth-child(n){min-width:0}#exList .excols>.rank.colR{border-left:1px solid var(--line)}#exList .excols>.exfill{display:block}#exList .excols>.rank.rowEnd{border-bottom:0}}
+:is(#exList,#semiExList) .excols>.exfill{display:none}:is(#exList,#semiExList) .excols>.rank:has(+ .exfill){border-bottom:0}
+@media (min-width:1000px){:is(#exList,#semiExList) .excols>.rank:has(+ .exfill){border-bottom:1px solid var(--line)}:is(#exList,#semiExList) .excols{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;column-gap:0}:is(#exList,#semiExList) .excols>.rank:nth-child(n){min-width:0}:is(#exList,#semiExList) .excols>.rank.colR{border-left:1px solid var(--line)}:is(#exList,#semiExList) .excols>.exfill{display:block}:is(#exList,#semiExList) .excols>.rank.rowEnd{border-bottom:0}}
 .ps>.pos{flex-basis:100%}.sigrow{display:flex;flex-wrap:wrap;gap:3px;flex-basis:100%;width:100%;margin-top:3px}.sigrow:empty{display:none}.volrow{display:block;flex-basis:100%;width:100%;margin-top:3px}.earnln{font-size:13px;color:var(--muted);margin:10px 0 4px}.earnln b{color:var(--ink)}.earnln b.warn{color:var(--warn)}.earnln b.down{color:var(--down)}
 .flowstory ul.fspts{margin:6px 0 0;padding-left:18px}.flowstory ul.fspts li{margin:3px 0;line-height:1.5}
 /* 手機：頂部跳去一行打橫掃（唔再兩行食位）；Mag 7 每行改做上下兩層，詳情用返全寬 */
@@ -283,9 +283,9 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 .stance .score{margin-top:0} .stance .score .srow2{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--ink)}
 .stance .score .chip{font-size:12px;font-weight:500;padding:1px 8px}
 /* 2026-12-17 領導股生命週期 */
-#lifeBox .lifeblk{padding:8px 0;font-size:13px;line-height:1.55} #lifeBox .lifeblk+.lifeblk{border-top:1px solid var(--line)}
-#lifeBox .lifeh{font-weight:600;margin-bottom:4px} #lifeBox .lifer{display:flex;gap:8px;align-items:baseline;padding:3px 0;font-size:12.5px}
-#lifeBox .tkb{flex:none} #lifeBox .tkb.plain{cursor:default}.etftop{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}.etftop .tkb.plain{cursor:default}.etftop .sub{flex:0 0 100%}.etftop .tkb{white-space:nowrap}@media (max-width:360px){.etftop{gap:4px}.etftop .tkb{font-size:12px;padding-left:5px;padding-right:5px}}
+:is(#lifeBox,#semiLifeBox) .lifeblk{padding:8px 0;font-size:13px;line-height:1.55} :is(#lifeBox,#semiLifeBox) .lifeblk+.lifeblk{border-top:1px solid var(--line)}
+:is(#lifeBox,#semiLifeBox) .lifeh{font-weight:600;margin-bottom:4px} :is(#lifeBox,#semiLifeBox) .lifer{display:flex;gap:8px;align-items:baseline;padding:3px 0;font-size:12.5px}
+:is(#lifeBox,#semiLifeBox) .tkb{flex:none} :is(#lifeBox,#semiLifeBox) .tkb.plain{cursor:default}.etftop{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}.etftop .tkb.plain{cursor:default}.etftop .sub{flex:0 0 100%}.etftop .tkb{white-space:nowrap}.etftop .tkb .esub{display:block;font-size:11px;font-weight:500;color:var(--muted);line-height:1.3}#semiText .brief{margin-top:10px}#semiText .brief .strip{margin:0}@media (max-width:360px){.etftop{gap:4px}.etftop .tkb{font-size:12px;padding-left:5px;padding-right:5px}}
 .mchart .c{stroke:var(--down);fill:var(--down)} .mchart text.c{stroke:none} .mcleg .c i{background:var(--down)}
 .stance .ecg .cells{display:flex;flex-wrap:wrap;gap:2px}
 .stance .ecg .cells i{width:9px;height:16px;border-radius:2px;background:var(--line)}
@@ -456,19 +456,14 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
   <select id="tmSel" class="tmsel" aria-label="時光機：揀日子" hidden></select>
   <span class="spacer"></span>
   <nav class="jump" aria-label="跳去">
-    <a class="sv" href="#semi">分析</a><a class="sv" href="#semiCharts">細圖</a><a class="sv" href="#semiList">強勢股名單</a><a class="sv" href="#semiFlow">名單變化</a><a class="sv" href="#smallPanel">完整名單</a><a href="#market">大市</a><a href="#today">重點</a><a href="#review" id="navReview" hidden>週結</a><a href="#gauge">溫度計</a><a href="#portfolio">持倉</a><a href="#filter">強勢股</a><a href="#exlead" id="navEx" hidden>前連榜</a><a href="#life" id="navLife" hidden>生命週期</a><a href="#etfrel" id="navEtf" hidden>板塊 ETF</a><a href="#mag7">Mag 7</a><a href="#history">歷史</a>
+    <a class="sv" href="#semi">分析</a><a class="sv" href="#semiCharts">細圖</a><a class="sv" href="#semiList">強勢股名單</a><a class="sv" href="#semiFlow">名單變化</a><a class="sv" href="#semiEx" id="navSemiEx" hidden>前連榜</a><a class="sv" href="#semiLife" id="navSemiLife" hidden>生命週期</a><a class="sv" href="#smallPanel">完整名單</a><a href="#market">大市</a><a href="#today">重點</a><a href="#review" id="navReview" hidden>週結</a><a href="#gauge">溫度計</a><a href="#portfolio">持倉</a><a href="#filter">強勢股</a><a href="#exlead" id="navEx" hidden>前連榜</a><a href="#life" id="navLife" hidden>生命週期</a><a href="#etfrel" id="navEtf" hidden>板塊 ETF</a><a href="#mag7">Mag 7</a><a href="#history">歷史</a>
   </nav>
 </div></header>
 
 <main class="wrap">
   <div id="pagemsg"></div>
   <!-- 2026-12-12 用戶要求「chart first story later」：大市改做同 Filter 一樣嘅細圖，放最頂 -->
-  <section id="market" style="padding-top:16px"><div class="sec-head"><h2>大市</h2><span class="sub">NDX · SPX · DJI · IWM · 黃金 · BTC · 撳開大圖</span></div><div class="fgrid mgrid" id="marketGrid"></div>
-    <!-- 2026-12-12 用戶要求：Filter 細圖搬到「大市」下面，可以摺埋，2026-12-22 起預設打開；表格留喺 Filter 嗰格 -->
-    <details class="flist" id="fList" open><summary><span id="fListSum">強勢股名單細圖</span> <span class="sub">撳開／收起</span></summary>
-    <p class="sub" style="margin:6px 0 8px">撳任何一隻開大圖；開咗之後用「上一隻／下一隻」掣或者鍵盤 ← →，Esc 關圖。表格喺下面強勢股名單嗰格。</p>
-    <div class="fgrid" id="filterGrid"></div>
-    </details></section>
+  <section id="market" style="padding-top:16px"><div class="sec-head"><h2>大市</h2><span class="sub">NDX · SPX · DJI · IWM · 黃金 · BTC · 撳開大圖</span></div><div class="fgrid mgrid" id="marketGrid"></div></section>
   <section id="today"><div class="panel brief">
     <div class="sec-head" style="margin-bottom:6px"><h2>今日重點</h2><span class="sub" id="briefDate"></span></div>
     <div class="stance" id="briefStance" hidden></div>
@@ -483,6 +478,13 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
     <div id="watchWrap"><h3>持倉留意</h3><ul class="watch" id="briefWatch"></ul></div>
     <details class="more"><summary>睇完整總結</summary><div id="sumBox" class="summary"></div></details>
   </div></section>
+  <!-- 2026-12-22 用戶要求：今日重點搬上資訊科技強勢股細圖上面 -->
+  <section id="techcharts">
+    <!-- 2026-12-12 用戶要求：Filter 細圖搬到「大市」下面，可以摺埋，2026-12-22 起預設打開；表格留喺 Filter 嗰格 -->
+    <details class="flist" id="fList" open><summary><span id="fListSum">強勢股名單細圖</span> <span class="sub">撳開／收起</span></summary>
+    <p class="sub" style="margin:6px 0 8px">撳任何一隻開大圖；開咗之後用「上一隻／下一隻」掣或者鍵盤 ← →，Esc 關圖。表格喺下面強勢股名單嗰格。</p>
+    <div class="fgrid" id="filterGrid"></div>
+    </details></section>
   <section id="review" hidden><div class="panel">
     <details class="rv" id="rvWeek" hidden><summary><span class="rvh"></span> <span class="sub" id="rvWeekSub"></span></summary><p class="rvt" id="rvWeekTitle"></p><div class="summary" id="rvWeekBody"></div></details>
     <details class="rv" id="rvMonth" hidden><summary><span class="rvh"></span> <span class="sub" id="rvMonthSub"></span></summary><p class="rvt" id="rvMonthTitle"></p><div class="summary" id="rvMonthBody"></div></details>
@@ -525,6 +527,8 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
       <tbody id="semiBody"></tbody>
     </table></div></details>
     <div class="panel" id="semiFlow" style="margin-top:12px"><h3>名單變化背後嘅故事</h3><div id="semiFlowBox"></div></div>
+    <div id="semiEx" style="margin-top:20px" hidden><div class="sec-head"><h2>前連榜股觀察區</h2><span class="sub" id="semiExSub"></span></div><div class="panel" style="padding:0" id="semiExList"></div></div>
+    <div id="semiLife" style="margin-top:20px" hidden><div class="sec-head"><h2>連榜股生命週期</h2><span class="sub" id="semiLifeSub"></span></div><div class="panel" id="semiLifeBox"></div></div>
     <div class="panel" id="smallPanel" style="margin-top:12px" hidden><h3 id="smallHead">Semi-Liquid watchlist</h3><details class="crit"><summary class="clh">入名單條件</summary><ul class="cl"><li>同 Liquid 一樣，除咗：</li><li>市值 10 億美元或以上</li><li>30 日平均成交額 2 億美元或以上，但唔包已經入咗 Liquid 嘅</li><li>股價 ≥ 10 美元</li></ul><div class="cl-note">紫色 = 通過強勢股名單嘅 7 個條件（唔會加入主頁嘅強勢股名單）</div></details><div class="lqbox" id="smallBox"></div></div>
   </section>
   <section id="journal" style="padding-top:16px">
@@ -1162,7 +1166,7 @@ function loadTags() {
   fetch(src("tags.json"), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => {
     if (t === tgKey) return; tgKey = t;
     try { TG = t ? JSON.parse(t) : null; } catch (e) { TG = null; }
-    if (D) { renderMarketGrid("pfCards", D.portfolio, "Portfolio watchlist 冇股票"); renderFilter(); renderSectors(); renderBrief(); renderSemi(); }
+    if (D) { renderMarketGrid("pfCards", D.portfolio, "Portfolio watchlist 冇股票"); renderFilter(); renderSectors(); renderBrief(); renderEtfRel(); renderSemi(); }
   }).catch(() => {});
 }
 // 2026-12-22：主頁同 Semi-Liquid 頁共用一個表格
@@ -1352,10 +1356,10 @@ function renderEcg(box, scBox) {
 }
 // 2026-12-17 用戶要求：板塊集結。同一細分行業（tags.json sub）有 3 隻或以上喺 強勢股名單 = 集體行動；
 // 對比 data.history 上一個交易日名單（用同一份細分行業標籤），由 3 隻以下升到 3 隻或以上 = 新集結
-function clusters() {
-  const items = (D.filter && D.filter.items) || [], by = new Map();
+function clusters(its0, hist0) {
+  const items = its0 || (D.filter && D.filter.items) || [], by = new Map();
   items.forEach(i => { const u = subOf(i.s); if (!u) return; if (!by.has(u)) by.set(u, []); by.get(u).push(i); });
-  const td = D.tradingDate, hs = (D.history || []).filter(h => h.date < td).sort((a, b) => a.date < b.date ? 1 : -1), ph = hs[0], pc = new Map();
+  const td = D.tradingDate, hs = (hist0 || D.history || []).filter(h => h.date < td).sort((a, b) => a.date < b.date ? 1 : -1), ph = hs[0], pc = new Map();
   if (ph) (ph.symbols || []).forEach(s => { const u = subOf(s); if (u) pc.set(u, (pc.get(u) || 0) + 1); });
   // 2026-12-17 用戶要求：持續性 = 今日連埋之前連續幾多個交易日都有 3 隻或以上（用 data.history 每日名單 + 今日嘅細分行業標籤；history 最多 14 日，全部都夠就寫「14 日或以上」）
   const cnt = (h, u) => (h.symbols || []).filter(s => subOf(s) === u).length;
@@ -1366,6 +1370,33 @@ function clusters() {
   return [...by.entries()].filter(([, its]) => its.length >= 3).map(([u, its]) => ({ u, its, ts: its.map(i => tick(i.s)), n: its.length, prev: ph ? pc.get(u) || 0 : null, prevDate: ph ? ph.date : null,
       st: streak(u), p20: med(its.map(i => i.perf20)) }))
     .sort((a, b) => b.st.k - a.st.k || b.n - a.n);
+}
+// 焦點板塊標籤（2026-12-22 用戶要求 Semi-Liquid 都有，抽出嚟兩邊共用）
+function focusChips(box, cl0, ln, mk) {
+  // 2026-12-18 用戶要求：最亮眼排最頂，跟住按成員 20 日升幅中位數由高到低（冇數嘅排尾）
+  const md3 = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)), cl = cl0.slice().sort((a, b) => (b.p20 ?? -1e9) - (a.p20 ?? -1e9));
+  let open = null; const qP = strongSubs().qP;
+  // 2026-12-18 用戶要求：表現最亮眼（成員 20 日升幅中位數最高）嗰個 highlight；要有 2 個或以上先標
+  const pc = cl.filter(c => c.p20 != null), bestC = pc.length >= 2 ? pc.reduce((a, b) => b.p20 > a.p20 ? b : a) : null;
+  cl.forEach(c => { const isNew = c.prev != null && c.prev < 3;
+    const ch = mk("tap " + (isNew ? "up" : "") + (c === bestC ? " best" : ""), c.u, c.n + " 隻 · " + (isNew ? "新" : "第 " + c.st.k + (c.st.all ? "+" : "") + " 日") + " ▾");
+    ch.title = c.ts.join("、") + (c.prev != null ? "；" + md3(c.prevDate) + " " + c.prev + " 隻" : "") + "。同一細分行業有 3 隻或以上喺 " + ln + " = 集體行動" + (c === bestC ? "。成員 20 日升幅中位數最高" : "");
+    ch.setAttribute("role", "button"); ch.tabIndex = 0;
+    const toggle = () => { const was = open && open.c === c; if (open) { open.line.remove(); open.ch.classList.remove("on"); open = null; } if (was) return;
+      const line = el("div", "gline");
+      // 2026-12-18 用戶要求：ticker 行先，說明行後
+      c.its.forEach(it => { const b = el("span", "tkb", tick(it.s)); b.setAttribute("role", "button"); clickable(b, it, c.its); addTags(b, it.s); line.append(b); });
+      const ds = el("div", "sub", "連續 " + c.st.k + (c.st.all ? " 日或以上" : " 個交易日") + " 有 3 隻或以上" + (c.p20 != null ? " · 成員 20 日升幅中位數 " + pct(c.p20) + (qP != null ? "（NDX " + pct(qP) + "）" : "") : "") + (c.prevDate ? " · " + md3(c.prevDate) + " " + c.prev + " 隻 → 今日 " + c.n + " 隻" : ""));
+      ds.style.flexBasis = "100%"; ds.style.width = "100%"; ds.style.marginTop = "4px";
+      // 2026-12-20 用戶要求：說明行預設收埋，撳「說明」先打開
+      ds.hidden = true; const dt = el("span", "sub dtog", "說明 ▸"); dt.setAttribute("role", "button"); dt.tabIndex = 0;
+      const flip = e => { e.stopPropagation(); ds.hidden = !ds.hidden; dt.textContent = ds.hidden ? "說明 ▸" : "說明 ▾"; };
+      dt.addEventListener("click", flip); dt.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(e); } });
+      line.append(dt, ds);
+      // 2026-12-19 用戶要求：成員喺撳嗰個板塊正下面打開，唔係成行最底
+      ch.after(line); ch.classList.add("on"); open = { c, ch, line }; };
+    ch.addEventListener("click", toggle); ch.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } }); });
+  if (!cl.length) { const z = el("span", "sub", "未有：同一細分行業要有 3 隻或以上喺 " + ln); box.append(z); }
 }
 // 2026-12-17：狀態行抽出嚟做 function，等今日同上一個交易日可以用同一段程式比較（D 會暫時換做上一日）
 function stripRows(isPrev) {
@@ -1445,32 +1476,7 @@ function stripRows(isPrev) {
     ls.filter(x => isOpen(x.name) && x.dist != null && Math.abs(x.dist) <= 2).forEach(x => sc("levels", "", k.label, "短線留意 " + x.name + "（" + (x.dist > 0 ? "+" : "") + fmt(x.dist, 1) + "%）")); });
   if (below.length) sc("levels", "down", below.join(" · "), "企喺所有線下面");
   // 板塊集結（tags.json 載入咗先有細分行業）。2026-12-17 用戶要求：標題改「焦點板塊」；撳標籤喺下面打開／收埋成員，撳股票開大圖
-  if (TG && TG.sub) {
-    // 2026-12-18 用戶要求：最亮眼排最頂，跟住按成員 20 日升幅中位數由高到低（冇數嘅排尾）
-    const md3 = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)), cl = clusters().slice().sort((a, b) => (b.p20 ?? -1e9) - (a.p20 ?? -1e9)), box = rows.group.box;
-    let open = null; const qP = strongSubs().qP;
-    // 2026-12-18 用戶要求：表現最亮眼（成員 20 日升幅中位數最高）嗰個 highlight；要有 2 個或以上先標
-    const pc = cl.filter(c => c.p20 != null), bestC = pc.length >= 2 ? pc.reduce((a, b) => b.p20 > a.p20 ? b : a) : null;
-    cl.forEach(c => { const isNew = c.prev != null && c.prev < 3;
-      const ch = sc("group", "tap " + (isNew ? "up" : "") + (c === bestC ? " best" : ""), c.u, c.n + " 隻 · " + (isNew ? "新" : "第 " + c.st.k + (c.st.all ? "+" : "") + " 日") + " ▾");
-      ch.title = c.ts.join("、") + (c.prev != null ? "；" + md3(c.prevDate) + " " + c.prev + " 隻" : "") + "。同一細分行業有 3 隻或以上喺 強勢股名單 = 集體行動" + (c === bestC ? "。成員 20 日升幅中位數最高" : "");
-      ch.setAttribute("role", "button"); ch.tabIndex = 0;
-      const toggle = () => { const was = open && open.c === c; if (open) { open.line.remove(); open.ch.classList.remove("on"); open = null; } if (was) return;
-        const line = el("div", "gline");
-        // 2026-12-18 用戶要求：ticker 行先，說明行後
-        c.its.forEach(it => { const b = el("span", "tkb", tick(it.s)); b.setAttribute("role", "button"); clickable(b, it, c.its); addTags(b, it.s); line.append(b); });
-        const ds = el("div", "sub", "連續 " + c.st.k + (c.st.all ? " 日或以上" : " 個交易日") + " 有 3 隻或以上" + (c.p20 != null ? " · 成員 20 日升幅中位數 " + pct(c.p20) + (qP != null ? "（NDX " + pct(qP) + "）" : "") : "") + (c.prevDate ? " · " + md3(c.prevDate) + " " + c.prev + " 隻 → 今日 " + c.n + " 隻" : ""));
-        ds.style.flexBasis = "100%"; ds.style.width = "100%"; ds.style.marginTop = "4px";
-        // 2026-12-20 用戶要求：說明行預設收埋，撳「說明」先打開
-        ds.hidden = true; const dt = el("span", "sub dtog", "說明 ▸"); dt.setAttribute("role", "button"); dt.tabIndex = 0;
-        const flip = e => { e.stopPropagation(); ds.hidden = !ds.hidden; dt.textContent = ds.hidden ? "說明 ▸" : "說明 ▾"; };
-        dt.addEventListener("click", flip); dt.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(e); } });
-        line.append(dt, ds);
-        // 2026-12-19 用戶要求：成員喺撳嗰個板塊正下面打開，唔係成行最底
-        ch.after(line); ch.classList.add("on"); open = { c, ch, line }; };
-      ch.addEventListener("click", toggle); ch.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } }); });
-    if (!cl.length) { const z = el("span", "sub", "未有：同一細分行業要有 3 隻或以上喺 強勢股名單"); rows.group.box.append(z); }
-  }
+  if (TG && TG.sub) focusChips(rows.group.box, clusters(), "強勢股名單", (cls, k, v) => sc("group", cls, k, v));
   // 2026-12-18 用戶要求移除「均線」行（支持、短線留意、企喺所有線下面）；指數關鍵位仍然喺重點文字同大市細圖
   delete rows.levels;
   return rows;
@@ -1687,6 +1693,7 @@ function renderEtfRel() {
     const all = [...((D.filter || {}).items || []), ...(D.mag7 || []), ...(D.portfolio || []), ...((D.smallCap || {}).items || [])];
     const w = el("div", "etftop"); w.append(el("span", "sub", E.top.etf + " 成份股近 20 日升得最多"));
     E.top.items.forEach(m => { const it = all.find(x => x.s === m.s), b = el("span", "tkb", tick(m.s) + " " + (m.perf20 > 0 ? "+" : "") + fmt(m.perf20, 1) + "%");
+      const u = subOf(m.s); if (u) b.append(el("span", "esub", subLabel(u))); // 2026-12-22 用戶要求：加細分行業
       if (it) { b.setAttribute("role", "button"); clickable(b, it); } else b.classList.add("plain"); w.append(b); });
     box.append(w);
   }
@@ -1731,13 +1738,13 @@ function renderEtfRel() {
 // 2026-12-17 用戶要求：領導股生命週期 + 新舊交接（tools/leaders.py → D.leaderLife）。一段 = 連續 10 日或以上喺 強勢股名單；
 // 入榜 = 第一日收市，第 10 日 = 夠格做領導嗰日收市，跌出 = 唔再喺名單嘅第一日收市（最早知道佢跌出嘅收市），跌出後 20 日由跌出計。
 // 6/24–12/16 嘅舊段用 Yahoo 收市補（同 TradingView 比最大差 0.024%），之後每日由數據任務計。只寫數字，唔估原因
-function renderLife() {
-  const L = D.leaderLife, sec = $("life"), box = $("lifeBox"), nav = $("navLife");
+function renderLife(semi) {
+  const SC = D.smallCap || {}, L = semi ? SC.leaderLife : D.leaderLife, sec = $(semi ? "semiLife" : "life"), box = $(semi ? "semiLifeBox" : "lifeBox"), nav = $(semi ? "navSemiLife" : "navLife"), LN = semi ? "Semi-Liquid 強勢股名單" : "強勢股名單";
   sec.hidden = nav.hidden = !L; if (!L) return;
   box.replaceChildren();
   const S = L.stats || {}, md = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)), R = L.rule || { streak: 10, after: 20 };
   // 2026-12-18 用戶要求：改名（同 Filter 標籤嘅「領導股」= 60 日跑贏 NDX 頭 5 隻分開；先叫長駐股，用戶話唔好聽，改「連榜股」），同埋只要重點、唔要一大堆數據
-  $("lifeSub").textContent = "連續 " + R.streak + " 日或以上喺 強勢股名單 = 連榜股";
+  $(semi ? "semiLifeSub" : "lifeSub").textContent = "連續 " + R.streak + " 日或以上喺 " + LN + " = 連榜股";
   const blk = t => { const d = el("div", "lifeblk"); d.append(el("div", "lifeh", t)); box.append(d); return d; };
   // 新舊交接
   const se = L.series || [];
@@ -1751,14 +1758,16 @@ function renderLife() {
   // 歷來
   // 2026-12-17 用戶要求減資訊：歷來數字預設收埋，標題講最重要嗰句（第 10 日計到跌出）
   // 2026-12-18 用戶話「103 次」冇幫助、要白話：唔出次數，改講「每幾隻有 1 隻」
-  if (S.n) {
+  // 2026-12-22 用戶質疑「升到第 10 日見頂」，回測證實係數法造成（backtests/2026-12-22-semi-leaders.md）→ Semi-Liquid 唔寫見頂日數
+  if (semi) blk("重點").append(el("div", null, "連榜幾多日唔代表見頂。過去 9 年，股票入名單之後 60 個交易日入面，大約每 4 隻只有 1 隻係頭 10 日就見到最高收市，其餘都係之後先見到。"));
+  else if (S.n) {
     const b = blk("重點");
     const per = S.from10Up ? Math.round(S.n / S.from10Up) : 0;
     b.append(el("div", null, "連榜股多數喺第 " + S.peakDay + " 日左右升到最高。" +
       (per >= 2 ? "由第 " + R.streak + " 日計到跌出名單，大約每 " + per + " 隻只有 1 隻仲係升。" : "") +
       "下面「冒起中」嗰班仲未到第 " + R.streak + " 日。"));
   }
-  const items = (D.filter && D.filter.items) || [];
+  const items = (semi ? SC.items : D.filter && D.filter.items) || [];
   const line = (m, txt) => { const r = el("div", "lifer"), it = items.find(i => i.s === m.s), tk = el("span", "tkb", tick(m.s));
     if (it) { tk.setAttribute("role", "button"); clickable(tk, it); } else tk.classList.add("plain");
     // 2026-12-19 用戶要求：連榜股同冒起中補返細分行業標籤
@@ -1776,8 +1785,8 @@ function renderLife() {
   }
   // 2026-12-18 用戶要求只要重點：前連榜股每行嘅「第 10 日計到跌出」、歷來詳細數字、最近完結都刪咗
 }
-function renderExLeaders() {
-  const X = D.exLeaders, sec = $("exlead"), box = $("exList"), nav = $("navEx");
+function renderExLeaders(semi) {
+  const X = semi ? (D.smallCap || {}).exLeaders : D.exLeaders, sec = $(semi ? "semiEx" : "exlead"), box = $(semi ? "semiExList" : "exList"), nav = $(semi ? "navSemiEx" : "navEx"), LN = semi ? "Semi-Liquid 強勢股名單" : "強勢股名單";
   sec.hidden = nav.hidden = !X; if (!X) return;
   box.replaceChildren();
   // 2026-12-12（第二版）用戶要求改為：近排跌出榜、曾連榜 ≥ 10 日嘅前任龍頭；參數由回測揀（backtests/2026-12-12-exleaders.md）：
@@ -1786,7 +1795,7 @@ function renderExLeaders() {
   // 2026-12-19 用戶要求：同其他地方一樣用 EMA9（tools/leaders.py N=9）；標籤跟數據 rule.ema，舊數據照寫返當時用嘅線
   const EM = "EMA" + (R.ema || 9);
   // 2026-12-12 用戶要求：說明寫返三點、全部顯示、企返 EMA10 加粗高亮、「反抽遇阻」改名「轉勢失敗」
-  $("exSub").textContent = "之前嘅強勢股，跌出名單之後點走";
+  $(semi ? "semiExSub" : "exSub").textContent = "之前嘅強勢股，跌出名單之後點走";
   // 2026-12-15 用戶要求：離 52 週高 20% 或以上（-25、-30）唔使再放入名單；舊數據喺網頁度濾，數字由顯示嗰啲重計
   const D52MIN = R.d52hMin != null ? R.d52hMin : -20, rowsAll = X.rows || [];
   const rows = rowsAll.filter(r => !(r.d52h != null && r.d52h <= D52MIN)), far = (X.far || 0) + rowsAll.length - rows.length;
@@ -1800,7 +1809,7 @@ function renderExLeaders() {
   l1.append(document.createTextNode("近 " + LD + " 日回調新低 "), el("b", "num down", String(nLow)), document.createTextNode(" / " + ok.length + " 隻"));
   l2.append(document.createTextNode("企返上 " + EM + " "), el("b", "num up", String(nUp)), document.createTextNode(" / " + ok.length + " 隻"));
   const ul = el("ul", "maghint"); ul.style.margin = "4px 0"; ul.style.paddingLeft = "18px";
-  ["之前連續最少 " + R.streak + " 日喺 強勢股名單上面，即係一段時間嘅強勢股", "近 " + R.window + " 個交易日內跌出咗名單", R.sort === "d52h" ? "離 52 週高位最近嘅排先" : "連榜日數最長嘅排先", "最右邊 %：離 52 週高位幾遠", "離 52 週高位 " + Math.abs(D52MIN) + "% 或以上嘅唔再顯示" + (far ? "（今日 " + far + " 隻）" : "")].forEach(t => ul.append(el("li", null, t)));
+  ["之前連續最少 " + R.streak + " 日喺 " + LN + "上面，即係一段時間嘅強勢股", "近 " + R.window + " 個交易日內跌出咗名單", R.sort === "d52h" ? "離 52 週高位最近嘅排先" : "連榜日數最長嘅排先", "最右邊 %：離 52 週高位幾遠", "離 52 週高位 " + Math.abs(D52MIN) + "% 或以上嘅唔再顯示" + (far ? "（今日 " + far + " 隻）" : "")].concat(semi ? ["成交額大咗、升上主頁強勢股名單嘅，唔計跌出", "12/21 之前嘅名單由歷史價錢重建，之後係每日真名單", "過去 9 年，連榜 10 日或以上再跌出嘅股，每 10 隻大約有 8 至 9 隻喺 40 個交易日內再入名單；跌出之後 20 日嘅升跌同 NDX 差唔多"] : []).forEach(t => ul.append(el("li", null, t)));
   // 2026-12-18 用戶要求：解釋同統計預設收埋，撳先打開
   const exd = el("details", "rmore"); exd.append(el("summary", null, "睇說明（共 " + rows.length + " 隻）"), ul, el("div", null, "共 " + rows.length + " 隻；" + nl + " 隻今日收市創跌出後回調新低"),
     el("div", "maghint", "回調新低 = 近 " + LD + " 個交易日內有一日收市低過跌出名單之後所有收市價"));
@@ -1895,11 +1904,11 @@ function renderSemi() {
   $("semiSub").textContent = all + " 隻，" + n + " 隻通過強勢股條件" + (old ? " · 名單截至 " + md(SC.asOf) + "，未更新" : "") + " · 成交額細過 Liquid 嘅股票";
   // 分析
   const tb = $("semiText"), tx = SC.text; tb.replaceChildren(el("h3", null, "今日分析"));
-  const br = D.breadth || {}, sm = br.semi, row = el("div", "chips");
-  const bc = (k, v, w) => { const c = el("span", "chip", k); c.append(el("b", null, " " + Math.round(v) + "%" + (w != null ? "（一週前 " + Math.round(w) + "%）" : ""))); c.title = "企 EMA21 上嘅比例，近 20 個交易日曾入名單嘅股票都計"; row.append(c); };
-  if (sm && sm.pct != null) bc("Semi-Liquid 廣度", sm.pct, sm.weekAgo);
-  if (br.pctE21 != null) bc("Liquid 廣度", br.pctE21, br.weekAgo && br.weekAgo.pctE21);
-  if (row.childElementCount) tb.append(row);
+  // 2026-12-22 用戶要求：呢頁唔使廣度，改放焦點板塊（同主頁同一計法，用 Semi-Liquid 強勢股名單）
+  if (TG && TG.sub && items0.length) {
+    const w = el("div", "brief"), sp = el("div", "strip"), r = el("div", "srow"), bx = el("div", "sbox"); r.append(el("span", "slab", "焦點\n板塊"), bx); sp.append(r); w.append(sp); tb.append(w);
+    focusChips(bx, clusters(items0, (SC.days || SC.hist || []).map(h => ({ date: h.date, symbols: h.pass }))), "Semi-Liquid 強勢股名單", (cls, k, v) => { const c = el("span", "chip " + cls, k); c.append(el("b", null, v)); bx.append(c); return c; });
+  }
   if (tx && tx.date === D.tradingDate) {
     if (tx.title) { const h = el("div", "flowstory etfttl"); h.style.marginTop = "10px"; h.append(el("b", null, tx.title)); tb.append(h); }
     const ul = el("ul", "splist"); (tx.points || []).forEach(p => ul.append(el("li", null, p))); tb.append(ul);
@@ -1916,6 +1925,7 @@ function renderSemi() {
   }
   $("semiCharts").hidden = !items.length;
   renderFilterGrid(groups, items, new Set(today ? today.added.map(x => x.s) : []), "semiGrid");
+  renderExLeaders(true); renderLife(true);
   // 名單變化
   const db = $("semiFlowBox"); db.replaceChildren();
   if (today) {
@@ -2100,8 +2110,8 @@ function render() {
 function placeSections() {
   const wkend = !!(D && RV && ["weekly", "monthly"].some(k => RV[k] && RV[k].date === D.tradingDate));
   // 2026-12-19 用戶要求：板塊 ETF 一直排溫度計前面，只有週結會郁位
-  const order = wkend ? ["market", "review", "today", "etfrel", "gauge", "portfolio", "filter", "exlead", "life", "mag7", "history"]
-    : ["market", "today", "etfrel", "gauge", "portfolio", "filter", "exlead", "life", "mag7", "history", "review"];
+  const order = wkend ? ["market", "review", "today", "techcharts", "etfrel", "gauge", "portfolio", "filter", "exlead", "life", "mag7", "history"]
+    : ["market", "today", "techcharts", "etfrel", "gauge", "portfolio", "filter", "exlead", "life", "mag7", "history", "review"];
   const main = document.querySelector("main"), fine = main.querySelector("p.fine"), nav = document.querySelector("nav.jump");
   order.forEach(id => { const s = $(id); if (s) main.insertBefore(s, fine); const a = nav.querySelector('a[href="#' + id + '"]'); if (a) nav.append(a); });
 }
@@ -2282,7 +2292,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-22m";
+const PAGE_VER = "2026-12-22n";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
