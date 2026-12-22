@@ -1346,7 +1346,7 @@ function stripRows() {
   const s5h = D.breadthHist || [], y5 = s5h.length > 1 && s5h[0].date === D.tradingDate && s5h[1].s5fi != null ? s5h[1].s5fi : null;
   // 2026-12-20 用戶要求：全市場廣度改名 S&P500 廣度；加 NQ 廣度（Nasdaq-100 企 50 日線上嘅比例，NDFI），顏色同 S&P500 廣度一樣（backtests/2026-12-20-breadth-compare.md）
   // 2026-12-23 用戶要求：數字同名直接寫喺線尾，圖下面唔再重複；得一日數據（冇圖）先用返標籤
-  const bOne = (D.breadthHist || []).length < 2;
+  const bOne = (D.breadthHist || []).length < 2 && !(g && g.brHist);
   if (s5 && bOne) { sc("breadth", s5.v >= 60 ? "up" : s5.v < 50 ? "down" : "", "S&P500:", Math.round(s5.v) + "%" + bTail(y5, s5.wk)).title = "S&P 500 企 50 日線上嘅比例（S5FI）；低過 50% 轉紅（backtests/2026-12-12-s5fi-warn.md）"; }
   const nq = br && br.ndfi != null ? { v: br.ndfi, wk: br.ndfiWeekAgo } : g && g.ndfi ? { v: g.ndfi.v, wk: g.ndfi.wk } : null;
   const yq = s5h.length > 1 && s5h[0].date === D.tradingDate && s5h[1].ndfi != null ? s5h[1].ndfi : null;
@@ -1368,8 +1368,8 @@ function stripRows() {
   // 2026-12-12 用戶要求移除「名單換血率」：回測（backtests/2026-12-12-churn.md）同另外四種用法都分唔開之後升跌
   // 2026-12-12 用戶要求：留意廣度同 QQQ 背馳（QQQ 一週升但廣度一週跌）。回測（backtests/2026-12-12-breadth-divergence.md）背馳之後 QQQ 大跌機會冇高過平時，所以用中性顏色
   divChip(rows.breadth, $("briefStrip"), br, s5, ++DIV_GEN); // 背馳用今日圖表、遲啲先加
-  // 2026-12-17 用戶要求：廣度加細 line chart 睇近兩星期（breadthHist 最近 10 個交易日）。
-  const bh = (D.breadthHist || []).slice(0, 10).reverse();
+  // 2026-12-23 用戶要求：兩個廣度圖都睇過去兩個月（gauge.brHist，tools/gauge.py 每日由 S5FI／NDFI 原數寫入）；冇就用返 breadthHist
+  const bq = g && g.brHist, bh = last2m(bq && (bq.d || []).length > 1 ? bq.d.map((d, i) => ({ date: d, s5fi: (bq.s5fi || [])[i], ndfi: (bq.ndfi || [])[i] })) : (D.breadthHist || []).slice().reverse());
   if (bh.length >= 2) {
     const sb = bh.map(x => x.s5fi), sq = bh.map(x => x.ndfi != null ? x.ndfi : null), av = sb.concat(sq).filter(v => v != null);
     if (av.length) {
@@ -1614,7 +1614,7 @@ function defBreadth(box) {
   const w = el("div", "defbr" + (B.red ? " hot" : "")), nOk = B.rows.filter(r => r.e21 >= B.th).length, md = s => +s.slice(5, 7) + "/" + +s.slice(8, 10);
   w.append(el("b", "dbh", "防守板塊廣度" + (B.date !== D.tradingDate ? "（截至 " + md(B.date) + "）" : "")));
   // 2026-12-22 用戶要求：圖已經有晒數，表格拎走，中文名寫落圖例；得一日數據（冇圖）先用返表
-  const h = (B.hist || []).slice().reverse(), C = { XLP: "nq", XLU: "sl", XLV: "s5" };
+  const h = last2m((B.hist || []).slice().reverse()), C = { XLP: "nq", XLU: "sl", XLV: "s5" };
   if (h.length < 2) { const t = el("table", "sptbl"), hr = el("tr"), th = el("thead"), tb = el("tbody");
   ["成份股企喺線上", "EMA21"].forEach(x => hr.append(el("th", null, x))); th.append(hr);
   B.rows.forEach(r => { const tr = el("tr"), c = el("td"); c.append(el("b", null, r.s), document.createTextNode(" " + r.name)); tr.append(c, el("td", "num" + (B.red ? " down" : ""), Math.round(r.e21) + "%")); tb.append(tr); });
@@ -1913,6 +1913,12 @@ function renderEvents() {
 }
 // 2026-12-17 用戶要求：廣度同歷史名單加細 line chart。dates 由舊到新；series = [{name, v:[...], cls, fmt}]
 // 同日用戶要求加 Y 軸（左邊刻度 + 淡格線，o.yfmt 格式）；開頭冇任何數據嘅日子唔畫
+// 2026-12-23：由最後一日數起，留返過去兩個月（舊至新排）
+function last2m(l) {
+  if (!l.length) return l;
+  const e = l[l.length - 1].date, y = +e.slice(0, 4), m = +e.slice(5, 7) - 3, dd = Math.min(+e.slice(8, 10), new Date(Date.UTC(y, m + 1, 0)).getUTCDate()), c = new Date(Date.UTC(y, m, dd)).toISOString().slice(0, 10);
+  return l.filter(x => x.date >= c);
+}
 function miniChart(dates, series, o) {
   let k0 = dates.findIndex((d, i) => series.some(sr => sr.v[i] != null)); if (k0 > 0) { dates = dates.slice(k0); series = series.map(sr => Object.assign({}, sr, { v: sr.v.slice(k0) })); }
   const n = dates.length, w = 300, h = o.h || 64, L = 28, R = o.tail ? Math.max(...series.map(sr => sr.name.length)) * 6.6 + 38 : 36, T = 6, B = 14;
@@ -2051,7 +2057,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-23c";
+const PAGE_VER = "2026-12-23d";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");

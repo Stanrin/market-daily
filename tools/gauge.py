@@ -146,6 +146,14 @@ try:
     g["ndfi"] = {"v": round(s[common[-1]], 2), "wk": round(s[common[-6]], 2)}
 except Exception as ex:
     print("gauge: NDFI left out:", ex)
+# 2026-12-23 (user): both breadth charts show the last two months, so the page gets both series day by day (d oldest first; null = no reading)
+try:
+    _bh, _bd = {}, common[-46:]
+    for k in ("S5FI", "NDFI"):
+        if os.path.exists(os.path.join(src, k + ".json")): _bh[k.lower()] = ffill(load(k))
+    if _bh: g["brHist"] = dict({"d": _bd}, **{k: [round(v[t], 1) if t in v else None for t in _bd] for k, v in _bh.items()})
+except Exception as ex:
+    print("gauge: breadth history left out:", ex)
 # 2026-12-12 (user; backtests/2026-12-12-group-sync.md round 7): VIX term structure shown on the page, not scored.
 # inv = VIX above VIX3M today; invDays = days in a row inverted; last = latest day VIX went back below VIX3M after >= 3 days
 # inverted, with since = trading days from then to today. Since 2018-12 all 10 such recoveries had QQQ higher 40 days later;
