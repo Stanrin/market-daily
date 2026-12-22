@@ -147,9 +147,9 @@ details.flist{margin-top:12px;background:var(--surface);border:1px solid var(--l
 #briefStrip .chip{white-space:normal}
 .dnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 @media (max-width:520px){.sheet>.row1{position:relative;padding-right:56px}.sheet #dClose{position:absolute;top:-2px;right:0}}
-.mcwrap{flex-basis:100%;max-width:380px;margin-top:2px}.mchart{width:100%;height:auto;display:block;overflow:visible}.mchart path.ln{fill:none;stroke-width:1.6;stroke-linejoin:round}.mchart .mid{stroke:var(--line);stroke-dasharray:3 3}.mchart .grid{stroke:var(--line);stroke-width:.6}.mchart .ax{stroke:var(--line)}.mchart text{font-size:10px;fill:var(--muted);font-family:var(--f-num)}.mchart .a{stroke:var(--accent);fill:var(--accent)}.mchart .b{stroke:var(--muted);fill:var(--muted)}.mchart text.a{stroke:none}.mchart text.b{stroke:none}.mchart .s5{stroke:#5b9cf5;fill:#5b9cf5}.mchart text.s5{stroke:none}:is(.mcleg,.mcread) .s5 i{background:#5b9cf5}.mchart .nq{stroke:#f2b32a;fill:#f2b32a}.mchart text.nq{stroke:none}:is(.mcleg,.mcread) .nq i{background:#f2b32a}.mchart .sl{stroke:#e27ad6;fill:#e27ad6}.mchart text.sl{stroke:none}:is(.mcleg,.mcread) .sl i{background:#e27ad6}/* 週線標籤：空心細框、同色字；日線照舊實色底 */
+.mcwrap{flex-basis:100%;max-width:380px;margin-top:2px}.mchart{width:100%;height:auto;display:block;overflow:visible}.mchart path.ln{fill:none;stroke-width:1.6;stroke-linejoin:round}.mchart .mid{stroke:var(--line);stroke-dasharray:3 3}.mchart .grid{stroke:var(--line);stroke-width:.6}.mchart .ax{stroke:var(--line)}.mchart text{font-size:min(10px,calc(11px*var(--mk,1)));fill:var(--muted);font-family:var(--f-num)}.mchart .a{stroke:var(--accent);fill:var(--accent)}.mchart .b{stroke:var(--muted);fill:var(--muted)}.mchart text.a{stroke:none}.mchart text.b{stroke:none}.mchart .s5{stroke:#5b9cf5;fill:#5b9cf5}.mchart text.s5{stroke:none}:is(.mcleg,.mcread) .s5 i{background:#5b9cf5}.mchart .nq{stroke:#f2b32a;fill:#f2b32a}.mchart text.nq{stroke:none}:is(.mcleg,.mcread) .nq i{background:#f2b32a}.mchart .sl{stroke:#e27ad6;fill:#e27ad6}.mchart text.sl{stroke:none}:is(.mcleg,.mcread) .sl i{background:#e27ad6}/* 週線標籤：空心細框、同色字；日線照舊實色底 */
 .mchart.hov{touch-action:pan-y;cursor:crosshair}.mchart .hl{stroke:var(--muted);stroke-width:.8}.mchov{pointer-events:none}.mcread{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;min-height:20px;font-size:12.5px;color:var(--muted);margin-bottom:4px}.mcread b,.mcread span{color:var(--ink)}
-.wkb{font-weight:600;margin-right:4px}.chip.wk,.tag-up.wk,.tag-grace.wk{background:transparent;border-color:transparent;box-shadow:inset 0 0 0 1px currentColor;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 50%,transparent)}.mcleg{display:flex;gap:12px;font-size:11.5px;color:var(--muted)}:is(.mcleg,.mcread) i{display:inline-block;width:12px;height:2px;vertical-align:middle;margin-right:4px}:is(.mcleg,.mcread) .a i{background:var(--accent)}:is(.mcleg,.mcread) .b i{background:var(--muted)}#histChart{margin-bottom:4px}#histChart .mcwrap{max-width:560px}
+.wkb{font-weight:600;margin-right:4px}.chip.wk,.tag-up.wk,.tag-grace.wk{background:transparent;border-color:transparent;box-shadow:inset 0 0 0 1px currentColor;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 50%,transparent)}.mcleg{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:11.5px;color:var(--muted)}:is(.mcleg,.mcread) i{display:inline-block;width:12px;height:2px;vertical-align:middle;margin-right:4px}:is(.mcleg,.mcread) .a i{background:var(--accent)}:is(.mcleg,.mcread) .b i{background:var(--muted)}#histChart{margin-bottom:4px}#histChart .mcwrap{max-width:560px}
 @media (max-width:520px){.sheet>.row1{flex-wrap:wrap}.dnav{width:100%;flex-wrap:nowrap;justify-content:space-between;margin-top:6px}.ftile{padding:5px 5px 3px}.ftile .th{font-size:12px}.ftile .th .tk{font-size:13.5px}.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.ftile .ts{font-size:11.5px}}
 .tblbox{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
 table{border-collapse:collapse;width:100%;min-width:720px;font-size:13px}
@@ -1315,8 +1315,8 @@ function renderEcg(box, scBox) {
     let n = 0; const last = j[allD[allD.length - 1]]; for (let i = allD.length - 1; i >= 0 && j[allD[i]] === last; i--) n++;
     let m = 0, prev = null; const k0 = allD.length - 1 - n; if (k0 >= 0) { prev = j[allD[k0]]; for (let i = k0; i >= 0 && j[allD[i]] === prev; i--) m++; }
     const note = last ? last + "第 " + n + " 日" + (prev ? "（之前" + prev + " " + m + " 日）" : "") : "";
-    // 2026-12-18 用戶要求改名：心電圖 → 健康檢查
-    box.replaceChildren(el("span", "mlab", "📈 健康檢查"), cells, el("span", null, md(days[0]) + "–" + md(days[days.length - 1]) + (note ? " · " + note : "")));
+    // 2026-12-18 用戶要求改名：心電圖 → 健康檢查；2026-12-22 再改做狀態檢查
+    box.replaceChildren(el("span", "mlab", "📈 狀態檢查"), cells, el("span", null, md(days[0]) + "–" + md(days[days.length - 1]) + (note ? " · " + note : "")));
     box.title = "每格一個交易日：綠 = 進取、黃 = 試探、紅 = 防守、灰 = 嗰日未有取態；框住嗰格 = 今日";
     box.hidden = false;
   };
@@ -1679,13 +1679,14 @@ function defBreadth(box) {
   const B = D.defBreadth; if (!B || !(B.rows || []).length) return;
   const w = el("div", "defbr" + (B.red ? " hot" : "")), nOk = B.rows.filter(r => r.e21 >= B.th).length, md = s => +s.slice(5, 7) + "/" + +s.slice(8, 10);
   w.append(el("b", "dbh", "防守板塊廣度" + (B.date !== D.tradingDate ? "（截至 " + md(B.date) + "）" : "")));
-  const t = el("table", "sptbl"), hr = el("tr"), th = el("thead"), tb = el("tbody");
+  // 2026-12-22 用戶要求：圖已經有晒數，表格拎走，中文名寫落圖例；得一日數據（冇圖）先用返表
+  const h = (B.hist || []).slice().reverse(), C = { XLP: "nq", XLU: "sl", XLV: "s5" };
+  if (h.length < 2) { const t = el("table", "sptbl"), hr = el("tr"), th = el("thead"), tb = el("tbody");
   ["成份股企喺線上", "EMA21"].forEach(x => hr.append(el("th", null, x))); th.append(hr);
   B.rows.forEach(r => { const tr = el("tr"), c = el("td"); c.append(el("b", null, r.s), document.createTextNode(" " + r.name)); tr.append(c, el("td", "num" + (B.red ? " down" : ""), Math.round(r.e21) + "%")); tb.append(tr); });
-  t.append(th, tb); w.append(t);
+  t.append(th, tb); w.append(t); }
   w.append(el("div", "dbst", B.red ? "三隻都有 " + B.th + "% 或以上企喺 EMA21 之上：以往之後 NDX 急跌嘅日子多過平時，盡量減倉、留意風險" : "未轉紅：要三隻都有 " + B.th + "% 或以上企喺 EMA21 之上，而家 " + nOk + " 隻夠"));
-  const h = (B.hist || []).slice().reverse(), C = { XLP: "nq", XLU: "sl", XLV: "s5" };
-  if (h.length > 1) w.append(miniChart(h.map(x => x.date), B.rows.map(r => ({ name: r.s, cls: C[r.s] || "a", v: h.map(x => x[r.s] ? x[r.s][1] : null), fmt: v => Math.round(v) + "%" })), { min: 0, max: 100, mid: B.th, h: 120, yfmt: v => v + "%" }));
+  if (h.length > 1) w.append(miniChart(h.map(x => x.date), B.rows.map(r => ({ name: r.s, label: r.s + " " + r.name, cls: C[r.s] || "a", v: h.map(x => x[r.s] ? x[r.s][1] : null), fmt: v => Math.round(v) + "%" })), { min: 0, max: 100, mid: B.th, h: 120, yfmt: v => v + "%" }));
   w.append(foldNote("每隻成份股計一票，睇佢收市有冇高過自己嘅 EMA21。轉紅條件：XLP、XLU、XLV 三隻同時有 80% 或以上成份股企喺 EMA21 之上。2018 年起回測，出現之後 20 個交易日內 NDX 最差跌 5% 或以上嘅機會：2018 至 2021 年 35%（平時 25%），2022 年起 60%（平時 31%）。證據唔算強：主要嚟自 2021、2022 同 2026 年，9 年入面有 5 年冇比平時差，而且用今日嘅成份股計返以前。單睇一隻 ETF，試過 60% 至 90% 都搵唔到一個數字前後兩段都啱用，所以唔會單獨轉紅。"));
   box.append(w);
 }
@@ -2053,6 +2054,8 @@ function miniChart(dates, series, o) {
   ends.forEach(e => e.t.setAttribute("y", e.y));
   [[0, "start"], [n - 1, "end"]].forEach(([i, a]) => { const t = svgEl("text", { x: i ? w - R : L, y: h - 2, "text-anchor": a, class: "dl" }); t.textContent = md(dates[i]); s.append(t); });
   const box = el("div", "mcwrap"); box.append(s);
+  // 2026-12-22 用戶要求：圖喺電腦拉闊咗，啲字唔好跟住放大（--mk = 圖內單位 ÷ 實際闊度）
+  new ResizeObserver(() => { const b = s.getBoundingClientRect().width; if (b) s.style.setProperty("--mk", (w / b).toFixed(3)); }).observe(s);
   // 2026-12-22 用戶要求：指住（電腦）或者撳／左右掃（手機）只出嗰日每條線嘅數；唔再一次過列晒所有日子。所有走勢線圖（防守板塊廣度、廣度走勢、名單隻數）都一樣
   {
     const out = el("div", "mcread", hint), g = svgEl("g", { class: "mchov" }); s.append(g); box.prepend(out); s.classList.add("hov");
@@ -2066,7 +2069,7 @@ function miniChart(dates, series, o) {
     s.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") clear(); });   // 手機放手之後留住個數，撳第二度先清
     const off = e => { if (!s.isConnected) document.removeEventListener("pointerdown", off); else if (!s.contains(e.target)) clear(); }; document.addEventListener("pointerdown", off);
   }
-  if (o.legend !== false) { const lg = el("div", "mcleg"); series.forEach(sr => { const it = el("span", sr.cls); it.append(el("i"), document.createTextNode(sr.name)); lg.append(it); }); box.append(lg); }
+  if (o.legend !== false) { const lg = el("div", "mcleg"); series.forEach(sr => { const it = el("span", sr.cls); it.append(el("i"), document.createTextNode(sr.label || sr.name)); lg.append(it); }); box.append(lg); }
   return box;
 }
 function svgEl(t, a) { const e = document.createElementNS("http://www.w3.org/2000/svg", t); for (const k in a) e.setAttribute(k, a[k]); return e; }
@@ -2154,7 +2157,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-22ze";
+const PAGE_VER = "2026-12-22zf";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
