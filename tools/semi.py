@@ -2,6 +2,8 @@
 #   python3 tools/semi.py pre   CAND.json LIQUID.json            -> prints the inputs of every Prefilter batch still to run
 #   python3 tools/semi.py panel CAND.json LIQUID.json            -> prints the inputs of every Panel Batch still to run
 #   python3 tools/semi.py final CAND.json LIQUID.json ALREADY.json -> prints NEED_HELPER, or writes /tmp/tv/semi.json and /tmp/tv/semi_watchlist.json
+# 2026-12-22 (the user): Semi-Liquid takes 資訊科技 only. tools/it_names.json says which symbols are; pre prints NEED_SECTOR for symbols it
+#   does not know, the routine writes {"EXCHANGE:TICKER": true or false} to /tmp/tv/it_extra.json (true = GICS Information Technology) and runs pre again.
 # CAND = screener candidates, LIQUID = today's new Liquid, ALREADY = names with pullback grace; each a JSON list of EXCHANGE:TICKER.
 # Results are read from /tmp/tv (written by /tmp/tvx.py): pre.json, pan.json, pine/<SAFE>.json.
 import json, os, re, sys
@@ -24,6 +26,12 @@ def batches(todo):
         print(json.dumps({f"in_{i}": s for i, s in enumerate(b)}))
 cmd, cand, liquid = sys.argv[1], load(sys.argv[2]), set(load(sys.argv[3]))
 uni, pre, pan = universe(cand, liquid), load(f"{T}/pre.json"), load(f"{T}/pan.json")
+_n = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "it_names.json"), encoding="utf-8")); _x = load(f"{T}/it_extra.json")
+tech = {**{s: False for s in _n["other"]}, **{s: True for s in _n["it"]}}; tech = {**_x, **tech}
+unknown = [s for s in uni if s not in tech]
+if unknown and cmd == "pre": print("NEED_SECTOR", json.dumps(unknown)); sys.exit(0)
+if unknown: print("left out, sector unknown:", unknown)
+uni = [s for s in uni if tech.get(s) is True]
 keep = [s for s in uni if not (pre.get(s) or {}).get("drop")]
 if cmd == "pre": batches([s for s in uni if s not in pre])
 elif cmd == "panel": batches([s for s in keep if s not in pan or pan[s].get("bars") is None])
