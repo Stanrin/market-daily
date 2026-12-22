@@ -296,7 +296,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 .brief .strip .chip{font-size:12.5px;padding:2px 10px}
 .brief .strip .chip b{font-weight:600;margin-left:4px}
 .brief .strip .srow[hidden],.stance .ecg[hidden],.stance .score .srow2[hidden]{display:none}
-.brief .strip .samel{cursor:pointer} .brief .strip .samel .sub{font-size:12px}
+
 .brief .rmore summary,.magsum .rmore summary{cursor:pointer;color:var(--accent);font-size:12.5px;margin-top:2px}
 .brief .rmore[open] summary{margin-bottom:4px}
 .brief .reads{width:100%;min-width:0;border-collapse:collapse;font-size:13px;table-layout:fixed}
@@ -660,8 +660,8 @@ function chartSigs(P) {
 }
 function statusChips(box, it, noEma, sig) {
   // 2026-12-22 用戶話資訊太多：縮做一行，只睇 EMA21、SMA50、SMA200（綠 ▲ = 收市喺線上，紅 ▼ = 線下）；其餘線撳開大圖睇
-  // 2026-12-22 用戶再要求：下面加多一行 52W 高線、52W 低線；同日再加返 EMA9 排最前，電話一行放唔晒四條，所以 SMA200 落第二行
-  [[["ema9", "EMA9"], ["ema21", "EMA21"], ["sma50", "SMA50"]], [["sma200", "SMA200"], ["hav", "52W高線"], ["lav", "52W低線"]]].forEach(g => {
+  // 2026-12-22 用戶再要求：下面加多一行 52W 高線、52W 低線；同日再加返 EMA9，分三行：EMA、SMA、52W
+  [[["ema9", "EMA9"], ["ema21", "EMA21"]], [["sma50", "SMA50"], ["sma200", "SMA200"]], [["hav", "52W高線"], ["lav", "52W低線"]]].forEach(g => {
     const row = el("div", "pos trio");
     g.forEach(([k, l]) => { const r = rel(it.close, it[k]); if (r == null) return;
       const s = el("span", r >= 0 ? "up" : "down"); s.append(el("i", null, r >= 0 ? "▲" : "▼"), document.createTextNode(l)); s.title = "收市喺 " + l + (r >= 0 ? " 之上" : " 之下"); row.append(s); });
@@ -1402,8 +1402,7 @@ function focusChips(box, cl0, ln, mk) {
     ch.addEventListener("click", toggle); ch.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } }); });
   if (!cl.length) { const z = el("span", "sub", "未有：同一細分行業要有 3 隻或以上喺 " + ln); box.append(z); }
 }
-// 2026-12-17：狀態行抽出嚟做 function，等今日同上一個交易日可以用同一段程式比較（D 會暫時換做上一日）
-function stripRows(isPrev) {
+function stripRows() {
   const rows = {}; [["risk", "風險"], ["breadth", "廣度"], ["bchart", "廣度\n走勢"], ["state", "大市"], ["levels", "均線"], ["group", "焦點\n板塊"]].forEach(([k, t]) => { const r = el("div", "srow"); r.box = el("div", "sbox"); r.append(el("span", "slab", t), r.box); rows[k] = r; });
   const sc = (row, cls, k, v) => { const c = el("span", "chip " + cls, k); c.append(el("b", null, v)); rows[row].box.append(c); return c; };
   const g = D.gauge, gt = gTrend(g);
@@ -1437,7 +1436,7 @@ function stripRows(isPrev) {
   }
   // 2026-12-12 用戶要求移除「名單換血率」：回測（backtests/2026-12-12-churn.md）同另外四種用法都分唔開之後升跌
   // 2026-12-12 用戶要求：留意廣度同 QQQ 背馳（QQQ 一週升但廣度一週跌）。回測（backtests/2026-12-12-breadth-divergence.md）背馳之後 QQQ 大跌機會冇高過平時，所以用中性顏色
-  if (!isPrev) divChip(rows.breadth, $("briefStrip"), br, s5, ++DIV_GEN); // 背馳用今日圖表、遲啲先加，上一日比較唔計佢
+  divChip(rows.breadth, $("briefStrip"), br, s5, ++DIV_GEN); // 背馳用今日圖表、遲啲先加
   // 2026-12-17 用戶要求：廣度加細 line chart 睇近兩星期（breadthHist 最近 10 個交易日）。
   const bh = (D.breadthHist || []).slice(0, 10).reverse();
   if (bh.length >= 2) {
@@ -1475,19 +1474,7 @@ function stripRows(isPrev) {
   delete rows.levels;
   return rows;
 }
-function rowSig(k, r) {
-  return [...r.box.querySelectorAll(".chip")].map(c => c.className.replace(/\b(on|tap)\b/g, "").replace(/\s+/g, " ").trim() + "|" + (k === "state" ? c.textContent : c.textContent.replace(/[\d.,+\-−%]+/g, "").replace(/\s+/g, ""))).sort().join(";");
-}
-let PREV = null, PREV_FOR = null, SHOW_SAME = false;
-function loadPrev() {
-  const td = D && D.tradingDate; if (!td || PREV_FOR === td) return; PREV_FOR = td; PREV = null;
-  tmList().then(v => { const x = v.find(e => e.date < td); if (!x) return null;
-    const u = x.rp ? "replay/" + x.date + "/data.json" : x.sha ? TM_RAW + x.sha + "/data.json" : null;
-    return u ? fetch(u).then(r => r.ok ? r.json() : null) : null; })
-  .then(p => { if (p && D && D.tradingDate === td && p.tradingDate < td) { PREV = p; renderBrief(); } }).catch(() => {});
-}
 function renderBrief() {
-  loadPrev();
   const b = D.brief || null, head = $("briefHead"), pts = $("briefPoints"), w = $("briefWatch");
   $("briefDate").textContent = D.tradingDate ? D.tradingDate + " 收市" : "";
   pts.replaceChildren(); w.replaceChildren();
@@ -1532,17 +1519,8 @@ function renderBrief() {
   const strip = $("briefStrip"); strip.replaceChildren();
   // 2026-12-14 用戶要求：標籤唔好痴埋一舊，分類每類一行（風險／廣度／大市／均線）
   const rows = stripRows();
-  // 2026-12-17 用戶要求：狀態行只出今日有變嘅。同上一個交易日比（time machine 名單攞嗰日 data.json，用同一段程式砌一次）：
-  // 每行標籤嘅名同顏色一樣（數字唔計，大市行連數字都要一樣，因為派發日數／反彈日數本身就係狀態）= 冇變，收埋做一行灰字，撳就打開
-  const same = [];
-  if (PREV && PREV.tradingDate < D.tradingDate) { const keep = D; let pr = null; try { D = PREV; pr = stripRows(true); } catch (e) { pr = null; } finally { D = keep; }
-    // 2026-12-17 用戶要求：廣度細 line chart 搬出嚟自己一行，每日都顯示，唔參與收埋
-    // 2026-12-18 用戶要求：風險行每日都顯示，唔參與收埋
-    if (pr) Object.keys(rows).forEach(k => { if (k !== "bchart" && k !== "risk" && rows[k].box.children.length && pr[k] && rowSig(k, rows[k]) === rowSig(k, pr[k])) { rows[k].same = true; same.push(rows[k].firstChild.textContent.replace(/\n/g, "")); } }); }
-  Object.values(rows).forEach(r => { if (r.box.children.length) { r.hidden = !!r.same && !SHOW_SAME; strip.append(r); } });
-  if (same.length) { const md4 = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)), t = el("div", "srow samel");
-    t.append(el("span", "slab", ""), el("span", "sub", "同 " + md4(PREV.tradingDate) + " 一樣：" + same.join("、") + (SHOW_SAME ? " ▴ 收埋" : " ▾ 打開")));
-    t.setAttribute("role", "button"); t.tabIndex = 0; t.addEventListener("click", () => { SHOW_SAME = !SHOW_SAME; renderBrief(); }); strip.append(t); }
+  // 2026-12-22 用戶要求：唔再將同上一個交易日一樣嘅行收埋，每行每日都顯示
+  Object.values(rows).forEach(r => { if (r.box.children.length) strip.append(r); });
   strip.hidden = !strip.children.length;
   if (b) {
     head.textContent = b.headline || "";
@@ -2198,7 +2176,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-22v";
+const PAGE_VER = "2026-12-22w";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
