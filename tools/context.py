@@ -98,6 +98,8 @@ s5 = (d.get("gauge") or {}).get("s5fi") or {}  # 全市場廣度 INDEX:S5FI (202
 today["s5fi"] = s5.get("v")
 n1 = (d.get("gauge") or {}).get("ndfi") or {}  # NQ 廣度 INDEX:NDFI (2026-12-22: was never written to the daily record)
 if n1.get("v") is not None: today["ndfi"] = n1["v"]
+r2 = (d.get("gauge") or {}).get("r2fi") or {}  # IWM 廣度 INDEX:R2FI (2026-12-23, the user)
+if r2.get("v") is not None: today["r2fi"] = r2["v"]
 # 2b. Semi-Liquid breadth (2026-12-21, the user): same rule as Liquid - every name in the Semi-Liquid list on any of the last
 #     20 trading days (data.json semiSeen), share above EMA21. Prices come from the STEP 4F screener file. Skipped (no number)
 #     when no smallCap or when fewer than 90% of the names have prices.
@@ -128,6 +130,7 @@ d["breadth"] = dict(today, weekAgo=({"date": wk["date"], "pctE21": wk["pctE21"],
                     missing=len(d.get("liquid", [])) - liqn)
 d["breadth"]["s5fiWeekAgo"] = s5.get("wk")
 if n1.get("v") is not None: d["breadth"]["ndfiWeekAgo"] = n1.get("wk")
+if r2.get("v") is not None: d["breadth"]["r2fiWeekAgo"] = r2.get("wk")
 d["breadth"].pop("semi", None)
 if semi_obj:
     semi_obj["weekAgo"] = hist[5].get("semi") if len(hist) > 5 else None

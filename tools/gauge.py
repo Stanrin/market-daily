@@ -32,7 +32,7 @@ TH, EMAS, RUNS, BARS = 7, (10, 15, 21, 30, 40, 50), (3, 5, 8), 300  # BARS: enou
 VOLADJ = {"TECHDEF": (["RSPT", "SMH", "IGV"], ["XLP", "XLV", "XLU"])}
 PAIRLBL = {"TECHDEF": "RSPT+SMH+IGV / XLP+XLV+XLU"}
 FFILL = {"MOVE", "DXY"}  # published late some days: carry its last value forward at most 2 bars
-EXTRA = ["US10Y", "S5FI", "NDFI"]  # not scored: US10Y anomaly alert, S5FI / NDFI breadth; carried forward at most 2 bars
+EXTRA = ["US10Y", "S5FI", "NDFI", "R2FI"]  # not scored: US10Y anomaly alert, S5FI / NDFI / R2FI breadth; carried forward at most 2 bars
 # +3h: TVC:DXY stamps Monday at 21:00-22:00 UTC on Sunday
 def day(t): return datetime.datetime.fromtimestamp(t + 10800, datetime.timezone.utc).strftime("%Y-%m-%d")
 # every series is keyed by its session date, not its raw bar time: CBOE:VIX/VIX3M, TVC:US10Y and some indices
@@ -118,7 +118,7 @@ net = round(sum(W[L] * lay[L]["net"] for L in lay), 1)
 of = round(sum(W[L] * lay[L]["n"] for L in lay), 1)
 env = "進攻" if net >= TH else "防守" if net <= -TH else "中性"
 g = {"asOf": day(last_t), "v": 4, "rule": "avg18", "score": net, "net": net, "of": of, "th": TH, "env": env, "label": env, "layers": lay, "ratios": ratios,
-     "us10y": None, "s5fi": None, "ndfi": None}
+     "us10y": None, "s5fi": None, "ndfi": None, "r2fi": None}
 # US10Y anomaly alert (not scored): 5-day change in the yield against its normal swing = stdev of the previous 60 daily changes x sqrt(5)
 # z >= 2 = 失控急升, z <= -2 = 恐慌急插 (backtests/2026-12-08-gauge11-layered.md)
 try:
@@ -133,24 +133,21 @@ try:
                   "r": [round(x, 3) for x in ys[-N:]]}
 except Exception as ex:
     print("gauge: US10Y left out:", ex)
-try:
-    s = ffill(load("S5FI"))
-    if common[-1] not in s or common[-6] not in s: raise ValueError("stale")
-    g["s5fi"] = {"v": round(s[common[-1]], 2), "wk": round(s[common[-6]], 2)}
-except Exception as ex:
-    print("gauge: S5FI left out:", ex)
-# 2026-12-20 (user): NQ 廣度 = share of Nasdaq-100 stocks above their 50-day average (INDEX:NDFI), shown beside S&P500 廣度, not scored
-try:
-    s = ffill(load("NDFI"))
-    if common[-1] not in s or common[-6] not in s: raise ValueError("stale")
-    g["ndfi"] = {"v": round(s[common[-1]], 2), "wk": round(s[common[-6]], 2)}
-except Exception as ex:
-    print("gauge: NDFI left out:", ex)
-# 2026-12-23 (user): both breadth charts show the last two months, so the page gets both series day by day (d oldest first; null = no reading)
+# breadth, shown and not scored: share of stocks above their 50-day average. S5FI = S&P 500; NDFI = Nasdaq-100 (2026-12-20, user);
+# R2FI = Russell 2000, called IWM on the page (2026-12-23, user). d = the day of the reading: TradingView publishes these late some days
+# (12/22 was still missing at noon HKT on 12/23), then v is the previous day's reading and d says so
+for k in ("S5FI", "NDFI", "R2FI"):
+    try:
+        raw = load(k); s = ffill(raw)
+        if common[-1] not in s or common[-6] not in s: raise ValueError("stale")
+        g[k.lower()] = {"v": round(s[common[-1]], 2), "wk": round(s[common[-6]], 2), "d": max(t for t in raw if t <= common[-1])}
+    except Exception as ex:
+        print("gauge: " + k + " left out:", ex)
+# 2026-12-23 (user): both breadth charts show the last two months, so the page gets every series day by day (d oldest first; null = no reading that day, never carried forward)
 try:
     _bh, _bd = {}, common[-46:]
-    for k in ("S5FI", "NDFI"):
-        if os.path.exists(os.path.join(src, k + ".json")): _bh[k.lower()] = ffill(load(k))
+    for k in ("S5FI", "NDFI", "R2FI"):
+        if os.path.exists(os.path.join(src, k + ".json")): _bh[k.lower()] = load(k)
     if _bh: g["brHist"] = dict({"d": _bd}, **{k: [round(v[t], 1) if t in v else None for t in _bd] for k, v in _bh.items()})
 except Exception as ex:
     print("gauge: breadth history left out:", ex)
@@ -211,6 +208,6 @@ try:
 except Exception as ex:
     print("gauge: ETF table left out:", ex)
 json.dump(g, open(out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-print("gauge", g["asOf"], "net", net, "of", of, env, "base", lay["base"], "surf", lay["surf"], "us10y", g["us10y"] and {k: g["us10y"][k] for k in ("v", "chg5bp", "z", "alert")}, "s5fi", g["s5fi"],
+print("gauge", g["asOf"], "net", net, "of", of, env, "base", lay["base"], "surf", lay["surf"], "us10y", g["us10y"] and {k: g["us10y"][k] for k in ("v", "chg5bp", "z", "alert")}, "s5fi", g["s5fi"], "ndfi", g["ndfi"], "r2fi", g["r2fi"],
       [(x["name"], x["st"], x["tdays"], x["s"], x["s5"]) for x in ratios],
       "etfRel", g.get("etfRel") and [(r["s"], r["adj10"], r["adj20"]) for r in g["etfRel"]["rows"]])

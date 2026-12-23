@@ -1322,7 +1322,7 @@ function focusChips(box, cl0, ln, mk) {
 // 2026-12-22 用戶要求：廣度一律寫成「42% (昨42%，一週前 35%)」，防守板塊廣度都一樣
 const bTail = (y, wk) => { const p = [y != null ? "昨" + Math.round(y) + "%" : "", wk != null ? "一週前 " + Math.round(wk) + "%" : ""].filter(Boolean); return p.length ? " (" + p.join("，") + ")" : ""; };
 function stripRows() {
-  const rows = {}; /* 2026-12-23 用戶要求：大市同風險兩行都唔要，溫度計搬去取態標籤隔離，焦點板塊搬去強勢股名單最頂 */ [["breadth", "廣度"]].forEach(([k, t]) => { const r = el("div", "srow brrow"); r.box = el("div", "sbox"); const sl = el("span", "slab", t); sl.append(el("span", "bdef", "（SMA50以上股票比率）")); r.append(sl, r.box); rows[k] = r; }); // 2026-12-23 用戶要求：兩個廣度標題都寫返定義
+  const rows = {}; /* 2026-12-23 用戶要求：大市同風險兩行都唔要，溫度計搬去取態標籤隔離，焦點板塊搬去強勢股名單最頂 */ [["breadth", "廣度"]].forEach(([k, t]) => { const r = el("div", "srow brrow"); r.box = el("div", "sbox"); const sl = el("span", "slab", t); r.def = el("span", "bdef", "（SMA50以上股票比率）"); sl.append(r.def); r.append(sl, r.box); rows[k] = r; }); // 2026-12-23 用戶要求：兩個廣度標題都寫返定義
   rows.breadth.box.classList.add("brcol"); // 2026-12-22 用戶要求：廣度每個數字獨立一行（防守板塊廣度都係）
   const sc = (row, cls, k, v) => { const c = el("span", "chip " + cls, k); c.append(el("b", null, v)); rows[row].box.append(c); return c; };
   const g = D.gauge;
@@ -1341,16 +1341,22 @@ function stripRows() {
   const yq = s5h.length > 1 && s5h[0].date === D.tradingDate && s5h[1].ndfi != null ? s5h[1].ndfi : null;
   // 2026-12-20 用戶要求（backtests/2026-12-20-breadth-threshold.md）：NQ 廣度 25–60 每個門檻逐年都唔穩陣（低過 40 只係 9 年有 3 年比較差）→ 唔轉色，淨係顯示數字
   if (nq && bOne) { sc("breadth", "", "NQ:", Math.round(nq.v) + "%" + bTail(yq, nq.wk)).title = "Nasdaq-100 企 50 日線上嘅比例（NDFI）。唔轉色：回測搵唔到一個數字逐年都分得開之後 QQQ 有冇大跌（backtests/2026-12-20-breadth-threshold.md）"; }
+  const r2 = br && br.r2fi != null ? { v: br.r2fi, wk: br.r2fiWeekAgo } : g && g.r2fi ? { v: g.r2fi.v, wk: g.r2fi.wk } : null, yr = s5h.length > 1 && s5h[0].date === D.tradingDate && s5h[1].r2fi != null ? s5h[1].r2fi : null;
+  if (r2 && bOne) { sc("breadth", "", "IWM:", Math.round(r2.v) + "%" + bTail(yr, r2.wk)).title = "羅素 2000 成份股企 50 日線上嘅比例（R2FI）"; }
   // 2026-12-12 用戶要求移除「名單換血率」：回測（backtests/2026-12-12-churn.md）同另外四種用法都分唔開之後升跌
   // 2026-12-12 用戶要求：留意廣度同 QQQ 背馳（QQQ 一週升但廣度一週跌）。回測（backtests/2026-12-12-breadth-divergence.md）背馳之後 QQQ 大跌機會冇高過平時，所以用中性顏色
   divChip(rows.breadth, $("briefStrip"), br, s5, ++DIV_GEN); // 背馳用今日圖表、遲啲先加
   // 2026-12-23 用戶要求：兩個廣度圖都睇過去兩個月（gauge.brHist，tools/gauge.py 每日由 S5FI／NDFI 原數寫入）；冇就用返 breadthHist
-  const bq = g && g.brHist, bh = last2m(bq && (bq.d || []).length > 1 ? bq.d.map((d, i) => ({ date: d, s5fi: (bq.s5fi || [])[i], ndfi: (bq.ndfi || [])[i] })) : (D.breadthHist || []).slice().reverse());
+  const bq = g && g.brHist, bh = last2m(bq && (bq.d || []).length > 1 ? bq.d.map((d, i) => ({ date: d, s5fi: (bq.s5fi || [])[i], ndfi: (bq.ndfi || [])[i], r2fi: (bq.r2fi || [])[i] })) : (D.breadthHist || []).slice().reverse());
+  // 2026-12-23：TradingView 有時遲出廣度數（12/22 嗰日三個都未有）：圖畫到最後有數嗰日，標題寫明截至邊日，唔用舊數頂當日
+  while (bh.length && [bh[bh.length - 1].s5fi, bh[bh.length - 1].ndfi, bh[bh.length - 1].r2fi].every(v => v == null)) bh.pop();
   if (bh.length >= 2) {
-    const sb = bh.map(x => x.s5fi), sq = bh.map(x => x.ndfi != null ? x.ndfi : null), av = sb.concat(sq).filter(v => v != null);
+    const bd = bh[bh.length - 1].date; if (bd !== D.tradingDate) rows.breadth.def.textContent += "（截至 " + +bd.slice(5, 7) + "/" + +bd.slice(8, 10) + "）";
+    // 2026-12-23 用戶要求：加入 IWM（羅素 2000 成份股，INDEX:R2FI）
+    const col = k => bh.map(x => x[k] != null ? x[k] : null), sb = col("s5fi"), sq = col("ndfi"), si = col("r2fi"), av = sb.concat(sq, si).filter(v => v != null);
     if (av.length) {
     // 2026-12-23 用戶要求：同防守板塊廣度一樣，Y 軸一定係 0 至 100%
-    rows.breadth.box.prepend(miniChart(bh.map(x => x.date), [{ name: "S&P500", cls: "s5", v: sb, fmt: v => Math.round(v) + "%" }].concat(sq.some(v => v != null) ? [{ name: "NQ", cls: "nq", v: sq, fmt: v => Math.round(v) + "%" }] : []), { min: 0, max: 100, mid: 50, h: 120, legend: false, tail: true, yfmt: v => v + "%" })); } }
+    rows.breadth.box.prepend(miniChart(bh.map(x => x.date), [{ name: "S&P500", cls: "s5", v: sb, fmt: v => Math.round(v) + "%" }].concat(sq.some(v => v != null) ? [{ name: "NQ", cls: "nq", v: sq, fmt: v => Math.round(v) + "%" }] : [], si.some(v => v != null) ? [{ name: "IWM", cls: "sl", v: si, fmt: v => Math.round(v) + "%" }] : []), { min: 0, max: 100, mid: 50, h: 120, legend: false, tail: true, yfmt: v => v + "%" })); } }
   return rows;
 }
 function renderBrief() {
@@ -2001,7 +2007,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-23l";
+const PAGE_VER = "2026-12-23m";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
