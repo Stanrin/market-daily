@@ -5,6 +5,7 @@
 #   python3 tools/gap.py date                 -> prints the US trading day to look at, or STOP if gap.json already has it
 #   python3 tools/gap.py pick                 -> /tmp/tv/gap_cand.json and the ohlcv list to fetch (count 60 each, AMEX:SPY first)
 #   python3 tools/gap.py check DATE           -> /tmp/tv/gap_keep.json and the stocks that pass (need the Pine helper + news next)
+#   python3 tools/gap.py peers                -> prints BATCH lines: each KEEP stock + its peers (from gap_info.json), for mcp-tv-get-symbol-data-batch
 #   python3 tools/gap.py build DATE gap.json  -> adds the day to gap.json (reads /tmp/tv/gap_info.json written by the routine)
 #     and writes gapcharts/<SAFE>.json (the big chart, same format as charts/) from get-ohlcv count 520; removes charts no longer listed
 import json, os, re, sys, datetime as dt
@@ -14,6 +15,9 @@ SCR = OUT + "/screener/" + "_".join(re.sub(r"[^A-Za-z0-9.]", "_", c) for c in CO
 HOL = {"2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25",
        "2027-12-24", "2028-01-17", "2028-02-21", "2028-04-14", "2028-05-29", "2028-06-19", "2028-07-04", "2028-09-04", "2028-11-23", "2028-12-25"}
 PRE, MULT, MCAP, MAXC, KEEP = 1.5, 2.0, 1.0, 50, 5  # MAXC 50: user OK with 50-100 TradingView calls a day (12/23); KEEP 5 trading days (user 12/23)
+# Peers (user 12/24): Claude picks 5-8 stocks with the same main business; only those with 30-day average traded value >= PEERV count.
+#   Group Move = GN or more peers up GP% or more that day. Data: /tmp/tv/batch.json (columns close, change, Perf.1M, AvgValue.Traded_30d).
+PEERV, GN, GP = 2e7, 3, 3.0
 safe = lambda s: re.sub(r"[^A-Za-z0-9.]", "_", s)
 load = lambda p: json.load(open(p, encoding="utf-8"))
 def ohlcv(s, n=60):
@@ -23,6 +27,15 @@ def ohlcv(s, n=60):
     if isinstance(b, dict): b = [dict(t=t, o=o, h=h, l=l, c=c, v=v) for t, o, h, l, c, v in zip(b["t"], b["o"], b["h"], b["l"], b["c"], b["v"])]
     for x in b: x["d"] = (dt.datetime.fromtimestamp(x["t"], dt.timezone.utc) - dt.timedelta(hours=5)).strftime("%Y-%m-%d")
     return b, load(p).get("description") or ""
+def peers(r, i, bat, bad):
+    ps = i.get("peers")
+    if not ps: bad.append(r["s"] + " (no peers)"); return None, None
+    me = bat.get(r["s"]) or {}
+    if not me.get("close") or abs(me["close"] / r["close"] - 1) > 0.005: bad.append(r["s"] + " (peer data not for this day)"); return None, None
+    out = [{"s": s, "chg": round(bat[s]["change"], 1), "m1": None if bat[s].get("Perf.1M") is None else round(bat[s]["Perf.1M"], 1)}
+           for s in dict.fromkeys(ps) if s != r["s"] and (bat.get(s) or {}).get("change") is not None and (bat[s].get("AvgValue.Traded_30d") or 0) >= PEERV]
+    out.sort(key=lambda p: -p["chg"])
+    return out, sum(p["chg"] >= GP for p in out) >= GN
 def tday():  # the last NYSE trading day before today's Hong Kong date
     d = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=8)).date() - dt.timedelta(days=1)
     while d.weekday() > 4 or d.isoformat() in HOL: d -= dt.timedelta(days=1)
@@ -56,9 +69,16 @@ def main(a):
         keep.sort(key=lambda r: -r["chg"]); json.dump(keep, open(OUT + "/gap_keep.json", "w"), ensure_ascii=False)
         if miss: print("PROBLEM no", D, "bar for", " ".join(miss))
         print("KEEP", json.dumps([r["s"] for r in keep]))
+    elif a[0] == "peers":
+        info = load(OUT + "/gap_info.json") if os.path.exists(OUT + "/gap_info.json") else {}; syms = []
+        for r in load(OUT + "/gap_keep.json"):
+            for s in [r["s"]] + list((info.get(r["s"]) or {}).get("peers") or []):
+                if s not in syms: syms.append(s)
+        for k in range(0, len(syms), 50): print("BATCH", json.dumps(syms[k:k + 50]))
     elif a[0] == "build":
         D, path = a[1], a[2]; keep = load(OUT + "/gap_keep.json"); info = load(OUT + "/gap_info.json") if os.path.exists(OUT + "/gap_info.json") else {}
         rows, bad = [], []
+        bat = load(OUT + "/batch.json") if os.path.exists(OUT + "/batch.json") else {}
         CD = os.path.join(os.path.dirname(os.path.abspath(path)), "gapcharts"); os.makedirs(CD, exist_ok=True)
         for r in keep:
             p = f"{OUT}/pine/{safe(r['s'])}.json"; cap = None
@@ -72,7 +92,8 @@ def main(a):
             else:
                 b = [x for x in b[0] if x["d"] <= D]
                 json.dump({"s": r["s"], **{k: [x[k] for x in b] for k in ("t", "o", "h", "l", "c", "v")}}, open(f"{CD}/{safe(r['s'])}.json", "w"), separators=(",", ":"))
-            rows.append(dict(r, cap=round(cap, 1), d52h=None if d52 is None else round(d52, 1), sector=i.get("sector", ""), sub=i.get("sub", ""), why=i.get("why", ""), src=(i.get("src") or [])[:2]))
+            pr, grp = peers(r, i, bat, bad)
+            rows.append(dict(r, peers=pr, grp=grp, cap=round(cap, 1), d52h=None if d52 is None else round(d52, 1), sector=i.get("sector", ""), sub=i.get("sub", ""), why=i.get("why", ""), src=(i.get("src") or [])[:2]))
         g = load(path) if os.path.exists(path) else {"days": []}
         g["days"] = sorted([x for x in g["days"] if x["date"] != D] + [{"date": D, "rows": rows}], key=lambda x: x["date"], reverse=True)[:KEEP]
         g["updated"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
