@@ -13,7 +13,7 @@ COLS = ["close", "high", "low", "gap", "change", "change_from_open", "Value.Trad
 SCR = OUT + "/screener/" + "_".join(re.sub(r"[^A-Za-z0-9.]", "_", c) for c in COLS) + ".json"
 HOL = {"2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25",
        "2027-12-24", "2028-01-17", "2028-02-21", "2028-04-14", "2028-05-29", "2028-06-19", "2028-07-04", "2028-09-04", "2028-11-23", "2028-12-25"}
-PRE, MULT, MCAP, MAXC, KEEP = 1.5, 2.0, 1.0, 50, 20  # MAXC 50: user OK with 50-100 TradingView calls a day (12/23)
+PRE, MULT, MCAP, MAXC, KEEP = 1.5, 2.0, 1.0, 50, 5  # MAXC 50: user OK with 50-100 TradingView calls a day (12/23); KEEP 5 trading days (user 12/23)
 safe = lambda s: re.sub(r"[^A-Za-z0-9.]", "_", s)
 load = lambda p: json.load(open(p, encoding="utf-8"))
 def ohlcv(s, n=60):

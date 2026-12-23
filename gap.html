@@ -17,7 +17,7 @@ h1{font:700 20px/1.2 var(--f-display);margin:0}
 .back{margin-left:auto;text-decoration:none;color:var(--accent);font-weight:700;font-size:14px;white-space:nowrap}
 main{padding:14px 0 40px}
 details.crit{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:14px}
-details.crit summary{cursor:pointer;font-weight:700}details.crit ul{margin:8px 0 0;padding-left:1.3em;color:var(--muted);font-size:14px}
+details.crit summary{cursor:pointer;font-weight:700}details.crit.fine{margin:22px 0 0}details.crit.fine p{margin:8px 0 0}details.crit ul{margin:8px 0 0;padding-left:1.3em;color:var(--muted);font-size:14px}
 .day h2{font:700 18px/1.3 var(--f-display);margin:18px 0 10px;display:flex;gap:10px;align-items:baseline}
 details.day>summary{cursor:pointer;list-style:none}details.day>summary::-webkit-details-marker{display:none}
 details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}details.day[open]>summary h2::after{content:"▾"}
@@ -27,7 +27,7 @@ details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}de
 .tk{font:700 18px/1.2 var(--f-num);text-decoration:none}.tk:hover{text-decoration:underline}
 .nm{color:var(--muted);font-size:13px;flex:1 1 140px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.chip{font-size:12px;border-radius:999px;padding:1px 9px;background:var(--accent-soft);color:var(--ink)}.chip.s{background:#232835;color:var(--muted)}
+.chip{font-size:12px;border-radius:999px;padding:1px 9px;background:var(--accent-soft);color:var(--ink)}.chip.s{background:#232835;color:var(--muted)}.chip.d{background:#3a3320;color:#e5a23a;font-weight:600}
 .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
 .nums div{background:#1d212a;border-radius:10px;padding:6px 8px}.nums b{display:block;font:600 15px/1.3 var(--f-num)}.nums span{color:var(--muted);font-size:11.5px}
 .up{color:var(--up)}
@@ -47,7 +47,7 @@ details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}de
     <li>當日成交額 ≥ 50 日平均 2 倍</li>
   </ul></details>
   <div id="box"><div class="none">載入中…</div></div>
-  <p class="fine">撳每張卡睇大圖（同收市日報一樣）。卡底細圖係最近 1 個月：淺色底 = 跳空嗰日，虛線 = 嗰日最高同收市，黃色帶 = 裂口（前一日最高至嗰日最低）；底部成交額，實色 = 前 50 日平均 2 倍或以上，紫線 = 前 50 日平均。缺口 = 當日最低高過昨日最高幾多 %，即係圖上見到嘅裂口。新聞欄只係列出嗰日開市前同盤中嘅新聞標題講咩，唔代表一定就係跳空嘅原因。行業同細分行業由 Claude 按公司主要收入判斷。數據來自 TradingView，每朝更新，保留最近 20 個交易日。</p>
+  <details class="crit fine"><summary>說明</summary><p>撳每張卡睇大圖（同收市日報一樣）。卡底細圖係最近 1 個月：淺色底 = 跳空嗰日，虛線 = 嗰日最高同收市，黃色帶 = 裂口（前一日最高至嗰日最低）；底部成交額，實色 = 前 50 日平均 2 倍或以上，紫線 = 前 50 日平均。缺口 = 當日最低高過昨日最高幾多 %，即係圖上見到嘅裂口。新聞欄只係列出嗰日開市前同盤中嘅新聞標題講咩，唔代表一定就係跳空嘅原因。行業同細分行業由 Claude 按公司主要收入判斷。數據來自 TradingView，每朝更新，保留最近 5 個交易日。</p></details>
 </main>
 <script>
 (() => {
@@ -64,7 +64,7 @@ details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}de
     c.addEventListener("click", e => { if (!e.target.closest("a")) location.href = big; });
     c.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target === c) { e.preventDefault(); location.href = big; } });
     top.append(a, el("span", "nm", r.name || ""), el("span", "big", "睇大圖 ›")); c.append(top);
-    const ch = el("div", "chips"); if (r.sector) ch.append(el("span", "chip s", r.sector)); if (r.sub) ch.append(el("span", "chip", r.sub)); if (ch.childNodes.length) c.append(ch);
+    const ch = el("div", "chips"); ch.append(el("span", "chip d", md(d).replace(/（.*/, "") + " 跳空")); /* 2026-12-23 用戶要求：每張卡標明係邊日嘅紀錄 */ if (r.sector) ch.append(el("span", "chip s", r.sector)); if (r.sub) ch.append(el("span", "chip", r.sub)); if (ch.childNodes.length) c.append(ch);
     const n = el("div", "nums"), cell = (v, k, cls) => { const d = el("div"); d.append(el("b", cls, v), el("span", null, k)); n.append(d); };
     if (r.gapl != null) cell(sg(r.gapl), "缺口", r.gapl > 0 ? "up" : ""); /* 負數 = 盤中跌返入昨日範圍，缺口已補 */ else cell(sg(r.gap), "跳空", "up"); /* 2026-12-23 用戶要求：缺口（當日最低 vs 昨日最高）取代跳空（開市 vs 昨日收市） */ cell(sg(r.chg), "全日", r.chg > 0 ? "up" : ""); cell(r.mult.toFixed(1) + " 倍", "成交額 vs 50 日");
     cell(r.d52h == null ? "—" : r.d52h.toFixed(1) + "%", "距 52 週高"); cell(r.cap >= 100 ? Math.round(r.cap).toLocaleString("en-US") + "B" : r.cap.toFixed(1) + "B", "市值（美元）"); cell("$" + (r.high != null ? r.high.toFixed(2) + "/" : "") + r.close.toFixed(2), r.high != null ? "最高／收市" : "收市"); // 2026-12-23 用戶要求：最高同收市一齊寫
@@ -128,7 +128,7 @@ details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}de
   }
   // 2026-12-23 用戶話呢頁唔識自己更新：同收市日報一樣，網頁有新版就自己重新載入（每次改 gap.html 要改 PAGE_VER），
   // 打開時、之後每 15 分鐘、同埋切返嚟呢個視窗時，檢查 gap.json 有冇變，有變先重畫
-  const PAGE_VER = "2026-12-23e";
+  const PAGE_VER = "2026-12-23f";
   function checkPage() {
     fetch(location.href.split("#")[0], { cache: "reload" }).then(r => r.ok ? r.text() : "").then(t => {
       const m = t.match(/const PAGE_VER = "([^"]+)"/); if (!m || m[1] === PAGE_VER) return;
