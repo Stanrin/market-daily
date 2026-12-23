@@ -46,7 +46,7 @@ details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}de
     <li>當日成交額 ≥ 50 日平均 2 倍</li>
   </ul></details>
   <div id="box"><div class="none">載入中…</div></div>
-  <p class="fine">撳每張卡睇大圖（同收市日報一樣）。新聞欄只係列出嗰日開市前同盤中嘅新聞標題講咩，唔代表一定就係跳空嘅原因。行業同細分行業由 Claude 按公司主要收入判斷。數據來自 TradingView，每朝更新，保留最近 20 個交易日。</p>
+  <p class="fine">撳每張卡睇大圖（同收市日報一樣）。缺口 = 當日最低高過昨日最高幾多 %，即係圖上見到嘅裂口。新聞欄只係列出嗰日開市前同盤中嘅新聞標題講咩，唔代表一定就係跳空嘅原因。行業同細分行業由 Claude 按公司主要收入判斷。數據來自 TradingView，每朝更新，保留最近 20 個交易日。</p>
 </main>
 <script>
 (() => {
@@ -65,7 +65,7 @@ details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}de
     top.append(a, el("span", "nm", r.name || ""), el("span", "big", "睇大圖 ›")); c.append(top);
     const ch = el("div", "chips"); if (r.sector) ch.append(el("span", "chip s", r.sector)); if (r.sub) ch.append(el("span", "chip", r.sub)); if (ch.childNodes.length) c.append(ch);
     const n = el("div", "nums"), cell = (v, k, cls) => { const d = el("div"); d.append(el("b", cls, v), el("span", null, k)); n.append(d); };
-    cell(sg(r.gap), "跳空", "up"); cell(sg(r.chg), "全日", r.chg > 0 ? "up" : ""); cell(r.mult.toFixed(1) + " 倍", "成交額 vs 50 日");
+    if (r.gapl != null) cell(sg(r.gapl), "缺口", r.gapl > 0 ? "up" : ""); /* 負數 = 盤中跌返入昨日範圍，缺口已補 */ else cell(sg(r.gap), "跳空", "up"); /* 2026-12-23 用戶要求：缺口（當日最低 vs 昨日最高）取代跳空（開市 vs 昨日收市） */ cell(sg(r.chg), "全日", r.chg > 0 ? "up" : ""); cell(r.mult.toFixed(1) + " 倍", "成交額 vs 50 日");
     cell(r.d52h == null ? "—" : r.d52h.toFixed(1) + "%", "距 52 週高"); cell(r.cap >= 100 ? Math.round(r.cap).toLocaleString("en-US") + "B" : r.cap.toFixed(1) + "B", "市值（美元）"); cell("$" + (r.high != null ? r.high.toFixed(2) + "/" : "") + r.close.toFixed(2), r.high != null ? "最高／收市" : "收市"); // 2026-12-23 用戶要求：最高同收市一齊寫
     c.append(n);
     const w = el("div", "why"); w.append(el("span", "lb", "新聞"), document.createTextNode(r.why || "未有")); c.append(w);
@@ -78,12 +78,33 @@ details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}de
     if (d.rows.length) { const g = el("div", "grid"); d.rows.forEach(r => g.append(card(r, d.date))); det.append(g); } else det.append(el("div", "none", "呢日冇股票符合全部條件"));
     return det;
   }
-  fetch("gap.json?v=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(g => {
-    const box = $("box"); box.replaceChildren();
-    if (!g.days || !g.days.length) { box.append(el("div", "none", "未有數據")); return; }
-    $("asof").textContent = g.days[0].date + " 收市";
-    g.days.forEach((d, i) => box.append(day(d, i === 0)));
-  }).catch(() => { $("box").replaceChildren(el("div", "none", "讀唔到數據，遲啲再試")); });
+  // 2026-12-23 用戶話呢頁唔識自己更新：同收市日報一樣，網頁有新版就自己重新載入（每次改 gap.html 要改 PAGE_VER），
+  // 打開時、之後每 15 分鐘、同埋切返嚟呢個視窗時，檢查 gap.json 有冇變，有變先重畫
+  const PAGE_VER = "2026-12-23a";
+  function checkPage() {
+    fetch(location.href.split("#")[0], { cache: "reload" }).then(r => r.ok ? r.text() : "").then(t => {
+      const m = t.match(/const PAGE_VER = "([^"]+)"/); if (!m || m[1] === PAGE_VER) return;
+      const k = "gapReload:" + m[1]; if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); location.reload();
+    }).catch(() => {});
+  }
+  let lastRaw = "", lastCheck = 0, loading = false;
+  function load(first) {
+    if (loading) return; loading = true; lastCheck = Date.now(); checkPage();
+    fetch("gap.json?v=" + Date.now(), { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(raw => {
+      if (!first && raw === lastRaw) return;
+      const g = JSON.parse(raw); lastRaw = raw;
+      const box = $("box"), y = window.scrollY, was = new Set([...box.querySelectorAll("details.day[open]")].map(x => x.dataset.d));
+      box.replaceChildren();
+      if (!g.days || !g.days.length) { box.append(el("div", "none", "未有數據")); return; }
+      $("asof").textContent = g.days[0].date + " 收市";
+      g.days.forEach((d, i) => { const x = day(d, first || !was.size ? i === 0 : was.has(d.date) || i === 0); x.dataset.d = d.date; box.append(x); });
+      if (!first) window.scrollTo(0, y);
+    }).catch(() => { if (first) $("box").replaceChildren(el("div", "none", "讀唔到數據，遲啲再試")); }).finally(() => { loading = false; });
+  }
+  load(true);
+  setInterval(() => { if (document.visibilityState === "visible") load(false); }, 15 * 60 * 1000);
+  const recheck = () => { if (document.visibilityState === "visible" && Date.now() - lastCheck > 60 * 1000) load(false); };
+  document.addEventListener("visibilitychange", recheck); window.addEventListener("focus", recheck);
 })();
 </script>
 </body></html>
