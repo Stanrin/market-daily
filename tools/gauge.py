@@ -77,7 +77,7 @@ for k, (ta, da) in VOLADJ.items():
     ia, ib = voladj(ta), voladj(da)
     px[k] = {t: ia[t] / ib[t] for t in common}
 N = 45
-ratios = []
+ratios, tot = [], {}  # tot: day -> weighted sum of every reading, for the risk label below
 lay = {"base": {"up": 0, "dn": 0, "chop": 0}, "surf": {"up": 0, "dn": 0, "chop": 0}}
 for a, b, name, mean, inv, layer in PAIRS:
     r = [px[a][t] / px[b][t] if b else px[a][t] for t in common if t in px[a]]
@@ -87,6 +87,7 @@ for a, b, name, mean, inv, layer in PAIRS:
         return o
     ema = emas(21)
     i = len(r) - 1
+    rt = [t for t in common if t in px[a]]
     good = [(x <= m) if inv else (x > m) for x, m in zip(r, ema)]  # True = on the risk-on side of its EMA21 today
     on, days = good[i], 1
     while i - days >= 0 and good[i - days] == on: days += 1
@@ -107,6 +108,7 @@ for a, b, name, mean, inv, layer in PAIRS:
     while i - tdays >= 0 and sgn[i - tdays] == sgn[i]: tdays += 1
     lay[layer]["up" if st == "進攻" else "dn" if st == "防守" else "chop"] += 1
     lay[layer]["sum"] = lay[layer].get("sum", 0) + s[i] / n18
+    for t, v in zip(rt, s): tot[t] = tot.get(t, 0) + W[layer] * v / n18
     base = r[-N]
     ratios.append({"pair": PAIRLBL.get(a, a + (" / " + b if b else "")), "name": name, "mean": mean, "on": on, "inv": inv, "days": days,
                    "tdays": tdays, "s": round(s[i] / n18, 2), "s5": round(s[i - 5] / n18, 2), "k": k, "layer": layer, "w": W[layer], "st": st,
@@ -207,7 +209,24 @@ try:
                     "benchAtrp": round(bn["atrp"], 4), "benchOwn20": round(bn["perf20"] / bn["atrp"], 2), "benchOwn10": round(bn["perf10"] / bn["atrp"], 2), "rows": rows}
 except Exception as ex:
     print("gauge: ETF table left out:", ex)
+# 2026-12-23 (user; backtests/2026-12-23-risk-on-off-rule.md): the page's Risk On / 中性 / Off label, a fixed rule beside the 進取／試探／防守 judgement.
+# score 0..1 = mean of the gauge (net -of..+of put on 0..1), 1 - rank of VIX in its last 252 closes, and R2FI / 100 (left out if stale).
+# <= 0.40 off, >= 0.60 on, else mid; the label turns after 3 closes in a row at the new level. raw / run = today's level and its closes in a row.
+try:
+    v, r2 = [px["VIX"][t] for t in common], ffill(load("R2FI")) if os.path.exists(os.path.join(src, "R2FI.json")) else {}
+    lv, cur, run, prev, since = [], None, 0, None, None
+    for j in range(251, len(common)):
+        t = common[j]; w = v[j - 251:j + 1]; below = sum(x <= v[j] for x in w) / 252
+        p = [(tot[t] / of + 1) / 2, 1 - below] + ([r2[t] / 100] if t in r2 else [])
+        z = sum(p) / len(p); raw = "off" if z <= .4 else "on" if z >= .6 else "mid"
+        run = run + 1 if raw == prev else 1; prev = raw
+        if run >= 3 and raw != cur: cur, since = raw, t
+    if cur is None: raise ValueError("no level held three days")
+    g["risk"] = {"level": cur, "since": since, "raw": raw, "run": run, "score": round(z, 2), "gauge": env, "vix": round(v[-1], 2), "vixPct": round(100 * below),
+                 "r2fi": (g["r2fi"] or {}).get("v"), "r2d": (g["r2fi"] or {}).get("d")}
+except Exception as ex:
+    print("gauge: risk label left out:", ex)
 json.dump(g, open(out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-print("gauge", g["asOf"], "net", net, "of", of, env, "base", lay["base"], "surf", lay["surf"], "us10y", g["us10y"] and {k: g["us10y"][k] for k in ("v", "chg5bp", "z", "alert")}, "s5fi", g["s5fi"], "ndfi", g["ndfi"], "r2fi", g["r2fi"],
+print("gauge", g["asOf"], "net", net, "of", of, env, "base", lay["base"], "surf", lay["surf"], "us10y", g["us10y"] and {k: g["us10y"][k] for k in ("v", "chg5bp", "z", "alert")}, "s5fi", g["s5fi"], "ndfi", g["ndfi"], "r2fi", g["r2fi"], "risk", g.get("risk"),
       [(x["name"], x["st"], x["tdays"], x["s"], x["s5"]) for x in ratios],
       "etfRel", g.get("etfRel") and [(r["s"], r["adj10"], r["adj20"]) for r in g["etfRel"]["rows"]])
