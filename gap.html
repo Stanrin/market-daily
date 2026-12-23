@@ -1,0 +1,84 @@
+<!doctype html><html lang="zh-HK"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#171a21"><link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="跳空高走">
+<title>跳空高走</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=Noto+Sans+HK:wght@400;500;700&display=swap">
+<style>
+/* 2026-12-23 用戶要求：另一個網址嘅跳空高走股 dashboard（數據 gap.json，任務 8 每朝更新）；顏色同收市日報深色一樣 */
+:root{--bg:#0f1115;--surface:#171a21;--ink:#e8eaf0;--muted:#9aa1b0;--line:#2a2f3a;--accent:#a07cf5;--accent-soft:#2a2140;--up:#3cc48d;--up-soft:#15302a;--warn:#e5a23a;
+  --f-display:"IBM Plex Sans Condensed","Noto Sans HK",system-ui,sans-serif;--f-body:"Noto Sans HK","IBM Plex Sans",system-ui,sans-serif;--f-num:"IBM Plex Mono","Noto Sans HK",ui-monospace,Menlo,Consolas,monospace;color-scheme:dark}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--f-body)}
+a{color:inherit}
+header{position:sticky;top:0;z-index:5;background:rgba(15,17,21,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+header .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-block:10px;padding-top:max(10px,env(safe-area-inset-top))}
+h1{font:700 20px/1.2 var(--f-display);margin:0}
+.sub{color:var(--muted);font-size:13px}
+.back{margin-left:auto;text-decoration:none;color:var(--accent);font-weight:700;font-size:14px;white-space:nowrap}
+main{padding:14px 0 40px}
+details.crit{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:14px}
+details.crit summary{cursor:pointer;font-weight:700}details.crit ul{margin:8px 0 0;padding-left:1.3em;color:var(--muted);font-size:14px}
+.day h2{font:700 18px/1.3 var(--f-display);margin:18px 0 10px;display:flex;gap:10px;align-items:baseline}
+details.day>summary{cursor:pointer;list-style:none}details.day>summary::-webkit-details-marker{display:none}
+details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}details.day[open]>summary h2::after{content:"▾"}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}@media (min-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}.card{min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.tk{font:700 18px/1.2 var(--f-num);text-decoration:none}.tk:hover{text-decoration:underline}
+.nm{color:var(--muted);font-size:13px;flex:1 1 140px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{font-size:12px;border-radius:999px;padding:1px 9px;background:var(--accent-soft);color:var(--ink)}.chip.s{background:#232835;color:var(--muted)}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.nums div{background:#1d212a;border-radius:10px;padding:6px 8px}.nums b{display:block;font:600 15px/1.3 var(--f-num)}.nums span{color:var(--muted);font-size:11.5px}
+.up{color:var(--up)}
+.why{margin-top:10px;font-size:14.5px}.why .lb{color:var(--muted);font-size:12px;margin-right:6px}
+.src{margin-top:6px;display:flex;flex-direction:column;gap:2px}.src a{color:var(--muted);font-size:12.5px;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.src a:hover{color:var(--ink);text-decoration:underline}
+.none{color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:14px}
+.fine{color:var(--muted);font-size:12.5px;margin-top:22px}
+@media (max-width:420px){.nums{grid-template-columns:repeat(2,1fr)}}
+</style></head><body>
+<header><div class="wrap"><h1>跳空高走</h1><span class="sub" id="asof"></span><a class="back" href="./">收市日報 ›</a></div></header>
+<main class="wrap">
+  <details class="crit"><summary>篩選條件</summary><ul>
+    <li>30 日平均成交額 ≥ 1 億美元、市值 ≥ 10 億美元、股價 ≥ 10 美元</li>
+    <li>開市高過昨日最高位（中間有缺口）</li>
+    <li>收市高過開市價</li>
+    <li>當日成交額 ≥ 50 日平均 2 倍</li>
+  </ul></details>
+  <div id="box"><div class="none">載入中…</div></div>
+  <p class="fine">新聞欄只係列出嗰日開市前同盤中嘅新聞標題講咩，唔代表一定就係跳空嘅原因。行業同細分行業由 Claude 按公司主要收入判斷。數據來自 TradingView，每朝更新，保留最近 20 個交易日。</p>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), WD = "日一二三四五六";
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const md = d => { const x = new Date(d + "T12:00:00Z"); return (x.getUTCMonth() + 1) + "/" + x.getUTCDate() + "（週" + WD[x.getUTCDay()] + "）"; };
+  const sg = v => (v > 0 ? "+" : "") + v.toFixed(1) + "%";
+  const okUrl = u => typeof u === "string" && /^https:\/\//.test(u);
+  function card(r) {
+    const c = el("div", "card"), top = el("div", "top"), a = el("a", "tk", r.s.split(":")[1]);
+    a.href = "https://www.tradingview.com/chart/?symbol=" + encodeURIComponent(r.s); a.target = "_blank"; a.rel = "noopener";
+    top.append(a, el("span", "nm", r.name || "")); c.append(top);
+    const ch = el("div", "chips"); if (r.sector) ch.append(el("span", "chip s", r.sector)); if (r.sub) ch.append(el("span", "chip", r.sub)); if (ch.childNodes.length) c.append(ch);
+    const n = el("div", "nums"), cell = (v, k, cls) => { const d = el("div"); d.append(el("b", cls, v), el("span", null, k)); n.append(d); };
+    cell(sg(r.gap), "跳空", "up"); cell(sg(r.chg), "全日", r.chg > 0 ? "up" : ""); cell(r.mult.toFixed(1) + " 倍", "成交額 vs 50 日"); const y = r.cap * 10; cell(y >= 10000 ? (y / 10000).toFixed(1) + " 萬億" : Math.round(y).toLocaleString("en-US") + " 億", "市值（美元）");
+    c.append(n);
+    const w = el("div", "why"); w.append(el("span", "lb", "新聞"), document.createTextNode(r.why || "未有")); c.append(w);
+    const s = (r.src || []).filter(x => x && okUrl(x.u)); if (s.length) { const b = el("div", "src"); s.forEach(x => { const l = el("a", null, (x.p ? x.p + "：" : "") + (x.t || "")); l.href = x.u; l.target = "_blank"; l.rel = "noopener"; b.append(l); }); c.append(b); }
+    return c;
+  }
+  function day(d, open) {
+    const det = el("details", "day"), sm = el("summary"), h = el("h2", null, md(d.date)); h.append(el("span", "sub", d.rows.length ? d.rows.length + " 隻" : "冇"));
+    sm.append(h); det.append(sm); det.open = open;
+    if (d.rows.length) { const g = el("div", "grid"); d.rows.forEach(r => g.append(card(r))); det.append(g); } else det.append(el("div", "none", "呢日冇股票符合全部條件"));
+    return det;
+  }
+  fetch("gap.json?v=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(g => {
+    const box = $("box"); box.replaceChildren();
+    if (!g.days || !g.days.length) { box.append(el("div", "none", "未有數據")); return; }
+    $("asof").textContent = g.days[0].date + " 收市";
+    g.days.forEach((d, i) => box.append(day(d, i === 0)));
+  }).catch(() => { $("box").replaceChildren(el("div", "none", "讀唔到數據，遲啲再試")); });
+})();
+</script>
+</body></html>
