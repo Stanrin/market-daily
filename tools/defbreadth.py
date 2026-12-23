@@ -8,9 +8,10 @@ import json, os, sys
 SKIP = {"PEG", "BF.B"}  # the TradingView screener reads PEG as a column and then drops the whole name filter; BF.B is never returned
 ETFS = [("XLP", "必需消費"), ("XLU", "公用事業"), ("XLV", "醫療保健")]
 TH, KEEP = 80, 60
+XTRA = "SPY XLC XLK XLY XLF XLI XLB XLE XLV XLP XLU XLRE SMH IGV CIBR".split()  # 2026-12-23: the same call also brings the closes tools/sectors.py needs
 load = lambda p: json.load(open(p, encoding="utf-8"))
 if sys.argv[1] == "names":
-    h = load(sys.argv[2]); print(json.dumps(sorted({t for e, _ in ETFS for t in h[e]} - SKIP)))
+    h = load(sys.argv[2]); print(json.dumps(sorted({t for e, _ in ETFS for t in h[e]} - SKIP) + XTRA))
 elif sys.argv[1] == "build":
     path, h = sys.argv[2], load(sys.argv[4]); d = load(path); td = d["tradingDate"]
     prev = (load(sys.argv[3]) if os.path.exists(sys.argv[3]) else {}).get("defBreadth") or {}
@@ -18,7 +19,7 @@ elif sys.argv[1] == "build":
     want = {t for e, _ in ETFS for t in h[e]} - SKIP; bad = None; rows = []
     raw = load(f)["data"]["rows"] if os.path.exists(f) else []
     if not raw: bad = "no screener result"
-    elif any(r.get("name") not in want for r in raw): bad = "the screener ignored the name filter"
+    elif any(r.get("name") not in want and r.get("name") not in XTRA for r in raw): bad = "the screener ignored the name filter"
     else:
         got = {r["name"]: r for r in raw if None not in (r.get("close"), r.get("EMA9"), r.get("EMA21"))}
         for e, name in ETFS:
