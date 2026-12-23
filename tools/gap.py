@@ -35,7 +35,8 @@ def peers(r, i, bat, bad):
     if not me.get("close") or abs(me["close"] / r["close"] - 1) > 0.005: bad.append(r["s"] + " (peer data not for this day)"); return None, None
     out = [{"s": s, "chg": round(bat[s]["change"], 1), "m1": None if bat[s].get("Perf.1M") is None else round(bat[s]["Perf.1M"], 1), "atr": round(bat[s]["ATR"] / bat[s]["close"] * 100, 1)}
            for s in dict.fromkeys(ps) if s != r["s"] and (bat.get(s) or {}).get("change") is not None and bat[s].get("ATR") and bat[s].get("close") and (bat[s].get("AvgValue.Traded_30d") or 0) >= PEERV]
-    out.sort(key=lambda p: -p["chg"])
+    out.sort(key=lambda p: -p["chg"]); used = {p["s"] for p in out}
+    r["peerout"] = [s for s in dict.fromkeys(ps) if s != r["s"] and s not in used]  # picked but not counted: traded value too low or no data (shown on the card)
     return out, sum(p["chg"] >= GK * p["atr"] for p in out) >= GN
 def tday():  # the last NYSE trading day before today's Hong Kong date
     d = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=8)).date() - dt.timedelta(days=1)
