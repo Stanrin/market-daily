@@ -553,15 +553,15 @@ function earnTxt(it) {
 let EX = null;
 function loadExt() { return fetch(src("ext.json"), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { EX = j; }).catch(() => {}); }
 function extLv(s) { return EX && EX.x && EX.x[s] || null; }
-function extTxt(s, x, a, b) { const v = extLv(s), p = v ? (x >= 0 ? [v[0], v[1]] : [v[2], v[3]]) : [null, null]; return p[1] == null ? "" : a + "常見位 " + fmt(p[0], 1) + "・極端位 " + fmt(p[1], 1) + b; }
+function extTxt(s, x, a, b) { const v = extLv(s), p = v ? (x >= 0 ? [v[0], v[1]] : [v[2], v[3]]) : [null, null]; return p[1] == null ? "" : a + (x >= 0 ? "延伸回調常見位 " : "延伸反彈常見位 ") + fmt(p[0], 1) + "・極端位 " + fmt(p[1], 1) + b; }
 function extState(it) {
   const v = extLv(it.s); if (!v || it.atrx == null) return null;
   const same = v[6] === (it.barDate || D.tradingDate), hi = same && v[4] != null ? v[4] : it.atrx, lo = same && v[5] != null ? v[5] : it.atrx;
-  const n = " " + (it.atrx > 0 ? "+" : "") + fmt(it.atrx, 1), tip = (a, b, w) => "呢隻股票過去" + w + "嘅延伸程度：常見位 " + fmt(a, 1) + "，極端位 " + fmt(b, 1) + "。用當日最" + (w === "升浪頂" ? "高" : "低") + "價計";
+  const n = " " + (it.atrx > 0 ? "+" : "") + fmt(it.atrx, 1), tip = (a, b, w) => "呢隻股票過去" + w + "嘅延伸程度：" + (w === "升浪頂" ? "延伸回調常見位 " : "延伸反彈常見位 ") + fmt(a, 1) + "，極端位 " + fmt(b, 1) + "。用當日最" + (w === "升浪頂" ? "高" : "低") + "價計";
   if (v[1] != null && hi >= v[1]) return { c: "down", t: "延伸極端位" + n, tip: tip(v[0], v[1], "升浪頂") };
-  if (v[0] != null && hi >= v[0]) return { c: "warn", t: "延伸常見位" + n, tip: tip(v[0], v[1], "升浪頂") };
+  if (v[0] != null && hi >= v[0]) return { c: "warn", t: "延伸回調常見位" + n, tip: tip(v[0], v[1], "升浪頂") };
   if (v[3] != null && lo <= v[3]) return { c: "low2", t: "延伸低極端位" + n, tip: tip(v[2], v[3], "跌浪底") };
-  if (v[2] != null && lo <= v[2]) return { c: "low1", t: "延伸低常見位" + n, tip: tip(v[2], v[3], "跌浪底") };
+  if (v[2] != null && lo <= v[2]) return { c: "low1", t: "延伸反彈常見位" + n, tip: tip(v[2], v[3], "跌浪底") };
   return null;
 }
 // 2026-12-23 用戶要求：RSI 同 MACD 標籤（日線、週線）全部拎走；大圖下面嘅 RSI／MACD 圖照留
@@ -2001,7 +2001,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-23k";
+const PAGE_VER = "2026-12-23l";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
