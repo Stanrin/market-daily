@@ -51,7 +51,7 @@ def main(a):
             avg = sum(p["c"] * p["v"] for p in prev) / len(prev) if len(prev) >= 10 else None
             val = t["c"] * t["v"]
             if avg and t["o"] > y["h"] and t["c"] > t["o"] and t["h"] > t["l"] and (t["c"] - t["l"]) >= 0.5 * (t["h"] - t["l"]) and val >= MULT * avg:
-                keep.append({"s": s, "name": name, "close": round(t["c"], 2), "gap": round((t["o"] / y["c"] - 1) * 100, 1), "chg": round((t["c"] / y["c"] - 1) * 100, 1),
+                keep.append({"s": s, "name": name, "high": round(t["h"], 2), "close": round(t["c"], 2), "gap": round((t["o"] / y["c"] - 1) * 100, 1), "chg": round((t["c"] / y["c"] - 1) * 100, 1),
                              "fromOpen": round((t["c"] / t["o"] - 1) * 100, 1), "mult": round(val / avg, 1), "val": round(val / 1e8, 1), "short": len(prev) < 50})
         keep.sort(key=lambda r: -r["chg"]); json.dump(keep, open(OUT + "/gap_keep.json", "w"), ensure_ascii=False)
         if miss: print("PROBLEM no", D, "bar for", " ".join(miss))

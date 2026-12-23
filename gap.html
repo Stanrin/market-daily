@@ -66,7 +66,7 @@ details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}de
     const ch = el("div", "chips"); if (r.sector) ch.append(el("span", "chip s", r.sector)); if (r.sub) ch.append(el("span", "chip", r.sub)); if (ch.childNodes.length) c.append(ch);
     const n = el("div", "nums"), cell = (v, k, cls) => { const d = el("div"); d.append(el("b", cls, v), el("span", null, k)); n.append(d); };
     cell(sg(r.gap), "跳空", "up"); cell(sg(r.chg), "全日", r.chg > 0 ? "up" : ""); cell(r.mult.toFixed(1) + " 倍", "成交額 vs 50 日");
-    cell(r.d52h == null ? "—" : r.d52h.toFixed(1) + "%", "距 52 週高"); cell(r.cap >= 100 ? Math.round(r.cap).toLocaleString("en-US") + "B" : r.cap.toFixed(1) + "B", "市值（美元）"); cell("$" + r.close.toFixed(2), "收市");
+    cell(r.d52h == null ? "—" : r.d52h.toFixed(1) + "%", "距 52 週高"); cell(r.cap >= 100 ? Math.round(r.cap).toLocaleString("en-US") + "B" : r.cap.toFixed(1) + "B", "市值（美元）"); cell("$" + (r.high != null ? r.high.toFixed(2) + "/" : "") + r.close.toFixed(2), r.high != null ? "最高／收市" : "收市"); // 2026-12-23 用戶要求：最高同收市一齊寫
     c.append(n);
     const w = el("div", "why"); w.append(el("span", "lb", "新聞"), document.createTextNode(r.why || "未有")); c.append(w);
     const s = (r.src || []).filter(x => x && okUrl(x.u)); if (s.length) { const b = el("div", "src"); s.forEach(x => { const l = el("a", null, (x.p ? x.p + "：" : "") + (x.t || "")); l.href = x.u; l.target = "_blank"; l.rel = "noopener"; b.append(l); }); c.append(b); }
