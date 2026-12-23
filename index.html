@@ -2,6 +2,7 @@
 .tag-weak,.tag-earn,.sigw .chip.warn{background:#f5b13d!important;color:#1c1300!important;font-weight:700}
 .tag-grace,.sigw .chip.down{background:#d3353a!important;color:#fff!important;font-weight:700}
 #dStats .sigrow{justify-content:flex-start;gap:4px;border:0;padding:0}
+.tag-low1,.tag-low2{font-size:10.5px;border-radius:4px;padding:0 5px;font-family:var(--f-body);white-space:nowrap;font-weight:700}.tag-low1,.sigw .chip.low1{background:#a9d36b!important;color:#16230a!important;font-weight:700}.tag-low2,.sigw .chip.low2{background:#1f8f55!important;color:#fff!important;font-weight:700}
 .tgw,.sigw{align-items:center}.tgw:not(:empty)::before,.sigw:not(:empty)::before{content:"\26A0\FE0E";color:var(--warn);font-size:13px;line-height:1;margin-right:1px}
 </style></head><body>
 <title>收市日報</title>
@@ -561,6 +562,22 @@ function earnTxt(it) {
   const md = Number(it.earn.slice(5, 7)) + "/" + Number(it.earn.slice(8, 10));
   return "業績 " + md + "（" + (it.earnTD === 0 ? "今日" : it.earnTD === 1 ? "下個交易日" : it.earnTD + " 個交易日後") + "）";
 }
+// 2026-12-23 用戶要求：延伸程度唔再用一刀切嘅 3，改用佢自己個 TradingView 指標：每隻股票由自己過去嘅 swing 學出常見位（一半）同極端位（高位 90%、低位 80%）
+// ext.json（tools/ext.py 每日寫）：[高常見, 高極端, 低常見, 低極端, 當日最高價倍數, 當日最低價倍數, 日子]；同指標一樣，用當日最高／最低價睇有冇掂到
+let EX = null;
+function loadExt() { return fetch(src("ext.json"), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { EX = j; }).catch(() => {}); }
+function extLv(s) { return EX && EX.x && EX.x[s] || null; }
+function extTxt(s, x, a, b) { const v = extLv(s), p = v ? (x >= 0 ? [v[0], v[1]] : [v[2], v[3]]) : [null, null]; return p[1] == null ? "" : a + "常見位 " + fmt(p[0], 1) + "・極端位 " + fmt(p[1], 1) + b; }
+function extState(it) {
+  const v = extLv(it.s); if (!v || it.atrx == null) return null;
+  const same = v[6] === (it.barDate || D.tradingDate), hi = same && v[4] != null ? v[4] : it.atrx, lo = same && v[5] != null ? v[5] : it.atrx;
+  const n = " " + (it.atrx > 0 ? "+" : "") + fmt(it.atrx, 1), tip = (a, b, w) => "呢隻股票過去" + w + "嘅延伸程度：常見位 " + fmt(a, 1) + "，極端位 " + fmt(b, 1) + "。用當日最" + (w === "升浪頂" ? "高" : "低") + "價計";
+  if (v[1] != null && hi >= v[1]) return { c: "down", t: "延伸極端位" + n, tip: tip(v[0], v[1], "升浪頂") };
+  if (v[0] != null && hi >= v[0]) return { c: "warn", t: "延伸常見位" + n, tip: tip(v[0], v[1], "升浪頂") };
+  if (v[3] != null && lo <= v[3]) return { c: "low2", t: "延伸低極端位" + n, tip: tip(v[2], v[3], "跌浪底") };
+  if (v[2] != null && lo <= v[2]) return { c: "low1", t: "延伸低常見位" + n, tip: tip(v[2], v[3], "跌浪底") };
+  return null;
+}
 // 2026-12-23 用戶要求：RSI 同 MACD 標籤（日線、週線）全部拎走；大圖下面嘅 RSI／MACD 圖照留
 function flags(it) {
   const f = [], et = earnTxt(it); if (et) f.push(["warn", et]);
@@ -572,7 +589,7 @@ function flags(it) {
     if (c0 < e0 && it.close >= it.ema21) f.push(["up", "收復 EMA21"]); else if (c0 >= e0 && it.close < it.ema21) f.push(["down", "跌穿 EMA21"]); }
   // 2026-12-19 用戶要求：放量升市日綠、跌市日紅（同細圖成交額柱一樣），唔再用橙
   if (it.vr != null && it.vr >= 2 && !volSkip(it.barDate || D.tradingDate)) f.push([(it.chg || 0) >= 0 ? "up" : "down", "放量 " + fmt(it.vr, 1) + "×"]);
-  if (it.atrx != null && Math.abs(it.atrx) >= 3) f.push([it.atrx > 0 ? "warn" : "down", "延伸程度 " + (it.atrx > 0 ? "+" : "") + fmt(it.atrx, 1)]);
+  const xs = extState(it); if (xs) f.push([xs.c, xs.t, xs.tip]);
   return f;
 }
 // 2026-12-18 用戶要求：大市／持倉細圖唔再出「收復／跌穿 EMA9、EMA21」（上面 ▲▼ 行已經有），只出特別啲嘅訊號；加日線 MACD 金叉／死叉（由圖表數據計 12/26/9）
@@ -601,7 +618,7 @@ function statusChips(box, it, noEma) {
   // 2026-12-19 用戶話標籤亂：▲、▼ 各佔一行，訊號標籤自己一行，放量再下一行
   // 2026-12-22 用戶要求歸類：警號一行、利好一行（放量跟升跌入返自己嗰類）
   const sw = el("div", "sigrow sigw"), sg = el("div", "sigrow sigg"); box.append(sw, sg);
-  fl.forEach(([t, s]) => (t === "warn" || t === "down" ? sw : sg).append(el("span", "chip " + t, s)));
+  fl.forEach(([t, s, tip]) => { const c = el("span", "chip " + t, s); if (tip) c.title = tip; (/^(warn|down|low[12])$/.test(t) ? sw : sg).append(c); });
 }
 function drawLines(cv, sp, opts) {
   if (!sp || !sp.c || sp.c.length < 2) return;
@@ -652,7 +669,7 @@ function prep(j) {
   const skip = t.map(x => volSkip(etDate(x)) || "");
   const dv = c.map((x, i) => v[i] > 0 ? x * v[i] / 1e9 : null), dvAvg = []; // 前一日嘅 50 日平均（唔包當日，亦唔包結算日／重組日／半日市）
   { const q = []; let s = 0; for (let i = 0; i < n; i++) { dvAvg.push(q.length === 50 ? s / 50 : null); if (dv[i] != null && !skip[i]) { q.push(dv[i]); s += dv[i]; if (q.length > 50) s -= q.shift(); } } }
-  const atrx = c.map((x, i) => (s50[i] && a[i]) ? ((x - s50[i]) / s50[i] * 100) / (a[i] / x * 100) : null);
+  const axOf = q => q.map((x, i) => (s50[i] && a[i]) ? ((x - s50[i]) / s50[i] * 100) / (a[i] / x * 100) : null), atrx = axOf(c), axh = axOf(h), axl = axOf(l);
   // MO / QO / YO = 本月、本季、本年第一支 K 線嘅開市價；30 週線 = 30 個週收市嘅 SMA（本週用當日收市）
   const mo = [], qo = [], yo = [], w30 = [], wk = []; let mK = null, qK = null, yK = null, mV = null, qV = null, yV = null, curW = null, curC = null;
   const weekKey = ms => { const d = new Date(etDate(ms) + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
@@ -671,7 +688,7 @@ function prep(j) {
     if (e >= 0) { const wkK = weekKey(t[e]); let s = e; while (s > 0 && weekKey(t[s - 1]) === wkK) s--; pw = { h: Math.max(...h.slice(s, e + 1)), l: Math.min(...l.slice(s, e + 1)), st: s }; }
   }
   // 2026-12-12 用戶要求移除波段 SH／SL AVWAP（判斷唔太準）
-  return { t, o, h, l, c, v, n, skip, e9, e21, s50, s200, r, yav, dv, dvAvg, atrx, mo, qo, yo, w30, pw, firstYearIdx: t.findIndex(x => etDate(x).slice(0, 4) === etDate(t[0]).slice(0, 4)) };
+  return { t, o, h, l, c, v, n, skip, e9, e21, s50, s200, r, yav, dv, dvAvg, atrx, axh, axl, mo, qo, yo, w30, pw, firstYearIdx: t.findIndex(x => etDate(x).slice(0, 4) === etDate(t[0]).slice(0, 4)) };
 }
 const chartCache = new Map();
 // 2026-12-22 用戶要求拎走時光機（揀返以前日子嗰個掣）；replay/ 同 GitHub 歷史版本照留喺 repo
@@ -763,15 +780,17 @@ function drawChart(cv, P, hover) {
   path(mm, YM, "#5b8cff", 1.3); path(msg, YM, "#ff6d00", 1.3);
   for (let i = 1; i < n; i++) { if (mh[i] == null || mh[i - 1] == null) continue; const x = mh[i - 1] <= 0 && mh[i] > 0 ? 1 : mh[i - 1] >= 0 && mh[i] < 0 ? -1 : 0; if (!x) continue; g.beginPath(); g.arc(X(i), YM(mm[i]), 3, 0, 7); g.fillStyle = x > 0 ? "#089981" : "#e53935"; g.fill(); }
   // ATRx50 pane
-  const ax = S("atrx"), axv = ax.filter(x => x != null); const amx = Math.max(4, ...axv.map(Math.abs)) * 1.05;
-  const YA = yAxis(top.a + TH, ha - TH, -amx, amx, [-3, 0, 3], v => (v > 0 ? "+" : "") + v);
-  [3, -3].forEach(v => { const y = Math.round(YA(v)) + .5; g.setLineDash([4, 3]); g.strokeStyle = v > 0 ? "rgba(242,54,69,.6)" : "rgba(38,166,154,.7)"; g.beginPath(); g.moveTo(0, y); g.lineTo(plotW, y); g.stroke(); g.setLineDash([]); });
-  ax.forEach((v, i) => { if (v == null) return; g.fillStyle = v >= 3 ? "#F23645" : v <= -3 ? "#26a69a" : "#5c6370"; const y0 = YA(0), y = YA(v); g.fillRect(X(i) - bw / 2, Math.min(y, y0), bw, Math.max(1, Math.abs(y - y0))); });
+  // 2026-12-23 用戶要求：線同柱色跟佢個指標：紅 = 掂到高位極端、橙線 = 高位常見、淺綠線 = 低位常見、綠 = 掂到低位極端（今日學到嘅水平）
+  const ax = S("atrx"), axH = S("axh"), axL = S("axl"), axv = ax.filter(x => x != null), xl = (openIt && extLv(openIt.s)) || [], lvs = xl.slice(0, 4).filter(x => x != null);
+  const amx = Math.max(1, ...axv, ...lvs) * 1.05, amn = Math.min(-1, ...axv, ...lvs) * 1.05;
+  const YA = yAxis(top.a + TH, ha - TH, amn, amx, [xl[3], 0, xl[1]].filter(x => x != null), v => (v > 0 ? "+" : "") + (v ? fmt(v, 1) : v));
+  [[xl[1], "rgba(242,54,69,.8)"], [xl[0], "rgba(245,177,61,.8)"], [xl[2], "rgba(169,211,107,.8)"], [xl[3], "rgba(38,166,154,.9)"]].forEach(([v, col]) => { if (v == null) return; const y = Math.round(YA(v)) + .5; g.setLineDash([4, 3]); g.strokeStyle = col; g.beginPath(); g.moveTo(0, y); g.lineTo(plotW, y); g.stroke(); g.setLineDash([]); });
+  ax.forEach((v, i) => { if (v == null) return; g.fillStyle = xl[1] != null && axH[i] >= xl[1] ? "#F23645" : xl[3] != null && axL[i] <= xl[3] ? "#26a69a" : "#5c6370"; const y0 = YA(0), y = YA(v); g.fillRect(X(i) - bw / 2, Math.min(y, y0), bw, Math.max(1, Math.abs(y - y0))); });
   // pane titles + separators
   g.fillStyle = COL.axis; g.textAlign = "left";
   const k = hover != null ? hover : n - 1;
   g.fillText("成交額（十億美元）" + (dv[k] != null ? " " + fmt(dv[k], 2) + " · 前日50日均 " + fmt(da[k], 2) + (da[k] ? "（" + fmt(dv[k] / da[k], 2) + "×" + (sk[k] ? " " + sk[k] + "，唔計放量" : dv[k] >= 2 * da[k] ? " 放量" : "") + "）" : "") : ""), 6, top.d + 9);
-  g.fillText("延伸程度 " + (ax[k] != null ? fmt(ax[k], 2) : "—"), 6, top.a + 9);
+  g.fillText("延伸程度 " + (ax[k] != null ? fmt(ax[k], 2) + (openIt ? extTxt(openIt.s, ax[k], " · ", "") : "") : "—"), 6, top.a + 9);
   const md = pmx > 1000 ? 1 : 2, mk = (v, col) => v == null ? "—" : fmt(v, md);
   g.fillText("MACD 12/26/9  ", 6, top.m + 9); let mx0 = 6 + g.measureText("MACD 12/26/9  ").width;
   [[mm[k], "#5b8cff"], [msg[k], "#ff6d00"], [mh[k], mh[k] != null && mh[k] >= 0 ? "#26a69a" : "#ef5350"]].forEach(([v, col]) => { const s = mk(v) + "  "; g.fillStyle = col; g.fillText(s, mx0, top.m + 9); mx0 += g.measureText(s).width; });
@@ -830,7 +849,7 @@ function openDetail(it, list) {
     ["距 52W 高", pct(it.d52h)], ["EMA 9", it.ema9 ? fmt(it.ema9, pd(it.ema9)) + "（" + pct(rel(it.close, it.ema9)) + "）" : "—"], ["EMA 21", it.ema21 ? fmt(it.ema21, pd(it.ema21)) + "（" + pct(rel(it.close, it.ema21)) + "）" : "—"],
     ["SMA 50", it.sma50 ? fmt(it.sma50, pd(it.sma50)) + "（" + pct(rel(it.close, it.sma50)) + "）" : "—"], ["SMA 200", it.sma200 ? fmt(it.sma200, pd(it.sma200)) + "（" + pct(rel(it.close, it.sma200)) + "）" : "—"],
     ["RSI 14", fmt(it.rsi, 1), rsiCls(it.rsi)], ["成交額", it.dv == null ? "—" : "$" + fmt(it.dv, 2) + "B（前日50日均 $" + fmt(it.dvAvg, 2) + "B，" + fmt(it.vr, 2) + "×）"], ["ATR%", pct(it.atrp)], ...(it.adrp != null ? [["ADR%", pct(it.adrp)]] : []),
-    ["延伸程度", it.atrx == null ? "—" : fmt(it.atrx, 2)],
+    ["延伸程度", it.atrx == null ? "—" : fmt(it.atrx, 2) + extTxt(it.s, it.atrx, "（", "）")],
     ["波幅收窄程度", it.tr == null ? "—" : "5日波幅係50日嘅 " + fmt(it.tr, 2) + " 倍 · 10日幅度 " + fmt(it.rng10, 1) + " 個 ATR" + (it.tight ? "（收窄波幅）" : "")], ["1 個月（20 日）表現", pct(it.perf20), (it.perf20 || 0) >= 0 ? "up" : "down"]
   ];
   const r = rsOf(it.s);
@@ -838,7 +857,7 @@ function openDetail(it, list) {
   const st = $("dStats"); st.replaceChildren(...rows.map(([k, v, c]) => { const d = el("div"); d.append(el("span", null, k), el("span", "num" + (c ? " " + c : ""), v)); return d; }));
   const f = flags(it).concat(rsTags(it.s).map(([c, t]) => [c === "tag-weak" ? "warn" : c === "tag-tight" ? "tight" : c === "tag-lead" ? "av" : "up", t]));
   const fc = el("div", "chips"); fc.style.gridColumn = "1/-1"; fc.style.border = "0"; // 2026-12-23：大圖標籤同細圖一樣歸類：領導股、警號、利好各一行
-  [["sigrow", t => t === "av"], ["sigrow sigw", t => t === "warn" || t === "down"], ["sigrow sigg", t => t !== "av" && t !== "warn" && t !== "down"]].forEach(([c, ok]) => { const r = el("div", c); f.filter(x => ok(x[0])).forEach(([t, s]) => r.append(el("span", "chip " + t, s))); fc.append(r); }); st.prepend(fc);
+  [["sigrow", t => t === "av"], ["sigrow sigw", t => /^(warn|down|low[12])$/.test(t)], ["sigrow sigg", t => !/^(av|warn|down|low[12])$/.test(t)]].forEach(([c, ok]) => { const r = el("div", c); f.filter(x => ok(x[0])).forEach(([t, s]) => r.append(el("span", "chip " + t, s))); fc.append(r); }); st.prepend(fc);
 }
 function closeDetail() {
   const full = getComputedStyle($("drawer")).position === "static";
@@ -971,10 +990,10 @@ function renderFilterGrid(groups, items, added, boxId) {
 function benchItem() { const m = D.market || []; return m.find(x => x.label === "NDX") || m.find(x => x.label === "QQQ"); }
 // 強勢股、Semi-Liquid 同持倉細圖共用嘅標籤（2026-12-22 用戶要求持倉都跟同一套規則）
 function tagRows(it) {
-  const wn = flags(it).filter(([c, lb]) => (c === "warn" || c === "down" || /^放量/.test(lb)) && !/^回調中/.test(lb)).map(([c, lb]) => [c === "down" ? "tag-grace" : c === "up" ? "tag-up" : "tag-earn", lb, ""]);
+  const wn = flags(it).filter(([c, lb]) => (/^(warn|down|low[12])$/.test(c) || /^放量/.test(lb)) && !/^回調中/.test(lb)).map(([c, lb, tip]) => [c === "down" ? "tag-grace" : c === "up" ? "tag-up" : /^low/.test(c) ? "tag-" + c : "tag-earn", lb, tip || ""]);
   // 2026-12-22 用戶要求歸類：領導股一行、警號一行、利好一行
   const rt = rsTags(it.s).concat(wn), tg = el("div", "tgs"), r1 = el("div", "sigrow"), rw = el("div", "sigrow tgw"), rg = el("div", "sigrow tgg"); tg.append(r1, rw, rg);
-  rt.forEach(([c, lb, tip]) => { const s = el("span", c, lb); if (tip) s.title = tip; (c === "tag-lead" ? r1 : /^tag-(weak|earn|grace)$/.test(c) ? rw : rg).append(s); });
+  rt.forEach(([c, lb, tip]) => { const s = el("span", c, lb); if (tip) s.title = tip; (c === "tag-lead" ? r1 : /^tag-(weak|earn|grace|low[12])$/.test(c) ? rw : rg).append(s); });
   return tg;
 }
 // 2026-12-18 用戶要求：持倉都用同大市一樣嘅蠟燭細圖（boxId、items、空嘅時候嘅字；持倉 ticker 後面加細分行業）
@@ -1093,7 +1112,7 @@ function fillTable(id, groups, items, added, run) {
     // 成個範圍都 > 5%（細嗰個數都過 5%）先加粗（2026-12-06 用戶要求，只得一級）
     const vlow = vv.length ? vv[0] : null;
     const vtd = el("td", "num" + (vlow != null && vlow > 5 ? " bold" : ""), vr);
-    tr.append(cond(e, e > 0), cond(h, h > 0), vtd, el("td", "num" + (it.vr != null && it.vr >= 2 ? " bold" : ""), it.dv == null ? "—" : "$" + fmt(it.dv, 2) + "B（" + fmt(it.vr, 2) + "×）"), el("td", "num" + (it.atrx != null && Math.abs(it.atrx) >= 3 ? " warnTxt" : ""), it.atrx == null ? "—" : fmt(it.atrx, 1)));
+    tr.append(cond(e, e > 0), cond(h, h > 0), vtd, el("td", "num" + (it.vr != null && it.vr >= 2 ? " bold" : ""), it.dv == null ? "—" : "$" + fmt(it.dv, 2) + "B（" + fmt(it.vr, 2) + "×）"), el("td", "num" + (z => z ? { down: " down", warn: " warnTxt" }[z.c] || " up" : "")(extState(it)), it.atrx == null ? "—" : fmt(it.atrx, 1)));
     body.append(tr);
   });
 }
@@ -2012,7 +2031,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-23h";
+const PAGE_VER = "2026-12-23i";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
@@ -2035,7 +2054,7 @@ let loading = false, lastCheck = 0, lastRaw = ""; // 2026-12-22：睇成份 data
 function load(first) {
   if (loading) return; loading = true; lastCheck = Date.now();
   checkPage(); loadReview(); loadTags();
-  const dp = loadDefEtf();
+  const dp = Promise.all([loadDefEtf(), loadExt()]);
   fetch(src("data.json"), { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
     .then(raw => dp.then(() => raw))
     .then(raw => {

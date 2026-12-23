@@ -3,7 +3,7 @@ import json, os, re, sys, glob
 # Updates charts/<SAFE>.json from the HELPER results in /tmp/tv/pine (plots 25-34 = today's o,h,l,v and the previous bar's t,o,h,l,c,v).
 # A chart is extended by one bar only when its last bar is exactly the previous bar (same time and same prices);
 # otherwise (new symbol, split, missed day, missing values) the symbol is listed as NEED_FULL and must be rebuilt
-# from a full mcp-tv-get-ohlcv count 3000 response (/tmp/tv/ohlcv/<SAFE>__3000.json), which this script uses when present.
+# from a full mcp-tv-get-ohlcv count 8000 response (/tmp/tv/ohlcv/<SAFE>__8000.json; 3000 until 2026-12-23), which this script uses when present.
 TV = os.environ.get("TVX_OUT", "/tmp/tv")
 syms = json.loads(sys.argv[1]) if sys.argv[1].startswith("[") else json.load(open(sys.argv[1]))
 cdir = sys.argv[2] if len(sys.argv) > 2 else "charts"
@@ -18,7 +18,7 @@ for s in syms:
     except Exception: bad.append(f"{s}: no HELPER result"); continue
     T, p = pv["t"], pv["plots"]
     path = f"{cdir}/{safe(s)}.json"
-    full = f"{TV}/ohlcv/{safe(s)}__3000.json"
+    full = next((p for p in (f"{TV}/ohlcv/{safe(s)}__{k}.json" for k in (8000, 3000)) if os.path.exists(p)), "")
     out = None
     if os.path.exists(full):
         b = json.load(open(full))["bars"]
