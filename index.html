@@ -1800,7 +1800,9 @@ function renderSectorPage() {
   pn("而家邊度最強？", ul(ans), el("div", "sub", "數字 = 跑贏或跑輸 SPY 幾多個百分點。跑贏只代表買家肯追高啲價，證實唔到資金泊咗喺度：呢頁冇基金資金流數據"));
   const t = el("table"), th = el("tr"), tb = el("tbody"); ["對 SPY", "三個月", "一個月", "一星期", "點讀"].forEach(h => th.append(el("th", null, h))); const hd = el("thead"); hd.append(th); t.append(hd, tb);
   const grp = (n, l) => { const g = el("tr", "sgrp"), c = el("td", null, n); c.colSpan = 5; g.append(c); tb.append(g); l.forEach(r => { const x = el("tr"), a = el("td"), k = SEC_READ[r.read] || ["", ""]; a.append(el("b", null, r.name), el("span", "sub", r.s)); x.append(a); ["q", "m", "w"].forEach(f => x.append(el("td", "num " + (r[f] > 0 ? "up" : r[f] < 0 ? "down" : ""), sg(r[f])))); x.append(el("td", k[1], k[0])); tb.append(x); }); };
-  grp("11 個板塊", E.sec); grp("科技入面", E.tech); const tw = el("div", "tblbox"); tw.style.marginTop = "12px"; tw.append(t); box.append(tw);
+  // 2026-12-23 用戶要求：由進攻排到防守 = 2018 年起每日同 SPY 一齊郁嘅幅度（beta），大嘅排先
+  const ORD = ["XLK", "XLY", "XLF", "XLC", "XLI", "XLB", "XLE", "XLRE", "XLV", "XLU", "XLP", "SMH", "IGV", "CIBR"], ob = l => l.slice().sort((a, b) => ORD.indexOf(a.s) - ORD.indexOf(b.s));
+  grp("11 個板塊（由進攻排到防守）", ob(E.sec)); grp("科技入面（由進攻排到防守）", ob(E.tech)); const tw = el("div", "tblbox"); tw.style.marginTop = "12px"; tw.append(t); box.append(tw);
   const q = el("ol", "sq"), qa = (h, ...n) => { const l = el("li"); l.append(el("b", null, h), ...n.filter(Boolean).map(x => el("div", null, x))); q.append(l); };
   qa("跑贏定跑輸大市？", "唔好只睇升跌，要減返 SPY 嘅升跌。");
   qa("三個月、一個月、一星期，方向係咪一致？", "最重要呢步：三個月同一個月都強，先算一直強；三個月強但一個月弱，就係由強轉弱。一星期用嚟睇有冇開始變。");
@@ -1810,7 +1812,7 @@ function renderSectorPage() {
   pn("睇板塊問自己 4 條問題", q);
   const s4 = E.sec.concat(E.tech).slice().sort((a, b) => b.m4 - a.m4), old = l => l.map(r => r.name + "（之後 " + sg(r.since, 1) + "）").join("、");
   pn("點樣練", ul(["每個週末睇一次就夠，大約 5 分鐘；日日睇好易俾雜訊帶走", "先唔好睇數，寫低你估最強同最弱嘅三個，再對答案", "寫低邊個由弱轉強、邊個由強轉弱，四星期後返嚟睇自己有冇睇啱"]), el("h3", "s4h", "四星期前嘅答案（" + md(E.then) + "）"), ul(["當時最強：" + old(s4.slice(0, 3)), "當時最弱：" + old(s4.slice(-3).reverse())]), el("div", "sub", "之後 = 由嗰日到今日，跑贏或跑輸 SPY 幾多個百分點"));
-  pn("兩個提醒", ul(["板塊強只係講現況。2018 年起回測，一個月最強嘅三個板塊，之後 20 個交易日同最弱嘅三個冇穩定分別：2018 至 2021 年平均仲跑輸 0.6 個百分點，2022 年起平均跑贏 0.3 個", "主要揀資訊科技股嘅話，用呢頁答兩件事就夠：資金偏向科技定防守，同埋科技入面邊個細分行業最強"]), foldNote("三個月、一個月、一星期 = 60、20、5 個交易日。起點用前後幾日平均，費事一日急升急跌就改變答案。三個月同一個月都跑贏超過 1 個百分點 = 一直強；都跑輸 = 一直弱；三個月輸、一個月贏 = 由弱轉強；相反 = 由強轉弱；一個月同大市相差 1 個百分點以內 = 近月貼大市。"));
+  pn("兩個提醒", ul(["板塊強只係講現況。2018 年起回測，一個月最強嘅三個板塊，之後 20 個交易日同最弱嘅三個冇穩定分別：2018 至 2021 年平均仲跑輸 0.6 個百分點，2022 年起平均跑贏 0.3 個", "主要揀資訊科技股嘅話，用呢頁答兩件事就夠：資金偏向科技定防守，同埋科技入面邊個細分行業最強"]), foldNote("三個月、一個月、一星期 = 60、20、5 個交易日。起點用前後幾日平均，費事一日急升急跌就改變答案。三個月同一個月都跑贏超過 1 個百分點 = 一直強；都跑輸 = 一直弱；三個月輸、一個月贏 = 由弱轉強；相反 = 由強轉弱；一個月同大市相差 1 個百分點以內 = 近月貼大市。表嘅排位：2018 年起大市每郁 1%，個板塊平均郁幾多，郁得多嘅排前。頭尾幾個多年都一樣，中間嘅金融、通訊、工業、物料、能源唔同年份會調位。"));
 }
 function renderHistory() {
   const box = $("histBox"); box.replaceChildren();
@@ -2058,7 +2060,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-23o";
+const PAGE_VER = "2026-12-23p";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
