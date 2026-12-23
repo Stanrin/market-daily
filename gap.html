@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=Noto+Sans+HK:wght@400;500;700&display=swap">
 <style>
 /* 2026-12-23 用戶要求：另一個網址嘅跳空高走股 dashboard（數據 gap.json，任務 8 每朝更新）；顏色同收市日報深色一樣 */
-:root{--bg:#0f1115;--surface:#171a21;--ink:#e8eaf0;--muted:#9aa1b0;--line:#2a2f3a;--accent:#a07cf5;--accent-soft:#2a2140;--up:#3cc48d;--up-soft:#15302a;--warn:#e5a23a;
+:root{--bg:#0f1115;--surface:#171a21;--ink:#e8eaf0;--muted:#9aa1b0;--line:#2a2f3a;--accent:#a07cf5;--accent-soft:#2a2140;--up:#3cc48d;--down:#f06a6d;--up-soft:#15302a;--warn:#e5a23a;
   --f-display:"IBM Plex Sans Condensed","Noto Sans HK",system-ui,sans-serif;--f-body:"Noto Sans HK","IBM Plex Sans",system-ui,sans-serif;--f-num:"IBM Plex Mono","Noto Sans HK",ui-monospace,Menlo,Consolas,monospace;color-scheme:dark}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--f-body)}
@@ -36,6 +36,7 @@ details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}de
 .none{color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:14px}
 .fine{color:var(--muted);font-size:12.5px;margin-top:22px}
 @media (max-width:420px){.nums{grid-template-columns:repeat(2,1fr)}}
+.mini{margin-top:10px;background:#1d212a;border-radius:10px;padding:6px 8px 4px}.mini .lb{color:var(--muted);font-size:11.5px;display:flex;justify-content:space-between}.mini svg{display:block;width:100%;height:96px}
 </style></head><body>
 <header><div class="wrap"><h1>跳空高走</h1><span class="sub" id="asof"></span><a class="back" href="./">收市日報 ›</a></div></header>
 <main class="wrap">
@@ -46,7 +47,7 @@ details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}de
     <li>當日成交額 ≥ 50 日平均 2 倍</li>
   </ul></details>
   <div id="box"><div class="none">載入中…</div></div>
-  <p class="fine">撳每張卡睇大圖（同收市日報一樣）。缺口 = 當日最低高過昨日最高幾多 %，即係圖上見到嘅裂口。新聞欄只係列出嗰日開市前同盤中嘅新聞標題講咩，唔代表一定就係跳空嘅原因。行業同細分行業由 Claude 按公司主要收入判斷。數據來自 TradingView，每朝更新，保留最近 20 個交易日。</p>
+  <p class="fine">撳每張卡睇大圖（同收市日報一樣）。卡底縮圖係最近 10 個交易日，紫色底嗰支係跳空嗰日，虛線係前一日最高位。缺口 = 當日最低高過昨日最高幾多 %，即係圖上見到嘅裂口。新聞欄只係列出嗰日開市前同盤中嘅新聞標題講咩，唔代表一定就係跳空嘅原因。行業同細分行業由 Claude 按公司主要收入判斷。數據來自 TradingView，每朝更新，保留最近 20 個交易日。</p>
 </main>
 <script>
 (() => {
@@ -70,7 +71,41 @@ details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}de
     c.append(n);
     const w = el("div", "why"); w.append(el("span", "lb", "新聞"), document.createTextNode(r.why || "未有")); c.append(w);
     const s = (r.src || []).filter(x => x && okUrl(x.u)); if (s.length) { const b = el("div", "src"); s.forEach(x => { const l = el("a", null, (x.p ? x.p + "：" : "") + (x.t || "")); l.href = x.u; l.target = "_blank"; l.rel = "noopener"; b.append(l); }); c.append(b); }
+    mini(c, r.s, d);
     return c;
+  }
+  // 2026-12-23 用戶要求：卡底加縮圖，最近 10 個交易日 K 線 + 成交額（用大圖同一份 gapcharts/ 數據，捲到先載入）
+  const CH = {}, NS = "http://www.w3.org/2000/svg";
+  const getChart = s => CH[s] || (CH[s] = fetch("gapcharts/" + String(s).replace(/[^A-Za-z0-9.]/g, "_") + ".json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null));
+  const etDay = t => new Date((t - 5 * 3600) * 1000).toISOString().slice(0, 10);
+  const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); e.target._load(); } }), { rootMargin: "200px" }) : null;
+  function mini(c, s, d) {
+    const box = el("div", "mini"), lb = el("div", "lb"); lb.append(el("span", null, "最近 10 個交易日"), el("span", null, "下面 = 成交額")); box.append(lb); c.append(box);
+    box._load = () => getChart(s).then(g => {
+      if (!g || !g.t) { box.remove(); return; }
+      let e = g.t.length; while (e > 0 && etDay(g.t[e - 1]) > d) e--;
+      const b = Math.max(0, e - 10), n = e - b; if (n < 2) { box.remove(); return; }
+      const W = 300, H = 96, PH = 66, VT = 72, VH = 22, sl = W / 10, bw = sl * 0.56;
+      let hi = -Infinity, lo = Infinity, vm = 0;
+      for (let i = b; i < e; i++) { hi = Math.max(hi, g.h[i]); lo = Math.min(lo, g.l[i]); vm = Math.max(vm, g.v[i] * g.c[i]); }
+      const pad = (hi - lo) * 0.06 || 1, y = v => 3 + (hi + pad - v) / (hi - lo + 2 * pad) * (PH - 3);
+      const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("preserveAspectRatio", "none");
+      svg.setAttribute("role", "img"); svg.setAttribute("aria-label", s.split(":")[1] + " 最近 10 個交易日 K 線同成交額");
+      const add = (tag, at) => { const x = document.createElementNS(NS, tag); for (const k in at) x.setAttribute(k, at[k]); svg.append(x); return x; };
+      const x0 = (10 - n) * sl, last = e - 1;
+      add("rect", { x: x0 + (n - 1) * sl, y: 0, width: sl, height: H, fill: "rgba(160,124,245,.13)" });
+      if (n >= 2) add("line", { x1: x0 + (n - 2) * sl + sl / 2, x2: x0 + n * sl, y1: y(g.h[last - 1]), y2: y(g.h[last - 1]), stroke: "#9aa1b0", "stroke-dasharray": "3 3", "stroke-width": 1, "vector-effect": "non-scaling-stroke" });
+      for (let i = b; i < e; i++) {
+        const k = i - b, cx = x0 + k * sl + sl / 2, upb = g.c[i] >= g.o[i], col = upb ? "#3cc48d" : "#f06a6d";
+        add("line", { x1: cx, x2: cx, y1: y(g.h[i]), y2: y(g.l[i]), stroke: col, "stroke-width": 1.2, "vector-effect": "non-scaling-stroke" });
+        const t1 = y(Math.max(g.o[i], g.c[i])), t2 = y(Math.min(g.o[i], g.c[i]));
+        add("rect", { x: cx - bw / 2, y: t1, width: bw, height: Math.max(1, t2 - t1), fill: col });
+        const vh = vm ? g.v[i] * g.c[i] / vm * VH : 0;
+        add("rect", { x: cx - bw / 2, y: VT + VH - vh, width: bw, height: Math.max(0.5, vh), fill: i === last ? "#a07cf5" : "#4a5162" });
+      }
+      box.append(svg);
+    });
+    if (io) io.observe(box); else box._load();
   }
   function day(d, open) {
     const det = el("details", "day"), sm = el("summary"), h = el("h2", null, md(d.date)); h.append(el("span", "sub", d.rows.length ? d.rows.length + " 隻" : "冇"));
@@ -80,7 +115,7 @@ details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}de
   }
   // 2026-12-23 用戶話呢頁唔識自己更新：同收市日報一樣，網頁有新版就自己重新載入（每次改 gap.html 要改 PAGE_VER），
   // 打開時、之後每 15 分鐘、同埋切返嚟呢個視窗時，檢查 gap.json 有冇變，有變先重畫
-  const PAGE_VER = "2026-12-23a";
+  const PAGE_VER = "2026-12-23b";
   function checkPage() {
     fetch(location.href.split("#")[0], { cache: "reload" }).then(r => r.ok ? r.text() : "").then(t => {
       const m = t.match(/const PAGE_VER = "([^"]+)"/); if (!m || m[1] === PAGE_VER) return;
