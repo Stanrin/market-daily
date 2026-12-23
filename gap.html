@@ -47,7 +47,7 @@ details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}de
     <li>當日成交額 ≥ 50 日平均 2 倍</li>
   </ul></details>
   <div id="box"><div class="none">載入中…</div></div>
-  <p class="fine">撳每張卡睇大圖（同收市日報一樣）。卡底細圖係最近 10 個交易日（同收市日報細圖一樣：藍 EMA9、綠 EMA21、橙 SMA50、紅 SMA200；底部成交額，實色 = 前 50 日平均 2 倍或以上，紫線 = 前 50 日平均）。缺口 = 當日最低高過昨日最高幾多 %，即係圖上見到嘅裂口。新聞欄只係列出嗰日開市前同盤中嘅新聞標題講咩，唔代表一定就係跳空嘅原因。行業同細分行業由 Claude 按公司主要收入判斷。數據來自 TradingView，每朝更新，保留最近 20 個交易日。</p>
+  <p class="fine">撳每張卡睇大圖（同收市日報一樣）。卡底細圖係最近 1 個月（同收市日報細圖一樣：藍 EMA9、綠 EMA21、橙 SMA50、紅 SMA200；底部成交額，實色 = 前 50 日平均 2 倍或以上，紫線 = 前 50 日平均）。缺口 = 當日最低高過昨日最高幾多 %，即係圖上見到嘅裂口。新聞欄只係列出嗰日開市前同盤中嘅新聞標題講咩，唔代表一定就係跳空嘅原因。行業同細分行業由 Claude 按公司主要收入判斷。數據來自 TradingView，每朝更新，保留最近 20 個交易日。</p>
 </main>
 <script>
 (() => {
@@ -76,7 +76,7 @@ details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}de
   }
   // 2026-12-23 用戶要求：卡底加縮圖，最近 10 個交易日；樣式同收市日報細圖一樣（miniCandles：深灰底、代號水印、EMA9／EMA21／SMA50／SMA200、
   // 底部成交額，放量 ≥ 前 50 日平均 2 倍用實色，紫線 = 前 50 日平均），數據用大圖同一份 gapcharts/，捲到先載入
-  const CH = {}, COL = { ema9: "#5B8CFF", ema21: "#43A047", sma50: "#FF9800", sma200: "#F23645" }, NBAR = 10;
+  const CH = {}, COL = { ema9: "#5B8CFF", ema21: "#43A047", sma50: "#FF9800", sma200: "#F23645" }, NBAR = 21; // 2026-12-23 用戶改：最近 1 個月（約 21 個交易日）
   const getChart = s => CH[s] || (CH[s] = fetch("gapcharts/" + String(s).replace(/[^A-Za-z0-9.]/g, "_") + ".json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null));
   const etDay = t => new Date((t - 5 * 3600) * 1000).toISOString().slice(0, 10);
   const emaS = (a, n) => { const k = 2 / (n + 1), o = []; let e = null, seen = 0; a.forEach(x => { e = e == null ? x : x * k + e * (1 - k); seen++; o.push(seen >= n ? e : null); }); return o; };
@@ -110,7 +110,7 @@ details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}de
   const drawn = new Set();
   const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { io.unobserve(x.target); x.target._load(); } }), { rootMargin: "200px" }) : null;
   function mini(c, s, d) {
-    const cv = el("canvas", "mini"); cv.dataset.s = s; cv.setAttribute("role", "img"); cv.setAttribute("aria-label", s.split(":")[1] + " 最近 10 個交易日 K 線同成交額"); c.append(cv);
+    const cv = el("canvas", "mini"); cv.dataset.s = s; cv.setAttribute("role", "img"); cv.setAttribute("aria-label", s.split(":")[1] + " 最近 1 個月 K 線同成交額"); c.append(cv);
     cv._load = () => getChart(s).then(g0 => { if (!g0 || !g0.t || !cv.isConnected) { cv.remove(); return; } cv._g = g0; cv._d = d; if (drawMini(cv, g0, d)) drawn.add(cv); else cv.remove(); });
     if (io) io.observe(cv); else cv._load();
   }
@@ -123,7 +123,7 @@ details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}de
   }
   // 2026-12-23 用戶話呢頁唔識自己更新：同收市日報一樣，網頁有新版就自己重新載入（每次改 gap.html 要改 PAGE_VER），
   // 打開時、之後每 15 分鐘、同埋切返嚟呢個視窗時，檢查 gap.json 有冇變，有變先重畫
-  const PAGE_VER = "2026-12-23c";
+  const PAGE_VER = "2026-12-23d";
   function checkPage() {
     fetch(location.href.split("#")[0], { cache: "reload" }).then(r => r.ok ? r.text() : "").then(t => {
       const m = t.match(/const PAGE_VER = "([^"]+)"/); if (!m || m[1] === PAGE_VER) return;
