@@ -36,7 +36,7 @@ details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}de
 .none{color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:14px}
 .fine{color:var(--muted);font-size:12.5px;margin-top:22px}
 @media (max-width:420px){.nums{grid-template-columns:repeat(2,1fr)}}
-.mini{margin-top:10px;background:#1d212a;border-radius:10px;padding:6px 8px 4px}.mini .lb{color:var(--muted);font-size:11.5px;display:flex;justify-content:space-between}.mini svg{display:block;width:100%;height:96px}
+.mini{display:block;width:100%;height:150px;margin-top:10px;border-radius:6px}
 </style></head><body>
 <header><div class="wrap"><h1>跳空高走</h1><span class="sub" id="asof"></span><a class="back" href="./">收市日報 ›</a></div></header>
 <main class="wrap">
@@ -47,7 +47,7 @@ details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}de
     <li>當日成交額 ≥ 50 日平均 2 倍</li>
   </ul></details>
   <div id="box"><div class="none">載入中…</div></div>
-  <p class="fine">撳每張卡睇大圖（同收市日報一樣）。卡底縮圖係最近 10 個交易日，紫色底嗰支係跳空嗰日，虛線係前一日最高位。缺口 = 當日最低高過昨日最高幾多 %，即係圖上見到嘅裂口。新聞欄只係列出嗰日開市前同盤中嘅新聞標題講咩，唔代表一定就係跳空嘅原因。行業同細分行業由 Claude 按公司主要收入判斷。數據來自 TradingView，每朝更新，保留最近 20 個交易日。</p>
+  <p class="fine">撳每張卡睇大圖（同收市日報一樣）。卡底細圖係最近 10 個交易日（同收市日報細圖一樣：藍 EMA9、綠 EMA21、橙 SMA50、紅 SMA200；底部成交額，實色 = 前 50 日平均 2 倍或以上，紫線 = 前 50 日平均）。缺口 = 當日最低高過昨日最高幾多 %，即係圖上見到嘅裂口。新聞欄只係列出嗰日開市前同盤中嘅新聞標題講咩，唔代表一定就係跳空嘅原因。行業同細分行業由 Claude 按公司主要收入判斷。數據來自 TradingView，每朝更新，保留最近 20 個交易日。</p>
 </main>
 <script>
 (() => {
@@ -74,39 +74,47 @@ details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}de
     mini(c, r.s, d);
     return c;
   }
-  // 2026-12-23 用戶要求：卡底加縮圖，最近 10 個交易日 K 線 + 成交額（用大圖同一份 gapcharts/ 數據，捲到先載入）
-  const CH = {}, NS = "http://www.w3.org/2000/svg";
+  // 2026-12-23 用戶要求：卡底加縮圖，最近 10 個交易日；樣式同收市日報細圖一樣（miniCandles：深灰底、代號水印、EMA9／EMA21／SMA50／SMA200、
+  // 底部成交額，放量 ≥ 前 50 日平均 2 倍用實色，紫線 = 前 50 日平均），數據用大圖同一份 gapcharts/，捲到先載入
+  const CH = {}, COL = { ema9: "#5B8CFF", ema21: "#43A047", sma50: "#FF9800", sma200: "#F23645" }, NBAR = 10;
   const getChart = s => CH[s] || (CH[s] = fetch("gapcharts/" + String(s).replace(/[^A-Za-z0-9.]/g, "_") + ".json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null));
   const etDay = t => new Date((t - 5 * 3600) * 1000).toISOString().slice(0, 10);
-  const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); e.target._load(); } }), { rootMargin: "200px" }) : null;
-  function mini(c, s, d) {
-    const box = el("div", "mini"), lb = el("div", "lb"); lb.append(el("span", null, "最近 10 個交易日"), el("span", null, "下面 = 成交額")); box.append(lb); c.append(box);
-    box._load = () => getChart(s).then(g => {
-      if (!g || !g.t) { box.remove(); return; }
-      let e = g.t.length; while (e > 0 && etDay(g.t[e - 1]) > d) e--;
-      const b = Math.max(0, e - 10), n = e - b; if (n < 2) { box.remove(); return; }
-      const W = 300, H = 96, PH = 66, VT = 72, VH = 22, sl = W / 10, bw = sl * 0.56;
-      let hi = -Infinity, lo = Infinity, vm = 0;
-      for (let i = b; i < e; i++) { hi = Math.max(hi, g.h[i]); lo = Math.min(lo, g.l[i]); vm = Math.max(vm, g.v[i] * g.c[i]); }
-      const pad = (hi - lo) * 0.06 || 1, y = v => 3 + (hi + pad - v) / (hi - lo + 2 * pad) * (PH - 3);
-      const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("preserveAspectRatio", "none");
-      svg.setAttribute("role", "img"); svg.setAttribute("aria-label", s.split(":")[1] + " 最近 10 個交易日 K 線同成交額");
-      const add = (tag, at) => { const x = document.createElementNS(NS, tag); for (const k in at) x.setAttribute(k, at[k]); svg.append(x); return x; };
-      const x0 = (10 - n) * sl, last = e - 1;
-      add("rect", { x: x0 + (n - 1) * sl, y: 0, width: sl, height: H, fill: "rgba(160,124,245,.13)" });
-      if (n >= 2) add("line", { x1: x0 + (n - 2) * sl + sl / 2, x2: x0 + n * sl, y1: y(g.h[last - 1]), y2: y(g.h[last - 1]), stroke: "#9aa1b0", "stroke-dasharray": "3 3", "stroke-width": 1, "vector-effect": "non-scaling-stroke" });
-      for (let i = b; i < e; i++) {
-        const k = i - b, cx = x0 + k * sl + sl / 2, upb = g.c[i] >= g.o[i], col = upb ? "#3cc48d" : "#f06a6d";
-        add("line", { x1: cx, x2: cx, y1: y(g.h[i]), y2: y(g.l[i]), stroke: col, "stroke-width": 1.2, "vector-effect": "non-scaling-stroke" });
-        const t1 = y(Math.max(g.o[i], g.c[i])), t2 = y(Math.min(g.o[i], g.c[i]));
-        add("rect", { x: cx - bw / 2, y: t1, width: bw, height: Math.max(1, t2 - t1), fill: col });
-        const vh = vm ? g.v[i] * g.c[i] / vm * VH : 0;
-        add("rect", { x: cx - bw / 2, y: VT + VH - vh, width: bw, height: Math.max(0.5, vh), fill: i === last ? "#a07cf5" : "#4a5162" });
-      }
-      box.append(svg);
-    });
-    if (io) io.observe(box); else box._load();
+  const emaS = (a, n) => { const k = 2 / (n + 1), o = []; let e = null, seen = 0; a.forEach(x => { e = e == null ? x : x * k + e * (1 - k); seen++; o.push(seen >= n ? e : null); }); return o; };
+  const smaS = (a, n) => { const o = []; let s = 0; a.forEach((x, i) => { s += x; if (i >= n) s -= a[i - n]; o.push(i >= n - 1 ? s / n : null); }); return o; };
+  function drawMini(cv, g0, d) {
+    let e = g0.t.length; while (e > 0 && etDay(g0.t[e - 1]) > d) e--;
+    const C = g0.c.slice(0, e); if (e < 2) return false;
+    const MA = [[smaS(C, 200), COL.sma200], [smaS(C, 50), COL.sma50], [emaS(C, 21), COL.ema21], [emaS(C, 9), COL.ema9]];
+    const dvA = C.map((x, i) => x * (g0.v[i] || 0)), avg = dvA.map((_, i) => i >= 50 ? dvA.slice(i - 50, i).reduce((s, y) => s + y, 0) / 50 : null);
+    const n = Math.min(NBAR, e), off = e - n, S = a => a.slice(off, e), o = S(g0.o), hi = S(g0.h), lo = S(g0.l), c = S(C), dv = S(dvA), da = S(avg), L = MA.map(([a, col]) => [S(a), col]);
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight; if (!w) return false;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const vh = Math.round(h * 0.2), ph = h - vh - 3, padT = Math.max(6, Math.round(ph * 0.09)), padB = 4, rm = Math.max(10, Math.round(w * 0.08)), cw = (w - 2 - rm) / n, X = i => 1 + (i + 0.5) * cw;
+    const vals = hi.concat(lo), mn = Math.min(...vals), mx = Math.max(...vals); // 只按 K 線定高低（似 TradingView 拉近），離得遠嘅均線會出界、唔會壓扁 K 線
+    const Y = v => padT + (mx - v) / ((mx - mn) || 1) * (ph - padT - padB);
+    g.fillStyle = "#2a2e38"; g.fillRect(0, 0, w, h);
+    { const txt = cv.dataset.s.split(":")[1] + ", 1D"; let fs = Math.round(w * 0.16); g.font = "600 " + fs + "px sans-serif"; const tw = g.measureText(txt).width; if (tw > w * 0.86) { fs = Math.floor(fs * w * 0.86 / tw); g.font = "600 " + fs + "px sans-serif"; } g.fillStyle = "rgba(120,123,134,.16)"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, w / 2, ph / 2); g.textAlign = "start"; g.textBaseline = "alphabetic"; }
+    const vmx = Math.max(...dv.concat(da).filter(x => x != null && isFinite(x)), 1e-9), bw = Math.max(1, cw * 0.62);
+    for (let i = 0; i < n; i++) { const bh = dv[i] / vmx * (vh - 1), spike = da[i] && dv[i] >= 2 * da[i]; g.fillStyle = spike ? (c[i] >= o[i] ? "#089981" : "#e53935") : c[i] >= o[i] ? "rgba(38,166,154,.5)" : "rgba(239,83,80,.45)"; g.fillRect(X(i) - bw / 2, h - bh, bw, bh); }
+    { g.beginPath(); let st = false; da.forEach((v, i) => { if (v == null) { st = false; return; } const y = h - v / vmx * (vh - 1); st ? g.lineTo(X(i), y) : g.moveTo(X(i), y); st = true; }); g.strokeStyle = "#b07cd8"; g.lineWidth = 1.2; g.stroke(); }
+    for (let i = 0; i < n; i++) {
+      const up = c[i] >= o[i], x = Math.round(X(i)) + .5; g.strokeStyle = up ? "#26a69a" : "#ef5350"; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(x, Y(hi[i])); g.lineTo(x, Y(lo[i])); g.stroke();
+      const y1 = Y(Math.max(o[i], c[i])), y2 = Y(Math.min(o[i], c[i])); g.fillStyle = up ? "#26a69a" : "#ef5350"; g.fillRect(X(i) - bw / 2, y1, bw, Math.max(1, y2 - y1));
+    }
+    g.save(); g.beginPath(); g.rect(0, 0, w, ph); g.clip();
+    L.forEach(([a, col]) => { g.beginPath(); let st = false; a.forEach((v, i) => { if (v == null) { st = false; return; } st ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)); st = true; }); g.strokeStyle = col; g.lineWidth = 1.2; g.stroke(); });
+    g.restore();
+    return true;
   }
+  const drawn = new Set();
+  const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { io.unobserve(x.target); x.target._load(); } }), { rootMargin: "200px" }) : null;
+  function mini(c, s, d) {
+    const cv = el("canvas", "mini"); cv.dataset.s = s; cv.setAttribute("role", "img"); cv.setAttribute("aria-label", s.split(":")[1] + " 最近 10 個交易日 K 線同成交額"); c.append(cv);
+    cv._load = () => getChart(s).then(g0 => { if (!g0 || !g0.t || !cv.isConnected) { cv.remove(); return; } cv._g = g0; cv._d = d; if (drawMini(cv, g0, d)) drawn.add(cv); else cv.remove(); });
+    if (io) io.observe(cv); else cv._load();
+  }
+  let rz = 0; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => drawn.forEach(cv => { if (!cv.isConnected) drawn.delete(cv); else drawMini(cv, cv._g, cv._d); }), 150); });
   function day(d, open) {
     const det = el("details", "day"), sm = el("summary"), h = el("h2", null, md(d.date)); h.append(el("span", "sub", d.rows.length ? d.rows.length + " 隻" : "冇"));
     sm.append(h); det.append(sm); det.open = open;
@@ -115,7 +123,7 @@ details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}de
   }
   // 2026-12-23 用戶話呢頁唔識自己更新：同收市日報一樣，網頁有新版就自己重新載入（每次改 gap.html 要改 PAGE_VER），
   // 打開時、之後每 15 分鐘、同埋切返嚟呢個視窗時，檢查 gap.json 有冇變，有變先重畫
-  const PAGE_VER = "2026-12-23b";
+  const PAGE_VER = "2026-12-23c";
   function checkPage() {
     fetch(location.href.split("#")[0], { cache: "reload" }).then(r => r.ok ? r.text() : "").then(t => {
       const m = t.match(/const PAGE_VER = "([^"]+)"/); if (!m || m[1] === PAGE_VER) return;
