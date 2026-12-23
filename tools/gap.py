@@ -6,6 +6,7 @@
 #   python3 tools/gap.py pick                 -> /tmp/tv/gap_cand.json and the ohlcv list to fetch (count 60 each, AMEX:SPY first)
 #   python3 tools/gap.py check DATE           -> /tmp/tv/gap_keep.json and the stocks that pass (need the Pine helper + news next)
 #   python3 tools/gap.py build DATE gap.json  -> adds the day to gap.json (reads /tmp/tv/gap_info.json written by the routine)
+#     and writes gapcharts/<SAFE>.json (the big chart, same format as charts/) from get-ohlcv count 520; removes charts no longer listed
 import json, os, re, sys, datetime as dt
 OUT = os.environ.get("TVX_OUT", "/tmp/tv")
 COLS = ["close", "high", "low", "gap", "change", "change_from_open", "Value.Traded", "AvgValue.Traded_30d", "AvgValue.Traded_60d"]
@@ -15,8 +16,8 @@ HOL = {"2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "20
 PRE, MULT, MCAP, MAXC, KEEP = 1.5, 2.0, 1.0, 50, 20  # MAXC 50: user OK with 50-100 TradingView calls a day (12/23)
 safe = lambda s: re.sub(r"[^A-Za-z0-9.]", "_", s)
 load = lambda p: json.load(open(p, encoding="utf-8"))
-def ohlcv(s):
-    p = f"{OUT}/ohlcv/{safe(s)}__60.json"
+def ohlcv(s, n=60):
+    p = f"{OUT}/ohlcv/{safe(s)}__{n}.json"
     if not os.path.exists(p): return None
     b = load(p)["bars"]
     if isinstance(b, dict): b = [dict(t=t, o=o, h=h, l=l, c=c, v=v) for t, o, h, l, c, v in zip(b["t"], b["o"], b["h"], b["l"], b["c"], b["v"])]
@@ -58,18 +59,27 @@ def main(a):
     elif a[0] == "build":
         D, path = a[1], a[2]; keep = load(OUT + "/gap_keep.json"); info = load(OUT + "/gap_info.json") if os.path.exists(OUT + "/gap_info.json") else {}
         rows, bad = [], []
+        CD = os.path.join(os.path.dirname(os.path.abspath(path)), "gapcharts"); os.makedirs(CD, exist_ok=True)
         for r in keep:
             p = f"{OUT}/pine/{safe(r['s'])}.json"; cap = None
-            if os.path.exists(p): cap = (load(p).get("last_values") or {}).get("plots", {}).get("plot_5")
+            pl = (load(p).get("last_values") or {}).get("plots", {}) if os.path.exists(p) else {}; cap = pl.get("plot_5"); d52 = pl.get("plot_1")
             if cap is None: bad.append(r["s"] + " (no market cap)"); continue
             if cap < MCAP: continue
             i = info.get(r["s"]) or {}
             if not i.get("why"): bad.append(r["s"] + " (no gap_info)")
-            rows.append(dict(r, cap=round(cap, 1), sector=i.get("sector", ""), sub=i.get("sub", ""), why=i.get("why", ""), src=(i.get("src") or [])[:2]))
+            b = ohlcv(r["s"], 520)
+            if not b: bad.append(r["s"] + " (no chart)")
+            else:
+                b = [x for x in b[0] if x["d"] <= D]
+                json.dump({"s": r["s"], **{k: [x[k] for x in b] for k in ("t", "o", "h", "l", "c", "v")}}, open(f"{CD}/{safe(r['s'])}.json", "w"), separators=(",", ":"))
+            rows.append(dict(r, cap=round(cap, 1), d52h=None if d52 is None else round(d52, 1), sector=i.get("sector", ""), sub=i.get("sub", ""), why=i.get("why", ""), src=(i.get("src") or [])[:2]))
         g = load(path) if os.path.exists(path) else {"days": []}
         g["days"] = sorted([x for x in g["days"] if x["date"] != D] + [{"date": D, "rows": rows}], key=lambda x: x["date"], reverse=True)[:KEEP]
         g["updated"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         json.dump(g, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        want = {safe(r["s"]) + ".json" for d in g["days"] for r in d["rows"]}
+        for f in os.listdir(CD):
+            if f.endswith(".json") and f not in want: os.remove(f"{CD}/{f}")
         if bad: print("PROBLEM", "; ".join(bad))
         print("gap", D, len(rows), "rows:", " ".join(r["s"] for r in rows))
 if __name__ == "__main__": main(sys.argv[1:])

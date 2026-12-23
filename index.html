@@ -75,6 +75,7 @@ body:not(.jr-on) #journal,body.jr-on main>section:not(#journal),body.jr-on nav.j
 @media (max-width:720px){.jform{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){header.top .swap{padding:3px 9px;font-size:13px}}
 /* 2026-12-23 用戶要求：板塊獨立頁（網址 #sectors），唔想第一眼睇到佢 */
+body.gapv>:not(.drawer){display:none!important} /* 2026-12-23：由跳空頁（gap.html）撳入嚟睇大圖，淨係顯示大圖 */
 body:not(.sec-on) #sectors,body.sec-on main>section:not(#sectors),body.sec-on nav.jump,body.sec-on main>.fine{display:none!important}
 #sectors .panel{margin-top:12px}#sectors .s4h{margin-top:14px}#sectors .panel>.sub{margin-top:8px}#sectors h3{margin:0 0 6px}#sectors .sq{margin:0;padding-left:1.4em;line-height:1.7}#sectors .sq li+li{margin-top:10px}#sectors .sq b{display:block}#sectors .sq div{color:var(--muted);font-size:14px}#sectors .sgrp td{text-align:left;color:var(--muted);font-size:12.5px;font-weight:600;padding-top:12px}
 #sectors table{min-width:0}#sectors th:first-child,#sectors td:first-child{text-align:left}#sectors td:first-child .sub{margin-left:5px}@media (max-width:520px){#sectors th,#sectors td{padding:7px 5px}#sectors td:first-child .sub{display:block;margin:0}}
@@ -549,6 +550,9 @@ const pct = (v, d = 1) => (v == null || !isFinite(v)) ? "—" : (v > 0 ? "+" : "
 const rel = (c, v) => (c == null || v == null || !v) ? null : (c / v - 1) * 100;
 const tick = s => String(s).split(":").pop();
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+// 2026-12-23 用戶要求：跳空頁（gap.html）撳入嚟睇大圖，同收市日報一樣：./?gap=日子&s=代號，圖表數據喺 gapcharts/
+const GAPV = (() => { const q = new URLSearchParams(location.search), d = q.get("gap"), s = q.get("s"); return d && s ? { d, s } : null; })();
+if (GAPV) document.body.classList.add("gapv");
 function el(t, c, x) { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
 let D = null;
 
@@ -690,7 +694,8 @@ const chartCache = new Map();
 // 2026-12-22 用戶要求拎走時光機（揀返以前日子嗰個掣）；replay/ 同 GitHub 歷史版本照留喺 repo
 const src = f => f + "?t=" + Date.now();
 const nowMs = () => Date.now();
-const chartFile = s => "charts/" + String(s).replace(/[^A-Za-z0-9.]/g, "_") + ".json";
+const GAPS = new Set(); // 跳空頁嘅股：圖表喺 gapcharts/
+const chartFile = s => (GAPS.has(s) ? "gapcharts/" : "charts/") + String(s).replace(/[^A-Za-z0-9.]/g, "_") + ".json";
 function getChart(s) {
   if (!chartCache.has(s)) chartCache.set(s, fetch(chartFile(s), { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(prep).catch(e => { chartCache.delete(s); throw e; }));
   return chartCache.get(s);
@@ -864,13 +869,14 @@ function openDetail(it, list) {
     if (changed) { ds.append(el("span", "nw", "新行業")); ds.classList.remove("flash"); void ds.offsetWidth; ds.classList.add("flash"); }
     ds.dataset.sec = sec;
   } else delete ds.dataset.sec;
-  $("dTitle").textContent = tick(it.s); $("dName").textContent = it.name || ""; $("dSub").textContent = subOf(it.s) ? "· " + subFull(it.s, true) : ""; // 2026-12-22 用戶要求：大圖標題寫細分行業
+  $("dTitle").textContent = tick(it.s); $("dName").textContent = it.name || ""; $("dSub").textContent = it.gapRow ? (it.sub ? "· " + it.sub : "") : subOf(it.s) ? "· " + subFull(it.s, true) : ""; // 2026-12-22 用戶要求：大圖標題寫細分行業
   $("dLink").href = "https://www.tradingview.com/chart/?symbol=" + encodeURIComponent(it.s);
   const wasOpen = !$("drawer").hidden;
   if (!wasOpen) detY = window.scrollY;
   $("drawer").hidden = false; document.body.classList.add("det-on");
   if (!wasOpen) { if (getComputedStyle($("drawer")).position === "static") window.scrollTo({ top: 0, behavior: "instant" }); else $("drawer").scrollTop = 0; $("dClose").focus({ preventScroll: true }); }
   showChart(it.s);
+  if (it.gapRow) { gapStats(it); return; }
   const rows = [
     ["收市", fmt(it.close, pd(it.close))], ["日變", pct(it.chg, 2)],
     [it.prior ? "年線（上年）" : "年線", it.yav ? fmt(it.yav, pd(it.yav)) : "—"],
@@ -889,7 +895,15 @@ function openDetail(it, list) {
   const fc = el("div", "chips"); fc.style.gridColumn = "1/-1"; fc.style.border = "0"; // 2026-12-23：大圖標籤同細圖一樣歸類：領導股、警號、利好各一行
   [["sigrow", t => t === "av"], ["sigrow sigw", t => /^(warn|down|low[12])$/.test(t)], ["sigrow sigg", t => !/^(av|warn|down|low[12])$/.test(t)]].forEach(([c, ok]) => { const r = el("div", c); f.filter(x => ok(x[0])).forEach(([t, s]) => r.append(el("span", "chip " + t, s))); fc.append(r); }); st.prepend(fc);
 }
+function gapStats(it) { // 跳空頁嘅數字（gap.json），唔係收市日報名單嘅欄
+  const rows = [["收市", fmt(it.close, pd(it.close))], ["全日", pct(it.chg), it.chg >= 0 ? "up" : "down"], ["跳空", pct(it.gap), "up"], ["距 52W 高", pct(it.d52h)],
+    ["成交額", "$" + fmt(it.val / 10, 2) + "B（前日50日均嘅 " + fmt(it.mult, 1) + "×）"], ["市值", it.cap == null ? "—" : "$" + fmt(it.cap, 1) + "B"]];
+  const st = $("dStats"); st.replaceChildren(...rows.map(([k, v, c]) => { const d = el("div"); d.append(el("span", null, k), el("span", "num" + (c ? " " + c : ""), v)); return d; }));
+  const nw = el("div"); nw.style.gridColumn = "1/-1"; nw.append(el("span", null, "新聞"), el("span", null, it.why || "—")); st.append(nw);
+  (it.src || []).filter(x => x && /^https:\/\//.test(x.u)).forEach(x => { const d = el("div"); d.style.gridColumn = "1/-1"; const a = el("a", null, (x.p ? x.p + "：" : "") + (x.t || "")); a.href = x.u; a.target = "_blank"; a.rel = "noopener"; d.append(a); st.append(d); });
+}
 function closeDetail() {
+  if (GAPV) { if (history.length > 1 && /gap\.html/.test(document.referrer)) history.back(); else location.href = "gap.html"; return; }
   const full = getComputedStyle($("drawer")).position === "static";
   $("drawer").hidden = true; document.body.classList.remove("det-on"); if (full) window.scrollTo({ top: detY, behavior: "instant" }); const last = openIt; openIt = null; ZM.n = null; ZM.e = 0;
   // 用箭咀行過幾隻之後關圖：焦點同畫面返去最後睇嗰隻（表格行或細圖）
@@ -1776,7 +1790,7 @@ function setView(jump) {
   const h = location.hash, jr = JR_SHOW && /^#journal/.test(h), on = !jr && /^#(semi|smallPanel)/.test(h) && !!(D && D.smallCap), wasS = semiOn(), wasJ = jrOn(), was = wasS || wasJ || secOn(), sc = !jr && !on && /^#sectors/.test(h) && !!(D && D.sectorRel);
   document.body.classList.toggle("semi-on", on); document.body.classList.toggle("jr-on", jr); document.body.classList.toggle("sec-on", sc);
   const nm = jr ? "交易日誌" : sc ? "板塊" : on ? "Semi-Liquid" : "收市日報";
-  document.title = nm === "收市日報" ? nm : nm + " · 收市日報"; document.querySelector("header.top h1").textContent = nm;
+  document.title = GAPV ? tick(GAPV.s) + " · 跳空高走" : nm === "收市日報" ? nm : nm + " · 收市日報"; document.querySelector("header.top h1").textContent = nm;
   $("navSemi").hidden = !(D && D.smallCap); $("navSec").hidden = !(D && D.sectorRel); [["navMain", !on && !jr && !sc], ["navSec", sc], ["navSemi", on], ["navJr", jr]].forEach(([k, z]) => { if (z) $(k).setAttribute("aria-current", "page"); else $(k).removeAttribute("aria-current"); }); spy();
   if (jr && !wasJ) jrShow();
   if (!jump) return;
@@ -2062,7 +2076,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-23r";
+const PAGE_VER = "2026-12-23s";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
@@ -2092,16 +2106,17 @@ function load(first) {
       if (!first && D && raw === lastRaw) return;
       const d = JSON.parse(raw); lastRaw = raw;
       const y = window.scrollY; D = d; chartCache.clear(); render();
-      if (!first) { window.scrollTo(0, y); if (openIt) { const s = openIt.s, all = [].concat(D.market || [], D.portfolio || [], D.mag7 || [], (D.filter || {}).items || [], semiItems()); const n = all.find(i => i.s === s); if (n) openDetail(n); else closeDetail(); } }
+      if (!first) { window.scrollTo(0, y); if (openIt && !GAPV) { const s = openIt.s, all = [].concat(D.market || [], D.portfolio || [], D.mag7 || [], (D.filter || {}).items || [], semiItems()); const n = all.find(i => i.s === s); if (n) openDetail(n); else closeDetail(); } }
     })
     .catch(() => { if (first) { $("pagemsg").append(el("div", "banner warn", "讀唔到今日數據，請稍後再重新載入。")); $("stamp").textContent = "未有數據"; } })
     .finally(() => { loading = false; });
 }
 load(true);
+if (GAPV) { document.title = tick(GAPV.s) + " · 跳空高走"; fetch(src("gap.json"), { cache: "no-store" }).then(r => r.json()).then(g => { const day = (g.days || []).find(x => x.date === GAPV.d) || { rows: [] }, list = day.rows.map(r => Object.assign({}, r, { gapRow: true })), it = list.find(x => x.s === GAPV.s); list.forEach(x => GAPS.add(x.s)); if (it) openDetail(it, list); else location.replace("gap.html"); }).catch(() => location.replace("gap.html")); }
 setInterval(() => { if (document.visibilityState === "visible") load(false); }, 15 * 60 * 1000);
 const recheck = () => { if (document.visibilityState === "visible" && Date.now() - lastCheck > 60 * 1000) load(false); };
 document.addEventListener("visibilitychange", recheck); window.addEventListener("focus", recheck);
-let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (D) render(); if (openIt) openDetail(openIt); }, 200); });
+let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (D) render(); if (openIt) openDetail(openIt, navList); }, 200); });
 })();
 </script>
 
