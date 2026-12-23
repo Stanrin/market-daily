@@ -1,6 +1,6 @@
 # 2026-12-23 (user): gap.html = US stocks that gapped up on heavy trading and kept going, one table per trading day.
 # Conditions (user): 30-day average traded value >= 100M USD, market cap >= 1B USD, close >= 10 USD;
-#   open above the previous day's high, close above the open, traded value (close x volume) >= 2x its 50-day average.
+#   open above the previous day's high, close above the open, close in the top half of the day's range (user 12/23), traded value (close x volume) >= 2x its 50-day average.
 # Run by prompts/8-gap.md. TradingView results are saved by /tmp/tvx.py into /tmp/tv/ (screener, ohlcv, pine).
 #   python3 tools/gap.py date                 -> prints the US trading day to look at, or STOP if gap.json already has it
 #   python3 tools/gap.py pick                 -> /tmp/tv/gap_cand.json and the ohlcv list to fetch (count 60 each, AMEX:SPY first)
@@ -49,7 +49,7 @@ def main(a):
             b, name = x; t, y = b[-1], b[-2]; prev = b[-51:-1] if len(b) >= 51 else b[:-1]
             avg = sum(p["c"] * p["v"] for p in prev) / len(prev) if len(prev) >= 10 else None
             val = t["c"] * t["v"]
-            if avg and t["o"] > y["h"] and t["c"] > t["o"] and val >= MULT * avg:
+            if avg and t["o"] > y["h"] and t["c"] > t["o"] and t["h"] > t["l"] and (t["c"] - t["l"]) >= 0.5 * (t["h"] - t["l"]) and val >= MULT * avg:
                 keep.append({"s": s, "name": name, "close": round(t["c"], 2), "gap": round((t["o"] / y["c"] - 1) * 100, 1), "chg": round((t["c"] / y["c"] - 1) * 100, 1),
                              "fromOpen": round((t["c"] / t["o"] - 1) * 100, 1), "mult": round(val / avg, 1), "val": round(val / 1e8, 1), "short": len(prev) < 50})
         keep.sort(key=lambda r: -r["chg"]); json.dump(keep, open(OUT + "/gap_keep.json", "w"), ensure_ascii=False)
