@@ -47,7 +47,7 @@ details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}de
     <li>當日成交額 ≥ 50 日平均 2 倍</li>
   </ul></details>
   <div id="box"><div class="none">載入中…</div></div>
-  <p class="fine">撳每張卡睇大圖（同收市日報一樣）。卡底細圖係最近 1 個月（同收市日報細圖一樣：藍 EMA9、綠 EMA21、橙 SMA50、紅 SMA200；底部成交額，實色 = 前 50 日平均 2 倍或以上，紫線 = 前 50 日平均）。缺口 = 當日最低高過昨日最高幾多 %，即係圖上見到嘅裂口。新聞欄只係列出嗰日開市前同盤中嘅新聞標題講咩，唔代表一定就係跳空嘅原因。行業同細分行業由 Claude 按公司主要收入判斷。數據來自 TradingView，每朝更新，保留最近 20 個交易日。</p>
+  <p class="fine">撳每張卡睇大圖（同收市日報一樣）。卡底細圖係最近 1 個月：淺色底 = 跳空嗰日，虛線 = 嗰日最高同收市，黃色帶 = 裂口（前一日最高至嗰日最低）；底部成交額，實色 = 前 50 日平均 2 倍或以上，紫線 = 前 50 日平均。缺口 = 當日最低高過昨日最高幾多 %，即係圖上見到嘅裂口。新聞欄只係列出嗰日開市前同盤中嘅新聞標題講咩，唔代表一定就係跳空嘅原因。行業同細分行業由 Claude 按公司主要收入判斷。數據來自 TradingView，每朝更新，保留最近 20 個交易日。</p>
 </main>
 <script>
 (() => {
@@ -84,15 +84,17 @@ details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}de
   function drawMini(cv, g0, d) {
     let e = g0.t.length; while (e > 0 && etDay(g0.t[e - 1]) > d) e--;
     const C = g0.c.slice(0, e); if (e < 2) return false;
-    const MA = [[smaS(C, 200), COL.sma200], [smaS(C, 50), COL.sma50], [emaS(C, 21), COL.ema21], [emaS(C, 9), COL.ema9]];
     const dvA = C.map((x, i) => x * (g0.v[i] || 0)), avg = dvA.map((_, i) => i >= 50 ? dvA.slice(i - 50, i).reduce((s, y) => s + y, 0) / 50 : null);
-    const n = Math.min(NBAR, e), off = e - n, S = a => a.slice(off, e), o = S(g0.o), hi = S(g0.h), lo = S(g0.l), c = S(C), dv = S(dvA), da = S(avg), L = MA.map(([a, col]) => [S(a), col]);
+    const n = Math.min(NBAR, e), off = e - n, S = a => a.slice(off, e), o = S(g0.o), hi = S(g0.h), lo = S(g0.l), c = S(C), dv = S(dvA), da = S(avg), z = n - 1; // z = 跳空嗰日
     const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight; if (!w) return false;
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const vh = Math.round(h * 0.2), ph = h - vh - 3, padT = Math.max(6, Math.round(ph * 0.09)), padB = 4, rm = Math.max(10, Math.round(w * 0.08)), cw = (w - 2 - rm) / n, X = i => 1 + (i + 0.5) * cw;
-    const vals = hi.concat(lo), mn = Math.min(...vals), mx = Math.max(...vals); // 只按 K 線定高低（似 TradingView 拉近），離得遠嘅均線會出界、唔會壓扁 K 線
+    const vh = Math.round(h * 0.2), ph = h - vh - 3, padT = Math.max(6, Math.round(ph * 0.09)), padB = 4, fmt = v => v.toFixed(v >= 1000 ? 0 : 2); LBF = "600 10px " + getComputedStyle(document.body).getPropertyValue("--f-num"); g.font = LBF; const lbW = Math.ceil(Math.max(g.measureText("高 " + fmt(hi[z])).width, g.measureText("收 " + fmt(c[z])).width)) + 10, rm = lbW + 4, cw = (w - 2 - rm) / n, X = i => 1 + (i + 0.5) * cw;
+    const vals = hi.concat(lo), mn = Math.min(...vals), mx = Math.max(...vals); // 只按 K 線定高低
     const Y = v => padT + (mx - v) / ((mx - mn) || 1) * (ph - padT - padB);
     g.fillStyle = "#2a2e38"; g.fillRect(0, 0, w, h);
+    // 2026-12-23 用戶要求：淺淺 highlight 跳空嗰日；唔畫均線；橫線標記當日最高同收市；標記裂口（前一日最高至當日最低）
+    g.fillStyle = "rgba(255,255,255,.07)"; g.fillRect(X(z) - cw / 2, 0, cw, h);
+    if (z >= 1 && lo[z] > hi[z - 1]) { const ya = Y(lo[z]), yb = Y(hi[z - 1]), xa = X(z - 1) - cw / 2; g.fillStyle = "rgba(229,162,58,.30)"; g.fillRect(xa, ya, w - rm - xa, Math.max(1.5, yb - ya)); }
     { const txt = cv.dataset.s.split(":")[1] + ", 1D"; let fs = Math.round(w * 0.16); g.font = "600 " + fs + "px sans-serif"; const tw = g.measureText(txt).width; if (tw > w * 0.86) { fs = Math.floor(fs * w * 0.86 / tw); g.font = "600 " + fs + "px sans-serif"; } g.fillStyle = "rgba(120,123,134,.16)"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, w / 2, ph / 2); g.textAlign = "start"; g.textBaseline = "alphabetic"; }
     const vmx = Math.max(...dv.concat(da).filter(x => x != null && isFinite(x)), 1e-9), bw = Math.max(1, cw * 0.62);
     for (let i = 0; i < n; i++) { const bh = dv[i] / vmx * (vh - 1), spike = da[i] && dv[i] >= 2 * da[i]; g.fillStyle = spike ? (c[i] >= o[i] ? "#089981" : "#e53935") : c[i] >= o[i] ? "rgba(38,166,154,.5)" : "rgba(239,83,80,.45)"; g.fillRect(X(i) - bw / 2, h - bh, bw, bh); }
@@ -102,9 +104,12 @@ details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}de
       g.beginPath(); g.moveTo(x, Y(hi[i])); g.lineTo(x, Y(lo[i])); g.stroke();
       const y1 = Y(Math.max(o[i], c[i])), y2 = Y(Math.min(o[i], c[i])); g.fillStyle = up ? "#26a69a" : "#ef5350"; g.fillRect(X(i) - bw / 2, y1, bw, Math.max(1, y2 - y1));
     }
-    g.save(); g.beginPath(); g.rect(0, 0, w, ph); g.clip();
-    L.forEach(([a, col]) => { g.beginPath(); let st = false; a.forEach((v, i) => { if (v == null) { st = false; return; } st ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)); st = true; }); g.strokeStyle = col; g.lineWidth = 1.2; g.stroke(); });
-    g.restore();
+    { const yH = Y(hi[z]), yC = Y(c[z]); let lH = yH, lC = yC; if (lC - lH < 13) { const m = (lH + lC) / 2; lH = m - 6.5; lC = m + 6.5; }
+      lH = Math.max(6, lH); lC = Math.min(ph - 6, Math.max(lC, lH + 13));
+      [[yH, lH, "高 " + fmt(hi[z]), "#c9ccd6", "#3a3f4b"], [yC, lC, "收 " + fmt(c[z]), "#26a69a", "#173d38"]].forEach(([y, ly, txt, col, bg]) => {
+        g.beginPath(); g.setLineDash([3, 3]); g.moveTo(0, Math.round(y) + .5); g.lineTo(w - rm, Math.round(y) + .5); g.strokeStyle = col; g.globalAlpha = .75; g.lineWidth = 1; g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+        const bx = w - lbW - 2; g.font = LBF; g.fillStyle = bg; g.fillRect(bx, ly - 6.5, lbW, 13); g.fillStyle = col; g.textBaseline = "middle"; g.fillText(txt, bx + 5, ly + .5); g.textBaseline = "alphabetic";
+      }); }
     return true;
   }
   const drawn = new Set();
@@ -123,7 +128,7 @@ details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}de
   }
   // 2026-12-23 用戶話呢頁唔識自己更新：同收市日報一樣，網頁有新版就自己重新載入（每次改 gap.html 要改 PAGE_VER），
   // 打開時、之後每 15 分鐘、同埋切返嚟呢個視窗時，檢查 gap.json 有冇變，有變先重畫
-  const PAGE_VER = "2026-12-23d";
+  const PAGE_VER = "2026-12-23e";
   function checkPage() {
     fetch(location.href.split("#")[0], { cache: "reload" }).then(r => r.ok ? r.text() : "").then(t => {
       const m = t.match(/const PAGE_VER = "([^"]+)"/); if (!m || m[1] === PAGE_VER) return;
