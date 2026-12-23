@@ -49,7 +49,7 @@ details.peer{margin-top:10px;background:#1d212a;border-radius:10px;padding:6px 1
     <li>當日成交額 ≥ 50 日平均 2 倍</li>
   </ul></details>
   <div id="box"><div class="none">載入中…</div></div>
-  <details class="crit fine"><summary>說明</summary><p>撳每張卡睇大圖（同收市日報一樣）。卡底細圖係最近 1 個月：淺色底 = 跳空嗰日，虛線 = 嗰日最高同收市，黃色帶 = 裂口（前一日最高至嗰日最低）；底部成交額，實色 = 前 50 日平均 2 倍或以上，紫線 = 前 50 日平均。缺口 = 當日最低高過昨日最高幾多 %，即係圖上見到嘅裂口。新聞欄只係列出嗰日開市前同盤中嘅新聞標題講咩，唔代表一定就係跳空嘅原因。行業同細分行業由 Claude 按公司主要收入判斷。同行 = Claude 按主要業務揀嘅 5 至 8 隻美股，只計近 30 日平均成交額 2,000 萬美元或以上嘅；當日有 3 隻或以上升 3% 或以上，就標「有 Group Move」。近 1 個月 = 嗰日收市對比一個月前。數據來自 TradingView，每朝更新，保留最近 5 個交易日。</p></details>
+  <details class="crit fine"><summary>說明</summary><p>撳每張卡睇大圖（同收市日報一樣）。卡底細圖係最近 1 個月：淺色底 = 跳空嗰日，虛線 = 嗰日最高同收市，黃色帶 = 裂口（前一日最高至嗰日最低）；底部成交額，實色 = 前 50 日平均 2 倍或以上，紫線 = 前 50 日平均。缺口 = 當日最低高過昨日最高幾多 %，即係圖上見到嘅裂口。新聞欄只係列出嗰日開市前同盤中嘅新聞標題講咩，唔代表一定就係跳空嘅原因。行業同細分行業由 Claude 按公司主要收入判斷。同行 = Claude 按主要業務揀嘅 5 至 8 隻美股，只計近 30 日平均成交額 2,000 萬美元或以上嘅；當日有 3 隻或以上升幅達到自己平時一日波幅（14 日 ATR）一半或以上，就標「有 Group Move」。呢個標籤只係描述嗰日：回測 2018 年起約 5,000 次跳空，有冇 Group Move，跳空股之後 5 至 60 日表現都冇穩定分別。近 1 個月 = 嗰日收市對比一個月前。數據來自 TradingView，每朝更新，保留最近 5 個交易日。</p></details>
 </main>
 <script>
 (() => {
@@ -140,7 +140,7 @@ details.peer{margin-top:10px;background:#1d212a;border-radius:10px;padding:6px 1
   }
   // 2026-12-23 用戶話呢頁唔識自己更新：同收市日報一樣，網頁有新版就自己重新載入（每次改 gap.html 要改 PAGE_VER），
   // 打開時、之後每 15 分鐘、同埋切返嚟呢個視窗時，檢查 gap.json 有冇變，有變先重畫
-  const PAGE_VER = "2026-12-24a";
+  const PAGE_VER = "2026-12-24b";
   function checkPage() {
     fetch(location.href.split("#")[0], { cache: "reload" }).then(r => r.ok ? r.text() : "").then(t => {
       const m = t.match(/const PAGE_VER = "([^"]+)"/); if (!m || m[1] === PAGE_VER) return;

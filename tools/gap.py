@@ -16,8 +16,9 @@ HOL = {"2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "20
        "2027-12-24", "2028-01-17", "2028-02-21", "2028-04-14", "2028-05-29", "2028-06-19", "2028-07-04", "2028-09-04", "2028-11-23", "2028-12-25"}
 PRE, MULT, MCAP, MAXC, KEEP = 1.5, 2.0, 1.0, 50, 5  # MAXC 50: user OK with 50-100 TradingView calls a day (12/23); KEEP 5 trading days (user 12/23)
 # Peers (user 12/24): Claude picks 5-8 stocks with the same main business; only those with 30-day average traded value >= PEERV count.
-#   Group Move = GN or more peers up GP% or more that day. Data: /tmp/tv/batch.json (columns close, change, Perf.1M, AvgValue.Traded_30d).
-PEERV, GN, GP = 2e7, 3, 3.0
+#   Group Move = GN or more peers whose change that day >= GK x their own ATR(14) % (user picked 12/24 after backtests/2026-12-24-gap-peer-group.md:
+#   no threshold predicted later returns, so the tag only describes the day). Data: /tmp/tv/batch.json (columns close, change, Perf.1M, AvgValue.Traded_30d, ATR).
+PEERV, GN, GK = 2e7, 3, 0.5
 safe = lambda s: re.sub(r"[^A-Za-z0-9.]", "_", s)
 load = lambda p: json.load(open(p, encoding="utf-8"))
 def ohlcv(s, n=60):
@@ -32,10 +33,10 @@ def peers(r, i, bat, bad):
     if not ps: bad.append(r["s"] + " (no peers)"); return None, None
     me = bat.get(r["s"]) or {}
     if not me.get("close") or abs(me["close"] / r["close"] - 1) > 0.005: bad.append(r["s"] + " (peer data not for this day)"); return None, None
-    out = [{"s": s, "chg": round(bat[s]["change"], 1), "m1": None if bat[s].get("Perf.1M") is None else round(bat[s]["Perf.1M"], 1)}
-           for s in dict.fromkeys(ps) if s != r["s"] and (bat.get(s) or {}).get("change") is not None and (bat[s].get("AvgValue.Traded_30d") or 0) >= PEERV]
+    out = [{"s": s, "chg": round(bat[s]["change"], 1), "m1": None if bat[s].get("Perf.1M") is None else round(bat[s]["Perf.1M"], 1), "atr": round(bat[s]["ATR"] / bat[s]["close"] * 100, 1)}
+           for s in dict.fromkeys(ps) if s != r["s"] and (bat.get(s) or {}).get("change") is not None and bat[s].get("ATR") and bat[s].get("close") and (bat[s].get("AvgValue.Traded_30d") or 0) >= PEERV]
     out.sort(key=lambda p: -p["chg"])
-    return out, sum(p["chg"] >= GP for p in out) >= GN
+    return out, sum(p["chg"] >= GK * p["atr"] for p in out) >= GN
 def tday():  # the last NYSE trading day before today's Hong Kong date
     d = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=8)).date() - dt.timedelta(days=1)
     while d.weekday() > 4 or d.isoformat() in HOL: d -= dt.timedelta(days=1)
