@@ -1,7 +1,7 @@
 //@version=6
 // TradingView script_id: USER;3c5e43755a9b43668831958eefe07dc3
 indicator("Liquid Panel Helper Batch", overlay = false, max_bars_back = 500, calc_bars_count = 300)
-// 2026-12-22: Liquid Panel Helper v8 嘅計法，一次計 6 隻股。圖表用 COINBASE:BTCUSD 1m（要喺股市收市後跑）。
+// 2026-12-22: Liquid Panel Helper v9 嘅計法（2026-12-24：行號 11 由距 EMA9 改做距 EMA21），一次計 6 隻股。圖表用 COINBASE:BTCUSD 1m（要喺股市收市後跑）。
 // 每隻股三個 plot（今日、上一日、再上一日）；plot_0 = 行號，行號 0–18 = Liquid Panel Helper 嘅 plot_0–18（13、14 唔再用，留空），19 = 日線時間（unix 秒），20 = 日線支數。
 s0 = input.string("NYSE:SPOT", "s0")
 s1 = input.string("NASDAQ:HALO", "s1")
@@ -14,7 +14,7 @@ core(simple string s) =>
     float cPV = ta.cum(hlc3 * v)
     float cV = ta.cum(v)
     float rv = bar_index >= 252 ? (cV - cV[252] > 0 ? (cPV - cPV[252]) / (cV - cV[252]) : na) : (cV > 0 ? cPV / cV : na)
-    float e9 = ta.ema(close, 9)
+    float e21 = ta.ema(close, 21)
     float r = ta.rsi(close, 14)
     float s200 = ta.sma(close, 200)
     var float yo = na
@@ -76,7 +76,7 @@ core(simple string s) =>
         dh := b > 0 ? (close / (a / b) - 1) * 100 : na
         dl := e > 0 ? (close / (c / e) - 1) * 100 : na
     float up = close > rv ? 1.0 : 0.0
-    array<float> cur = array.from(up, d52, dh, dl, close, shs * close / 1e9, revYoY, eps, s200, up, float(yoBars), (close / e9 - 1) * 100, r, na, na, (close / yoEff - 1) * 100, prior ? 1.0 : 0.0, fcfT / 1e9, fcfQ / 1e9, time / 1000.0, float(bar_index + 1))
+    array<float> cur = array.from(up, d52, dh, dl, close, shs * close / 1e9, revYoY, eps, s200, up, float(yoBars), (close / e21 - 1) * 100, r, na, na, (close / yoEff - 1) * 100, prior ? 1.0 : 0.0, fcfT / 1e9, fcfQ / 1e9, time / 1000.0, float(bar_index + 1))
     var array<float> out = array.new<float>()
     if bar_index >= last_bar_index - 5
         out := array.concat(cur, out)

@@ -19,7 +19,7 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
 - 未做完所有步驟之前，絕對唔好結束回覆（唔好講「等紧」就停）。將每隻結果即時存入一個檔案，唔好重複跑已經有結果嘅隻。
 
 ## 所用 Pine script
-「Liquid Panel Helper」，script_id USER;f6d264763e374a26bc0919c5469bcbc6。頭 4 個篩選數同用戶 Panel 指標 v58 公式一樣；第 5 個係收市高過 EMA9；第 6 個係 RSI 14 >= 40（script version 4.0 起有 plot_12）；第 7 個係收市高過今年開市價（YO）。script version 5.0 起有 plot_13 至 plot_15（plot_13、plot_14 係經調整 EPS 按年增長，用戶 2026-12-07 已經取消呢個 Liquid 條件，唔使理；plot_15 係 filter 第 7 個條件）；version 6.0 起 plot_15 喺今年頭 10 個交易日改計上一年開市價，加 plot_16；version 7.0 起加 plot_17、plot_18（自由現金流）；version 8.0（2026-12-21）起 plot_0 改做滾動 252 日 VWAP、plot_15 改做頭 20 個交易日用上一年開市價。
+「Liquid Panel Helper」，script_id USER;f6d264763e374a26bc0919c5469bcbc6。頭 4 個篩選數同用戶 Panel 指標 v58 公式一樣；第 5 個係收市高過 EMA21（用戶 2026-12-24 由 EMA9 改做 EMA21）；第 6 個係 RSI 14 >= 40（script version 4.0 起有 plot_12）；第 7 個係收市高過今年開市價（YO）。script version 5.0 起有 plot_13 至 plot_15（plot_13、plot_14 係經調整 EPS 按年增長，用戶 2026-12-07 已經取消呢個 Liquid 條件，唔使理；plot_15 係 filter 第 7 個條件）；version 6.0 起 plot_15 喺今年頭 10 個交易日改計上一年開市價，加 plot_16；version 7.0 起加 plot_17、plot_18（自由現金流）；version 8.0（2026-12-21）起 plot_0 改做滾動 252 日 VWAP、plot_15 改做頭 20 個交易日用上一年開市價；version 9.0（2026-12-24）起 plot_11 由距 EMA9 改做距 EMA21。
 每次用 run_pine_indicator，timeframe 1D，return_bars 3，讀最後三支已收市 K 線（今日、上一個交易日、再上一個交易日；用 t 分辨，唔好用仲未收市嘅 K 線）。下面數值一律用今日嗰支，只有第 7 步嘅寬限要用埋前兩日嘅 plot_2 同 plot_11：
 - plot_0 Above rolling 252D VWAP (1=Y)：年線 = 滾動 252 個交易日嘅 VWAP（用戶 2026-12-21 要求，取代每年 1 月 1 日起計嘅 Yearly AVWAP；上市未夠 252 日嘅新股用上市第一日起計嘅 AVWAP）。script version 8.0 起
 - plot_1 Dist to 52W High %
@@ -32,7 +32,7 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
 - plot_8 SMA200
 - plot_9：version 8.0 起同 plot_0 一樣，唔使理
 - plot_10 今年交易日數
-- plot_11 Dist to EMA9 %：收市距 EMA9（9 日 EMA）嘅百分比
+- plot_11 Dist to EMA21 %：收市距 EMA21（21 日 EMA）嘅百分比。script version 9.0 起
 - plot_12 RSI 14
 - plot_13 Adj EPS YoY %：最近一季經調整 EPS 同去年同季比嘅增長 %（去年同季 <= 0 時係 na）
 - plot_14 Adj EPS up YoY (1=Y)：最近一季經調整 EPS 高過去年同季 = 1，唔係 = 0；季度數據唔夠或者相隔唔係大約一年 = na
@@ -43,7 +43,7 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
 - plot_18 FCF FQ (B)：自由現金流，最近一季（十億美元）
 
 ## 術語
-喺最後報告入面，第一個條件一律寫「年線（Yearly AVWAP）」。另外寫「52W 高位 AVWAP」「52W 低位 AVWAP」「EMA9」「RSI」「年開市價（YO）」。
+喺最後報告入面，第一個條件一律寫「年線（Yearly AVWAP）」。另外寫「52W 高位 AVWAP」「52W 低位 AVWAP」「EMA21」「RSI」「年開市價（YO）」。
 
 ## 1 月初處理
 
@@ -102,7 +102,7 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
    - 條件 2：plot_1 介乎 -20 至 0
    - 條件 3：plot_2 > 0（收市高過 52W 高位 AVWAP）
    - 條件 4：plot_3 > 0
-   - 條件 5：plot_11 > 0（收市高過 EMA9）
+   - 條件 5：plot_11 > 0（收市高過 EMA21，用戶 2026-12-24 由 EMA9 改）
    - 條件 6：plot_12 >= 40（RSI 14 唔低過 40）。如果 plot_12 攞唔到（冇呢個 plot），即係 script 版本唔啱：唔好改 filter，喺最後報告講明。
    - 條件 7：plot_15 > 0（收市高過今年開市價 YO，用戶 2026-12-05 加）。如果 plot_15 攞唔到，即係 script 版本唔啱：唔好改 filter，喺最後報告講明。
    - 新入選（唔喺「已入選名單」）：要符合全部 7 個條件。

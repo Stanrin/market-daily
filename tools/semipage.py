@@ -70,7 +70,7 @@ def build(dpath, opath, cdir):
         it = item(s)
         if not it or it["barDate"] != td: miss.append(s); continue
         c = it["close"]
-        it["grace"] = (it["hav"] is not None and c <= it["hav"]) or (it["ema9"] is not None and c <= it["ema9"])
+        it["grace"] = (it["hav"] is not None and c <= it["hav"]) or (it["ema21"] is not None and c <= it["ema21"])  # 條件 5: EMA21 since 2026-12-24 (EMA9 before)
         it["sector"] = SC["sectors"].get(s) or "未分類"
         ch = chart(cdir, s)
         it["rs"] = rs(ch, nd, it) if ch and nd and ch["t"][-1] == ndxT and abs(ch["c"][-1] - c) < 0.006 else None
@@ -97,7 +97,7 @@ def build(dpath, opath, cdir):
                     if i:
                         c = i["close"]; le = lambda k: i[k] is not None and c <= i[k]
                         b = [n for n, x in (("年線", le("yav")), ("52W高", i["d52h"] is not None and i["d52h"] < -20), ("52W高AVWAP", le("hav")), ("52W低AVWAP", le("lav")),
-                                            ("EMA9", le("ema9")), ("RSI", i["rsi"] is not None and i["rsi"] < 40), ("YO", le("yo"))) if x]
+                                            ("EMA21", le("ema21")), ("RSI", i["rsi"] is not None and i["rsi"] < 40), ("YO", le("yo"))) if x]
                 rem.append({"s": s, "sector": SC["sectors"].get(s) or osec.get(s) or (d.get("liquidSectors") or {}).get(s), "broke": b})
             flows.insert(0, {"date": td, "prevDate": prev["date"], "added": add, "removed": rem, "story": None})
         hist.insert(0, {"date": td, "pass": SC["pass"]})

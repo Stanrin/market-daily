@@ -1,9 +1,9 @@
 //@version=6
 // TradingView script_id: USER;f69c7670969f45e7b0b7a14a17381f3b
 indicator("Semi-Liquid Panel Batch", overlay = false, max_bars_back = 500)
-// 2026-12-22: 一次過計 12 隻股嘅 7 個條件（計法同 Liquid Panel Helper v8 一樣），用嚟慳 TradingView 用量。圖表用 NASDAQ:AAPL 1D。
+// 2026-12-22: 一次過計 12 隻股嘅 7 個條件（計法同 Liquid Panel Helper v9 一樣；2026-12-24 條件 5 由 EMA9 改做 EMA21），用嚟慳 TradingView 用量。圖表用 NASDAQ:AAPL 1D。
 // 每隻四個 plot：mask（唔合格條件加埋）、距 52 週高位 %、市值（十億美元）、日線支數。
-// mask：1 年線、2 距 52 週高位、4 高位 AVWAP、8 低位 AVWAP、16 EMA9、32 RSI、64 年開市價、128 高位 AVWAP 連寬限都唔過、256 EMA9 連寬限都唔過。攞唔到數當唔合格。
+// mask：1 年線、2 距 52 週高位、4 高位 AVWAP、8 低位 AVWAP、16 EMA21、32 RSI、64 年開市價、128 高位 AVWAP 連寬限都唔過、256 EMA21 連寬限都唔過。攞唔到數當唔合格。
 s0 = input.string("NYSE:CHWY", "s0")
 s1 = input.string("NYSE:COMP", "s1")
 s2 = input.string("NASDAQ:NAVN", "s2")
@@ -21,7 +21,7 @@ core() =>
     float cPV = ta.cum(hlc3 * v)
     float cV = ta.cum(v)
     float rv = bar_index >= 252 ? (cV - cV[252] > 0 ? (cPV - cPV[252]) / (cV - cV[252]) : na) : (cV > 0 ? cPV / cV : na)
-    float e9 = ta.ema(close, 9)
+    float e21 = ta.ema(close, 21)
     float r = ta.rsi(close, 14)
     var float yo = na
     var float yoPrev = na
@@ -64,7 +64,7 @@ core() =>
         d52 := (close / h - 1) * 100
         dh := b > 0 ? (close / (a / b) - 1) * 100 : na
         dl := d > 0 ? (close / (c / d) - 1) * 100 : na
-    float de = (close / e9 - 1) * 100
+    float de = (close / e21 - 1) * 100
     float dh1 = dh[1]
     float dh2 = dh[2]
     float de1 = de[1]

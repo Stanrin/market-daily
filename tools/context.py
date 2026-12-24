@@ -177,7 +177,7 @@ for grp in (d.get("market", []), d.get("portfolio", []), d.get("mag7", []), d.ge
         it["tight"] = it.get("tr") is not None and it.get("rng10") is not None and it["tr"] <= 0.75 and it["rng10"] <= 3
 for it in d.get("filter", {}).get("items", []):
     c = it.get("close")
-    it["grace"] = c is not None and ((it.get("hav") is not None and c <= it["hav"]) or (it.get("ema9") is not None and c <= it["ema9"]))
+    it["grace"] = c is not None and ((it.get("hav") is not None and c <= it["hav"]) or (it.get("ema21") is not None and c <= it["ema21"]))  # 條件 5: EMA21 since 2026-12-24 (EMA9 before)
 
 # 5. distribution days (NDX, SPX, DJI, IWM from their chart files)
 def dist(t, c, v, label):
