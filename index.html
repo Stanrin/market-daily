@@ -190,7 +190,7 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .tag-sub{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}
 .tag-lead{font-size:10.5px;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}
 .tag-rs{font-size:10.5px;color:var(--up);background:var(--up-soft);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}
-.tag-vol{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}.othg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}.oth{border:1px solid var(--line);border-radius:8px;padding:6px 9px;min-width:0}.oth .r1{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}.oth .tag-sub,.oth .gmove{margin-left:0}.oth .bz{font-size:12.5px;margin-top:2px}.oth{cursor:pointer}.oth:hover,.oth:focus-visible{border-color:var(--accent);outline:none}.oth .ts{display:flex;gap:10px;margin-top:3px;font-size:12px;color:var(--muted)}.oth .ts b{color:var(--ink)}.tkl{cursor:pointer}.tkt{text-decoration:underline dotted;text-underline-offset:3px}.tkl:hover,.tkl:focus-visible{color:var(--accent);outline:none}
+.tag-vol{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}.othg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}.othw{display:flex;flex-wrap:wrap;gap:14px 12px;margin-top:10px}.othw>div{flex:0 1 calc(var(--n)*198px - 8px);min-width:0}.othw .osh{font-size:13px;font-weight:700}.othw .osh span{margin-left:6px;font-weight:400;color:var(--muted)}.othw .othg{margin-top:5px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}@media(max-width:640px){.othw{gap:12px 8px}.othw>div{flex-basis:100%}.othw>.one{flex-basis:calc(50% - 4px)}.othw .othg{grid-template-columns:repeat(2,minmax(0,1fr))}.othw>.one .othg{grid-template-columns:minmax(0,1fr)}}.oth{border:1px solid var(--line);border-radius:8px;padding:6px 9px;min-width:0}.oth .r1{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}.oth .tag-sub,.oth .gmove{margin-left:0}.oth .bz{font-size:12.5px;margin-top:2px}.oth{cursor:pointer}.oth:hover,.oth:focus-visible{border-color:var(--accent);outline:none}.oth .ts{display:flex;gap:10px;margin-top:3px;font-size:12px;color:var(--muted)}.oth .ts b{color:var(--ink)}.tkl{cursor:pointer}.tkt{text-decoration:underline dotted;text-underline-offset:3px}.tkl:hover,.tkl:focus-visible{color:var(--accent);outline:none}
 .sleg .tks .subn{color:var(--ink);font-family:var(--f-body);font-weight:500;margin-right:6px}
 .sleg .tks{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
 .tkb{cursor:pointer;padding:2px 6px;border:1px solid var(--line);border-radius:6px;color:var(--ink);line-height:1.5}
@@ -479,7 +479,7 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
     <details class="crit" id="filterCrit"><summary class="clh">入名單條件</summary><div class="clh">基本條件</div><ul class="cl"><li>資訊科技股；其他行業要同一細分行業有 3 隻或以上通過強勢條件先收，通過嘅全部列喺「非 IT 合格」</li><li>美股主要上市</li><li>市值 ≥ 50 億美元</li><li>30 日平均成交額 > 5 億美元</li><li>營收按年增長（季度）> 10%</li><li>經調整 EPS（最近一季）> 0</li><li>自由現金流（最近 12 個月）> 0</li></ul><div class="clh">強勢條件</div><ul class="cl"><li>① 高過年線（滾動 252 日 VWAP）</li><li>② 距 52W 高 -20% 至 0%</li><li>③ 高過 52W 高線（新入選先計）</li><li>④ 高過 52W 低線</li><li>⑤ 高過 EMA21</li><li>⑥ RSI ≥ 40</li><li>⑦ 高過今年開市價（每年頭 20 個交易日用上一年開市價）</li><li>⑧ ADR 同 ATR(14) ≥ 2%</li><li>⑨ 收市高過 SMA200、EMA200 同 30 週線</li><li>⑩ 週線 MACD ≥ 0</li></ul><div class="clh">已經喺名單嘅股</div><ul class="cl"><li>③ 唔再計：每次創新高，條線都會貼返住股價，少少回調就會跌穿</li><li>⑤ 有寬限：連續 2 日收市低過 EMA21 而當日低超過 2%，或者連續 3 日低過，先會跌出</li><li>其他條件冇寬限，一唔符合就跌出</li></ul><div class="clh">新上市未夠數據</div><ul class="cl"><li>① 年線：由上市第一日起計</li><li>② ③ ④ 嘅 52W 高低位：睇上市之後嘅高低位</li><li>⑦ 今年上市嘅，用上市第一日開市價</li><li>⑨ 冇 SMA200、EMA200 或 30 週線：改睇 SMA50</li><li>⑩ 冇 30 週線：改睇日線 MACD ≥ 0</li><li>上市未夠 50 日：改睇 EMA21</li><li>上市未夠 30 日：改睇 10 日平均成交額 > 5 億美元</li><li>上市未夠一年冇營收按年增長數：當通過</li><li>上市未夠一年冇 12 個月自由現金流：改睇最近一季 > 0</li></ul><div class="cl-note"><span class="tag-ipo">IPO</span> = 上市未夠 200 日，用緊上面嘅頂替條件</div></details>
     <div class="panel" style="margin-bottom:12px"><h3 id="sectorHead">細分行業分佈</h3><div id="sectorBox" class="sector"></div><p class="sub" style="margin:10px 0 0">主要收資訊科技股（GICS）；其他行業要同一細分行業有 3 隻或以上先會出現。細分行業同業務由 Claude 判斷。</p></div>
     <!-- 2026-12-25 用戶要求：非 IT 合格，寫明細分行業同底層業務（screen.json "pass"，任務 1 第 7C 步寫） -->
-    <div class="panel" id="othPanel" style="margin-bottom:12px" hidden><h3>非 IT 合格 <span class="sub" id="othN"></span></h3><div class="othg" id="othBox"></div><p class="sub" style="margin:10px 0 0">通過晒同一套條件，但唔係資訊科技股；由進攻排到防守，撳任何一隻開大圖。同一細分行業夠 3 隻先會標 Group move，同埋入強勢股名單。細分行業同業務由 Claude 判斷。</p></div>
+    <div class="panel" id="othPanel" style="margin-bottom:12px" hidden><h3>非 IT 合格 <span class="sub" id="othN"></span></h3><div class="othw" id="othBox"></div><p class="sub" style="margin:10px 0 0">通過晒同一套條件，但唔係資訊科技股；按行業分開，由進攻排到防守，撳任何一隻開大圖。Group move 睇細分行業，唔係睇行業：同一細分行業夠 3 隻先會標，同埋入強勢股名單。細分行業同業務由 Claude 判斷。</p></div>
     <!-- 2026-12-22 用戶要求：細圖由今日重點下面搬返嚟圓形圖下面，預設打開 -->
     <details class="flist" id="fList" open style="margin-bottom:12px"><summary><span id="fListSum">強勢股名單細圖</span> <span class="sub">撳開／收起</span></summary>
     <p class="sub" style="margin:6px 0 8px">撳任何一隻開大圖；開咗之後用「上一隻／下一隻」掣或者鍵盤 ← →，Esc 關圖。表格喺下面。</p>
@@ -1130,12 +1130,14 @@ function renderOther() {
   const g = new Map(); all.forEach(i => { if (!g.has(i.sub)) g.set(i.sub, []); g.get(i.sub).push(i); });
   const rk = x => Math.min(...x[1].map(i => secRank(i.sector)));   // 2026-12-25 用戶要求：同其他名單一樣，由進攻排到防守（SECTOR_ORDER）
   const gs = [...g].sort((a, b) => rk(a) - rk(b) || b[1].length - a[1].length); gs.forEach(x => x[1].sort((a, b) => (b.d52h ?? -999) - (a.d52h ?? -999)));
-  const list = gs.flatMap(x => x[1]), dt = O.asOf; $("othN").textContent = list.length + " 隻" + (dt && dt !== D.tradingDate ? " · " + +dt.slice(5, 7) + "/" + +dt.slice(8, 10) + " 收市" : "");
-  $("othBox").replaceChildren(...list.map(i => {
+  const bs = new Map(); gs.flatMap(x => x[1]).forEach(i => { if (!bs.has(i.sector)) bs.set(i.sector, []); bs.get(i.sector).push(i); });   // 2026-12-26 用戶要求：寫明大行業同隻數
+  const list = [...bs.values()].flat(), dt = O.asOf; $("othN").textContent = list.length + " 隻" + (dt && dt !== D.tradingDate ? " · " + +dt.slice(5, 7) + "/" + +dt.slice(8, 10) + " 收市" : "");
+  const card = i => {
     const o = el("div", "oth"), r = el("div", "r1"), z = el("div", "ts num"); o.setAttribute("role", "button"); o.dataset.s = i.s; clickable(o, i, list);
     r.append(el("b", "tk", tick(i.s)), el("span", "tag-sub", i.sub)); if (g.get(i.sub).length >= 3) r.append(el("span", "gmove", "Group move"));
     z.append(el("span", (i.chg || 0) >= 0 ? "up" : "down", pct(i.chg, 1)), el(i.d52h != null && Math.abs(i.d52h) <= 10 ? "b" : "span", null, "距高 " + pct(i.d52h)));
-    o.append(r, addTags(el("div", "bz", i.biz), i.s), z); return o; }));
+    o.append(r, addTags(el("div", "bz", i.biz), i.s), z); return o; };
+  $("othBox").replaceChildren(...[...bs].map(([sec, v]) => { const w = el("div", v.length === 1 ? "one" : null), h = el("div", "osh", sec || "其他"), c = el("div", "othg"); w.style.setProperty("--n", v.length); h.append(el("span", "num", v.length + " 隻")); c.append(...v.map(card)); w.append(h, c); return w; }));
 }
 // 2026-12-25 用戶要求：文字入面嘅代號（歷史名單、睇邊隻、週結等）都撳得入大圖。內容一變就再掃一次，冇圖嘅代號唔郁
 const TKSTOP = new Set(["IT", "AI", "RS", "ON", "MA", "PE", "EPS", "ETF", "ADR", "ATR", "IPO"]);
@@ -2137,7 +2139,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-26a";
+const PAGE_VER = "2026-12-26b";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
