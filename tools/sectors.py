@@ -9,13 +9,16 @@ SEC = [("XLC", "通訊服務"), ("XLK", "資訊科技"), ("XLY", "非必需消�
 TECH = [("SMH", "半導體"), ("IGV", "軟件"), ("CIBR", "網安")]
 N, KEEP, NEAR = ((60, 2), (20, 2), (5, 1)), 130, 1.0
 load = lambda p: json.load(open(p, encoding="utf-8"))
-def read(q, m):  # three months against one month
-    return "強" if q > NEAR and m > NEAR else "轉強" if q < -NEAR and m > NEAR else "轉弱" if q > NEAR and m < -NEAR else "弱" if q < -NEAR and m < -NEAR else "平"
+def read(p, m):  # 2026-12-26 (user): the two months BEFORE the last month against the last month (no overlap; three months holds the last month, so one good month could read as "always strong")
+    return ("強" if p > NEAR else "轉強") if m > NEAR else ("弱" if p < -NEAR else "轉弱") if m < -NEAR else "平"
 def rel(px, s, i):
     r, o = [a / b for a, b in zip(px[s], px["SPY"])], []
     for n, w in N:
         b = r[i - n - w:i - n + w + 1]; o.append(round((r[i] / (sum(b) / len(b)) - 1) * 100, 1))
     return o
+def before(px, s, i):  # against SPY from 60 to 20 trading days ago
+    r = [a / b for a, b in zip(px[s], px["SPY"])]; b, e = (r[i - n - w:i - n + w + 1] for n, w in N[:2])
+    return round((sum(e) / len(e) / (sum(b) / len(b)) - 1) * 100, 1)
 def main(path, oldp, hp):
     d, h = load(path), load(hp); td = d["tradingDate"]; keys = ["SPY"] + [s for s, _ in SEC + TECH]
     prev = (load(oldp) if os.path.exists(oldp) else {}).get("sectorRel"); bad = None
@@ -46,14 +49,14 @@ def main(path, oldp, hp):
         def rows(L):
             o = []
             for s, nm in L:
-                q, m, w = rel(px, s, n - 1)
+                q, m, w = rel(px, s, n - 1); p = before(px, s, n - 1)
                 since = (px[s][-1] / px[s][n - 21] - px["SPY"][-1] / px["SPY"][n - 21]) * 100
-                o.append({"s": s, "name": nm, "q": q, "m": m, "w": w, "read": read(q, m), "dn": None if dn is None else round(ch(s, dn), 1),
+                o.append({"s": s, "name": nm, "q": q, "p": p, "m": m, "w": w, "read": read(p, m), "dn": None if dn is None else round(ch(s, dn), 1),
                           "m4": rel(px, s, n - 21)[1], "since": round(since, 1)})  # m4 = its one-month number 20 trading days ago, since = against SPY from then to today
             return sorted(o, key=lambda r: -r["m"])
         d["sectorRel"] = {"date": td, "then": h["d"][n - 21], "down": None if dn is None else {"date": h["d"][dn], "spy": round(ch("SPY", dn), 1)},
                           "sec": rows(SEC), "tech": rows(TECH)}
         json.dump(h, open(hp, "w", encoding="utf-8"), separators=(",", ":"))
-        print("sectors", td, [(r["s"], r["q"], r["m"], r["w"], r["read"]) for r in d["sectorRel"]["sec"] + d["sectorRel"]["tech"]])
+        print("sectors", td, [(r["s"], r["p"], r["m"], r["w"], r["read"]) for r in d["sectorRel"]["sec"] + d["sectorRel"]["tech"]])
     json.dump(d, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 if __name__ == "__main__": main(*sys.argv[1:4])

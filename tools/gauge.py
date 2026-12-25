@@ -16,15 +16,15 @@ src, last_t, out = sys.argv[1], int(sys.argv[2]), sys.argv[3]
 # (a, b, name, meaning, inverted, layer): b None = the series itself; inverted = below its EMA21 counts as 進取
 PAIRS = [("HYG","IEF","垃圾債 vs 國債","信貸市場有冇擔心",False,"base"),
          ("CPER","GLD","銅 vs 金","經濟增長 vs 避險",False,"base"),
-         ("DXY",None,"美元","美元強＝資金避險",True,"base"),
+         ("DXY",None,"美元","美元升，計入防守",True,"base"),
          ("MOVE",None,"債市波動 MOVE","國債市場驚唔驚",True,"base"),
          ("VIX","VIX3M","VIX 期限結構","短期恐慌高過 3 個月＝市場驚",True,"base"),
-         ("XLY","XLP","非必需 vs 必需消費","消費者肯唔肯花錢",False,"surf"),
-         ("SPHB","SPLV","高 beta vs 低波幅","資金追唔追高風險股",False,"surf"),
+         ("XLY","XLP","非必需 vs 必需消費","非必需消費股跑唔跑贏必需消費股",False,"surf"),
+         ("SPHB","SPLV","高 beta vs 低波幅","高波幅股跑唔跑贏低波幅股",False,"surf"),
          ("IWM","SPY","細價股 vs 大型股","風險胃口有幾闊",False,"surf"),
          ("RSP","SPY","等權重 vs 市值加權","升跌係咪靠少數大股",False,"surf"),
-         ("TECHDEF",None,"科技 vs 防守","波幅調整後，科技 ETF 跑贏防守 ETF = 資金肯冒險",False,"surf"),
-         ("NDX","SPX","動力股環境","NDX 跑贏 SPX = 資金追科技成長",False,"surf")]
+         ("TECHDEF",None,"科技 vs 防守","波幅調整後，科技 ETF 跑贏防守 ETF = 進攻",False,"surf"),
+         ("NDX","SPX","動力股環境","NDX 跑贏 SPX = 科技成長股較強",False,"surf")]
 W = {"base": 1.5, "surf": 1.0}
 TH, EMAS, RUNS, BARS = 7, (10, 15, 21, 30, 40, 50), (3, 5, 8), 300  # BARS: enough history for EMA50 to settle
 # TECHDEF = equal-weight daily return of each side, scaled to 1% daily volatility by the stdev of its previous 20 daily returns,

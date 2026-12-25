@@ -51,7 +51,9 @@ def rs(ch, nd, item, skip=()):
     o = {"rs20": round(chg(0, 20) - chg(1, 20), 1), "rs60": round(chg(0, 60) - chg(1, 60), 1) if len(a) > 60 else None}
     line = [x / y for x, y in a][-251:]
     o["rsNewHigh"] = line[-1] >= max(line)
-    o["rsLeads"] = o["rsNewHigh"] and item.get("d52h") is not None and item["d52h"] < -2
+    # 2026-12-26 (user): "leads" only when the price itself made no new 52-week high today, neither intraday nor on the close
+    ph = len(ch["h"]) > 1 and (ch["h"][-1] >= max(ch["h"][-252:-1]) or ch["c"][-1] >= max(ch["c"][-252:-1]))
+    o["rsLeads"] = o["rsNewHigh"] and item.get("d52h") is not None and item["d52h"] < -2 and not ph
     o["bo"], o["bod"] = bo(ch, skip)
     v = [x for x, t in zip(ch["v"], ch["t"]) if day(t) not in skip]
     o["dry"] = round((sum(v[-10:]) / 10) / (sum(v[-60:-10]) / 50), 2) if item.get("tight") and len(v) >= 60 and sum(v[-60:-10]) else None

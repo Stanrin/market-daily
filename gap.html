@@ -49,7 +49,7 @@ details.peer{margin-top:10px;background:#1d212a;border-radius:10px;padding:6px 1
     <li>當日成交額 ≥ 50 日平均 2 倍</li>
   </ul></details>
   <div id="box"><div class="none">載入中…</div></div>
-  <details class="crit fine"><summary>說明</summary><p>撳每張卡睇大圖（同收市日報一樣）。卡底細圖係最近 1 個月：淺色底 = 跳空嗰日，虛線 = 嗰日最高同收市，黃色帶 = 裂口（前一日最高至嗰日最低）；底部成交額，實色 = 前 50 日平均 2 倍或以上，紫線 = 前 50 日平均。缺口 = 當日最低高過昨日最高幾多 %，即係圖上見到嘅裂口。新聞欄只係列出嗰日開市前同盤中嘅新聞標題講咩，唔代表一定就係跳空嘅原因。行業同細分行業由 Claude 按公司主要收入判斷。同行 = Claude 按業務揀最接近嘅美股（最多 8 隻，唔會為湊數加入業務唔同嘅），只計近 30 日平均成交額 2,000 萬美元或以上嘅；當日有 3 隻或以上升幅達到自己平時一日波幅（14 日 ATR）一半或以上，就標「有 Group Move」。呢個標籤只係描述嗰日：回測 2018 年起約 5,000 次跳空，有冇 Group Move，跳空股之後 5 至 60 日表現都冇穩定分別。近 1 個月 = 嗰日收市對比一個月前。數據來自 TradingView，每朝更新，保留最近 5 個交易日。</p></details>
+  <details class="crit fine"><summary>說明</summary><p>撳每張卡睇大圖（同收市日報一樣）。卡底細圖係最近 1 個月：淺色底 = 跳空嗰日，虛線 = 嗰日最高同收市，黃色帶 = 裂口（前一日最高至嗰日最低）；底部成交額，實色 = 前 50 日平均 2 倍或以上，紫線 = 前 50 日平均。缺口 = 當日最低高過昨日最高幾多 %，即係圖上見到嘅裂口。新聞欄只係列出嗰日開市前同盤中嘅新聞標題講咩，唔代表一定就係跳空嘅原因。行業同細分行業由 Claude 按公司主要收入判斷。同行 = Claude 按業務揀最接近嘅美股（最多 8 隻，唔會為湊數加入業務唔同嘅），只計近 30 日平均成交額 2,000 萬美元或以上嘅；當日有 3 隻或以上升幅達到自己平時一日波幅（14 日 ATR）一半或以上（= 升得夠多），就標「同行一齊升」。呢個標籤只係描述嗰一日，同主頁嘅 Group move（近 60 日股價同步）唔同：回測 2018 年起約 5,000 次跳空，同行有冇一齊升，跳空股之後 5 至 60 日表現都冇穩定分別。近 1 個月 = 嗰日收市對比一個月前。數據來自 TradingView，每朝更新，保留最近 5 個交易日。</p></details>
 </main>
 <script>
 (() => {
@@ -73,11 +73,11 @@ details.peer{margin-top:10px;background:#1d212a;border-radius:10px;padding:6px 1
     c.append(n);
     const w = el("div", "why"); w.append(el("span", "lb", "新聞"), document.createTextNode(r.why || "未有")); c.append(w);
     const s = (r.src || []).filter(x => x && okUrl(x.u)); if (s.length) { const b = el("div", "src"); s.forEach(x => { const l = el("a", null, (x.p ? x.p + "：" : "") + (x.t || "")); l.href = x.u; l.target = "_blank"; l.rel = "noopener"; b.append(l); }); c.append(b); }
-    // 2026-12-24 用戶要求：睇埋同行當日表現，有冇 Group Move（同行由 Claude 按業務揀，tools/gap.py 計）
+    // 2026-12-24 用戶要求：睇埋同行當日表現，同行有冇一齊升（2026-12-26 改名，費事同主頁 Group move 撈亂；同行由 Claude 按業務揀，tools/gap.py 計）
     if (Array.isArray(r.peers)) {
       if (!r.peers.length) c.append(el("div", "nopeer", "同行：搵唔到夠成交額嘅同行"));
       else {
-        const p = el("details", "peer"), sm = el("summary"); sm.append(el("span", "chip " + (r.grp ? "g" : "s"), r.grp ? "有 Group Move" : "冇 Group Move"), document.createTextNode("同行 " + r.peers.length + " 隻當日表現")); p.append(sm);
+        const p = el("details", "peer"), sm = el("summary"); sm.append(el("span", "chip " + (r.grp ? "g" : "s"), r.grp ? "同行一齊升" : "同行冇一齊升"), document.createTextNode(r.peers.length + " 隻同行入面 " + r.peers.filter(x => x.atr && x.chg >= x.atr / 2).length + " 隻升得夠多")); p.append(sm);
         const t = el("div", "pt"); ["同行", "當日", "近 1 個月"].forEach((h, k) => t.append(el("span", "h" + (k ? " r" : ""), h)));
         const pc = v => v == null ? el("span", "r", "—") : el("span", "r " + (v > 0 ? "up" : v < 0 ? "down" : ""), sg(v));
         r.peers.forEach(x => t.append(el("span", null, String(x.s).split(":").pop()), pc(x.chg), pc(x.m1))); p.append(t);
@@ -142,7 +142,7 @@ details.peer{margin-top:10px;background:#1d212a;border-radius:10px;padding:6px 1
   }
   // 2026-12-23 用戶話呢頁唔識自己更新：同收市日報一樣，網頁有新版就自己重新載入（每次改 gap.html 要改 PAGE_VER），
   // 打開時、之後每 15 分鐘、同埋切返嚟呢個視窗時，檢查 gap.json 有冇變，有變先重畫
-  const PAGE_VER = "2026-12-24c";
+  const PAGE_VER = "2026-12-26a";
   function checkPage() {
     fetch(location.href.split("#")[0], { cache: "reload" }).then(r => r.ok ? r.text() : "").then(t => {
       const m = t.match(/const PAGE_VER = "([^"]+)"/); if (!m || m[1] === PAGE_VER) return;

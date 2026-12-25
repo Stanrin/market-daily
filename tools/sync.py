@@ -1,6 +1,7 @@
 """Group move needs price co-movement too (the user, 2026-12-26; backtests/2026-12-26-group-sync-label.md).
 For every sub-sector with 3 or more names on a list: the average correlation of each two names' daily returns over the last 60 bars, after taking out the market (VOO) part.
 A label starts at 0.30 or more and stays until it falls below 0.20 (state = the tags.json of the last commit). A pair needs 20 common bars.
+"odd" (the user, 2026-12-26) = members of a labelled group whose own average with the other members is below 0.20: the page names them, so the label is not read as "all of them".
 usage (repo root, after tags.json is written): python3 tools/sync.py  -> adds "sync" to tags.json, prints one SYNC line per group."""
 import json, re, subprocess, sys
 W, MINB, ON, OFF = 60, 20, .30, .20
@@ -44,11 +45,13 @@ def main():
             if len(v) < 3: continue
             for s in v:
                 if s not in R: R[s] = rets(s)
-            c = [z for z in (pair(R[a], R[b], m) for i, a in enumerate(v) for b in v[:i]) if z is not None]
+            q = {(a, b): pair(R[a], R[b], m) for i, a in enumerate(v) for b in v[:i]}; c = [z for z in q.values() if z is not None]
             # at least half of the pairs must have enough bars, otherwise no judgement
             a = round(sum(c) / len(c), 2) if c and 2 * len(c) >= len(v) * (len(v) - 1) / 2 else None
             on = a is not None and a >= (OFF if u in (prev.get(k) or []) else ON)
-            out[k][u] = {"n": len(v), "c": a, "on": on}; print("SYNC", k, u, len(v), a, "on" if on else "off")
+            own = lambda s: [z for p, z in q.items() if s in p and z is not None]
+            odd = [s for s in v if on and 2 * len(own(s)) >= len(v) - 1 and sum(own(s)) / len(own(s)) < OFF]
+            out[k][u] = dict({"n": len(v), "c": a, "on": on}, **({"odd": odd} if odd else {})); print("SYNC", k, u, len(v), a, "on" if on else "off", *odd)
     out["prev"] = prev; T["sync"] = out
     with open("tags.json", "w", encoding="utf-8", newline="") as f: json.dump(T, f, ensure_ascii=False, separators=(",", ":"))
     print("SYNC done", day, sum(len(out[k]) for k in L), "groups")

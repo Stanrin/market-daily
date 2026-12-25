@@ -258,7 +258,7 @@ def mstate(t, c, l, v, label, pair=None):
             if bad or dd <= -0.08:
                 und = ftd
                 st, low, rd, since, ftd = "調整中", i, 0, i, None
-                why = "跌穿 SMA50" if bad else "由 52 週高位跌 8%"
+                why = ("跌穿 SMA50" if c[i - 1] >= s50[i - 1] else "低過 SMA50") if bad else "由 52 週高位跌 8%"  # 2026-12-26: a day that was already below did not "fall through" it
             else:
                 st = "升市受壓" if dc(i) >= 6 else "升市"
         else:
@@ -278,6 +278,8 @@ def mstate(t, c, l, v, label, pair=None):
     return {"label": label, "state": st, "since": D(since) if since is not None else None,
             "why": why if st == "調整中" else None,
             "low": round(l[low], 4) if st == "調整中" else None, "lowDate": D(low) if st == "調整中" else None,
+            # lowTrue (2026-12-26): is it the lowest price of the last 60 days? False = only the day the count runs from, so never call it a 低位
+            "lowTrue": l[low] <= min(l[max(0, low - 60):low + 1]) if st == "調整中" else None,
             "rallyDay": rd if st == "調整中" else None, "ftdToday": ftd == i, "ftdDate": D(ftd) if ftd is not None else None,
             "ftdMiss": miss, "ftdPair": pl,
             "dist": dc(i), "distToday": c[i] / c[i - 1] - 1 <= -0.002 and vol_up(t, v, i), "volSkip": vol_skip(D(i)),
