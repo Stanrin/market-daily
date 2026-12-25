@@ -1,6 +1,10 @@
 # Semi-Liquid page (2026-12-22, the user: Semi-Liquid gets its own page with charts, its strong list, list changes and analysis).
 #   python3 tools/semipage.py build data.json OLD_DATA.json charts   (data routine, STEP 7D: after charts.py and context.py)
 #   python3 tools/semipage.py facts data.json tags.json              (text routine: the numbers its Semi-Liquid text may use)
+#   python3 tools/semipage.py otherlist OLD_DATA.json screen.json OUT.json   (data routine, BATCH RULE: writes and prints the extra symbols that need numbers and a chart)
+#   python3 tools/semipage.py others data.json OLD_DATA.json screen.json charts   (data routine, STEP 7D: after build)
+# others (2026-12-25, the user: every ticker on the page must open the big chart) adds to data.json "others": {"asOf", "nonIT": [the non-technology names that pass, screen.json "pass"],
+# "items": [same fields as a filter item, plus sub, biz and rs]}. items = nonIT plus the names in the 20-day filter history or in today's list changes that are on no list any more.
 # build adds to data.json "smallCap": items (one per PASS symbol, same fields as a filter item, plus "rs"), hist (PASS list per day),
 # flows (names in and out of PASS per day, with the reason) and text (null until the text routine writes it).
 # Values come only from the HELPER results in /tmp/tv/pine and the chart files. Nothing here touches the filter list.
@@ -53,25 +57,19 @@ def rs(ch, nd, item, skip=()):
     o["dry"] = round((sum(v[-10:]) / 10) / (sum(v[-60:-10]) / 50), 2) if item.get("tight") and len(v) >= 60 and sum(v[-60:-10]) else None
     return o
 
-def build(dpath, opath, cdir):
-    d = rj(dpath); old = rj(opath) if os.path.exists(opath) else {}
-    SC = d.get("smallCap"); td = d["tradingDate"]
-    osc = old.get("smallCap") or {}
-    if not SC and osc: SC = d["smallCap"] = {k: osc[k] for k in ("asOf", "pass", "rest", "sectors")}  # list not readable today: keep the last one, marked old
-    if not SC: print("SEMI no smallCap in data.json, nothing to do"); return
+def items_of(td, names):
+    """item(symbol): the same fields as a filter item, from today's HELPER result file"""
     src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "context.py"), encoding="utf-8").read()
     ns = {"datetime": datetime}; exec(src[src.index("HOL = {"):src.index("for grp in")], ns)  # one NYSE holiday list only
-    nd = chart(cdir, "NASDAQ:NDX")
-    ndxT = nd["t"][-1] if nd else None
     F4 = dict(close=0, ema9=1, yav=2, hav=4, lav=5, ema21=13, sma50=18, sma200=19)
     F2 = dict(chg=20, rsi=3, d52h=6, vr=7, dv=16, dvAvg=17, atrx=8, dist50=14, atrp=15, perf20=11, tr=23, rng10=24)
-    names = {i["s"]: i.get("name") for i in osc.get("items") or []}
     def item(s):
         p = f"{TV}/pine/{safe(s)}.json"
         if not os.path.exists(p): return None
         r = rj(p); lv = r["last_values"]; P = lambda k: lv["plots"].get(f"plot_{k}")
         if P(0) is None: return None
-        it = {"s": s, "name": r.get("description") or names.get(s) or ""}
+        o = f"{TV}/ohlcv/{safe(s)}__8000.json"   # a new name: its history file carries the company name
+        it = {"s": s, "name": r.get("description") or names.get(s) or (rj(o).get("description") if os.path.exists(o) else "") or ""}
         it.update({k: None if P(i) is None else round(P(i), 4) for k, i in F4.items()})
         it.update({k: None if P(i) is None else round(P(i), 2) for k, i in F2.items()})
         it.update(emaFlag=P(9), rsiFlag=P(10), prior=0, barDate=(datetime.datetime.fromtimestamp(lv["t"], datetime.timezone.utc) + datetime.timedelta(hours=6)).strftime("%Y-%m-%d"))
@@ -80,6 +78,51 @@ def build(dpath, opath, cdir):
         it["tight"] = it["tr"] is not None and it["rng10"] is not None and it["tr"] <= 0.75 and it["rng10"] <= 3
         it["yo"] = None if P(35) is None else round(P(35), 4)
         return it
+    return item
+
+def gone_names(d):
+    """names in the 20-day filter history or in today's list changes that are on no list of today"""
+    now = {i["s"] for i in d["filter"]["items"] + (d.get("mag7") or []) + (d.get("portfolio") or [])} | set((d.get("smallCap") or {}).get("pass") or [])
+    hs = [s for h in (d.get("history") or [])[:20] for s in h["symbols"]]
+    for F in (d.get("flows") or [], (d.get("smallCap") or {}).get("flows") or []):
+        hs += [x["s"] for f in F[:1] for x in f["added"] + f["removed"]]
+    return [s for s in dict.fromkeys(hs) if s not in now]
+
+def otherlist(opath, spath, out):
+    old = rj(opath) if os.path.exists(opath) else {"filter": {"items": []}}
+    l = list(dict.fromkeys(list(rj(spath).get("pass") or {}) + gone_names(old) + [i["s"] for i in old["filter"]["items"]] + ((old.get("smallCap") or {}).get("pass") or [])))
+    json.dump(l, open(out, "w")); print(json.dumps(l))
+
+def others(dpath, opath, spath, cdir):
+    d = rj(dpath); old = rj(opath) if os.path.exists(opath) else {}; sc = rj(spath); td = d["tradingDate"]; P = sc.get("pass") or {}
+    was = {i["s"]: i for i in ((old.get("smallCap") or {}).get("items") or []) + ((old.get("filter") or {}).get("items") or []) + ((old.get("others") or {}).get("items") or [])}
+    item = items_of(td, {s: i.get("name") for s, i in was.items()})
+    nd = chart(cdir, "NASDAQ:NDX"); skip = {x["date"] for x in d.get("volSkip") or []}
+    ap = os.environ.get("ADRP", "/tmp/adrp.json"); adr = rj(ap) if os.path.exists(ap) else {}
+    items, miss = [], []
+    for s in dict.fromkeys(list(P) + gone_names(d)):
+        it = item(s); ch = chart(cdir, s); p = P.get(s) or {}
+        if not it or it["barDate"] != td or not ch or abs(ch["c"][-1] - it["close"]) > 0.006: miss.append(s); continue
+        c = it["close"]; it.pop("yo")
+        it["grace"] = s in P and ((it["hav"] is not None and c <= it["hav"]) or (it["ema21"] is not None and c <= it["ema21"]))
+        it["sector"] = p.get("sec") or (was.get(s) or {}).get("sector") or ("未分類" if s in P else "資訊科技")  # both lists take technology names only
+        if p: it["sub"], it["biz"] = p.get("sub"), p.get("biz")
+        it["rs"] = rs(ch, nd, it, skip) if nd and ch["t"][-1] == nd["t"][-1] else None
+        it["adrp"] = adr.get(s); items.append(it)
+    d["others"] = {"asOf": sc.get("passDate"), "nonIT": list(P), "items": items}
+    json.dump(d, open(dpath, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print(f"OTHERS non-IT {sum(i['s'] in P for i in items)} of {len(P)}, off every list {sum(i['s'] not in P for i in items)}, missing {miss}" + ("" if sc.get("passDate") == td else f", LIST IS OLD ({sc.get('passDate')})"))
+
+def build(dpath, opath, cdir):
+    d = rj(dpath); old = rj(opath) if os.path.exists(opath) else {}
+    SC = d.get("smallCap"); td = d["tradingDate"]
+    osc = old.get("smallCap") or {}
+    if not SC and osc: SC = d["smallCap"] = {k: osc[k] for k in ("asOf", "pass", "rest", "sectors")}  # list not readable today: keep the last one, marked old
+    if not SC: print("SEMI no smallCap in data.json, nothing to do"); return
+    nd = chart(cdir, "NASDAQ:NDX")
+    ndxT = nd["t"][-1] if nd else None
+    names = {i["s"]: i.get("name") for i in osc.get("items") or []}
+    item = items_of(td, names)
     ap = os.environ.get("ADRP", "/tmp/adrp.json"); adr = rj(ap) if os.path.exists(ap) else {}  # written by the data routine, STEP 4C
     items, miss = [], []
     for s in SC["pass"]:
@@ -170,4 +213,6 @@ def facts(dpath, tpath):
 if __name__ == "__main__":
     if sys.argv[1] == "build": build(sys.argv[2], sys.argv[3], sys.argv[4])
     elif sys.argv[1] == "bo": bos(sys.argv[2], sys.argv[3])
+    elif sys.argv[1] == "otherlist": otherlist(*sys.argv[2:5])
+    elif sys.argv[1] == "others": others(*sys.argv[2:6])
     else: facts(sys.argv[2], sys.argv[3])

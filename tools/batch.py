@@ -101,7 +101,7 @@ usable = not diff and checked >= 1
 if usable:
     try:
         old = json.load(open("data.json", encoding="utf-8"))
-        nm = {x["s"]: x.get("name") for x in old["market"] + old["portfolio"] + old["mag7"] + old["filter"]["items"] + ((old.get("smallCap") or {}).get("items") or [])}
+        nm = {x["s"]: x.get("name") for x in old["market"] + old["portfolio"] + old["mag7"] + old["filter"]["items"] + ((old.get("smallCap") or {}).get("items") or []) + ((old.get("others") or {}).get("items") or [])}
     except Exception: nm = {}
     os.makedirs(f"{T}/pine", exist_ok=True)
     for s in batchable:
