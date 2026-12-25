@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-HK" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#171a21"><link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="收市日報"><meta name="application-name" content="收市日報"><style>:root{color-scheme:dark;background:#0f1115;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}/* 2026-12-23 用戶要求：警號標籤要顯眼 → 實色底、粗體；警號嗰行前面加一個 ⚠ */
-.tag-weak,.tag-earn,.sigw .chip.warn{background:#f5b13d!important;color:#1c1300!important;font-weight:700}
+.tag-earn,.sigw .chip.warn{background:#f5b13d!important;color:#1c1300!important;font-weight:700}
 .tag-grace,.sigw .chip.down{background:#d3353a!important;color:#fff!important;font-weight:700}
 #dStats .sigrow{justify-content:flex-start;gap:4px;border:0;padding:0}
 .tag-low1,.tag-low2{font-size:10.5px;border-radius:4px;padding:0 5px;font-family:var(--f-body);white-space:nowrap;font-weight:700}.tag-low1,.sigw .chip.low1{background:#a9d36b!important;color:#16230a!important;font-weight:700}.tag-low2,.sigw .chip.low2{background:#1f8f55!important;color:#fff!important;font-weight:700}
@@ -190,7 +190,7 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .tag-sub{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}
 .tag-lead{font-size:10.5px;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}
 .tag-rs{font-size:10.5px;color:var(--up);background:var(--up-soft);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}
-.tag-weak{font-size:10.5px;color:var(--warn);background:var(--warn-soft);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}
+.tag-vol{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}.othg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}.oth{border:1px solid var(--line);border-radius:8px;padding:6px 9px;min-width:0}.oth .r1{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}.oth .tag-sub,.oth .gmove{margin-left:0}.oth .bz{font-size:12.5px;margin-top:2px}
 .sleg .tks .subn{color:var(--ink);font-family:var(--f-body);font-weight:500;margin-right:6px}
 .sleg .tks{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
 .tkb{cursor:pointer;padding:2px 6px;border:1px solid var(--line);border-radius:6px;color:var(--ink);line-height:1.5}
@@ -476,8 +476,10 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
     <div class="sec-head"><h2>強勢股名單</h2><span class="sub" id="filterSub"></span></div>
     <!-- 2026-12-23 用戶要求：名單最頂兩句：有咩異動、焦點板塊（由今日重點搬落嚟）；「名單變化背後嘅故事」兩頁都拎走 -->
     <div class="panel brief toptwo" id="filterTop"></div>
-    <details class="crit" id="filterCrit"><summary class="clh">入名單條件</summary><div class="clh">基本條件</div><ul class="cl"><li>資訊科技股；其他行業要同一細分行業有 3 隻或以上通過強勢條件先收</li><li>美股主要上市</li><li>市值 ≥ 50 億美元</li><li>30 日平均成交額 > 5 億美元</li><li>營收按年增長（季度）> 10%</li><li>經調整 EPS（最近一季）> 0</li><li>自由現金流（最近 12 個月）> 0</li></ul><div class="clh">強勢條件</div><ul class="cl"><li>① 高過年線（滾動 252 日 VWAP）</li><li>② 距 52W 高 -20% 至 0%</li><li>③ 高過 52W 高線</li><li>④ 高過 52W 低線</li><li>⑤ 高過 EMA21</li><li>⑥ RSI ≥ 40</li><li>⑦ 高過今年開市價（每年頭 20 個交易日用上一年開市價）</li><li>⑧ ADR 同 ATR(14) ≥ 2%</li><li>⑨ 收市高過 SMA200、EMA200 同 30 週線</li><li>⑩ 週線 MACD ≥ 0</li></ul><div class="clh">已經喺名單嘅股</div><ul class="cl"><li>③ 同 ⑤ 有寬限：連續 2 日收市低過條線而當日低超過 2%，或者連續 3 日低過，先會跌出</li><li>其他條件冇寬限，一唔符合就跌出</li></ul><div class="clh">新上市未夠數據</div><ul class="cl"><li>① 年線：由上市第一日起計</li><li>② ③ ④ 嘅 52W 高低位：睇上市之後嘅高低位</li><li>⑦ 今年上市嘅，用上市第一日開市價</li><li>⑨ 冇 SMA200、EMA200 或 30 週線：改睇 SMA50</li><li>⑩ 冇 30 週線：改睇日線 MACD ≥ 0</li><li>上市未夠 50 日：改睇 EMA21</li><li>上市未夠 30 日：改睇 10 日平均成交額 > 5 億美元</li><li>上市未夠一年冇營收按年增長數：當通過</li><li>上市未夠一年冇 12 個月自由現金流：改睇最近一季 > 0</li></ul><div class="cl-note"><span class="tag-ipo">IPO</span> = 上市未夠 200 日，用緊上面嘅頂替條件</div></details>
+    <details class="crit" id="filterCrit"><summary class="clh">入名單條件</summary><div class="clh">基本條件</div><ul class="cl"><li>資訊科技股；其他行業要同一細分行業有 3 隻或以上通過強勢條件先收，通過嘅全部列喺「非 IT 合格」</li><li>美股主要上市</li><li>市值 ≥ 50 億美元</li><li>30 日平均成交額 > 5 億美元</li><li>營收按年增長（季度）> 10%</li><li>經調整 EPS（最近一季）> 0</li><li>自由現金流（最近 12 個月）> 0</li></ul><div class="clh">強勢條件</div><ul class="cl"><li>① 高過年線（滾動 252 日 VWAP）</li><li>② 距 52W 高 -20% 至 0%</li><li>③ 高過 52W 高線</li><li>④ 高過 52W 低線</li><li>⑤ 高過 EMA21</li><li>⑥ RSI ≥ 40</li><li>⑦ 高過今年開市價（每年頭 20 個交易日用上一年開市價）</li><li>⑧ ADR 同 ATR(14) ≥ 2%</li><li>⑨ 收市高過 SMA200、EMA200 同 30 週線</li><li>⑩ 週線 MACD ≥ 0</li></ul><div class="clh">已經喺名單嘅股</div><ul class="cl"><li>③ 同 ⑤ 有寬限：連續 2 日收市低過條線而當日低超過 2%，或者連續 3 日低過，先會跌出</li><li>其他條件冇寬限，一唔符合就跌出</li></ul><div class="clh">新上市未夠數據</div><ul class="cl"><li>① 年線：由上市第一日起計</li><li>② ③ ④ 嘅 52W 高低位：睇上市之後嘅高低位</li><li>⑦ 今年上市嘅，用上市第一日開市價</li><li>⑨ 冇 SMA200、EMA200 或 30 週線：改睇 SMA50</li><li>⑩ 冇 30 週線：改睇日線 MACD ≥ 0</li><li>上市未夠 50 日：改睇 EMA21</li><li>上市未夠 30 日：改睇 10 日平均成交額 > 5 億美元</li><li>上市未夠一年冇營收按年增長數：當通過</li><li>上市未夠一年冇 12 個月自由現金流：改睇最近一季 > 0</li></ul><div class="cl-note"><span class="tag-ipo">IPO</span> = 上市未夠 200 日，用緊上面嘅頂替條件</div></details>
     <div class="panel" style="margin-bottom:12px"><h3 id="sectorHead">細分行業分佈</h3><div id="sectorBox" class="sector"></div><p class="sub" style="margin:10px 0 0">主要收資訊科技股（GICS）；其他行業要同一細分行業有 3 隻或以上先會出現。細分行業由 Claude 判斷。</p></div>
+    <!-- 2026-12-25 用戶要求：非 IT 合格，寫明細分行業同底層業務（screen.json "pass"，任務 1 第 7C 步寫） -->
+    <div class="panel" id="othPanel" style="margin-bottom:12px" hidden><h3>非 IT 合格 <span class="sub" id="othN"></span></h3><div class="othg" id="othBox"></div><p class="sub" style="margin:10px 0 0">通過晒同一套條件，但唔係資訊科技股。同一細分行業夠 3 隻先會標 Group move，同埋入強勢股名單。細分行業同業務由 Claude 判斷。</p></div>
     <!-- 2026-12-22 用戶要求：細圖由今日重點下面搬返嚟圓形圖下面，預設打開 -->
     <details class="flist" id="fList" open style="margin-bottom:12px"><summary><span id="fListSum">強勢股名單細圖</span> <span class="sub">撳開／收起</span></summary>
     <p class="sub" style="margin:6px 0 8px">撳任何一隻開大圖；開咗之後用「上一隻／下一隻」掣或者鍵盤 ← →，Esc 關圖。表格喺下面。</p>
@@ -891,9 +893,9 @@ function openDetail(it, list) {
   const r = rsOf(it.s);
   if (r && r.rs20 != null) rows.push(["相對 NDX（20 日／60 日）", (r.rs20 > 0 ? "+" : "") + fmt(r.rs20, 1) + "% ／ " + (r.rs60 > 0 ? "+" : "") + fmt(r.rs60, 1) + "%", r.rs60 >= 0 ? "up" : "down"]);
   const st = $("dStats"); st.replaceChildren(...rows.map(([k, v, c]) => { const d = el("div"); d.append(el("span", null, k), el("span", "num" + (c ? " " + c : ""), v)); return d; }));
-  const f = flags(it).concat(rsTags(it.s).map(([c, t]) => [c === "tag-weak" ? "warn" : c === "tag-tight" ? "tight" : c === "tag-lead" ? "av" : "up", t]));
+  const f = flags(it).concat(rsTags(it.s).map(([c, t]) => [c === "tag-vol" ? "vol" : c === "tag-tight" ? "tight" : c === "tag-lead" ? "av" : "up", t]));
   const fc = el("div", "chips"); fc.style.gridColumn = "1/-1"; fc.style.border = "0"; // 2026-12-23：大圖標籤同細圖一樣歸類：領導股、警號、利好各一行
-  [["sigrow", t => t === "av"], ["sigrow sigw", t => /^(warn|down|low[12])$/.test(t)], ["sigrow sigg", t => !/^(av|warn|down|low[12])$/.test(t)]].forEach(([c, ok]) => { const r = el("div", c); f.filter(x => ok(x[0])).forEach(([t, s]) => r.append(el("span", "chip " + t, s))); fc.append(r); }); st.prepend(fc);
+  [["sigrow", t => t === "av"], ["sigrow sigw", t => /^(warn|down|low[12])$/.test(t)], ["sigrow sigg", t => !/^(av|warn|down|low[12]|vol)$/.test(t)], ["sigrow", t => t === "vol"]].forEach(([c, ok]) => { const r = el("div", c); f.filter(x => ok(x[0])).forEach(([t, s]) => r.append(el("span", "chip " + t, s))); fc.append(r); }); st.prepend(fc);
 }
 function gapStats(it) { // 跳空頁嘅數字（gap.json），唔係收市日報名單嘅欄
   const rows = [it.high != null ? ["最高／收市", "$" + fmt(it.high, pd(it.high)) + "/" + fmt(it.close, pd(it.close))] : ["收市", fmt(it.close, pd(it.close))], ["全日", pct(it.chg), it.chg >= 0 ? "up" : "down"], it.gapl != null ? ["缺口", pct(it.gapl), it.gapl > 0 ? "up" : ""] : ["跳空", pct(it.gap), "up"], ["距 52W 高", pct(it.d52h)],
@@ -1037,8 +1039,8 @@ function benchItem() { const m = D.market || []; return m.find(x => x.label === 
 function tagRows(it) {
   const wn = flags(it).filter(([c, lb]) => (/^(warn|down|low[12])$/.test(c) || /^放量/.test(lb)) && !/^回調中/.test(lb)).map(([c, lb, tip]) => [c === "down" ? "tag-grace" : c === "up" ? "tag-up" : /^low/.test(c) ? "tag-" + c : "tag-earn", lb, tip || ""]);
   // 2026-12-22 用戶要求歸類：領導股一行、警號一行、利好一行
-  const rt = rsTags(it.s).concat(wn), tg = el("div", "tgs"), r1 = el("div", "sigrow"), rw = el("div", "sigrow tgw"), rg = el("div", "sigrow tgg"); tg.append(r1, rw, rg);
-  rt.forEach(([c, lb, tip]) => { const s = el("span", c, lb); if (tip) s.title = tip; (c === "tag-lead" ? r1 : /^tag-(weak|earn|grace|low[12])$/.test(c) ? rw : rg).append(s); });
+  const rt = rsTags(it.s).concat(wn), tg = el("div", "tgs"), r1 = el("div", "sigrow"), rw = el("div", "sigrow tgw"), rg = el("div", "sigrow tgg"), rn = el("div", "sigrow"); tg.append(r1, rw, rg, rn); // 2026-12-25 用戶要求：冇量突破唔好似警號 → 中性灰色，自己一行
+  rt.forEach(([c, lb, tip]) => { const s = el("span", c, lb); if (tip) s.title = tip; (c === "tag-lead" ? r1 : c === "tag-vol" ? rn : /^tag-(earn|grace|low[12])$/.test(c) ? rw : rg).append(s); });
   return tg;
 }
 // 2026-12-18 用戶要求：持倉都用同大市一樣嘅蠟燭細圖（boxId、items、空嘅時候嘅字；持倉 ticker 後面加細分行業）
@@ -1114,11 +1116,21 @@ function rsTags(s) {
   if (leaderSet().has(s)) out.push(["tag-lead", "領導股", "60 日跑贏 NDX 最多嘅 5 隻之一"]);
   if (r.rsLeads) out.push(["tag-rs", "RS 領先", "相對 NDX 強弱線創新高，但股價仲未返到 52 週高位"]);
   else if (r.rsNewHigh) out.push(["tag-rs", "RS 新高", "相對 NDX 強弱線創 250 日新高"]);
-  if (r.bo != null) out.push(r.bo >= 1.4 ? ["tag-rs", "有量突破", "近 10 日破 52 週高嗰日成交量係 50 日均嘅 " + fmt(r.bo, 1) + " 倍"] : r.bo < 1 ? ["tag-weak", "冇量突破", "近 10 日破 52 週高嗰日成交量只係 50 日均嘅 " + fmt(r.bo, 1) + " 倍"] : null);
+  // 2026-12-25 用戶要求：睇第一次突破嗰日，之後慢慢再創高唔計；冇量係中性描述，唔係警號（backtests/2026-12-25-breakout-volume-label.md）
+  if (r.bo != null) { const dd = (r.bod ? +r.bod.slice(5, 7) + "/" + +r.bod.slice(8, 10) + " " : "") + "突破 52 週高嗰日，成交量係 50 日均嘅 " + fmt(r.bo, 2) + " 倍"; out.push(r.bo >= 1.4 ? ["tag-rs", "有量突破", dd] : r.bo < 1 ? ["tag-vol", "冇量突破", dd + "。只係描述，唔係警號"] : null); }
   if (r.dry != null && r.dry <= 0.7) out.push(["tag-tight", "量縮", "收窄波幅期間成交量係之前 50 日均嘅 " + fmt(r.dry, 2) + " 倍"]);
   return out.filter(Boolean);
 }
+// 2026-12-25 用戶要求：非 IT 合格（screen.json 每朝由篩選任務寫；日期唔同就寫明）
+let OTH = null;
+function renderOther() {
+  const p = OTH && OTH.pass || {}, ks = Object.keys(p), pn = $("othPanel"); pn.hidden = !(D && ks.length); if (pn.hidden) return;
+  const g = new Map(); ks.forEach(s => { const u = p[s].sub; if (!g.has(u)) g.set(u, []); g.get(u).push(s); });
+  const dt = OTH.passDate; $("othN").textContent = ks.length + " 隻" + (dt && dt !== D.tradingDate ? " · " + +dt.slice(5, 7) + "/" + +dt.slice(8, 10) + " 收市" : "");
+  $("othBox").replaceChildren(...[...g].sort((a, b) => b[1].length - a[1].length).flatMap(([u, l]) => l.map(s => { const o = el("div", "oth"), r = el("div", "r1"); r.append(el("b", "tk", tick(s)), el("span", "tag-sub", u)); if (l.length >= 3) r.append(el("span", "gmove", "Group move")); o.append(r, el("div", "bz", p[s].biz)); return o; })));
+}
 function loadTags() {
+fetch(src("screen.json"), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(o => { OTH = o; renderOther(); }).catch(() => {});
   fetch(src("tags.json"), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => {
     if (t === tgKey) return; tgKey = t;
     try { TG = t ? JSON.parse(t) : null; } catch (e) { TG = null; }
@@ -1171,7 +1183,7 @@ function renderFilter() {
   $("filterTblSum").textContent = "睇名單表格（" + items.length + " 隻）";
   $("filterSub").textContent = items.length + " 隻" +(f.updated ? " · 名單更新於 " + f.updated.slice(0, 10) : "");
   const added = new Set((D.diff && D.diff.added) || []); fillTable("filterBody", groups, items, added, streak);
-  renderFilterGrid(groups, items, added); setFilterView(gridMode());
+  renderFilterGrid(groups, items, added); setFilterView(gridMode()); renderOther();
   $("filterMsg").textContent = items.length ? "" : "今日冇股票通過強勢股名單嘅條件。";
   renderTop();
   // 2026-12-22 用戶要求：Liquid watchlist 唔再展示，條件併入強勢股名單嘅入名單條件（後台照樣先篩 Liquid）
@@ -2087,7 +2099,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-25a";
+const PAGE_VER = "2026-12-25b";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");

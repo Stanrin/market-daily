@@ -15,7 +15,28 @@ def chart(cdir, s):
     p = os.path.join(cdir, safe(s) + ".json")
     return rj(p) if os.path.exists(p) else None
 
-def rs(ch, nd, item):
+def bo(ch, skip=()):
+    """breakout volume (2026-12-25, the user), one definition for both pages: the FIRST new 52-week closing high after 20 bars without one, when it came in the last 10 bars.
+    Later highs of the same climb are not a breakout. skip = mechanical volume days (data.json volSkip): never judged, and left out of the 50-day average."""
+    c, v, n = ch["c"], ch["v"], len(ch["c"])
+    day = [datetime.datetime.fromtimestamp(t, datetime.timezone.utc).strftime("%Y-%m-%d") for t in ch["t"]]
+    new = lambda i: i > 0 and c[i] > max(c[max(0, i - 251):i])
+    for i in range(n - 1, max(n - 11, 50), -1):
+        if new(i) and not any(new(k) for k in range(max(1, i - 20), i)):
+            b = [v[k] for k in range(i) if day[k] not in skip][-50:]
+            if day[i] in skip or len(b) < 50 or not sum(b): return None, None
+            return round(v[i] / (sum(b) / 50), 2), day[i]
+    return None, None
+
+def bos(dpath, cdir):
+    """prints bo and its day for every filter, portfolio and Semi-Liquid strong name (used by the text routine for tags.json)"""
+    d = rj(dpath); skip = {x["date"] for x in d.get("volSkip") or []}; o = {}
+    for s in dict.fromkeys([i["s"] for i in (d["filter"]["items"] or []) + (d.get("portfolio") or [])] + ((d.get("smallCap") or {}).get("pass") or [])):
+        ch = chart(cdir, s)
+        if ch: o[s] = dict(zip(("bo", "bod"), bo(ch, skip)))
+    print(json.dumps(o))
+
+def rs(ch, nd, item, skip=()):
     """same definitions as prompts/5-opus.md STEP 2B (1)"""
     q = dict(zip(nd["t"], nd["c"]))
     day = lambda t: datetime.datetime.fromtimestamp(t, datetime.timezone.utc).strftime("%Y-%m-%d")
@@ -27,14 +48,9 @@ def rs(ch, nd, item):
     line = [x / y for x, y in a][-251:]
     o["rsNewHigh"] = line[-1] >= max(line)
     o["rsLeads"] = o["rsNewHigh"] and item.get("d52h") is not None and item["d52h"] < -2
-    c, v, n = ch["c"], ch["v"], len(ch["c"])
-    o["bo"] = None
-    for i in range(n - 1, max(n - 11, 50), -1):  # the latest new 52-week closing high of the last 10 bars
-        if c[i] > max(c[max(0, i - 251):i]):
-            av = sum(v[i - 50:i]) / 50
-            o["bo"] = round(v[i] / av, 2) if av else None
-            break
-    o["dry"] = round((sum(v[-10:]) / 10) / (sum(v[-60:-10]) / 50), 2) if item.get("tight") and n >= 60 and sum(v[-60:-10]) else None
+    o["bo"], o["bod"] = bo(ch, skip)
+    v = [x for x, t in zip(ch["v"], ch["t"]) if day(t) not in skip]
+    o["dry"] = round((sum(v[-10:]) / 10) / (sum(v[-60:-10]) / 50), 2) if item.get("tight") and len(v) >= 60 and sum(v[-60:-10]) else None
     return o
 
 def build(dpath, opath, cdir):
@@ -73,7 +89,7 @@ def build(dpath, opath, cdir):
         it["grace"] = (it["hav"] is not None and c <= it["hav"]) or (it["ema21"] is not None and c <= it["ema21"])  # 條件 5: EMA21 since 2026-12-24 (EMA9 before)
         it["sector"] = SC["sectors"].get(s) or "未分類"
         ch = chart(cdir, s)
-        it["rs"] = rs(ch, nd, it) if ch and nd and ch["t"][-1] == ndxT and abs(ch["c"][-1] - c) < 0.006 else None
+        it["rs"] = rs(ch, nd, it, {x["date"] for x in d.get("volSkip") or []}) if ch and nd and ch["t"][-1] == ndxT and abs(ch["c"][-1] - c) < 0.006 else None
         it["adrp"] = adr.get(s); it.pop("yo"); items.append(it)
     SC["items"] = items; SC["text"] = None
     fresh = SC.get("asOf") == td  # an old watchlist (the screening failed) must not count as a day without changes
@@ -129,7 +145,7 @@ def facts(dpath, tpath):
     r = [i for i in its if i.get("rs")]
     L("RS line at a 250-day high (* = price still more than 2% below its high)", [nm(i) + ("*" if i["rs"]["rsLeads"] else "") for i in r if i["rs"]["rsNewHigh"]])
     L("top 5 by 60d vs NDX", [f"{nm(i)} +{i['rs']['rs60']}%" for i in sorted([x for x in r if x["rs"]["rs60"] is not None], key=lambda x: -x["rs"]["rs60"])[:5]])
-    L("new 52W closing high in 10 days on volume 1.4x or more", [f"{nm(i)} {i['rs']['bo']}x" for i in r if (i["rs"]["bo"] or 0) >= 1.4])
+    L("broke out to a new 52W closing high in the last 10 days on volume 1.4x or more", [f"{nm(i)} {i['rs']['bo']}x" for i in r if (i["rs"]["bo"] or 0) >= 1.4])
     L("same, on volume below average", [f"{nm(i)} {i['rs']['bo']}x" for i in r if i["rs"]["bo"] is not None and i["rs"]["bo"] < 1])
     L("放量 today (2x or more)", [f"{nm(i)} {i['vr']}x, day {i['chg']}%" for i in its if (i["vr"] or 0) >= 2])
     L("收窄波幅", [nm(i) for i in its if i["tight"]])
@@ -153,4 +169,5 @@ def facts(dpath, tpath):
 
 if __name__ == "__main__":
     if sys.argv[1] == "build": build(sys.argv[2], sys.argv[3], sys.argv[4])
+    elif sys.argv[1] == "bo": bos(sys.argv[2], sys.argv[3])
     else: facts(sys.argv[2], sys.argv[3])

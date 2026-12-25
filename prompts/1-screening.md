@@ -94,7 +94,7 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
 6. 將新 Liquid 寫入 repo 嘅 screen.json（數據任務由呢個檔讀 Liquid 名單，唔再經 TradingView）：
    - 用 python 將新 Liquid 寫入 /tmp/tv/new_liq.json（JSON 名單，EXCHANGE:TICKER，冇重複）。
    - 用一個 Bash 指令行以下內容，將 DATE 換做第 1 步嘅美東日期（YYYY-MM-DD）：
-     git fetch origin main && git checkout -B main origin/main && python3 -c 'import json; l=json.load(open("/tmp/tv/new_liq.json")); assert l and len(set(l))==len(l) and all(":" in s for s in l); json.dump({"date":"DATE","liquid":l},open("screen.json","w"),separators=(",",":"))' && git add screen.json && (git diff --cached --quiet || git commit -m "screen: DATE") && git push origin HEAD:main && git show origin/main:screen.json | head -c 60
+     git fetch origin main && git checkout -B main origin/main && python3 -c 'import json; l=json.load(open("/tmp/tv/new_liq.json")); assert l and len(set(l))==len(l) and all(":" in s for s in l); o=json.load(open("screen.json")); json.dump({"date":"DATE","liquid":l,"pass":o.get("pass",{}),"passDate":o.get("passDate")},open("screen.json","w"),separators=(",",":"),ensure_ascii=False)' && git add screen.json && (git diff --cached --quiet || git commit -m "screen: DATE") && git push origin HEAD:main && git show origin/main:screen.json | head -c 60
    - push 俾人拒絕：git pull --rebase origin main 再 push 一次。仲係唔得就加入出錯清單（「Liquid 名單寫唔入 GitHub，網頁會用上一份」），照樣繼續第 7 步。只可以 commit screen.json，唔准開 pull request，唔准 push 去其他 branch。
 
 7. Panel 篩選（喺新 Liquid 同其他行業 Liquid 入面，兩邊一樣計）。7 個條件：
@@ -115,8 +115,9 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
 
 7C. 其他行業要成組先收（用戶 2026-12-23）：第 7 步通過嘅其他行業 Liquid 股，按細分行業分組。細分行業用 repo 嘅 tags.json "sub" 入面已有嘅標籤；冇嘅就按公司主要收入來源，喺以下清單揀一個屬於佢 GICS 行業嘅：通訊服務: 互聯網平台, 媒體娛樂, 遊戲, 電訊; 非必需消費: 電商, 零售, 汽車, 餐飲, 旅遊酒店, 住宅建築, 服飾; 必需消費: 食品飲料, 日用品, 超市量販; 金融: 支付, 交易所數據, 銀行, 保險, 資產管理, 券商, 消費信貸, 加密貨幣; 醫療保健: 製藥, 生物科技, 醫療器械, 醫療服務, 醫療保險; 工業: 國防航天, 運輸物流, 機械, 建築工程, 電力設備, 商業服務, 航空; 能源: 油氣生產, 油氣管道, 油服, 煉油, 核能鈾; 公用事業: 電力公用, 獨立發電; 原材料: 化工, 金屬礦業, 黃金白銀, 建材; 房地產: 數據中心房託, 房地產信託。
    - 同一細分行業有 3 隻或以上通過嘅，成組加入今日通過名單（第 8 步用）；唔夠 3 隻嘅組全部唔收，就算昨日喺名單都要移除。
+   - 「非 IT 合格」（用戶 2026-12-25，網頁會顯示）：將第 7 步通過嘅全部其他行業股（夠 3 隻同唔夠 3 隻嘅組都要）寫入 /tmp/tv/othpass.json：{"EXCHANGE:TICKER": {"sub": "細分行業", "biz": "底層業務"}}，同組放埋一齊，冇就寫 {}。biz = 公司主要靠賣咩賺錢，2 至 8 個字，唔好重複細分行業嘅名；screen.json "pass" 或者 tags.json "biz" 已經有嗰隻嘅就照抄，冇先自己寫。呢份只係顯示用，唔會令唔夠 3 隻嘅組入 filter。
    - 用 python 將收咗嘅寫入 /tmp/tv/other.json（{"EXCHANGE:TICKER": "細分行業"}，冇就寫 {}），再用一個 Bash 指令行以下內容，將 DATE 換做第 1 步嘅美東日期：
-     git fetch origin main && git checkout -B main origin/main && python3 -c 'import json; o=json.load(open("/tmp/tv/other.json")); d=json.load(open("screen.json")); assert d.get("date")=="DATE"; d["other"]=o; json.dump(d,open("screen.json","w"),separators=(",",":"),ensure_ascii=False)' && git add screen.json && (git diff --cached --quiet || git commit -m "screen other: DATE") && git push origin HEAD:main
+     git fetch origin main && git checkout -B main origin/main && python3 -c 'import json; o=json.load(open("/tmp/tv/other.json")); d=json.load(open("screen.json")); assert d.get("date")=="DATE"; p=json.load(open("/tmp/tv/othpass.json")); assert set(o)<=set(p) and all(x.get("sub") and x.get("biz") for x in p.values()); d["other"]=o; d["pass"]=p; d["passDate"]="DATE"; json.dump(d,open("screen.json","w"),separators=(",",":"),ensure_ascii=False)' && git add screen.json && (git diff --cached --quiet || git commit -m "screen other: DATE") && git push origin HEAD:main
    - push 失敗處理同第 6 步。如果第 6 步冇寫到今日嘅 screen.json（安全檢查觸發或者 push 唔到），呢步唔好寫，亦唔好將任何其他行業股加入 filter。
    - 最後報告第 3 行列出收咗邊幾組（細分行業、隻數、代號），同埋有通過但唔夠 3 隻而冇收嘅組。
 
