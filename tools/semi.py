@@ -5,6 +5,7 @@
 #   python3 tools/semi.py tech  ALL.json OUT.json                -> writes the 資訊科技 names of ALL to OUT (Liquid candidates, step 4), or prints NEED_SECTOR
 # 2026-12-22 (the user): Liquid, filter and Semi-Liquid take 資訊科技 only. tools/it_names.json says which symbols are; pre prints NEED_SECTOR for symbols it
 #   does not know, the routine writes {"EXCHANGE:TICKER": true or false} to /tmp/tv/it_extra.json (true = GICS Information Technology) and runs pre again.
+# 2026-12-26 (the user): the 52W-high AVWAP (bits 4 and 128) counts only for names entering the list; names in ALREADY leave by EMA21 (bit 256) and the other conditions.
 # CAND = screener candidates, LIQUID = today's new Liquid, ALREADY = names with pullback grace; each a JSON list of EXCHANGE:TICKER.
 # Results are read from /tmp/tv (written by /tmp/tvx.py): pre.json, pan.json, pine/<SAFE>.json.
 import json, os, re, sys
@@ -60,7 +61,7 @@ elif cmd == "final":
             fcf = h.get("plot_18")
         if fcf is None or fcf <= 0: continue
         ok.append(s)
-        if (int(x["mask"]) & (1 | 2 | 8 | 32 | 64 | 128 | 256 if s in already else 127)) == 0: st.append(s)
+        if (int(x["mask"]) & (1 | 2 | 8 | 32 | 64 | 256 if s in already else 127)) == 0: st.append(s)
     if need: print("NEED_HELPER", json.dumps(need)); sys.exit(0)
     print("candidates", len(uni), "after prefilter", len(keep), "no panel result", len(bad), bad[:20])
     if len(bad) > 0.1 * max(1, len(keep)): print("ABORT: more than 10% have no result"); sys.exit(1)
@@ -69,5 +70,5 @@ elif cmd == "final":
     json.dump({"pass": st, "rest": rest}, open(f"{T}/semi.json", "w"))
     wl = (["###強勢股"] + st if st else []) + (["###其他"] + rest if rest else [])
     json.dump(wl, open(f"{T}/semi_watchlist.json", "w", encoding="utf-8"), ensure_ascii=False)
-    print("Semi-Liquid", len(ok), "strong", len(st), "grace", [s for s in st if int(pan[s]["mask"]) & 127])
+    print("Semi-Liquid", len(ok), "strong", len(st), "grace", [s for s in st if int(pan[s]["mask"]) & 16])
     print("WATCHLIST", json.dumps(wl, ensure_ascii=False))
