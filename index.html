@@ -477,9 +477,9 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
     <!-- 2026-12-23 用戶要求：名單最頂兩句：有咩異動、焦點板塊（由今日重點搬落嚟）；「名單變化背後嘅故事」兩頁都拎走 -->
     <div class="panel brief toptwo" id="filterTop"></div>
     <details class="crit" id="filterCrit"><summary class="clh">入名單條件</summary><div class="clh">基本條件</div><ul class="cl"><li>資訊科技股；其他行業要同一細分行業有 3 隻或以上通過強勢條件先收，通過嘅全部列喺「非 IT 合格」</li><li>美股主要上市</li><li>市值 ≥ 50 億美元</li><li>30 日平均成交額 > 5 億美元</li><li>營收按年增長（季度）> 10%</li><li>經調整 EPS（最近一季）> 0</li><li>會計準則 EPS（最近 12 個月）> 0</li><li>自由現金流（最近 12 個月）> 0</li></ul><div class="clh">強勢條件</div><ul class="cl"><li>① 高過年線（滾動 252 日 VWAP）</li><li>② 距 52W 高 -20% 至 0%</li><li>③ 高過 52W 高線（新入選先計）</li><li>④ 高過 52W 低線</li><li>⑤ 高過 EMA21</li><li>⑥ 高過今年開市價（每年頭 20 個交易日用上一年開市價）</li><li>⑦ ADR 同 ATR(14) ≥ 2%</li><li>⑧ 收市高過 SMA200、EMA200 同 30 週線</li><li>⑨ 週線 MACD ≥ 0</li></ul><div class="clh">已經喺名單嘅股</div><ul class="cl"><li>③ 唔再計：每次創新高，條線都會貼返住股價，少少回調就會跌穿</li><li>⑤ 有寬限：連續 2 日收市低過 EMA21 而當日低超過 2%，或者連續 3 日低過，先會跌出</li><li>其他條件冇寬限，一唔符合就跌出</li></ul><div class="clh">新上市未夠數據</div><ul class="cl"><li>① 年線：由上市第一日起計</li><li>② ③ ④ 嘅 52W 高低位：睇上市之後嘅高低位</li><li>⑥ 今年上市嘅，用上市第一日開市價</li><li>⑧ 冇 SMA200、EMA200 或 30 週線：改睇 SMA50</li><li>⑨ 冇 30 週線：改睇日線 MACD ≥ 0</li><li>上市未夠 50 日：改睇 EMA21</li><li>上市未夠 30 日：改睇 10 日平均成交額 > 5 億美元</li><li>上市未夠一年冇營收按年增長數：當通過</li><li>冇 12 個月自由現金流或者會計準則 EPS：改睇最近一季 > 0</li></ul><div class="cl-note"><span class="tag-ipo">IPO</span> = 上市未夠 200 日，用緊上面嘅頂替條件</div><div class="clh">Group move 標籤（唔影響入名單）</div><ul class="cl"><li>同一細分行業有 3 隻或以上</li><li>近 60 日股價扣走大市影響之後，平均同步程度 ≥ 0.3（0 = 冇關係，1 = 完全同步）</li><li>標咗之後，要跌穿 0.2 先會拎走</li><li>新股由上市起計，最少要 20 日數據</li><li>夠 3 隻但股價唔係一齊郁，標「各有各郁」，唔係警號</li><li>成組同步，但有成員同其他成員嘅平均低過 0.2，會寫明邊隻唔同步</li><li>主頁同 Semi-Liquid 都係 Group move，就標「主題共振」</li></ul><div class="clh">其他標籤（唔影響入名單）</div><ul class="cl"><li>領導股：呢個名單入面，60 日跑贏 NDX 最多嘅 5 隻；上市未夠 60 日唔計。Semi-Liquid 同非 IT 合格嘅股冇份計</li><li>RS 新高：相對 NDX 強弱線創 250 日新高（上市未夠 250 日就由上市起計）</li><li>RS 領先：RS 新高，但股價當日未創新高，距 52W 高超過 2%</li><li>有量／冇量突破：只睇第一次收市創 52 週新高嗰日（之前 20 日冇創過）。成交量係 50 日均 1.4 倍或以上 = 有量，低過 1 倍 = 冇量，中間唔標；期權結算日同半日市唔判斷，過咗 10 日唔再標</li><li>回調常見位、反彈常見位、極端位：睇延伸程度，用當日最高或最低價計，唔係收市價</li></ul></details>
-    <div class="panel" style="margin-bottom:12px"><h3 id="sectorHead">細分行業分佈</h3><div id="sectorBox" class="sector"></div><p class="sub" style="margin:10px 0 0">主要收資訊科技股（GICS）；其他行業要同一細分行業有 3 隻或以上先會出現。Group move = 同一細分行業夠 3 隻，兼近 60 日股價一齊升跌（新股由上市起計）。「各有各郁」= 夠 3 隻，但股價唔係一齊郁，唔係警號。細分行業同業務由 Claude 判斷。</p></div>
+    <div class="panel" style="margin-bottom:12px"><h3 id="sectorHead">細分行業分佈</h3><div id="sectorBox" class="sector"></div><details class="gcritd"><summary>睇說明</summary><p class="sub" id="sectorStar" style="margin:6px 0 0" hidden></p><p class="sub" style="margin:6px 0 0">主要收資訊科技股（GICS）；其他行業要同一細分行業有 3 隻或以上先會出現。Group move = 同一細分行業夠 3 隻，兼近 60 日股價一齊升跌（新股由上市起計）。「各有各郁」= 夠 3 隻，但股價唔係一齊郁，唔係警號。細分行業同業務由 Claude 判斷。</p></details></div>
     <!-- 2026-12-25 用戶要求：非 IT 合格，寫明細分行業同底層業務（screen.json "pass"，任務 1 第 7C 步寫） -->
-    <div class="panel" id="othPanel" style="margin-bottom:12px" hidden><h3>非 IT 合格 <span class="sub" id="othN"></span></h3><div class="othw" id="othBox"></div><p class="sub" style="margin:10px 0 0">通過晒同一套條件，但唔係資訊科技股；按行業分開，高 beta 排到低 beta（beta = 2018 年起板塊跟 SPY 郁得幾大，唔係講強弱），撳任何一隻開大圖。夠 3 隻嘅細分行業會入強勢股名單。Group move 睇細分行業，唔係睇行業：夠 3 隻，兼近 60 日股價一齊升跌先會標；夠 3 隻但股價唔係一齊郁，就標「各有各郁」，唔係警號。細分行業同業務由 Claude 判斷。</p></div>
+    <div class="panel" id="othPanel" style="margin-bottom:12px" hidden><h3>非 IT 合格 <span class="sub" id="othN"></span></h3><div class="othw" id="othBox"></div><details class="gcritd"><summary>睇說明</summary><p class="sub" style="margin:6px 0 0">通過晒同一套條件，但唔係資訊科技股；按行業分開，高 beta 排到低 beta（beta = 2018 年起板塊跟 SPY 郁得幾大，唔係講強弱），撳任何一隻開大圖。夠 3 隻嘅細分行業會入強勢股名單。Group move 睇細分行業，唔係睇行業：夠 3 隻，兼近 60 日股價一齊升跌先會標；夠 3 隻但股價唔係一齊郁，就標「各有各郁」，唔係警號。細分行業同業務由 Claude 判斷。</p></details></div>
     <!-- 2026-12-22 用戶要求：細圖由今日重點下面搬返嚟圓形圖下面，預設打開 -->
     <details class="flist" id="fList" open style="margin-bottom:12px"><summary><span id="fListSum">強勢股名單細圖</span> <span class="sub">撳開／收起</span></summary>
     <p class="sub" style="margin:6px 0 8px">撳任何一隻開大圖；開咗之後用「上一隻／下一隻」掣或者鍵盤 ← →，Esc 關圖。表格喺下面。</p>
@@ -527,7 +527,7 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
   <section id="etfrel" hidden><div class="sec-head"><h2>板塊 ETF</h2></div><div class="panel" id="etfBox"></div></section>
   <section id="mag7"><div class="sec-head"><h2>Mega 8 強弱排名</h2><span class="sub">按距 52W 高排，最貼近排最頂（右邊數字）；色條係 1 個月表現</span></div><div class="panel" style="padding:0" id="magList"></div></section>
   <section id="history"><div class="sec-head"><h2>歷史名單</h2><span class="sub">每個交易日嘅 強勢股名單</span></div><div class="hist" id="histBox"></div></section>
-  <p class="fine">每個美股交易日收市後自動更新。年線（滾動 252 日 VWAP，BTC 用 365 日，2026-12-21 起；上市未夠 252 日由第一日起計）、52W 高／低線（由 52 週高位／低位嗰日起計嘅成交量加權平均價，即 AVWAP）計法同 TradingView「Panel」指標一致；成交額 = 價 × 量（十億美元），同前一日嘅 50 日平均比較，≥ 2 倍為放量（期權結算日、Russell 重組日、半日市唔計，50 日平均亦唔計呢啲日子）。RSI 高過 50 綠色、低過 45 紅色。強勢股按細分行業分組，隻數最多嘅排最頂，組內按距 52W 高排，最貼近嘅排最頂。只作個人覆盤參考，唔係投資建議。</p>
+  <p class="fine">每個美股交易日收市後自動更新。只作個人覆盤參考，唔係投資建議。</p><details class="gcritd"><summary>睇說明</summary><p class="sub" style="margin:6px 0 0">年線（滾動 252 日 VWAP，BTC 用 365 日，2026-12-21 起；上市未夠 252 日由第一日起計）、52W 高／低線（由 52 週高位／低位嗰日起計嘅成交量加權平均價，即 AVWAP）計法同 TradingView「Panel」指標一致；成交額 = 價 × 量（十億美元），同前一日嘅 50 日平均比較，≥ 2 倍為放量（期權結算日、Russell 重組日、半日市唔計，50 日平均亦唔計呢啲日子）。RSI 高過 50 綠色、低過 45 紅色。強勢股按細分行業分組，隻數最多嘅排最頂，組內按距 52W 高排，最貼近嘅排最頂。</p></details>
 </main>
 
 <div class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle">
@@ -1223,7 +1223,7 @@ const SECTOR_ORDER = ["資訊科技", "非必需消費", "金融", "通訊服務
 const secRank = k => { const i = SECTOR_ORDER.indexOf(k); return i < 0 ? 99 : i; };
 function renderSectors() { drawSectors("sectorBox", (D.filter && D.filter.items) || []); }
 function drawSectors(boxId, items) {
-  const semi = boxId === "semiSector", listName = semi ? "Semi-Liquid 強勢股名單" : "強勢股名單", box = $(boxId); box.replaceChildren();
+  const semi = boxId === "semiSector", listName = semi ? "Semi-Liquid 強勢股名單" : "強勢股名單", box = $(boxId); box.replaceChildren(); if (!semi) $("sectorStar").hidden = true;
   if (!items.length || !items.some(i => i.sector)) { box.style.display = "block"; box.append(el("div", "empty", "未有行業資料，下次收市更新後會出現。")); return; }
   box.style.display = "";
   // 2026-12-22：Semi-Liquid 只剩資訊科技一個行業，所以個圓形圖改用細分行業分
@@ -1273,7 +1273,8 @@ function drawSectors(boxId, items) {
     });
     leg.append(row);
   });
-  if (strong.size) leg.append(el("p", "sub", "⭐ 強勢細分行業：" + [...strong.entries()].sort((a, b) => b[1] - a[1]).map(([u, v]) => u + " " + pct(v)).join("、") + "（2 隻或以上成員，20 日升幅中位數跑贏 NDX 10% 以上；NDX " + pct(qP) + "）。只計名單入面嘅股，唔代表成個行業"));
+  if (strong.size) { const st = $("sectorStar"); st.hidden = false;   // 2026-12-26 用戶要求：⭐ 同名單說明一齊收埋喺「睇說明」
+    st.textContent = "⭐ 強勢細分行業：" + [...strong.entries()].sort((a, b) => b[1] - a[1]).map(([u, v]) => u + " " + pct(v)).join("、") + "（2 隻或以上成員，20 日升幅中位數跑贏 NDX 10% 以上；NDX " + pct(qP) + "）。只計名單入面嘅股，唔代表成個行業"; }
   // 2026-12-18 用戶先要求收埋，同日再改返：行業名單直接顯示
   box.append(svg, leg);
 }
@@ -1887,7 +1888,7 @@ function renderSectorPage() {
   const by = k => all.filter(r => r.read === k).map(r => r.name).join("、"), top = all.filter(r => r.m > 1).slice(0, 3), bot = all.filter(r => r.m < -1).slice(-3).reverse(), ans = [];
   if (top.length) ans.push("近一個月最強：" + nmv(top, "m")); if (bot.length) ans.push("近一個月最弱：" + nmv(bot, "m"));
   if (by("轉強")) ans.push("近月轉強：" + by("轉強")); if (by("轉弱")) ans.push("近月轉弱：" + by("轉弱"));
-  pn("而家邊度最強？", ul(ans), el("div", "sub", "數字 = 跑贏或跑輸 SPY 幾多個百分點。beta = 2018 年起跟 SPY 郁得幾大，唔係講強弱。跑贏只代表買家肯追高啲價，證實唔到資金泊咗喺度：呢頁冇基金資金流數據"));
+  pn("而家邊度最強？", ul(ans), foldNote("數字 = 跑贏或跑輸 SPY 幾多個百分點。beta = 2018 年起跟 SPY 郁得幾大，唔係講強弱。跑贏只代表買家肯追高啲價，證實唔到資金泊咗喺度：呢頁冇基金資金流數據"));
   const t = el("table"), th = el("tr"), tb = el("tbody"); ["對 SPY", "前兩個月", "近一個月", "近一星期", "點讀"].forEach(h => th.append(el("th", null, h))); const hd = el("thead"); hd.append(th); t.append(hd, tb);
   const grp = (n, l) => { const g = el("tr", "sgrp"), c = el("td", null, n); c.colSpan = 5; g.append(c); tb.append(g); l.forEach(r => { const x = el("tr"), a = el("td"), k = SEC_READ[r.read] || ["", ""]; a.append(el("b", null, r.name), el("span", "sub", r.s)); x.append(a); ["p", "m", "w"].forEach(f => x.append(el("td", "num " + (r[f] > 0 ? "up" : r[f] < 0 ? "down" : ""), sg(r[f])))); x.append(el("td", k[1], k[0])); tb.append(x); }); };
   // 2026-12-23 用戶要求排序，2026-12-26 改叫「高 beta 排到低 beta」= 2018 年起每日同 SPY 一齊郁嘅幅度（beta），大嘅排先
@@ -2150,7 +2151,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-26k";
+const PAGE_VER = "2026-12-26l";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
