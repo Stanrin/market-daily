@@ -16,7 +16,7 @@ IDX = ("NDX", "SPX", "DJI", "IWM", "QQQ", "VOO")
 BENCH = next((x for x in d.get("market", []) if x.get("label") == "NDX"), None) or next((x for x in d.get("market", []) if x.get("label") == "QQQ"), {})
 def cfile(s): return "".join(ch if ch.isalnum() or ch == "." else "_" for ch in s) + ".json"
 # VOLUME SKIP DAYS (2026-12-21, user): volume on these days is mechanical (options/futures expiry and index-fund rebalancing,
-# Russell reconstitution, half-day sessions), so it never makes a 派發日 or a 跟進日, and the next day's volume is compared with the
+# Russell reconstitution, half-day sessions), so it never makes a 派發日, and the next day's volume is compared with the
 # last normal day before it. Same list in index.html (volSkip) and prompts/5-opus.md.
 def _easter(y):
     a, b, c = y % 19, y // 100, y % 100; d, e = b // 4, b % 4; f = (b + 8) // 25; g = (b - f + 1) // 3
@@ -211,92 +211,34 @@ mv = [{"s": k, "from": oldR[k][0], "to": v[0], "move": oldR[k][0] - v[0], "d52hF
 d["rankMoves"] = {"n": len(nowR), "prevDate": old.get("tradingDate") if oldR else None,
                   "up": sorted([x for x in mv if x["move"] >= 5], key=lambda x: -x["move"])[:3],
                   "down": sorted([x for x in mv if x["move"] <= -5], key=lambda x: x["move"])[:3]}
-# 7. market state (backtested 2007-2026 on QQQ; rechecked on NDX 2026-12-14): 升市 / 升市受壓 / 調整中 (rally attempt + follow-through day)
-# SEED: on 2026-12-14 the panel moved from QQQ/VOO to NDX/SPX. The state carried on that day is the one QQQ/VOO had
-# reached at the 2026-12-11 close, and NDX/SPX bars only move it from the next day on (so "since"/low/rally day keep
-# the QQQ/VOO start dates). NDX alone would have read an FTD on 11/30 (volume vs the 11/27 half day) and restarted 12/01.
-# 2026-12-14 (user, second request): NDX's seed moved to 2026-12-10 (QQQ's state that day: rally day 13) so 12/11 is judged by
-# the PAIR rule below: NDX met the follow-through day on 12/11 (+1.28%, volume up) but QQQ did not (+1.26%, volume down).
-SEED = {"NDX": {"asOf": "2026-12-10", "state": "調整中", "since": "2026-11-12", "why": "跌穿 SMA50", "lowDate": "2026-11-20", "rd": 13},
-        "SPX": {"asOf": "2026-12-11", "state": "調整中", "since": "2026-11-02", "why": "跌穿 SMA50", "lowDate": "2026-11-20", "rd": 14}}
-# PAIR (2026-12-14, user): an NDX follow-through day counts only when NDX AND QQQ both meet it on the same day
-# (close up 1.25% or more and volume above the previous day). charts/NASDAQ_QQQ.json is kept by the data routine for this.
-# When only one of them meets it, the day is not a follow-through day and "ftdMiss" names the one that fell short.
-# 2026-12-19 (user): SPX follows the same pair rule with VOO (charts/AMEX_VOO.json, kept by the data routine from that day).
-# Yahoo check: VOO also met it on 2026-12-18 (+1.48%, volume up), so SPX's 12/18 follow-through day stands.
-PAIR = {"NDX": ("QQQ", "NASDAQ:QQQ"), "SPX": ("VOO", "AMEX:VOO")}
-def ftd_ok(t, c, v):
-    D = lambda i: datetime.datetime.fromtimestamp(t[i], datetime.timezone.utc).strftime("%Y-%m-%d")
-    return {D(i): bool(c[i - 1] and c[i] / c[i - 1] - 1 >= 0.0125 and vol_up(t, v, i)) for i in range(1, len(c))}
-def mstate(t, c, l, v, label, pair=None):
+# 7. index position. 2026-12-26 (the user, backtests/2026-12-26-state-useful.md): the 升市 / 升市受壓 / 調整中 state, its rally-day count and
+# the follow-through day were removed; only measured facts stay. The key keeps its old name because older data.json files carry it.
+# zone: close and EMA21 against SMA50 = above / below when both are on that side, else between. zone2 = the newest zone that held for two
+# closes in a row, used by the text routine's stance rules (one close alone flipped back the next day 41 times since 2018, two never did).
+def ipos(t, c, v, label):
     n = len(c)
     if n < 300: return None
-    def sma(x, p): return [sum(x[i - p + 1:i + 1]) / p if i >= p - 1 else None for i in range(len(x))]
-    s50, e21, e = sma(c, 50), [], None
+    s50, e21, e = [sum(c[i - 49:i + 1]) / 50 if i >= 49 else None for i in range(n)], [], None
     for x in c: e = x if e is None else x * 2 / 22 + e * 20 / 22; e21.append(e)
     def dc(i):
         k = 0
         for j in range(max(1, i - 24), i + 1):
             if c[j] / c[j - 1] - 1 <= -0.002 and vol_up(t, v, j) and max(c[j + 1:i + 1] or [0]) < c[j] * 1.05: k += 1
         return k
-    D = lambda i: datetime.datetime.fromtimestamp(t[i], datetime.timezone.utc).strftime("%Y-%m-%d")
-    st, low, rd, since, ftd, why, miss = "升市", None, 0, None, None, None, None
-    # 2026-12-18 (user, backtests/2026-12-18-ftd-exit.md): rules unchanged, but when a 升市 that began with a follow-through day is
-    # undone, "ftdUndone" keeps that FTD date while the rally attempt still runs from the reset day's low (cleared by a new low or
-    # by 升市), so the page and the text can say the FTD came but did not hold, instead of "no FTD yet"
-    und = None
-    pl = PAIR.get(label, (None,))[0]
-    start = n - 260
-    sd, ix = SEED.get(label), {D(k): k for k in range(n)}
-    if sd and sd["asOf"] in ix and sd["since"] in ix and sd["lowDate"] in ix:
-        st, why, rd, ftd = sd["state"], sd["why"], sd["rd"], None
-        since, low, start = ix[sd["since"]], ix[sd["lowDate"]], ix[sd["asOf"]] + 1
-    for i in range(start, n):
-        bad = c[i] < s50[i] and e21[i] < s50[i]
-        dd = c[i] / max(c[max(0, i - 251):i + 1]) - 1
-        if st in ("升市", "升市受壓"):
-            if bad or dd <= -0.08:
-                und = ftd
-                st, low, rd, since, ftd = "調整中", i, 0, i, None
-                why = ("跌穿 SMA50" if c[i - 1] >= s50[i - 1] else "低過 SMA50") if bad else "由 52 週高位跌 8%"  # 2026-12-26: a day that was already below did not "fall through" it
-            else:
-                st = "升市受壓" if dc(i) >= 6 else "升市"
-        else:
-            if l[i] < l[low]: low, rd, und = i, 0, None
-            elif rd == 0 and c[i] > c[i - 1]: rd = 1
-            elif rd > 0: rd += 1
-            own = c[i] / c[i - 1] - 1 >= 0.0125 and vol_up(t, v, i)
-            oth = None if pl is None else (pair or {}).get(D(i))
-            need = own if pl is None else bool(own and oth)
-            if rd >= 4 and need:
-                st, rd, since, ftd = "升市", 0, i, i
-            elif rd >= 4 and pl is not None and (own or oth):
-                if i == n - 1: miss = (pl + ("（冇數據）" if oth is None else "")) if own else label
-            elif c[i] > s50[i] and e21[i] > s50[i]:
-                st, rd, since, ftd = "升市", 0, i, None
-    i = n - 1
-    return {"label": label, "state": st, "since": D(since) if since is not None else None,
-            "why": why if st == "調整中" else None,
-            "low": round(l[low], 4) if st == "調整中" else None, "lowDate": D(low) if st == "調整中" else None,
-            # lowTrue (2026-12-26): is it the lowest price of the last 60 days? False = only the day the count runs from, so never call it a 低位
-            "lowTrue": l[low] <= min(l[max(0, low - 60):low + 1]) if st == "調整中" else None,
-            "rallyDay": rd if st == "調整中" else None, "ftdToday": ftd == i, "ftdDate": D(ftd) if ftd is not None else None,
-            "ftdMiss": miss, "ftdPair": pl,
-            "dist": dc(i), "distToday": c[i] / c[i - 1] - 1 <= -0.002 and vol_up(t, v, i), "volSkip": vol_skip(D(i)),
-            "vsSma50": R((c[i] / s50[i] - 1) * 100), "ema21AboveSma50": e21[i] > s50[i], "chg": R((c[i] / c[i - 1] - 1) * 100),
-            "ftdUndone": D(und) if st == "調整中" and und is not None else None,
-            "offHigh": R((c[i] / max(c[max(0, i - 251):i + 1]) - 1) * 100)}
+    def zone(i): return "above" if c[i] > s50[i] and e21[i] > s50[i] else "below" if c[i] < s50[i] and e21[i] < s50[i] else "between"
+    i, side = n - 1, 1
+    while i - side >= 49 and (c[i - side] > s50[i - side]) == (c[i] > s50[i]): side += 1
+    return {"label": label, "vsSma50": R((c[i] / s50[i] - 1) * 100), "ema21VsSma50": R((e21[i] / s50[i] - 1) * 100), "ema21AboveSma50": e21[i] > s50[i],
+            "sideDays": side, "zone": zone(i), "zone2": next((zone(k) for k in range(i, 50, -1) if zone(k) == zone(k - 1)), "between"),
+            "offHigh": R((c[i] / max(c[max(0, i - 251):i + 1]) - 1) * 100), "chg": R((c[i] / c[i - 1] - 1) * 100),
+            "dist": dc(i), "distToday": c[i] / c[i - 1] - 1 <= -0.002 and vol_up(t, v, i),
+            "volSkip": vol_skip(datetime.datetime.fromtimestamp(t[i], datetime.timezone.utc).strftime("%Y-%m-%d"))}
 ms = []
 for fn, label in IDXF:
     f = os.path.join(cdir, fn)
     if os.path.exists(f):
         q = json.load(open(f, encoding="utf-8"))
-        pr = None
-        if label in PAIR:
-            pf = os.path.join(cdir, cfile(PAIR[label][1]))
-            if os.path.exists(pf): pq = json.load(open(pf, encoding="utf-8")); pr = ftd_ok(pq["t"], pq["c"], pq["v"])
-            else: print("PROBLEM marketState: " + PAIR[label][1] + " chart missing, " + label + " follow-through day cannot be confirmed")
-        m = mstate(q["t"], q["c"], q["l"], q["v"], label, pr)
+        m = ipos(q["t"], q["c"], q["v"], label)
         if m: ms.append(m)
 d["marketState"] = ms
 
@@ -392,7 +334,7 @@ except Exception as ex:
 # 8. daily record for later testing (exit tolerance etc.): every Liquid name's values today
 os.makedirs("records", exist_ok=True)
 rec = {"date": td, "filter": sorted(filt), "liquid": d.get("liquid", []),
-       "market": {m["label"]: m["state"] for m in ms},
+       "market": {m["label"]: m["zone"] for m in ms},  # 2026-12-26: position against SMA50 (above / between / below); older records hold the removed state names
        "rows": {s: {k: liq[s].get(k) for k in ("close", "ema9", "ema21", "sma50", "yav", "hav", "lav", "d52h", "barsSinceHigh", "atrp")} for s in luni}}
 json.dump(rec, open(os.path.join("records", td + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 json.dump(d, open(dpath, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
