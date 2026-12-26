@@ -4,7 +4,7 @@
 
 全部用書面繁體中文夾廣東話語氣（例如「嘅」「係」「喺」）。只可以改名叫「filter」同「Semi-Liquid」嘅 watchlist，唔好改動任何其他 watchlist（「Liquid」都唔准改、唔使讀）。
 
-工作目錄有 GitHub repo Stanrin/market-daily（用戶嘅網頁）。呢個任務只可以讀佢嘅 data.json 同行 tools/batch.py（第 4 步）、tools/semi.py（第 8B 步），repo 只准改一個檔：screen.json（第 6 步，用戶 2026-12-22 批准），只准照第 6 步嘅指令 commit 同 push 呢一個檔；其他檔案絕對唔好改。
+工作目錄有 GitHub repo Stanrin/market-daily（用戶嘅網頁）。呢個任務只可以讀佢嘅 data.json 同行 tools/batch.py（第 4 步）、tools/gaap.py（第 4、8B 步）、tools/semi.py（第 8B 步），repo 只准改一個檔：screen.json（第 6 步，用戶 2026-12-22 批准），只准照第 6 步嘅指令 commit 同 push 呢一個檔；其他檔案絕對唔好改。
 
 分隔標題：watchlist 入面以「###」開頭嘅項目（例如「###資訊科技」）係另一個網頁任務加嘅行業分隔，唔係股票。記低名單、計隻數、比較同更新時一律略過佢哋，唔好移除或者郁佢哋。
 
@@ -79,10 +79,11 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
      GIVE UP [...] = 嗰啲股票當跑唔到；
      MISMATCH = 批量數值同原本 script 對唔上，佢會自動叫你改返逐隻跑，照做，並將「批量 script 對數唔啱，已改返逐隻跑」加入出錯清單。
    - 節奏照舊（每個 message 最多 2 個 run_pine_indicator）。批量結果會存成同原本一樣嘅 /tmp/tv/pine/<SAFE>.json（plot_0 至 plot_18、最後三支 K 線嘅 values 都一樣；plot_13、plot_14 冇用所以係 null），之後所有步驟照原本咁讀。
-   - 新 Liquid = 資訊科技，而且市值 plot_5 >= 5（即 50 億美元）、營收 YoY plot_6 > 10、經調整 EPS plot_7 >= 0.000001、自由現金流最近 12 個月 plot_17 > 0（用戶 2026-12-20 加；唔用最近一季，因為季度數上落太大）。plot_17 係 na：上市未夠一年（日線 K 線少過 252 支）嘅改用最近一季 plot_18 > 0，plot_18 都係 na 就唔符合；上市夠一年嘅 plot_17 係 na 當唔符合。如果 plot_17 呢個 plot 根本冇（script 版本唔啱），唔好改 screen.json 同 filter，喺最後報告講明。經調整 EPS 按年增長（plot_14）唔使理：用戶 2026-12-07 取消咗呢個條件。
+   - 新 Liquid = 資訊科技，而且市值 plot_5 >= 5（即 50 億美元）、營收 YoY plot_6 > 10、經調整 EPS plot_7 >= 0.000001、自由現金流最近 12 個月 plot_17 > 0（用戶 2026-12-20 加；唔用最近一季，因為季度數上落太大），再加下面「會計準則 EPS」一項。plot_17 係 na：上市未夠一年（日線 K 線少過 252 支）嘅改用最近一季 plot_18 > 0，plot_18 都係 na 就唔符合；上市夠一年嘅 plot_17 係 na 當唔符合。如果 plot_17 呢個 plot 根本冇（script 版本唔啱），唔好改 screen.json 同 filter，喺最後報告講明。經調整 EPS 按年增長（plot_14）唔使理：用戶 2026-12-07 取消咗呢個條件。
    - 其他行業 Liquid（用戶 2026-12-23 加）= 喺 cand_all.json 但唔喺 cand_liq.json 嘅股（唔係資訊科技），條件同新 Liquid 一模一樣（包括下面 na 同新上市例外）。佢哋唔寫入 screen.json 嘅 "liquid"，唔計入第 5 步安全檢查，只用嚟做第 7 同 7C 步。
    - plot_6 或 plot_7 係 na 嘅當唔符合，喺最後報告註明隻數。唯一例外（用戶 2026-12-20 加）：上市未夠一年嘅股（日線 K 線少過 252 支）冇去年同季可以比，plot_6 係 na 當營收條件通過；市值同經調整 EPS 照樣要過，plot_7 係 na 一樣唔符合。plot_8（SMA200）係 na 嘅一定未夠一年；plot_8 有數但 plot_6 係 na 嘅，用 get_ohlcv（interval 1D，count 260，跟上面節奏）數 K 線支數先決定。靠呢個例外入 Liquid 嘅股，最後報告第 3 行列出。
-   - 呢套準則對應用戶 TradingView screener：Mkt cap ≥ 5B、Price × avg vol 30D > 500M、SMA200 < Price、EMA200 < Price、30 週 SMA < Price、Weekly MACD ≥ 0、ADR ≥ 2%、ATR(14) ≥ 2%、Revenue growth Quarterly YoY > 10%、EPS reported FQ（經調整）≥ 0.000001、Free cash flow TTM > 0。
+   - 呢套準則對應用戶 TradingView screener：Mkt cap ≥ 5B、Price × avg vol 30D > 500M、SMA200 < Price、EMA200 < Price、30 週 SMA < Price、Weekly MACD ≥ 0、ADR ≥ 2%、ATR(14) ≥ 2%、Revenue growth Quarterly YoY > 10%、EPS reported FQ（經調整）≥ 0.000001、EPS diluted TTM（會計準則）> 0、Free cash flow TTM > 0。
+   - 會計準則 EPS（用戶 2026-12-26 加）：新 Liquid 同其他行業 Liquid 仲要最近 12 個月嘅會計準則 EPS（攤薄）> 0；攞唔到 12 個月數就改用最近一季 > 0，兩個都攞唔到當唔符合。做法：用 python 將過晒上面條件嘅股（資訊科技同其他行業一齊）寫入 /tmp/tv/gaap_in.json（JSON 名單，EXCHANGE:TICKER），行 `python3 /tmp/tvx.py | head -3; python3 tools/gaap.py /tmp/tv/gaap_in.json /tmp/tv/gaap_ok.json`（gaap.py 只准行，唔准改）。佢印出嘅每行 RUN GAAP {...} = 跑一次「GAAP EPS TTM Batch」：run_pine_indicator，script_id USER;4d7e6dae8a834b3d878a0f2e6c77d19c、symbol NASDAQ:AAPL、timeframe 1D、return_bars 1、format columns、inputs 照嗰行 JSON 原封不動傳入（每個 message 最多 2 個，加 Bash，同 Helper 一樣）。跑完再行同一個指令，一直到佢印出 DONE；同一行試咗兩次都唔得，就喺 gaap.py 指令最尾加 final 再行一次。只有 gaap_ok.json 入面嘅股先算新 Liquid 同其他行業 Liquid。LOSS 同 NODATA 後面嘅股喺最後報告第 3 行列出。印出 ABORT（太多股攞唔到數）：當第 5 步安全檢查觸發咁處理（唔好改 screen.json、filter 同 Semi-Liquid），加入出錯清單。
 
 5. 安全檢查（同「參考 Liquid」比較）。以下任何一樣成立，好可能係數據出錯：
    - 第 3 步全部候選（所有行業，即 semi.py tech 印出嘅 ALL）少過 20 隻；或者
@@ -127,12 +128,12 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
 
 8B. Small cap 名單，寫入名叫「Semi-Liquid」嘅 watchlist（用戶 2026-12-21 要求，用戶已經自己開咗呢個 watchlist；完全唔影響 screen.json 同 filter，喺第 8 步做完先做）：
    - 候選：用第 3 步同一個 run_screener 做法，但 filters 改做 {"AvgValue.Traded_30d": [100000000, 500000000], "ADRP": [2, null], "ATRP": [2, null], "is_primary": true, "close": [10, null]}（股價 >= 10 美元，用戶 2026-12-21 加），columns 一樣，limit 1000；用同一套 close > SMA200、EMA200、30 週線、週線 MACD >= 0 保留候選，新上市股頂替同第 3 步一樣（未夠 30 日用 AvgValue.Traded_10d [100000000, 500000000] 同 close [10, null] 再跑一次）。AvgValue.Traded_30d 剛好 >= 500000000 嘅由下面「高成交細市值」處理，呢度唔好重複放入。
-   - 規則（用戶 2026-12-21）：Semi-Liquid = 市值 plot_5 >= 1（10 億美元，冇上限）、30 日平均成交額 >= 1 億（用戶 2026-12-22 先升到 2 億，只收資訊科技之後股票太少，同日改返 1 億）、股價 >= 10，營收、經調整 EPS、自由現金流、新上市股例外全部同新 Liquid 一樣，但唔包已經入咗新 Liquid 嘅，而且只收資訊科技股（GICS，用戶 2026-12-22 改；其他行業唔使跑）。市值 10 億至 50 億而成交額 >= 5 億嘅 Liquid 候選都計入（下面個 script 會自己由第 4 步結果搵）。強勢股 = 第 7 步嘅 6 個條件同回調寬限，「已入選名單」用第 2 步同一份。
+   - 規則（用戶 2026-12-21）：Semi-Liquid = 市值 plot_5 >= 1（10 億美元，冇上限）、30 日平均成交額 >= 1 億（用戶 2026-12-22 先升到 2 億，只收資訊科技之後股票太少，同日改返 1 億）、股價 >= 10，營收、經調整 EPS、會計準則 EPS、自由現金流、新上市股例外全部同新 Liquid 一樣，但唔包已經入咗新 Liquid 嘅，而且只收資訊科技股（GICS，用戶 2026-12-22 改；其他行業唔使跑）。市值 10 億至 50 億而成交額 >= 5 億嘅 Liquid 候選都計入（下面個 script 會自己由第 4 步結果搵）。強勢股 = 第 7 步嘅 6 個條件同回調寬限，「已入選名單」用第 2 步同一份。
    - 做法（用戶 2026-12-22：慳 TradingView 用量，唔准再逐隻跑 Helper）：用兩個一次查 12 隻嘅 script，判斷全部由 repo 嘅 tools/semi.py 做（只准行，唔准改）。兩個 script 都係 symbol NASDAQ:AAPL、timeframe 1D、return_bars 1、format columns，inputs 照 semi.py 印出嚟嘅 JSON 原封不動傳入。節奏同 Helper 一樣（每個 message 最多 2 個，加 Bash）。
      1. 用 python 寫三個 JSON 名單（EXCHANGE:TICKER）：/tmp/tv/cand_semi.json（上面 screener 保留嘅候選）、/tmp/tv/new_liq.json（新 Liquid）、/tmp/tv/already.json（已入選名單）。
      2. `python3 tools/semi.py pre /tmp/tv/cand_semi.json /tmp/tv/new_liq.json` 先會剔走唔係資訊科技嘅候選。如果佢印出 NEED_SECTOR，即係有股票未知行業：按你自己知識判斷每隻而家嘅 GICS 行業係咪 Information Technology（用 2023 年之後嘅分類：支付公司計金融；唔肯定就寫 false），加入 /tmp/tv/it_extra.json（保留第 4 步已有嘅項目），格式 {"EXCHANGE:TICKER": true 或 false}，再行同一個指令，並喺最後報告第 3 行列出邊幾隻同判斷。跟住佢會印出每批 inputs，逐批跑「Semi-Liquid Prefilter」（script_id USER;db8dd752939d471e8590ae9bf8014d33）。之後行一次 /tmp/tvx.py，再行同一個指令，仲有印出嘅批就重試一次；仲係唔得就照去下一步。
      3. `python3 tools/semi.py panel /tmp/tv/cand_semi.json /tmp/tv/new_liq.json` 印出每批 inputs，逐批跑「Semi-Liquid Panel Batch」（script_id USER;f69c7670969f45e7b0b7a14a17381f3b），同樣重試一次。
-     4. 行 /tmp/tvx.py，再行 `python3 tools/semi.py final /tmp/tv/cand_semi.json /tmp/tv/new_liq.json /tmp/tv/already.json`。印出 NEED_HELPER 就只為嗰幾隻跑 Liquid Panel Helper，再行多次。佢印出 WATCHLIST 就係要寫入嘅成份，「新 Small cap」= 入面所有股票。印出 ABORT 就當呢步出錯。
+     4. 行 /tmp/tvx.py，再行 `python3 tools/semi.py final /tmp/tv/cand_semi.json /tmp/tv/new_liq.json /tmp/tv/already.json`。印出 NEED_HELPER 就只為嗰幾隻跑 Liquid Panel Helper，再行多次。印出 NEED_GAAP 就行 `python3 tools/gaap.py /tmp/tv/gaap_semi.json /tmp/tv/gaap_semi_ok.json`，照第 4 步「會計準則 EPS」嘅做法跑到印出 DONE（佢印出 ABORT 就當呢步出錯），再行 semi.py final。佢印出 WATCHLIST 就係要寫入嘅成份，「新 Small cap」= 入面所有股票。印出 ABORT 就當呢步出錯。
    - 一定要跑晒所有批數；批數多、時間長都唔係停嘅理由。
    - 寫入：搵名叫「Semi-Liquid」嘅 watchlist，冇就用 create_watchlist 開一個。將佢成份換做 semi.py 印出嘅 WATCHLIST（update_watchlist 只改到名同描述，唔好用嚟換成份）：先用 get_watchlist 記低舊成份；再用一次 add_to_watchlist 照 WATCHLIST 次序加入全部項目（已經喺度嘅會自動移去最尾，所以次序會啱）；然後用 remove_from_watchlist 移除舊成份入面唔喺 WATCHLIST 嘅所有項目（包括舊嘅「###」分隔標題）；最後讀返一次，要同 WATCHLIST 完全一樣，唔同就修正一次。WATCHLIST 即係：「###強勢股」，跟住通過 6 個條件嘅股票（按 plot_1 由高至低），再「###其他」，跟住其餘新 Small cap 股票（按 plot_1 由高至低）。冇通過嘅就淨係寫「###其他」同其餘股票。之後數據任務會按行業分組重排同加分隔（「###強勢股｜行業」、「###其他｜行業」），呢度唔使理。
    - 呢一步任何地方出錯（Helper 跑唔到超過 10%、TradingView 用量用晒等），唔好改「Semi-Liquid」watchlist，喺最後報告第 3 行講明；Liquid 同 filter 已經做好嘅唔受影響。
@@ -142,7 +143,7 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
      舊名單少過 10 隻（包括第一次跑、冇呢個 watchlist）就唔做 (b)。用戶手動刪減唔算出錯。
 
 9. 完成後用 3 行報告（報告本身唔使 email）：第 1 行 新 Liquid 隻數同 filter 通過隻數，同埋新 Small cap 隻數同佢入面通過 6 個條件嘅隻數；第 2 行 filter 新加入、跌出同靠回調寬限留低嘅股票；第 3 行 有冇觸發安全檢查（同用咗邊份參考 Liquid）、1 月初處理、有冇股票跑唔到，同埋邊啲新上市股用咗頂替條件入 Liquid（冇就唔使寫）。
-   - 出錯通知（用戶 2026-12-21 要求）：另外整一份「出錯清單」，每項一句（邊個名單、咩原因、有冇改到）。以下任何一樣都要入：第 1 步 AAPL 讀唔到（唔係休市）；第 5 步安全檢查觸發；plot_17 或 plot_15 攞唔到（script 版本唔啱）；Liquid Panel Helper 跑唔到超過 10%；批量 script 對數唔啱（MISMATCH）；TradingView 用量用晒；任何 watchlist 或者 screen.json 寫入失敗；第 8B 步任何出錯或者安全檢查觸發。休市唔算出錯。出錯清單唔係空，就照 trigger 指示發 email；係空就唔好發。
+   - 出錯通知（用戶 2026-12-21 要求）：另外整一份「出錯清單」，每項一句（邊個名單、咩原因、有冇改到）。以下任何一樣都要入：第 1 步 AAPL 讀唔到（唔係休市）；第 5 步安全檢查觸發；gaap.py 印出 ABORT；plot_17 或 plot_15 攞唔到（script 版本唔啱）；Liquid Panel Helper 跑唔到超過 10%；批量 script 對數唔啱（MISMATCH）；TradingView 用量用晒；任何 watchlist 或者 screen.json 寫入失敗；第 8B 步任何出錯或者安全檢查觸發。休市唔算出錯。出錯清單唔係空，就照 trigger 指示發 email；係空就唔好發。
 
 ## 出事 email（用戶 2026-12-05 要求；呢個任務只准發呢一種 email）
 如果今次遇到真正問題，喺最後報告之前用 Gmail connector 嘅 send-message 工具發一封 email 去 啟動今次任務嗰段訊息入面寫低嘅 email 地址。真正問題即係：某個工具或者指令試夠上面准嘅次數之後仲係失敗；因為出錯而提早停（安全檢查觸發、script 版本唔啱、超過 10% 股票跑唔到、TradingView 等完 11 分鐘仍然鎖住或者每日用量用晒）；或者應該改嘅 screen.json / filter 冇改到。正常停唔算問題，唔使發：休市、冇嘢要改。標題：「收市日報出事：6:30 篩選」。內文用廣東話寫幾行短句：停喺第幾步、出咗咩事（關鍵錯誤訊息幾個字）、screen.json 同 filter 有冇改過、而家係咩狀態。唔使連結、唔使分析。只可以用 send-message，唔准讀、搜尋、標籤或者刪任何信。發唔到就再試一次，仲唔得就喺最後報告講明。每次最多發一封。
@@ -154,6 +155,7 @@ import json, os, re, glob, sys
 #   /tmp/tv/pine/<SAFE>.json   newest successful mcp-tv-run-pine-indicator response per symbol (exactly as returned)
 #   /tmp/tv/ohlcv/<SAFE>__<count>.json   newest successful mcp-tv-get-ohlcv response per symbol and count
 #   /tmp/tv/pre.json, pan.json   Semi-Liquid Prefilter / Panel Batch results, one entry per symbol
+#   /tmp/tv/gaap.json   GAAP EPS TTM Batch results, one entry per symbol (2026-12-26)
 #   /tmp/tv/calendar.json   newest successful mcp-tv-get-economic-calendar response
 # <SAFE> = symbol with every character that is not A-Z, a-z, 0-9 or . replaced by _ (NASDAQ:PANW -> NASDAQ_PANW).
 # It prints how many it has, and the error of every call that has no successful result yet.
@@ -175,7 +177,7 @@ for line in open(log, encoding="utf-8", errors="replace"):
         if b.get("type") == "tool_use":
             n = b.get("name", "")
             k = "pine" if "run-pine-indicator" in n else "ohlcv" if "get-ohlcv" in n else "cal" if "get-economic-calendar" in n else None
-            if k == "pine": k = {"USER;db8dd752939d471e8590ae9bf8014d33": "pre", "USER;f69c7670969f45e7b0b7a14a17381f3b": "pan", "USER;3c5e43755a9b43668831958eefe07dc3": None}.get((b.get("input") or {}).get("script_id"), k)
+            if k == "pine": k = {"USER;db8dd752939d471e8590ae9bf8014d33": "pre", "USER;f69c7670969f45e7b0b7a14a17381f3b": "pan", "USER;4d7e6dae8a834b3d878a0f2e6c77d19c": "gaap", "USER;3c5e43755a9b43668831958eefe07dc3": None}.get((b.get("input") or {}).get("script_id"), k)
             if k: calls[b.get("id")] = (k, b.get("input") or {})
         elif b.get("type") == "tool_result":
             t = b.get("content")
@@ -187,10 +189,10 @@ for tid, text in results:
     if tid not in calls: continue
     k, inp = calls[tid]
     sym = inp.get("symbol", "")
-    if k in ("pre", "pan"):
+    if k in ("pre", "pan", "gaap"):
         pin = inp.get("inputs") or {}
         if isinstance(pin, str): pin = json.loads(pin)
-        sym = ",".join(str(pin.get(f"in_{i}", "")) for i in range(12))
+        sym = ",".join(str(pin.get(f"in_{i}", "")) for i in range(20 if k == "gaap" else 12))
     key = (k, sym, inp.get("count") if k == "ohlcv" else None)
     raw = text
     mm = re.search(r"saved to ([^\s]+?\.(?:txt|json))", text) if text.startswith("Error: result") else None
@@ -199,28 +201,30 @@ for tid, text in results:
         except Exception as x: err[key] = f"saved file unreadable: {x}"; continue
     try: d = json.loads(raw)
     except Exception: err[key] = text[:160].replace("\n", " "); continue
-    good = (k in ("pine", "pre", "pan") and d.get("success") is True and isinstance(d.get("last_values"), dict)) or \
+    good = (k in ("pine", "pre", "pan", "gaap") and d.get("success") is True and isinstance(d.get("last_values"), dict)) or \
            (k == "ohlcv" and bool(d.get("bars"))) or \
            (k == "cal" and isinstance(d.get("result"), list))
     if not good: err[key] = raw[:160].replace("\n", " "); continue
     ok[key] = raw
     err.pop(key, None)
-pre, pan = {}, {}
+pre, pan, gaap = {}, {}, {}
 for (k, sym, cnt), raw in ok.items():
-    if k not in ("pre", "pan"): continue
+    if k not in ("pre", "pan", "gaap"): continue
     v = json.loads(raw)["last_values"]["plots"]
     for i, s in enumerate(sym.split(",")):
         if not s: continue
+        if k == "gaap": gaap[s] = {"ttm": v.get(f"plot_{i}"), "fq": v.get(f"plot_{20+i}")}; continue
         g = [v.get(f"plot_{12*j+i}") for j in range(4)]
         if k == "pre": pre[s] = {"drop": 1 if g[0] == 1 else 0, "rev": g[1], "eps": g[2], "fcf": g[3]}
         else: pan[s] = {"mask": g[0], "d52h": g[1], "mcap": g[2], "bars": g[3]}
 if pre: json.dump(pre, open(f"{OUT}/pre.json", "w", encoding="utf-8"))
 if pan: json.dump(pan, open(f"{OUT}/pan.json", "w", encoding="utf-8"))
+if gaap: json.dump(gaap, open(f"{OUT}/gaap.json", "w", encoding="utf-8"))
 for (k, sym, cnt), raw in ok.items():
-    if k in ("pre", "pan"): continue
+    if k in ("pre", "pan", "gaap"): continue
     p = f"{OUT}/pine/{safe(sym)}.json" if k == "pine" else f"{OUT}/ohlcv/{safe(sym)}__{cnt}.json" if k == "ohlcv" else f"{OUT}/calendar.json"
     open(p, "w", encoding="utf-8").write(raw)
 n = lambda k: sum(1 for x in ok if x[0] == k)
-print(f"TVX pine {n('pine')} ohlcv {n('ohlcv')} calendar {n('cal')} prefilter {len(pre)} symbols, keep {sum(1 for x in pre.values() if not x['drop'])}, panel {len(pan)}")
+print(f"TVX pine {n('pine')} ohlcv {n('ohlcv')} calendar {n('cal')} prefilter {len(pre)} symbols, keep {sum(1 for x in pre.values() if not x['drop'])}, panel {len(pan)}, gaap {len(gaap)}")
 for (k, sym, cnt), msg in err.items():
     if (k, sym, cnt) not in ok: print(f"FAILED {k} {sym} {cnt or ''}: {msg}")

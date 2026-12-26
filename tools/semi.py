@@ -7,6 +7,8 @@
 #   does not know, the routine writes {"EXCHANGE:TICKER": true or false} to /tmp/tv/it_extra.json (true = GICS Information Technology) and runs pre again.
 # 2026-12-26 (the user): the 52W-high AVWAP (bits 4 and 128) counts only for names entering the list; names in ALREADY leave by EMA21 (bit 256) and the other conditions.
 # 2026-12-26 (the user): RSI 14 >= 40 (bit 32) is no longer a condition; the batch script still sets the bit, it is ignored here.
+# 2026-12-26 (the user): GAAP diluted EPS of the last 12 months must be > 0 (last quarter when there is no 12-month number). final prints NEED_GAAP and writes
+#   /tmp/tv/gaap_semi.json; tools/gaap.py gets the numbers (gaap.json, gaap_none.json), then run final again.
 # CAND = screener candidates, LIQUID = today's new Liquid, ALREADY = names with pullback grace; each a JSON list of EXCHANGE:TICKER.
 # Results are read from /tmp/tv (written by /tmp/tvx.py): pre.json, pan.json, pine/<SAFE>.json.
 import json, os, re, sys
@@ -44,7 +46,7 @@ keep = [s for s in uni if not (pre.get(s) or {}).get("drop")]
 if cmd == "pre": batches([s for s in uni if s not in pre])
 elif cmd == "panel": batches([s for s in keep if s not in pan or pan[s].get("bars") is None])
 elif cmd == "final":
-    already = set(load(sys.argv[4])); need, bad, ok, st = [], [], [], []
+    already = set(load(sys.argv[4])); need, bad, ok, st, ng, loss = [], [], [], [], [], []; gaap = {**load(f"{T}/gaap_none.json"), **load(f"{T}/gaap.json")}
     for s in keep:
         x, q, h = pan.get(s) or {}, pre.get(s), helper(s)
         if x.get("bars") is None or x.get("mask") is None: bad.append(s); continue
@@ -61,9 +63,14 @@ elif cmd == "final":
             if not h: need.append(s); continue
             fcf = h.get("plot_18")
         if fcf is None or fcf <= 0: continue
+        if s not in gaap: ng.append(s); continue
+        e = gaap[s]["ttm"] if gaap[s]["ttm"] is not None else gaap[s]["fq"]
+        if e is None or e <= 0: loss.append(s); continue
         ok.append(s)
         if (int(x["mask"]) & (1 | 2 | 8 | 64 | 256 if s in already else 1 | 2 | 4 | 8 | 16 | 64)) == 0: st.append(s)
     if need: print("NEED_HELPER", json.dumps(need)); sys.exit(0)
+    if ng: json.dump(ng, open(f"{T}/gaap_semi.json", "w")); print("NEED_GAAP", len(ng), "symbols written to", f"{T}/gaap_semi.json"); sys.exit(0)
+    if loss: print("left out, GAAP EPS of the last 12 months not above 0:", loss)
     print("candidates", len(uni), "after prefilter", len(keep), "no panel result", len(bad), bad[:20])
     if len(bad) > 0.1 * max(1, len(keep)): print("ABORT: more than 10% have no result"); sys.exit(1)
     k = lambda s: -(pan[s].get("d52h") if pan[s].get("d52h") is not None else -999)

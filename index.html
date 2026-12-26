@@ -476,7 +476,7 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
     <div class="sec-head"><h2>強勢股名單</h2><span class="sub" id="filterSub"></span></div>
     <!-- 2026-12-23 用戶要求：名單最頂兩句：有咩異動、焦點板塊（由今日重點搬落嚟）；「名單變化背後嘅故事」兩頁都拎走 -->
     <div class="panel brief toptwo" id="filterTop"></div>
-    <details class="crit" id="filterCrit"><summary class="clh">入名單條件</summary><div class="clh">基本條件</div><ul class="cl"><li>資訊科技股；其他行業要同一細分行業有 3 隻或以上通過強勢條件先收，通過嘅全部列喺「非 IT 合格」</li><li>美股主要上市</li><li>市值 ≥ 50 億美元</li><li>30 日平均成交額 > 5 億美元</li><li>營收按年增長（季度）> 10%</li><li>經調整 EPS（最近一季）> 0</li><li>自由現金流（最近 12 個月）> 0</li></ul><div class="clh">強勢條件</div><ul class="cl"><li>① 高過年線（滾動 252 日 VWAP）</li><li>② 距 52W 高 -20% 至 0%</li><li>③ 高過 52W 高線（新入選先計）</li><li>④ 高過 52W 低線</li><li>⑤ 高過 EMA21</li><li>⑥ 高過今年開市價（每年頭 20 個交易日用上一年開市價）</li><li>⑦ ADR 同 ATR(14) ≥ 2%</li><li>⑧ 收市高過 SMA200、EMA200 同 30 週線</li><li>⑨ 週線 MACD ≥ 0</li></ul><div class="clh">已經喺名單嘅股</div><ul class="cl"><li>③ 唔再計：每次創新高，條線都會貼返住股價，少少回調就會跌穿</li><li>⑤ 有寬限：連續 2 日收市低過 EMA21 而當日低超過 2%，或者連續 3 日低過，先會跌出</li><li>其他條件冇寬限，一唔符合就跌出</li></ul><div class="clh">新上市未夠數據</div><ul class="cl"><li>① 年線：由上市第一日起計</li><li>② ③ ④ 嘅 52W 高低位：睇上市之後嘅高低位</li><li>⑥ 今年上市嘅，用上市第一日開市價</li><li>⑧ 冇 SMA200、EMA200 或 30 週線：改睇 SMA50</li><li>⑨ 冇 30 週線：改睇日線 MACD ≥ 0</li><li>上市未夠 50 日：改睇 EMA21</li><li>上市未夠 30 日：改睇 10 日平均成交額 > 5 億美元</li><li>上市未夠一年冇營收按年增長數：當通過</li><li>上市未夠一年冇 12 個月自由現金流：改睇最近一季 > 0</li></ul><div class="cl-note"><span class="tag-ipo">IPO</span> = 上市未夠 200 日，用緊上面嘅頂替條件</div><div class="clh">Group move 標籤（唔影響入名單）</div><ul class="cl"><li>同一細分行業有 3 隻或以上</li><li>近 60 日股價扣走大市影響之後，平均同步程度 ≥ 0.3（0 = 冇關係，1 = 完全同步）</li><li>標咗之後，要跌穿 0.2 先會拎走</li><li>新股由上市起計，最少要 20 日數據</li><li>夠 3 隻但股價唔係一齊郁，標「各有各郁」，唔係警號</li><li>成組同步，但有成員同其他成員嘅平均低過 0.2，會寫明邊隻唔同步</li><li>主頁同 Semi-Liquid 都係 Group move，就標「主題共振」</li></ul><div class="clh">其他標籤（唔影響入名單）</div><ul class="cl"><li>領導股：呢個名單入面，60 日跑贏 NDX 最多嘅 5 隻；上市未夠 60 日唔計。Semi-Liquid 同非 IT 合格嘅股冇份計</li><li>RS 新高：相對 NDX 強弱線創 250 日新高（上市未夠 250 日就由上市起計）</li><li>RS 領先：RS 新高，但股價當日未創新高，距 52W 高超過 2%</li><li>有量／冇量突破：只睇第一次收市創 52 週新高嗰日（之前 20 日冇創過）。成交量係 50 日均 1.4 倍或以上 = 有量，低過 1 倍 = 冇量，中間唔標；期權結算日同半日市唔判斷，過咗 10 日唔再標</li><li>回調常見位、反彈常見位、極端位：睇延伸程度，用當日最高或最低價計，唔係收市價</li></ul></details>
+    <details class="crit" id="filterCrit"><summary class="clh">入名單條件</summary><div class="clh">基本條件</div><ul class="cl"><li>資訊科技股；其他行業要同一細分行業有 3 隻或以上通過強勢條件先收，通過嘅全部列喺「非 IT 合格」</li><li>美股主要上市</li><li>市值 ≥ 50 億美元</li><li>30 日平均成交額 > 5 億美元</li><li>營收按年增長（季度）> 10%</li><li>經調整 EPS（最近一季）> 0</li><li>會計準則 EPS（最近 12 個月）> 0</li><li>自由現金流（最近 12 個月）> 0</li></ul><div class="clh">強勢條件</div><ul class="cl"><li>① 高過年線（滾動 252 日 VWAP）</li><li>② 距 52W 高 -20% 至 0%</li><li>③ 高過 52W 高線（新入選先計）</li><li>④ 高過 52W 低線</li><li>⑤ 高過 EMA21</li><li>⑥ 高過今年開市價（每年頭 20 個交易日用上一年開市價）</li><li>⑦ ADR 同 ATR(14) ≥ 2%</li><li>⑧ 收市高過 SMA200、EMA200 同 30 週線</li><li>⑨ 週線 MACD ≥ 0</li></ul><div class="clh">已經喺名單嘅股</div><ul class="cl"><li>③ 唔再計：每次創新高，條線都會貼返住股價，少少回調就會跌穿</li><li>⑤ 有寬限：連續 2 日收市低過 EMA21 而當日低超過 2%，或者連續 3 日低過，先會跌出</li><li>其他條件冇寬限，一唔符合就跌出</li></ul><div class="clh">新上市未夠數據</div><ul class="cl"><li>① 年線：由上市第一日起計</li><li>② ③ ④ 嘅 52W 高低位：睇上市之後嘅高低位</li><li>⑥ 今年上市嘅，用上市第一日開市價</li><li>⑧ 冇 SMA200、EMA200 或 30 週線：改睇 SMA50</li><li>⑨ 冇 30 週線：改睇日線 MACD ≥ 0</li><li>上市未夠 50 日：改睇 EMA21</li><li>上市未夠 30 日：改睇 10 日平均成交額 > 5 億美元</li><li>上市未夠一年冇營收按年增長數：當通過</li><li>冇 12 個月自由現金流或者會計準則 EPS：改睇最近一季 > 0</li></ul><div class="cl-note"><span class="tag-ipo">IPO</span> = 上市未夠 200 日，用緊上面嘅頂替條件</div><div class="clh">Group move 標籤（唔影響入名單）</div><ul class="cl"><li>同一細分行業有 3 隻或以上</li><li>近 60 日股價扣走大市影響之後，平均同步程度 ≥ 0.3（0 = 冇關係，1 = 完全同步）</li><li>標咗之後，要跌穿 0.2 先會拎走</li><li>新股由上市起計，最少要 20 日數據</li><li>夠 3 隻但股價唔係一齊郁，標「各有各郁」，唔係警號</li><li>成組同步，但有成員同其他成員嘅平均低過 0.2，會寫明邊隻唔同步</li><li>主頁同 Semi-Liquid 都係 Group move，就標「主題共振」</li></ul><div class="clh">其他標籤（唔影響入名單）</div><ul class="cl"><li>領導股：呢個名單入面，60 日跑贏 NDX 最多嘅 5 隻；上市未夠 60 日唔計。Semi-Liquid 同非 IT 合格嘅股冇份計</li><li>RS 新高：相對 NDX 強弱線創 250 日新高（上市未夠 250 日就由上市起計）</li><li>RS 領先：RS 新高，但股價當日未創新高，距 52W 高超過 2%</li><li>有量／冇量突破：只睇第一次收市創 52 週新高嗰日（之前 20 日冇創過）。成交量係 50 日均 1.4 倍或以上 = 有量，低過 1 倍 = 冇量，中間唔標；期權結算日同半日市唔判斷，過咗 10 日唔再標</li><li>回調常見位、反彈常見位、極端位：睇延伸程度，用當日最高或最低價計，唔係收市價</li></ul></details>
     <div class="panel" style="margin-bottom:12px"><h3 id="sectorHead">細分行業分佈</h3><div id="sectorBox" class="sector"></div><p class="sub" style="margin:10px 0 0">主要收資訊科技股（GICS）；其他行業要同一細分行業有 3 隻或以上先會出現。Group move = 同一細分行業夠 3 隻，兼近 60 日股價一齊升跌（新股由上市起計）。「各有各郁」= 夠 3 隻，但股價唔係一齊郁，唔係警號。細分行業同業務由 Claude 判斷。</p></div>
     <!-- 2026-12-25 用戶要求：非 IT 合格，寫明細分行業同底層業務（screen.json "pass"，任務 1 第 7C 步寫） -->
     <div class="panel" id="othPanel" style="margin-bottom:12px" hidden><h3>非 IT 合格 <span class="sub" id="othN"></span></h3><div class="othw" id="othBox"></div><p class="sub" style="margin:10px 0 0">通過晒同一套條件，但唔係資訊科技股；按行業分開，由進攻排到防守，撳任何一隻開大圖。夠 3 隻嘅細分行業會入強勢股名單。Group move 睇細分行業，唔係睇行業：夠 3 隻，兼近 60 日股價一齊升跌先會標；夠 3 隻但股價唔係一齊郁，就標「各有各郁」，唔係警號。細分行業同業務由 Claude 判斷。</p></div>
@@ -1650,6 +1650,7 @@ function chgLine(f, O) {
 }
 // 2026-12-23 用戶要求：異動要講到邊個板塊轉強、邊個轉弱，唔係列 ticker。全部由名單隻數計，冇預測成份
 // main = 一星期（5 個交易日）加減 + 今日加減；watch = 差一隻就入／跌出焦點板塊。焦點板塊 = 同一細分行業 3 隻或以上（只計隻數；Group move 仲要股價同步，2026-12-26）
+const RULE_CHG = ["2026-12-24", "12/24 起多咗一個基本條件：會計準則 EPS（最近 12 個月）> 0。因為呢個條件離開嘅股，唔係走勢轉弱"];
 function moveLine(syms, hist, O) {
   const hs = (hist || []).filter(h => h.date < D.tradingDate).sort((a, b) => a.date < b.date ? 1 : -1); if (!TG || !TG.sub || !hs.length) return null;
   const by = l => { const m = new Map(); (l || []).forEach(s => { const u = subOf(s); if (u) { if (!m.has(u)) m.set(u, new Set()); m.get(u).add(s); } }); return m; };
@@ -1680,6 +1681,8 @@ function moveLine(syms, hist, O) {
   const pick = k => [...now].filter(([, x]) => x.size === k).map(([u]) => u).slice(0, 2).join("、"), two = pick(2), inO = u => [...O.now].filter(s => !NS.has(s) && subOf(s) === u).length, three = [...now].filter(([u, x]) => x.size === 3 && !inO(u)).map(([u]) => u).slice(0, 2).join("、");
   if (two) watch.push(two + "有 2 隻，多 1 隻就入焦點板塊"); if (three) watch.push(three + "得 3 隻，少 1 隻就跌出焦點板塊");
   if (watch.length) main.push(["留意", watch.join("；")]);
+  // 2026-12-26：改咗入名單條件嗰個星期，隻數比較會撈亂新舊條件，要講明；一星期後自動消失
+  const base = (hs[4] || hs[hs.length - 1]).date; if (D.tradingDate >= RULE_CHG[0] && base < RULE_CHG[0]) main.push(["條件", RULE_CHG[1]]);
   return main;
 }
 function chgBox(f, syms, hist, none, semi) {
@@ -2147,7 +2150,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-26i";
+const PAGE_VER = "2026-12-26j";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
