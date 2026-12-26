@@ -1,6 +1,6 @@
 每個美股交易日收市後，用 TradingView connector 做以下工作（唔好 send email，只有「出事 email」一段講嘅情況例外）：
 (A) 按用戶準則重建 Liquid 名單，寫入 repo 嘅 screen.json（用戶 2026-12-22：TradingView 只更新「filter」同「Semi-Liquid」，唔再寫「Liquid」watchlist）；
-(B) 用 Panel 7 個條件篩選（已入選嘅股有回調寬限），並將通過嘅股票放入「filter」watchlist；
+(B) 用 Panel 6 個條件篩選（已入選嘅股有回調寬限），並將通過嘅股票放入「filter」watchlist；
 
 全部用書面繁體中文夾廣東話語氣（例如「嘅」「係」「喺」）。只可以改名叫「filter」同「Semi-Liquid」嘅 watchlist，唔好改動任何其他 watchlist（「Liquid」都唔准改、唔使讀）。
 
@@ -19,7 +19,7 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
 - 未做完所有步驟之前，絕對唔好結束回覆（唔好講「等紧」就停）。將每隻結果即時存入一個檔案，唔好重複跑已經有結果嘅隻。
 
 ## 所用 Pine script
-「Liquid Panel Helper」，script_id USER;f6d264763e374a26bc0919c5469bcbc6。頭 4 個篩選數同用戶 Panel 指標 v58 公式一樣；第 5 個係收市高過 EMA21（用戶 2026-12-24 由 EMA9 改做 EMA21）；第 6 個係 RSI 14 >= 40（script version 4.0 起有 plot_12）；第 7 個係收市高過今年開市價（YO）。script version 5.0 起有 plot_13 至 plot_15（plot_13、plot_14 係經調整 EPS 按年增長，用戶 2026-12-07 已經取消呢個 Liquid 條件，唔使理；plot_15 係 filter 第 7 個條件）；version 6.0 起 plot_15 喺今年頭 10 個交易日改計上一年開市價，加 plot_16；version 7.0 起加 plot_17、plot_18（自由現金流）；version 8.0（2026-12-21）起 plot_0 改做滾動 252 日 VWAP、plot_15 改做頭 20 個交易日用上一年開市價；version 9.0（2026-12-24）起 plot_11 由距 EMA9 改做距 EMA21。
+「Liquid Panel Helper」，script_id USER;f6d264763e374a26bc0919c5469bcbc6。頭 4 個篩選數同用戶 Panel 指標 v58 公式一樣；第 5 個係收市高過 EMA21（用戶 2026-12-24 由 EMA9 改做 EMA21）；第 6 個係收市高過今年開市價（YO）。RSI 14 >= 40 呢個條件（plot_12）用戶 2026-12-26 拎走咗，唔再計。script version 5.0 起有 plot_13 至 plot_15（plot_13、plot_14 係經調整 EPS 按年增長，用戶 2026-12-07 已經取消呢個 Liquid 條件，唔使理；plot_15 係 filter 第 6 個條件）；version 6.0 起 plot_15 喺今年頭 10 個交易日改計上一年開市價，加 plot_16；version 7.0 起加 plot_17、plot_18（自由現金流）；version 8.0（2026-12-21）起 plot_0 改做滾動 252 日 VWAP、plot_15 改做頭 20 個交易日用上一年開市價；version 9.0（2026-12-24）起 plot_11 由距 EMA9 改做距 EMA21。
 每次用 run_pine_indicator，timeframe 1D，return_bars 3，讀最後三支已收市 K 線（今日、上一個交易日、再上一個交易日；用 t 分辨，唔好用仲未收市嘅 K 線）。下面數值一律用今日嗰支，只有第 7 步嘅寬限要用埋前兩日嘅 plot_11：
 - plot_0 Above rolling 252D VWAP (1=Y)：年線 = 滾動 252 個交易日嘅 VWAP（用戶 2026-12-21 要求，取代每年 1 月 1 日起計嘅 Yearly AVWAP；上市未夠 252 日嘅新股用上市第一日起計嘅 AVWAP）。script version 8.0 起
 - plot_1 Dist to 52W High %
@@ -33,7 +33,7 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
 - plot_9：version 8.0 起同 plot_0 一樣，唔使理
 - plot_10 今年交易日數
 - plot_11 Dist to EMA21 %：收市距 EMA21（21 日 EMA）嘅百分比。script version 9.0 起
-- plot_12 RSI 14
+- plot_12 RSI 14（2026-12-26 起唔再係條件，唔使睇）
 - plot_13 Adj EPS YoY %：最近一季經調整 EPS 同去年同季比嘅增長 %（去年同季 <= 0 時係 na）
 - plot_14 Adj EPS up YoY (1=Y)：最近一季經調整 EPS 高過去年同季 = 1，唔係 = 0；季度數據唔夠或者相隔唔係大約一年 = na
 - plot_13 同 plot_14：2026-12-07 起唔再用嚟篩選（用戶取消經調整 EPS 按年增長條件）
@@ -43,21 +43,21 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
 - plot_18 FCF FQ (B)：自由現金流，最近一季（十億美元）
 
 ## 術語
-喺最後報告入面，第一個條件一律寫「年線（Yearly AVWAP）」。另外寫「52W 高位 AVWAP」「52W 低位 AVWAP」「EMA21」「RSI」「年開市價（YO）」。
+喺最後報告入面，第一個條件一律寫「年線（Yearly AVWAP）」。另外寫「52W 高位 AVWAP」「52W 低位 AVWAP」「EMA21」「年開市價（YO）」。
 
 ## 1 月初處理
 
 - 條件 1（年線）冇 1 月初處理：年線係滾動 252 日 VWAP，唔會喺 1 月重新開始（用戶 2026-12-21 要求），任何時候都用 plot_0。
-- 條件 7（YO）：今年頭 20 個交易日，script 嘅 plot_15 已經自動改用上一年開市價（plot_16 = 1），照用 plot_15 > 0 判斷就得（用戶 2026-12-05 要求，2026-12-21 由 10 日改做 20 日）。當 NASDAQ:AAPL 嘅 plot_16 = 1，最後報告加一句：「今年頭 20 個交易日，條件 7 暫時用上一年開市價。」
+- 條件 6（YO）：今年頭 20 個交易日，script 嘅 plot_15 已經自動改用上一年開市價（plot_16 = 1），照用 plot_15 > 0 判斷就得（用戶 2026-12-05 要求，2026-12-21 由 10 日改做 20 日）。當 NASDAQ:AAPL 嘅 plot_16 = 1，最後報告加一句：「今年頭 20 個交易日，條件 6 暫時用上一年開市價。」
 
 ## 步驟
 
-1. 確認有冇新收市：先用 Bash `TZ=America/New_York date +%F` 攞美東日期。呢個任務喺美東時間收市後同一晚跑，所以「今日」一律指呢個美東日期；唔好用 UTC 或者香港日期（嗰陣香港已經係第二日，例如香港星期六朝早其實係處理美國星期五收市）。再用上面 script 跑 NASDAQ:AAPL。如果最後一支已收市 K 線嘅日期（美東時間）唔等於呢個美東日期，即係休市：唔好改 watchlist 同 screen.json，直接完，並喺最後報告寫低美東日期同 K 線日期。同時用佢嘅 plot_16 決定今日係咪用 1 月初處理（只影響條件 7）。
+1. 確認有冇新收市：先用 Bash `TZ=America/New_York date +%F` 攞美東日期。呢個任務喺美東時間收市後同一晚跑，所以「今日」一律指呢個美東日期；唔好用 UTC 或者香港日期（嗰陣香港已經係第二日，例如香港星期六朝早其實係處理美國星期五收市）。再用上面 script 跑 NASDAQ:AAPL。如果最後一支已收市 K 線嘅日期（美東時間）唔等於呢個美東日期，即係休市：唔好改 watchlist 同 screen.json，直接完，並喺最後報告寫低美東日期同 K 線日期。同時用佢嘅 plot_16 決定今日係咪用 1 月初處理（只影響條件 6）。
 
 2. 記低舊名單同參考名單：
    - 用 list_watchlists 搵名叫「filter」（之前 id 345849327）嘅 watchlist，記低入面所有股票作為「舊 filter」，略過「###」開頭嘅分隔標題。佢只用嚟計要加同要刪邊啲股票。用戶可能手動刪減過，所以唔好用佢做安全檢查。
    - 舊 Small cap 強勢股：搵名叫「Semi-Liquid」嘅 watchlist，記低所有喺「###強勢股」開頭嘅分隔之下嘅股票（數據任務會將佢按行業分組，分隔可能係「###強勢股｜資訊科技」咁，全部都計；去到「###其他」開頭嘅分隔就停）。冇呢個 watchlist 或者冇呢段就當冇。
-   - 已入選名單：用 python 讀工作目錄 repo 嘅 data.json，攞 filter.items 入面嘅 symbol（上一次網頁更新後嘅 filter 名單）。讀唔到就用「舊 filter」。再加埋「舊 Small cap 強勢股」（用戶 2026-12-21 要求：一隻股由 Small cap 轉入 Liquid，或者由 Liquid 轉落 Small cap，回調寬限跟埋過去；7 個條件係判斷強弱，唔應該因為成交額轉名單而變）。再加埋 data.json 嘅 others.nonIT（上一次網頁更新時嘅「非 IT 合格」名單，冇呢個欄位就當冇；用戶 2026-12-26 改規則時一齊加，等「非 IT 合格」同其他名單用同一套留低標準）。第 7 步同第 8B 步嘅回調寬限只適用於呢份名單入面嘅股。
+   - 已入選名單：用 python 讀工作目錄 repo 嘅 data.json，攞 filter.items 入面嘅 symbol（上一次網頁更新後嘅 filter 名單）。讀唔到就用「舊 filter」。再加埋「舊 Small cap 強勢股」（用戶 2026-12-21 要求：一隻股由 Small cap 轉入 Liquid，或者由 Liquid 轉落 Small cap，回調寬限跟埋過去；6 個條件係判斷強弱，唔應該因為成交額轉名單而變）。再加埋 data.json 嘅 others.nonIT（上一次網頁更新時嘅「非 IT 合格」名單，冇呢個欄位就當冇；用戶 2026-12-26 改規則時一齊加，等「非 IT 合格」同其他名單用同一套留低標準）。第 7 步同第 8B 步嘅回調寬限只適用於呢份名單入面嘅股。
    - 參考 Liquid：用 python 讀工作目錄 repo 嘅 data.json，攞 "liquid" 欄位（上一次網頁更新時記錄嘅 Liquid 名單，EXCHANGE:TICKER 格式）。如果檔案讀唔到、冇呢個欄位或者少過 10 隻，就改用 repo 嘅 screen.json 嘅 "liquid"；都係少過 10 隻或者讀唔到，就當冇參考 Liquid。
 
 3. 技術面初篩：
@@ -66,7 +66,7 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
    - 新上市股（用戶 2026-12-20 加）：上市未夠耐嘅股攞唔到 SMA200、EMA200、30 週線或者週線 MACD，唔好單單因為咁剔走，改用佢有嘅線頂替（有晒嘅數一律照原本條件，唔准用頂替）：
      (a) 攞唔到 SMA200 或者 EMA200：攞唔到嗰條改用 close > SMA50 頂替；
      (b) 攞唔到 SMA30|1W（未夠 30 個週 K）：30 週線改用 close > SMA50 頂替，週線 MACD 都改用日線 MACD.macd >= 0 頂替（未夠 30 個週 K，週線 MACD 根據唔夠）；
-     (c) 連 SMA50 都攞唔到（上市未夠 50 個交易日）：要 close > EMA21；EMA21 都攞唔到（未夠 21 日）就唔收（用戶 2026-12-20 由 SMA20 改做 EMA21，並取消「高過上市第一日開市價」，因為同 filter 條件 7 重複）。
+     (c) 連 SMA50 都攞唔到（上市未夠 50 個交易日）：要 close > EMA21；EMA21 都攞唔到（未夠 21 日）就唔收（用戶 2026-12-20 由 SMA20 改做 EMA21，並取消「高過上市第一日開市價」，因為同 filter 條件 6 重複）。
    - 未夠 30 個交易日嘅股攞唔到 AvgValue.Traded_30d，會畀上面個 screener 漏咗，所以再跑一次 run_screener：filters {"AvgValue.Traded_10d": [500000000, null], "ADRP": [2, null], "ATRP": [2, null], "is_primary": true}，columns ["close","SMA200","SMA50","EMA21","AvgValue.Traded_30d","MACD.macd"]，limit 1000；只保留 AvgValue.Traded_30d 同 SMA200 都攞唔到嘅股，用上面 (c) 判斷。
    - 用咗頂替嘅股（代號同頂替咗邊幾個條件）記低，最後報告第 3 行列出。第 4 步基本面條件一樣要過，冇寬鬆。
    - 如果結果太大要存檔，用 python 讀檔處理。
@@ -97,16 +97,15 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
      git fetch origin main && git checkout -B main origin/main && python3 -c 'import json; l=json.load(open("/tmp/tv/new_liq.json")); assert l and len(set(l))==len(l) and all(":" in s for s in l); o=json.load(open("screen.json")); json.dump({"date":"DATE","liquid":l,"pass":o.get("pass",{}),"passDate":o.get("passDate")},open("screen.json","w"),separators=(",",":"),ensure_ascii=False)' && git add screen.json && (git diff --cached --quiet || git commit -m "screen: DATE") && git push origin HEAD:main && git show origin/main:screen.json | head -c 60
    - push 俾人拒絕：git pull --rebase origin main 再 push 一次。仲係唔得就加入出錯清單（「Liquid 名單寫唔入 GitHub，網頁會用上一份」），照樣繼續第 7 步。只可以 commit screen.json，唔准開 pull request，唔准 push 去其他 branch。
 
-7. Panel 篩選（喺新 Liquid 同其他行業 Liquid 入面，兩邊一樣計）。7 個條件：
+7. Panel 篩選（喺新 Liquid 同其他行業 Liquid 入面，兩邊一樣計）。6 個條件：
    - 條件 1：plot_0 >= 1（收市高過滾動 252 日 VWAP）
    - 條件 2：plot_1 介乎 -20 至 0
    - 條件 3：plot_2 > 0（收市高過 52W 高位 AVWAP；用戶 2026-12-26 改：只管新入選，已入選嘅股唔計呢個條件）
    - 條件 4：plot_3 > 0
    - 條件 5：plot_11 > 0（收市高過 EMA21，用戶 2026-12-24 由 EMA9 改）
-   - 條件 6：plot_12 >= 40（RSI 14 唔低過 40）。如果 plot_12 攞唔到（冇呢個 plot），即係 script 版本唔啱：唔好改 filter，喺最後報告講明。
-   - 條件 7：plot_15 > 0（收市高過今年開市價 YO，用戶 2026-12-05 加）。如果 plot_15 攞唔到，即係 script 版本唔啱：唔好改 filter，喺最後報告講明。
-   - 新入選（唔喺「已入選名單」）：要符合全部 7 個條件。
-   - 已入選（喺「已入選名單」而且仍然喺新 Liquid 或者其他行業 Liquid）：條件 1、2、4、6、7 照樣要符合（條件 6、7 冇寬限）；條件 3 完全唔計（plot_2 係負數或者攞唔到都唔影響，用戶 2026-12-26 改：創新高之後條線會貼住股價，好易一回調就跌穿）；條件 5 有回調寬限，以下任何一樣成立先算唔通過（睇 plot_11）：
+   - 條件 6：plot_15 > 0（收市高過今年開市價 YO，用戶 2026-12-05 加）。如果 plot_15 攞唔到，即係 script 版本唔啱：唔好改 filter，喺最後報告講明。
+   - 新入選（唔喺「已入選名單」）：要符合全部 6 個條件。
+   - 已入選（喺「已入選名單」而且仍然喺新 Liquid 或者其他行業 Liquid）：條件 1、2、4、6 照樣要符合（冇寬限）；條件 3 完全唔計（plot_2 係負數或者攞唔到都唔影響，用戶 2026-12-26 改：創新高之後條線會貼住股價，好易一回調就跌穿）；條件 5 有回調寬限，以下任何一樣成立先算唔通過（睇 plot_11）：
      (a) 連續 2 日收市喺條線下面（今日同上一個交易日嘅數都 <= 0），而且今日低過條線超過 2%（今日數 < -2）；或者
      (b) 連續 3 日收市喺條線下面（今日、上一日、再上一日嘅數都 <= 0），唔理低幾多。
      例如今日 plot_11 = -2.4、上一日 = -0.3：符合 (a)，唔通過。今日 -0.5、上一日 -0.2、再上一日 -0.8：符合 (b)，唔通過。今日 -1.6、上一日 -0.5、再上一日 +0.3：兩樣都唔符合，仲喺寬限內，照留低。
@@ -128,22 +127,22 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
 
 8B. Small cap 名單，寫入名叫「Semi-Liquid」嘅 watchlist（用戶 2026-12-21 要求，用戶已經自己開咗呢個 watchlist；完全唔影響 screen.json 同 filter，喺第 8 步做完先做）：
    - 候選：用第 3 步同一個 run_screener 做法，但 filters 改做 {"AvgValue.Traded_30d": [100000000, 500000000], "ADRP": [2, null], "ATRP": [2, null], "is_primary": true, "close": [10, null]}（股價 >= 10 美元，用戶 2026-12-21 加），columns 一樣，limit 1000；用同一套 close > SMA200、EMA200、30 週線、週線 MACD >= 0 保留候選，新上市股頂替同第 3 步一樣（未夠 30 日用 AvgValue.Traded_10d [100000000, 500000000] 同 close [10, null] 再跑一次）。AvgValue.Traded_30d 剛好 >= 500000000 嘅由下面「高成交細市值」處理，呢度唔好重複放入。
-   - 規則（用戶 2026-12-21）：Semi-Liquid = 市值 plot_5 >= 1（10 億美元，冇上限）、30 日平均成交額 >= 1 億（用戶 2026-12-22 先升到 2 億，只收資訊科技之後股票太少，同日改返 1 億）、股價 >= 10，營收、經調整 EPS、自由現金流、新上市股例外全部同新 Liquid 一樣，但唔包已經入咗新 Liquid 嘅，而且只收資訊科技股（GICS，用戶 2026-12-22 改；其他行業唔使跑）。市值 10 億至 50 億而成交額 >= 5 億嘅 Liquid 候選都計入（下面個 script 會自己由第 4 步結果搵）。強勢股 = 第 7 步嘅 7 個條件同回調寬限，「已入選名單」用第 2 步同一份。
+   - 規則（用戶 2026-12-21）：Semi-Liquid = 市值 plot_5 >= 1（10 億美元，冇上限）、30 日平均成交額 >= 1 億（用戶 2026-12-22 先升到 2 億，只收資訊科技之後股票太少，同日改返 1 億）、股價 >= 10，營收、經調整 EPS、自由現金流、新上市股例外全部同新 Liquid 一樣，但唔包已經入咗新 Liquid 嘅，而且只收資訊科技股（GICS，用戶 2026-12-22 改；其他行業唔使跑）。市值 10 億至 50 億而成交額 >= 5 億嘅 Liquid 候選都計入（下面個 script 會自己由第 4 步結果搵）。強勢股 = 第 7 步嘅 6 個條件同回調寬限，「已入選名單」用第 2 步同一份。
    - 做法（用戶 2026-12-22：慳 TradingView 用量，唔准再逐隻跑 Helper）：用兩個一次查 12 隻嘅 script，判斷全部由 repo 嘅 tools/semi.py 做（只准行，唔准改）。兩個 script 都係 symbol NASDAQ:AAPL、timeframe 1D、return_bars 1、format columns，inputs 照 semi.py 印出嚟嘅 JSON 原封不動傳入。節奏同 Helper 一樣（每個 message 最多 2 個，加 Bash）。
      1. 用 python 寫三個 JSON 名單（EXCHANGE:TICKER）：/tmp/tv/cand_semi.json（上面 screener 保留嘅候選）、/tmp/tv/new_liq.json（新 Liquid）、/tmp/tv/already.json（已入選名單）。
      2. `python3 tools/semi.py pre /tmp/tv/cand_semi.json /tmp/tv/new_liq.json` 先會剔走唔係資訊科技嘅候選。如果佢印出 NEED_SECTOR，即係有股票未知行業：按你自己知識判斷每隻而家嘅 GICS 行業係咪 Information Technology（用 2023 年之後嘅分類：支付公司計金融；唔肯定就寫 false），加入 /tmp/tv/it_extra.json（保留第 4 步已有嘅項目），格式 {"EXCHANGE:TICKER": true 或 false}，再行同一個指令，並喺最後報告第 3 行列出邊幾隻同判斷。跟住佢會印出每批 inputs，逐批跑「Semi-Liquid Prefilter」（script_id USER;db8dd752939d471e8590ae9bf8014d33）。之後行一次 /tmp/tvx.py，再行同一個指令，仲有印出嘅批就重試一次；仲係唔得就照去下一步。
      3. `python3 tools/semi.py panel /tmp/tv/cand_semi.json /tmp/tv/new_liq.json` 印出每批 inputs，逐批跑「Semi-Liquid Panel Batch」（script_id USER;f69c7670969f45e7b0b7a14a17381f3b），同樣重試一次。
      4. 行 /tmp/tvx.py，再行 `python3 tools/semi.py final /tmp/tv/cand_semi.json /tmp/tv/new_liq.json /tmp/tv/already.json`。印出 NEED_HELPER 就只為嗰幾隻跑 Liquid Panel Helper，再行多次。佢印出 WATCHLIST 就係要寫入嘅成份，「新 Small cap」= 入面所有股票。印出 ABORT 就當呢步出錯。
    - 一定要跑晒所有批數；批數多、時間長都唔係停嘅理由。
-   - 寫入：搵名叫「Semi-Liquid」嘅 watchlist，冇就用 create_watchlist 開一個。將佢成份換做 semi.py 印出嘅 WATCHLIST（update_watchlist 只改到名同描述，唔好用嚟換成份）：先用 get_watchlist 記低舊成份；再用一次 add_to_watchlist 照 WATCHLIST 次序加入全部項目（已經喺度嘅會自動移去最尾，所以次序會啱）；然後用 remove_from_watchlist 移除舊成份入面唔喺 WATCHLIST 嘅所有項目（包括舊嘅「###」分隔標題）；最後讀返一次，要同 WATCHLIST 完全一樣，唔同就修正一次。WATCHLIST 即係：「###強勢股」，跟住通過 7 個條件嘅股票（按 plot_1 由高至低），再「###其他」，跟住其餘新 Small cap 股票（按 plot_1 由高至低）。冇通過嘅就淨係寫「###其他」同其餘股票。之後數據任務會按行業分組重排同加分隔（「###強勢股｜行業」、「###其他｜行業」），呢度唔使理。
+   - 寫入：搵名叫「Semi-Liquid」嘅 watchlist，冇就用 create_watchlist 開一個。將佢成份換做 semi.py 印出嘅 WATCHLIST（update_watchlist 只改到名同描述，唔好用嚟換成份）：先用 get_watchlist 記低舊成份；再用一次 add_to_watchlist 照 WATCHLIST 次序加入全部項目（已經喺度嘅會自動移去最尾，所以次序會啱）；然後用 remove_from_watchlist 移除舊成份入面唔喺 WATCHLIST 嘅所有項目（包括舊嘅「###」分隔標題）；最後讀返一次，要同 WATCHLIST 完全一樣，唔同就修正一次。WATCHLIST 即係：「###強勢股」，跟住通過 6 個條件嘅股票（按 plot_1 由高至低），再「###其他」，跟住其餘新 Small cap 股票（按 plot_1 由高至低）。冇通過嘅就淨係寫「###其他」同其餘股票。之後數據任務會按行業分組重排同加分隔（「###強勢股｜行業」、「###其他｜行業」），呢度唔使理。
    - 呢一步任何地方出錯（Helper 跑唔到超過 10%、TradingView 用量用晒等），唔好改「Semi-Liquid」watchlist，喺最後報告第 3 行講明；Liquid 同 filter 已經做好嘅唔受影響。
    - 安全檢查（用戶 2026-12-21 加，同第 5 步一樣嘅道理）：以下任何一樣成立，唔好改「Semi-Liquid」watchlist，喺最後報告第 3 行用一句講明原因同新舊隻數：
      (a) 第 5 步安全檢查觸發咗（Liquid 數據可能出錯，第 4 步結果唔可信）；
      (b) 舊 Semi-Liquid watchlist（略過「###」分隔）有 10 隻或以上，而新 Small cap 同佢共同擁有嘅股票少過舊名單隻數嘅一半。
      舊名單少過 10 隻（包括第一次跑、冇呢個 watchlist）就唔做 (b)。用戶手動刪減唔算出錯。
 
-9. 完成後用 3 行報告（報告本身唔使 email）：第 1 行 新 Liquid 隻數同 filter 通過隻數，同埋新 Small cap 隻數同佢入面通過 7 個條件嘅隻數；第 2 行 filter 新加入、跌出同靠回調寬限留低嘅股票；第 3 行 有冇觸發安全檢查（同用咗邊份參考 Liquid）、1 月初處理、有冇股票跑唔到，同埋邊啲新上市股用咗頂替條件入 Liquid（冇就唔使寫）。
-   - 出錯通知（用戶 2026-12-21 要求）：另外整一份「出錯清單」，每項一句（邊個名單、咩原因、有冇改到）。以下任何一樣都要入：第 1 步 AAPL 讀唔到（唔係休市）；第 5 步安全檢查觸發；plot_17、plot_12 或 plot_15 攞唔到（script 版本唔啱）；Liquid Panel Helper 跑唔到超過 10%；批量 script 對數唔啱（MISMATCH）；TradingView 用量用晒；任何 watchlist 或者 screen.json 寫入失敗；第 8B 步任何出錯或者安全檢查觸發。休市唔算出錯。出錯清單唔係空，就照 trigger 指示發 email；係空就唔好發。
+9. 完成後用 3 行報告（報告本身唔使 email）：第 1 行 新 Liquid 隻數同 filter 通過隻數，同埋新 Small cap 隻數同佢入面通過 6 個條件嘅隻數；第 2 行 filter 新加入、跌出同靠回調寬限留低嘅股票；第 3 行 有冇觸發安全檢查（同用咗邊份參考 Liquid）、1 月初處理、有冇股票跑唔到，同埋邊啲新上市股用咗頂替條件入 Liquid（冇就唔使寫）。
+   - 出錯通知（用戶 2026-12-21 要求）：另外整一份「出錯清單」，每項一句（邊個名單、咩原因、有冇改到）。以下任何一樣都要入：第 1 步 AAPL 讀唔到（唔係休市）；第 5 步安全檢查觸發；plot_17 或 plot_15 攞唔到（script 版本唔啱）；Liquid Panel Helper 跑唔到超過 10%；批量 script 對數唔啱（MISMATCH）；TradingView 用量用晒；任何 watchlist 或者 screen.json 寫入失敗；第 8B 步任何出錯或者安全檢查觸發。休市唔算出錯。出錯清單唔係空，就照 trigger 指示發 email；係空就唔好發。
 
 ## 出事 email（用戶 2026-12-05 要求；呢個任務只准發呢一種 email）
 如果今次遇到真正問題，喺最後報告之前用 Gmail connector 嘅 send-message 工具發一封 email 去 啟動今次任務嗰段訊息入面寫低嘅 email 地址。真正問題即係：某個工具或者指令試夠上面准嘅次數之後仲係失敗；因為出錯而提早停（安全檢查觸發、script 版本唔啱、超過 10% 股票跑唔到、TradingView 等完 11 分鐘仍然鎖住或者每日用量用晒）；或者應該改嘅 screen.json / filter 冇改到。正常停唔算問題，唔使發：休市、冇嘢要改。標題：「收市日報出事：6:30 篩選」。內文用廣東話寫幾行短句：停喺第幾步、出咗咩事（關鍵錯誤訊息幾個字）、screen.json 同 filter 有冇改過、而家係咩狀態。唔使連結、唔使分析。只可以用 send-message，唔准讀、搜尋、標籤或者刪任何信。發唔到就再試一次，仲唔得就喺最後報告講明。每次最多發一封。

@@ -6,6 +6,7 @@
 # 2026-12-22 (the user): Liquid, filter and Semi-Liquid take 資訊科技 only. tools/it_names.json says which symbols are; pre prints NEED_SECTOR for symbols it
 #   does not know, the routine writes {"EXCHANGE:TICKER": true or false} to /tmp/tv/it_extra.json (true = GICS Information Technology) and runs pre again.
 # 2026-12-26 (the user): the 52W-high AVWAP (bits 4 and 128) counts only for names entering the list; names in ALREADY leave by EMA21 (bit 256) and the other conditions.
+# 2026-12-26 (the user): RSI 14 >= 40 (bit 32) is no longer a condition; the batch script still sets the bit, it is ignored here.
 # CAND = screener candidates, LIQUID = today's new Liquid, ALREADY = names with pullback grace; each a JSON list of EXCHANGE:TICKER.
 # Results are read from /tmp/tv (written by /tmp/tvx.py): pre.json, pan.json, pine/<SAFE>.json.
 import json, os, re, sys
@@ -61,7 +62,7 @@ elif cmd == "final":
             fcf = h.get("plot_18")
         if fcf is None or fcf <= 0: continue
         ok.append(s)
-        if (int(x["mask"]) & (1 | 2 | 8 | 32 | 64 | 256 if s in already else 127)) == 0: st.append(s)
+        if (int(x["mask"]) & (1 | 2 | 8 | 64 | 256 if s in already else 1 | 2 | 4 | 8 | 16 | 64)) == 0: st.append(s)
     if need: print("NEED_HELPER", json.dumps(need)); sys.exit(0)
     print("candidates", len(uni), "after prefilter", len(keep), "no panel result", len(bad), bad[:20])
     if len(bad) > 0.1 * max(1, len(keep)): print("ABORT: more than 10% have no result"); sys.exit(1)

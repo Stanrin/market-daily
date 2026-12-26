@@ -158,7 +158,7 @@ def build(dpath, opath, cdir):
                     if i:
                         c = i["close"]; le = lambda k: i[k] is not None and c <= i[k]
                         b = [n for n, x in (("年線", le("yav")), ("52W高", i["d52h"] is not None and i["d52h"] < -20), ("52W低AVWAP", le("lav")),
-                                            ("EMA21", le("ema21")), ("RSI", i["rsi"] is not None and i["rsi"] < 40), ("YO", le("yo"))) if x]
+                                            ("EMA21", le("ema21")), ("YO", le("yo"))) if x]
                 rem.append({"s": s, "sector": SC["sectors"].get(s) or osec.get(s) or (d.get("liquidSectors") or {}).get(s), "broke": b})
             flows.insert(0, {"date": td, "prevDate": prev["date"], "added": add, "removed": rem, "story": None})
         hist.insert(0, {"date": td, "pass": SC["pass"]})
