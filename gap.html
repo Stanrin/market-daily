@@ -22,7 +22,7 @@ details.crit summary{cursor:pointer;font-weight:700}details.crit.fine{margin:22p
 details.day>summary{cursor:pointer;list-style:none}details.day>summary::-webkit-details-marker{display:none}
 details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}details.day[open]>summary h2::after{content:"▾"}
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}@media (min-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}.card{min-width:0}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;transition:border-color .15s}.card:hover,.card:focus-visible{border-color:var(--accent);outline:none}.big{margin-left:auto;color:var(--accent);font-size:12.5px;white-space:nowrap}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;transition:border-color .15s}.card:hover,.card:focus-visible{border-color:var(--accent);outline:none}.big{margin-left:auto;color:var(--accent);text-decoration:none;font-size:12.5px;white-space:nowrap}
 .top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .tk{font:700 18px/1.2 var(--f-num);text-decoration:none}.tk:hover{text-decoration:underline}
 .nm{color:var(--muted);font-size:13px;flex:1 1 140px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -64,9 +64,9 @@ details.peer{margin-top:10px;background:#1d212a;border-radius:10px;padding:6px 1
     const big = "./?gap=" + encodeURIComponent(d) + "&s=" + encodeURIComponent(r.s);
     const c = el("div", "card"), top = el("div", "top"), a = el("a", "tk", r.s.split(":")[1]);
     a.href = big; c.tabIndex = 0;
-    c.addEventListener("click", e => { if (!e.target.closest("a,details")) location.href = big; });
+    c.addEventListener("click", e => { const h = e.target.closest("a,details"); if (!h || !c.contains(h)) location.href = big; }); // 2026-12-26：張卡喺日子 details 入面，淨係計卡入面嘅連結同摺疊，唔係撳卡會冇反應
     c.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target === c) { e.preventDefault(); location.href = big; } });
-    top.append(a, el("span", "nm", r.name || ""), el("span", "big", "睇大圖 ›")); c.append(top);
+    top.append(a, el("span", "nm", r.name || ""), Object.assign(el("a", "big", "睇大圖 ›"), { href: big })); c.append(top);
     const ch = el("div", "chips"); ch.append(el("span", "chip d", md(d).replace(/（.*/, "") + " 跳空")); /* 2026-12-23 用戶要求：每張卡標明係邊日嘅紀錄 */ if (r.brk) ch.append(el("span", "chip x", "已失效（" + sd(r.brk) + " 跌穿低位）")); /* 2026-12-26 用戶要求：跌穿跳空當日低位就當失效 */ if (r.sector) ch.append(el("span", "chip s", r.sector)); if (r.sub) ch.append(el("span", "chip", r.sub)); if (ch.childNodes.length) c.append(ch);
     const n = el("div", "nums"), cell = (v, k, cls) => { const d = el("div"); d.append(el("b", cls, v), el("span", null, k)); n.append(d); };
     if (r.gapl != null) cell(sg(r.gapl), "缺口", r.gapl > 0 ? "up" : ""); /* 負數 = 盤中跌返入昨日範圍，缺口已補 */ else cell(sg(r.gap), "跳空", "up"); /* 2026-12-23 用戶要求：缺口（當日最低 vs 昨日最高）取代跳空（開市 vs 昨日收市） */ cell(sg(r.chg), "全日", r.chg > 0 ? "up" : ""); cell(r.mult.toFixed(1) + " 倍", "成交額 vs 50 日");
@@ -145,7 +145,7 @@ details.peer{margin-top:10px;background:#1d212a;border-radius:10px;padding:6px 1
   }
   // 2026-12-23 用戶話呢頁唔識自己更新：同收市日報一樣，網頁有新版就自己重新載入（每次改 gap.html 要改 PAGE_VER），
   // 打開時、之後每 15 分鐘、同埋切返嚟呢個視窗時，檢查 gap.json 有冇變，有變先重畫
-  const PAGE_VER = "2026-12-26c";
+  const PAGE_VER = "2026-12-26d";
   function checkPage() {
     fetch(location.href.split("#")[0], { cache: "reload" }).then(r => r.ok ? r.text() : "").then(t => {
       const m = t.match(/const PAGE_VER = "([^"]+)"/); if (!m || m[1] === PAGE_VER) return;
@@ -153,17 +153,20 @@ details.peer{margin-top:10px;background:#1d212a;border-radius:10px;padding:6px 1
     }).catch(() => {});
   }
   let lastRaw = "", lastCheck = 0, loading = false;
+  // 2026-12-26：睇完大圖返嚟，打開咗嘅日子同捲到嘅位置照舊
+  const openDays = () => [...$("box").querySelectorAll("details.day[open]")].map(x => x.dataset.d);
+  window.addEventListener("pagehide", () => { try { sessionStorage.setItem("gapOpen", JSON.stringify({ d: openDays(), y: window.scrollY })); } catch (e) {} });
   function load(first) {
     if (loading) return; loading = true; lastCheck = Date.now(); checkPage();
     fetch("gap.json?v=" + Date.now(), { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(raw => {
       if (!first && raw === lastRaw) return;
       const g = JSON.parse(raw); lastRaw = raw;
-      const box = $("box"), y = window.scrollY, was = new Set([...box.querySelectorAll("details.day[open]")].map(x => x.dataset.d));
+      const box = $("box"), sv = first ? (() => { try { return JSON.parse(sessionStorage.getItem("gapOpen")); } catch (e) { return null; } })() : null, y = sv ? sv.y : window.scrollY, was = new Set(sv ? sv.d : openDays());
       box.replaceChildren();
       if (!g.days || !g.days.length) { box.append(el("div", "none", "未有數據")); return; }
       $("asof").textContent = g.days[0].date + " 收市";
-      g.days.forEach((d, i) => { const x = day(d, first || !was.size ? i === 0 : was.has(d.date) || i === 0); x.dataset.d = d.date; box.append(x); });
-      if (!first) window.scrollTo(0, y);
+      g.days.forEach((d, i) => { const x = day(d, was.has(d.date) || i === 0); x.dataset.d = d.date; box.append(x); });
+      if (!first || sv) window.scrollTo(0, y);
     }).catch(() => { if (first) $("box").replaceChildren(el("div", "none", "讀唔到數據，遲啲再試")); }).finally(() => { loading = false; });
   }
   load(true);
