@@ -3,7 +3,7 @@
 #   open above the previous day's high, close above the open, close in the top half of the day's range (user 12/23), traded value (close x volume) >= 2x its 50-day average.
 # Run by prompts/8-gap.md. TradingView results are saved by /tmp/tvx.py into /tmp/tv/ (screener, ohlcv, pine).
 #   python3 tools/gap.py date                 -> prints the US trading day to look at, or STOP if gap.json already has it
-#   python3 tools/gap.py pick                 -> /tmp/tv/gap_cand.json and the ohlcv list to fetch (count 60 each, AMEX:SPY first)
+#   python3 tools/gap.py pick                 -> /tmp/tv/gap_cand.json and the ohlcv list to fetch (count 60 each, AMEX:SPY first; the stocks already on the page come last)
 #   python3 tools/gap.py check DATE           -> /tmp/tv/gap_keep.json and the stocks that pass (need the Pine helper + news next)
 #   python3 tools/gap.py peers                -> prints BATCH lines: each KEEP stock + its peers (from gap_info.json), for mcp-tv-get-symbol-data-batch
 #   python3 tools/gap.py build DATE gap.json  -> adds the day to gap.json (reads /tmp/tv/gap_info.json written by the routine)
@@ -38,6 +38,14 @@ def peers(r, i, bat, bad):
     out.sort(key=lambda p: -p["chg"]); used = {p["s"] for p in out}
     r["peerout"] = [s for s in dict.fromkeys(ps) if s != r["s"] and s not in used]  # picked but not counted: traded value too low or no data (shown on the card)
     return out, sum(p["chg"] >= GK * p["atr"] for p in out) >= GN
+def levels(r, b, D):  # 2026-12-26 (user): first-day low and the AVWAP anchored at the gap day D, from daily bars ((h+l+c)/3 x volume) up to the newest close; brk = first later day that traded below that low = the setup is over (已失效), then the numbers stay as they are and it is not fetched any more
+    x = [p for p in b if p["d"] >= D]; v = sum(p["v"] or 0 for p in x)
+    if not x or x[0]["d"] != D or not v: return False
+    r.update(low=round(x[0]["l"], 2), avw=round(sum((p["h"] + p["l"] + p["c"]) / 3 * (p["v"] or 0) for p in x) / v, 2), avwd=x[-1]["d"], brk=next((p["d"] for p in x[1:] if p["l"] < x[0]["l"]), None))
+    return True
+def older(D):  # the stocks of the earlier days that stay on the page together with day D
+    g = load("gap.json") if os.path.exists("gap.json") else {"days": []}
+    return [r["s"] for d in [x for x in g["days"] if x["date"] < D][:KEEP - 1] for r in d["rows"] if not r.get("brk")]
 def tday():  # the last NYSE trading day before today's Hong Kong date
     d = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=8)).date() - dt.timedelta(days=1)
     while d.weekday() > 4 or d.isoformat() in HOL: d -= dt.timedelta(days=1)
@@ -54,7 +62,7 @@ def main(a):
         c = [s for _, s in sorted(c, reverse=True)]
         if len(c) > MAXC: print("NOTE", len(c), "candidates, only the", MAXC, "with the biggest traded value multiple are checked")
         c = c[:MAXC]; json.dump(c, open(OUT + "/gap_cand.json", "w"))
-        print("screener rows", len(rows), "candidates", len(c)); print("OHLCV count 60:", json.dumps(["AMEX:SPY"] + c))
+        print("screener rows", len(rows), "candidates", len(c)); print("OHLCV count 60:", json.dumps(list(dict.fromkeys(["AMEX:SPY"] + c + older(tday())))))
     elif a[0] == "check":
         D = a[1]; spy = ohlcv("AMEX:SPY")
         if not spy or spy[0][-1]["d"] != D: print("PROBLEM SPY's last bar is", spy and spy[0][-1]["d"], "not", D, "- TradingView not updated yet; nothing written"); sys.exit(1)
@@ -94,10 +102,16 @@ def main(a):
             else:
                 b = [x for x in b[0] if x["d"] <= D]
                 json.dump({"s": r["s"], **{k: [x[k] for x in b] for k in ("t", "o", "h", "l", "c", "v")}}, open(f"{CD}/{safe(r['s'])}.json", "w"), separators=(",", ":"))
+            x = ohlcv(r["s"])
+            if not x or not levels(r, [p for p in x[0] if p["d"] <= D], D): bad.append(r["s"] + " (AVWAP not updated)")
             pr, grp = peers(r, i, bat, bad)
             rows.append(dict(r, peers=pr, grp=grp, cap=round(cap, 1), d52h=None if d52 is None else round(d52, 1), sector=i.get("sector", ""), sub=i.get("sub", ""), why=i.get("why", ""), src=(i.get("src") or [])[:2]))
         g = load(path) if os.path.exists(path) else {"days": []}
         g["days"] = sorted([x for x in g["days"] if x["date"] != D] + [{"date": D, "rows": rows}], key=lambda x: x["date"], reverse=True)[:KEEP]
+        for d in g["days"]:  # the earlier days' stocks: AVWAP up to D
+            for r in [q for q in d["rows"] if d["date"] < D and not q.get("brk")]:
+                x = ohlcv(r["s"]); b = [p for p in x[0] if p["d"] <= D] if x else []
+                if not b or b[-1]["d"] != D or not levels(r, b, d["date"]): bad.append(r["s"] + " (AVWAP not updated)")
         g["updated"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         json.dump(g, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
         want = {safe(r["s"]) + ".json" for d in g["days"] for r in d["rows"]}
