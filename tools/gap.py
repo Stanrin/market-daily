@@ -38,10 +38,11 @@ def peers(r, i, bat, bad):
     out.sort(key=lambda p: -p["chg"]); used = {p["s"] for p in out}
     r["peerout"] = [s for s in dict.fromkeys(ps) if s != r["s"] and s not in used]  # picked but not counted: traded value too low or no data (shown on the card)
     return out, sum(p["chg"] >= GK * p["atr"] for p in out) >= GN
-def levels(r, b, D):  # 2026-12-26 (user): first-day low and the AVWAP anchored at the gap day D, from daily bars ((h+l+c)/3 x volume) up to the newest close; brk = first later day that traded below that low = the setup is over (已失效), then the numbers stay as they are and it is not fetched any more
+def levels(r, b, D):  # 2026-12-26 (user): first-day low and the AVWAP anchored at the gap day D, from daily bars ((h+l+c)/3 x volume) up to the newest close; brk = first later day that traded below that low = the setup is over (已失效), then no AVWAP any more (user 12/26) and it is not fetched again
     x = [p for p in b if p["d"] >= D]; v = sum(p["v"] or 0 for p in x)
     if not x or x[0]["d"] != D or not v: return False
     r.update(low=round(x[0]["l"], 2), avw=round(sum((p["h"] + p["l"] + p["c"]) / 3 * (p["v"] or 0) for p in x) / v, 2), avwd=x[-1]["d"], brk=next((p["d"] for p in x[1:] if p["l"] < x[0]["l"]), None))
+    if r["brk"]: r.update(avw=None, avwd=None)
     return True
 def older(D):  # the stocks of the earlier days that stay on the page together with day D
     g = load("gap.json") if os.path.exists("gap.json") else {"days": []}
