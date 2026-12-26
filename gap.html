@@ -47,7 +47,7 @@ details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}de
     <li>當日成交額 ≥ 50 日平均 2 倍</li>
   </ul></details>
   <div id="box"><div class="none">載入中…</div></div>
-  <details class="crit fine"><summary>說明</summary><p>撳每張卡睇大圖（同收市日報一樣）。卡底細圖係最近 1 個月：淺色底 = 跳空嗰日，虛線 = 嗰日最高同收市，黃色帶 = 裂口（前一日最高至嗰日最低）；底部成交額，實色 = 前 50 日平均 2 倍或以上，紫線 = 前 50 日平均。缺口 = 當日最低高過昨日最高幾多 %，即係圖上見到嘅裂口。跳空日低位 = 跳空嗰日最低價；之後任何一日盤中跌穿佢，就標「已失效」，唔再計 AVWAP。AVWAP = 由跳空嗰日起計嘅成交量加權平均價，每朝用最新收市更新，格仔寫明計到邊日；用日線計，同盤中見到嘅會有少少出入。兩個都係位置，唔係訊號：回測 2018 年起，突破或者回調入場都未證實可靠咁跑贏 SPY。新聞欄只係列出嗰日開市前同盤中嘅新聞標題講咩，唔代表一定就係跳空嘅原因。行業同細分行業由 Claude 按公司主要收入判斷。數據來自 TradingView，每朝更新，保留最近 5 個交易日。</p></details>
+  <details class="crit fine"><summary>說明</summary><p>撳每張卡睇大圖（同收市日報一樣）。卡底細圖係最近 1 個月：淺色底 = 跳空嗰日，虛線 = 嗰日最高、收市同最低（大圖由嗰日起畫埋最低位），黃色帶 = 裂口（前一日最高至嗰日最低）；底部成交額，實色 = 前 50 日平均 2 倍或以上，紫線 = 前 50 日平均。缺口 = 當日最低高過昨日最高幾多 %，即係圖上見到嘅裂口。跳空日低位 = 跳空嗰日最低價；之後任何一日盤中跌穿佢，就標「已失效」，唔再計 AVWAP。AVWAP = 由跳空嗰日起計嘅成交量加權平均價，每朝用最新收市更新，格仔寫明計到邊日；用日線計，同盤中見到嘅會有少少出入。兩個都係位置，唔係訊號：回測 2018 年起，突破或者回調入場都未證實可靠咁跑贏 SPY。新聞欄只係列出嗰日開市前同盤中嘅新聞標題講咩，唔代表一定就係跳空嘅原因。行業同細分行業由 Claude 按公司主要收入判斷。數據來自 TradingView，每朝更新，保留最近 5 個交易日。</p></details>
 </main>
 <script>
 (() => {
@@ -91,7 +91,7 @@ details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}de
     const n = Math.min(NBAR, e), off = e - n, S = a => a.slice(off, e), o = S(g0.o), hi = S(g0.h), lo = S(g0.l), c = S(C), dv = S(dvA), da = S(avg), z = n - 1; // z = 跳空嗰日
     const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight; if (!w) return false;
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const vh = Math.round(h * 0.2), ph = h - vh - 3, padT = Math.max(6, Math.round(ph * 0.09)), padB = 4, fmt = v => v.toFixed(v >= 1000 ? 0 : 2); LBF = "600 10px " + getComputedStyle(document.body).getPropertyValue("--f-num"); g.font = LBF; const lbW = Math.ceil(Math.max(g.measureText("高 " + fmt(hi[z])).width, g.measureText("收 " + fmt(c[z])).width)) + 10, rm = lbW + 4, cw = (w - 2 - rm) / n, X = i => 1 + (i + 0.5) * cw;
+    const vh = Math.round(h * 0.2), ph = h - vh - 3, padT = Math.max(6, Math.round(ph * 0.09)), padB = 4, fmt = v => v.toFixed(v >= 1000 ? 0 : 2); LBF = "600 10px " + getComputedStyle(document.body).getPropertyValue("--f-num"); g.font = LBF; const lbW = Math.ceil(Math.max(...["高 " + fmt(hi[z]), "收 " + fmt(c[z]), "低 " + fmt(lo[z])].map(x => g.measureText(x).width))) + 10, rm = lbW + 4, cw = (w - 2 - rm) / n, X = i => 1 + (i + 0.5) * cw;
     const vals = hi.concat(lo), mn = Math.min(...vals), mx = Math.max(...vals); // 只按 K 線定高低
     const Y = v => padT + (mx - v) / ((mx - mn) || 1) * (ph - padT - padB);
     g.fillStyle = "#2a2e38"; g.fillRect(0, 0, w, h);
@@ -107,9 +107,11 @@ details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}de
       g.beginPath(); g.moveTo(x, Y(hi[i])); g.lineTo(x, Y(lo[i])); g.stroke();
       const y1 = Y(Math.max(o[i], c[i])), y2 = Y(Math.min(o[i], c[i])); g.fillStyle = up ? "#26a69a" : "#ef5350"; g.fillRect(X(i) - bw / 2, y1, bw, Math.max(1, y2 - y1));
     }
-    { const yH = Y(hi[z]), yC = Y(c[z]); let lH = yH, lC = yC; if (lC - lH < 13) { const m = (lH + lC) / 2; lH = m - 6.5; lC = m + 6.5; }
-      lH = Math.max(6, lH); lC = Math.min(ph - 6, Math.max(lC, lH + 13));
-      [[yH, lH, "高 " + fmt(hi[z]), "#c9ccd6", "#3a3f4b"], [yC, lC, "收 " + fmt(c[z]), "#26a69a", "#173d38"]].forEach(([y, ly, txt, col, bg]) => {
+    // 2026-12-26 用戶要求：標埋低位；三個標籤太近就上下錯開，唔會疊埋
+    { const L = [["高 ", hi[z], "#c9ccd6", "#3a3f4b"], ["收 ", c[z], "#26a69a", "#173d38"], ["低 ", lo[z], "#c9ccd6", "#3a3f4b"]].map(([k, v, col, bg]) => ({ y: Y(v), ly: Y(v), txt: k + fmt(v), col, bg })), m = L.length - 1;
+      for (let k = 0; k < 30; k++) for (let i = 1; i <= m; i++) { const q = 13 - (L[i].ly - L[i - 1].ly); if (q > 0) { L[i - 1].ly -= q / 2; L[i].ly += q / 2; } }
+      L.forEach((x, i) => { x.ly = Math.max(x.ly, 6 + 13 * i, i ? L[i - 1].ly + 13 : 0); }); for (let i = m; i >= 0; i--) L[i].ly = Math.min(L[i].ly, ph - 6 - 13 * (m - i), i < m ? L[i + 1].ly - 13 : 1e9);
+      L.forEach(({ y, ly, txt, col, bg }) => {
         g.beginPath(); g.setLineDash([3, 3]); g.moveTo(0, Math.round(y) + .5); g.lineTo(w - rm, Math.round(y) + .5); g.strokeStyle = col; g.globalAlpha = .75; g.lineWidth = 1; g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
         const bx = w - lbW - 2; g.font = LBF; g.fillStyle = bg; g.fillRect(bx, ly - 6.5, lbW, 13); g.fillStyle = col; g.textBaseline = "middle"; g.fillText(txt, bx + 5, ly + .5); g.textBaseline = "alphabetic";
       }); }
@@ -131,7 +133,7 @@ details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}de
   }
   // 2026-12-23 用戶話呢頁唔識自己更新：同收市日報一樣，網頁有新版就自己重新載入（每次改 gap.html 要改 PAGE_VER），
   // 打開時、之後每 15 分鐘、同埋切返嚟呢個視窗時，檢查 gap.json 有冇變，有變先重畫
-  const PAGE_VER = "2026-12-26e";
+  const PAGE_VER = "2026-12-26f";
   function checkPage() {
     fetch(location.href.split("#")[0], { cache: "reload" }).then(r => r.ok ? r.text() : "").then(t => {
       const m = t.match(/const PAGE_VER = "([^"]+)"/); if (!m || m[1] === PAGE_VER) return;
@@ -140,18 +142,19 @@ details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}de
   }
   let lastRaw = "", lastCheck = 0, loading = false;
   // 2026-12-26：睇完大圖返嚟，打開咗嘅日子同捲到嘅位置照舊
-  const openDays = () => [...$("box").querySelectorAll("details.day[open]")].map(x => x.dataset.d);
-  window.addEventListener("pagehide", () => { try { sessionStorage.setItem("gapOpen", JSON.stringify({ d: openDays(), y: window.scrollY })); } catch (e) {} });
+  const dayEls = () => [...$("box").querySelectorAll("details.day")], seenDays = () => dayEls().map(x => x.dataset.d), openDays = () => dayEls().filter(x => x.open).map(x => x.dataset.d);
+  window.addEventListener("pagehide", () => { try { sessionStorage.setItem("gapOpen", JSON.stringify({ d: openDays(), k: seenDays(), y: window.scrollY })); } catch (e) {} });
   function load(first) {
     if (loading) return; loading = true; lastCheck = Date.now(); checkPage();
     fetch("gap.json?v=" + Date.now(), { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(raw => {
       if (!first && raw === lastRaw) return;
       const g = JSON.parse(raw); lastRaw = raw;
-      const box = $("box"), sv = first ? (() => { try { return JSON.parse(sessionStorage.getItem("gapOpen")); } catch (e) { return null; } })() : null, y = sv ? sv.y : window.scrollY, was = new Set(sv ? sv.d : openDays());
+      const box = $("box"), sv = first ? (() => { try { return JSON.parse(sessionStorage.getItem("gapOpen")); } catch (e) { return null; } })() : null, y = sv ? sv.y : window.scrollY, was = new Set(sv ? sv.d : openDays()), seen = new Set(sv ? sv.k || [] : seenDays());
       box.replaceChildren();
       if (!g.days || !g.days.length) { box.append(el("div", "none", "未有數據")); return; }
       $("asof").textContent = g.days[0].date + " 收市";
-      g.days.forEach((d, i) => { const x = day(d, was.has(d.date) || i === 0); x.dataset.d = d.date; box.append(x); });
+      // 2026-12-26 用戶要求：有股票嘅日子自動打開；睇過之後自己收埋咗嘅就照舊收埋（隻數變咗當新一日）
+      g.days.forEach((d, i) => { const k = d.date + "|" + d.rows.length, x = day(d, seen.has(k) ? was.has(k) : i === 0 || d.rows.length > 0); x.dataset.d = k; box.append(x); });
       if (!first || sv) window.scrollTo(0, y);
     }).catch(() => { if (first) $("box").replaceChildren(el("div", "none", "讀唔到數據，遲啲再試")); }).finally(() => { loading = false; });
   }

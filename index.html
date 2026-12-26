@@ -730,7 +730,7 @@ const HIDE = new Set();
 setTimeout(() => { const lg = $("dLegend"); if (!lg) return; const tg = s => { if (!s || !s.dataset.k) return; const k = s.dataset.k; HIDE.has(k) ? HIDE.delete(k) : HIDE.add(k); s.classList.toggle("off", HIDE.has(k)); if (chartState) drawChart(chartState.cv, chartState.P, null); }; lg.addEventListener("click", e => tg(e.target.closest("span"))); lg.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tg(e.target.closest("span")); } }); }, 0);
 function drawChart(cv, P, hover) {
   const { g, w, h } = sizeCanvas(cv), R = 58, B = 18, plotW = w - R;
-  const n = Math.min(ZM.n || zDef(w, P), P.n), end = Math.min(ZM.e, P.n - n), off = P.n - n - end, zin = n < zDef(w, P) || end > 0, cw = (plotW - 36) / n, X = i => (i + 0.5) * cw; // 右邊留 36px 空位放 MO／QO／YO／PWH／PWL 標籤，唔遮 K 線
+  const n = Math.min(ZM.n || zDef(w, P), P.n), end = Math.min(ZM.e, P.n - n), off = P.n - n - end, zin = n < zDef(w, P) || end > 0, cw = (plotW - (openIt && openIt.gapRow ? 62 : 36)) / n, X = i => (i + 0.5) * cw; // 右邊留 36px 空位放 MO／QO／YO／PWH／PWL 標籤，唔遮 K 線
   // 2026-12-18 用戶要求：RSI 同延伸程度中間加 MACD（12/26/9）一格，用嚟核對細圖嘅金叉／死叉
   const H = h - B, gap = 6, hp = H * 0.46, hd = H * 0.13, hr = H * 0.14, hm = H * 0.14, ha = H - hp - hd - hr - hm - gap * 4;
   const top = { p: 0, d: hp + gap, r: hp + hd + gap * 2, m: hp + hd + hr + gap * 3, a: hp + hd + hr + hm + gap * 4 };
@@ -769,6 +769,7 @@ function drawChart(cv, P, hover) {
     hline(lv, st, col, lb);
   });
   if (pw) { hline(pw.h, pw.st - off, COL.pw, "PWH"); hline(pw.l, pw.st - off, COL.pw, "PWL"); }
+  if (GAPV && openIt && openIt.gapRow && openIt.low != null) { const gi = t.findIndex(ms => etDate(ms) >= GAPV.d); if (gi >= 0) { g.setLineDash([4, 3]); hline(openIt.low, gi, "#c9ccd6", +GAPV.d.slice(5, 7) + "/" + +GAPV.d.slice(8) + " 低"); g.setLineDash([]); } } // 2026-12-26 用戶要求：圖表標埋跳空日低位，由嗰日起畫到最新
   g.save(); g.beginPath(); g.rect(0, top.p, plotW, hp); g.clip(); lines.forEach(([arr, col, wd]) => path(arr, YP, col, wd)); g.restore();
   // 右邊標籤：由上至下排，每個最少相隔 13px，白底令佢企喺線上面都睇得清
   tags.sort((a, b) => a.y - b.y); let prevY = -1e9;
@@ -805,7 +806,7 @@ function drawChart(cv, P, hover) {
   // pane titles + separators
   g.fillStyle = COL.axis; g.textAlign = "left";
   const k = hover != null ? hover : n - 1;
-  g.fillText("成交額（十億美元）" + (dv[k] != null ? " " + fmt(dv[k], 2) + " · 前日50日均 " + fmt(da[k], 2) + (da[k] ? "（" + fmt(dv[k] / da[k], 2) + "×" + (sk[k] ? " " + sk[k] + "，唔計放量" : dv[k] >= 2 * da[k] ? " 放量" : "") + "）" : "") : ""), 6, top.d + 9);
+  let vt = "成交額（十億美元）" + (dv[k] != null ? " " + fmt(dv[k], 2) + " · 前日50日均 " + fmt(da[k], 2) + (da[k] ? "（" + fmt(dv[k] / da[k], 2) + "×" + (sk[k] ? " " + sk[k] + "，唔計放量" : dv[k] >= 2 * da[k] ? " 放量" : "") + "）" : "") : ""); for (const x of ["，唔計放量", "（十億美元）"]) if (g.measureText(vt).width > w - 10) vt = vt.replace(x, ""); /* 2026-12-26：手機太窄就寫短啲，唔會切咗字 */ g.fillText(vt, 6, top.d + 9);
   g.fillText("延伸程度 " + (ax[k] != null ? fmt(ax[k], 2) + (openIt ? extTxt(openIt.s, ax[k], " · ", "") : "") : "—"), 6, top.a + 9);
   const md = pmx > 1000 ? 1 : 2, mk = (v, col) => v == null ? "—" : fmt(v, md);
   g.fillText("MACD 12/26/9  ", 6, top.m + 9); let mx0 = 6 + g.measureText("MACD 12/26/9  ").width;
@@ -2152,7 +2153,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-26o";
+const PAGE_VER = "2026-12-26p";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");

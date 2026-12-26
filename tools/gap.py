@@ -29,6 +29,15 @@ def levels(r, b, D):  # 2026-12-26 (user): first-day low and the AVWAP anchored 
     r.update(low=round(x[0]["l"], 2), avw=round(sum((p["h"] + p["l"] + p["c"]) / 3 * (p["v"] or 0) for p in x) / v, 2), avwd=x[-1]["d"], brk=next((p["d"] for p in x[1:] if p["l"] < x[0]["l"]), None))
     if r["brk"]: r.update(avw=None, avwd=None)
     return True
+K6 = ("t", "o", "h", "l", "c", "v")
+def chart(CD, s, b): json.dump({"s": s, **{k: [x[k] for x in b] for k in K6}}, open(f"{CD}/{safe(s)}.json", "w"), separators=(",", ":"))
+def extend(CD, s, b, D):  # 2026-12-26: an earlier day's stock gets its newest daily bars in the big chart too (the page draws the gap-day low on it), from the count-60 bars fetched anyway; the full count-520 bars are used if they were fetched. False = the file's last bar no longer matches (split) or there is no file
+    f, p = ohlcv(s, 520), f"{CD}/{safe(s)}.json"
+    if f: chart(CD, s, [x for x in f[0] if x["d"] <= D]); return True
+    if not os.path.exists(p): return False
+    g = load(p); o = [dict(zip(K6, q)) for q in zip(*(g[k] for k in K6))]; q = next((x for x in b if x["t"] == o[-1]["t"]), None)
+    if not q or abs(q["c"] / o[-1]["c"] - 1) > 0.005: return False
+    chart(CD, s, [x for x in o if x["t"] < b[0]["t"]] + b); return True
 def older(D):  # the stocks of the earlier days that stay on the page together with day D
     g = load("gap.json") if os.path.exists("gap.json") else {"days": []}
     return [r["s"] for d in [x for x in g["days"] if x["date"] < D][:KEEP - 1] for r in d["rows"] if not r.get("brk")]
@@ -79,17 +88,17 @@ def main(a):
             b = ohlcv(r["s"], 520)
             if not b: bad.append(r["s"] + " (no chart)")
             else:
-                b = [x for x in b[0] if x["d"] <= D]
-                json.dump({"s": r["s"], **{k: [x[k] for x in b] for k in ("t", "o", "h", "l", "c", "v")}}, open(f"{CD}/{safe(r['s'])}.json", "w"), separators=(",", ":"))
+                chart(CD, r["s"], [x for x in b[0] if x["d"] <= D])
             x = ohlcv(r["s"])
             if not x or not levels(r, [p for p in x[0] if p["d"] <= D], D): bad.append(r["s"] + " (AVWAP not updated)")
             rows.append(dict(r, cap=round(cap, 1), d52h=None if d52 is None else round(d52, 1), sector=i.get("sector", ""), sub=i.get("sub", ""), why=i.get("why", ""), src=(i.get("src") or [])[:2]))
         g = load(path) if os.path.exists(path) else {"days": []}
         g["days"] = sorted([x for x in g["days"] if x["date"] != D] + [{"date": D, "rows": rows}], key=lambda x: x["date"], reverse=True)[:KEEP]
-        for d in g["days"]:  # the earlier days' stocks: AVWAP up to D
+        for d in g["days"]:  # the earlier days' stocks: AVWAP and big chart up to D
             for r in [q for q in d["rows"] if d["date"] < D and not q.get("brk")]:
                 x = ohlcv(r["s"]); b = [p for p in x[0] if p["d"] <= D] if x else []
                 if not b or b[-1]["d"] != D or not levels(r, b, d["date"]): bad.append(r["s"] + " (AVWAP not updated)")
+                elif not extend(CD, r["s"], b, D): bad.append(r["s"] + " (chart not extended)")
         g["updated"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         json.dump(g, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
         want = {safe(r["s"]) + ".json" for d in g["days"] for r in d["rows"]}
