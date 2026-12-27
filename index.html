@@ -458,7 +458,7 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
     <div class="sec-head" style="margin-bottom:6px"><h2>大市而家點</h2><span class="sub" id="glDate"></span></div>
     <div class="glask" id="glAsk" hidden></div>
     <div id="glRows"></div>
-    <details class="gcritd" id="glNote"><summary>睇說明</summary><div class="sub">大跌風險即係 Risk 標籤：On = 低、中性 = 中等、Off = 高。佢講之後大跌嘅機會高唔高，唔係講升定跌，亦都講唔到你入場會唔會贏。NDX 嗰行講今日收市喺邊幾條均線上面或者下面。強勢股嗰行睇一週前（5 個交易日前）名單嗰批股，今日收市仲有幾多隻高過 EMA21；唔用今日名單，因為入名單本身就要高過 EMA21。三行都係講現況，試過嘅指標冇一個可以穩定預測之後升定跌。</div></details>
+    <details class="gcritd" id="glNote"><summary>睇說明</summary><div class="sub">大跌風險即係 Risk 標籤：On = 低、中性 = 中等、Off = 高。佢講之後大跌嘅機會高唔高，唔係講升定跌，亦都講唔到你入場會唔會贏。NDX 嗰行講今日收市喺邊幾條均線上面或者下面。強勢股嗰行睇一週前（5 個交易日前）名單嗰批股，今日收市仲有幾多隻高過 EMA21；唔用今日名單，因為入名單本身就要高過 EMA21。三行都係講現況，試過嘅指標冇一個可以穩定預測之後升定跌。</div><div id="glBack"></div></details>
     <details class="gcritd" id="glLog"><summary id="glLogH">先估後睇</summary><div id="glLogB"></div><div class="sub" style="margin-top:8px">每日撳一次，之後自動用 NDX 對答案。5 個交易日後升 1.6% 或以上 = 好，跌 0.7% 或以上 = 差；20 個交易日後升 4.2% 或以上 = 好，跌 0.4% 或以上 = 差；其餘 = 普通。咁分係因為 2018 年起三樣各佔大約三分一，亂估都有三分一啱。日日估，20 日結果重疊得好犀利，要幾個月先睇得出你準唔準。下一個交易日開咗市就唔可以再估。紀錄淨係存喺呢個瀏覽器，手機同電腦各有各存，想合埋或者備份就用下面兩個掣。</div><button type="button" class="gllnk" id="glCopy">複製紀錄</button><button type="button" class="gllnk" id="glPaste">貼上紀錄</button><span class="sub" id="glMsg"></span><textarea id="glIO" aria-label="先估後睇紀錄" hidden></textarea></details>
   </div></section>
   <!-- 2026-12-12 大市改做同 Filter 一樣嘅細圖；2026-12-22 用戶要求：重點搬返上大市前面 -->
@@ -1496,7 +1496,7 @@ function renderGlance() {
     const bt = el("div", "bt"), sk = el("button", "gllnk", "今日唔估，直接睇"); sk.type = "button"; sk.addEventListener("click", () => put("")); const so = el("button", "gllnk", "呢部機以後都唔問"); so.type = "button"; so.addEventListener("click", () => { glSetOff(true); render(); window.scrollTo({ top: 0, behavior: "instant" }); });
     GL.forEach(g => { const b = el("button", null, g); b.type = "button"; b.addEventListener("click", () => put(g)); bt.append(b); });
     const s1 = el("div", "sub", "撳咗先見到解讀同其他內容。5 個同 20 個交易日後，自動用 NDX 對答案。"), nt = el("details", "gcritd"); s1.style.marginTop = "8px";
-    nt.append(el("summary", null, "睇說明"), el("div", "sub", "好 = NDX 5 個交易日後升 1.6% 或以上，20 個交易日後升 4.2% 或以上；差 = 5 日後跌 0.7% 或以上，20 日後跌 0.4% 或以上；其餘 = 普通。2018 年起三樣各佔大約三分一。點解睇呢三樣：1 係指數自己企喺邊，2 係跟住升嘅股票多定少，3 係之前最強嗰批仲撐唔撐得住，三樣答唔同問題。跑贏、跑輸係同 NDX 同期升跌比，唔係睇自己升定跌。三樣都係講而家，回測過冇一樣可以穩定預測之後升定跌；估係用嚟練習，對返答案先知自己睇得準唔準。撳咗「呢部機以後都唔問」而想開返，去頁頂「先估後睇」撳「喺呢部機重新問我」。"));
+    nt.append(el("summary", null, "睇說明"), el("div", "sub", "好 = NDX 5 個交易日後升 1.6% 或以上，20 個交易日後升 4.2% 或以上；差 = 5 日後跌 0.7% 或以上，20 日後跌 0.4% 或以上；其餘 = 普通。2018 年起三樣各佔大約三分一。點解睇呢三樣：1 係指數自己企喺邊，2 係跟住升嘅股票多定少，3 係之前最強嗰批仲撐唔撐得住，三樣答唔同問題。跑贏、跑輸係同 NDX 同期升跌比，唔係睇自己升定跌。三樣都係講而家，回測過冇一樣可以穩定預測之後升定跌；估係用嚟練習，對返答案先知自己睇得準唔準。撳咗「呢部機以後都唔問」而想開返，去頁頂「睇說明」撳「喺呢部機重新問我」。"));
     q.append(el("p", null, "睇完上面三樣，你估大市之後點？"), bt, s1, nt, sk, so); return;
   }
   const box = $("glRows"), row = (k, v, d, go) => { const r = el("a", "glrow"), b = el("span", "v"); b.append(...v); r.append(el("span", "k", k), b); if (d) r.append(el("span", "d", d)); if (typeof go === "string") r.href = go; else { r.setAttribute("role", "button"); r.tabIndex = 0; go(r); } box.append(r); }; box.replaceChildren();
@@ -1509,7 +1509,10 @@ function renderGlance() {
   }
   if (h5 && (h5.symbols || []).length) { const its = h5.symbols.map(s => pool.find(i => i.s === s && i.ema21 != null && (!i.barDate || i.barDate === td))).filter(Boolean), n = its.length, k = its.filter(i => i.close >= i.ema21).length, ms = h5.symbols.length - n;
     if (n) row("強勢股", [document.createTextNode(n + " 隻" + (k === n ? "全部" : "之中 " + k + " 隻") + "仲喺 EMA21 上面")], "睇緊一週前（" + md(h5.date) + "）名單嗰批" + (ms ? "，" + ms + " 隻冇數據未計" : ""), "#filter"); }
-  const me = all[td]; $("glLogH").textContent = "先估後睇：" + (me ? "今日你估「" + me + "」" : glOff() ? "呢部機唔問" : late && me == null ? "今日冇估，開咗市就唔計" : "今日冇估");
+  // 2026-12-27 用戶指出：閂咗之後「先估後睇」嗰行仲喺度。閂咗就成行收埋，開返嘅掣放喺「睇說明」；開返嗰日已經睇晒內容，所以當日唔計
+  const off = glOff(), bk = $("glBack"); $("glLog").hidden = off; bk.replaceChildren();
+  if (off) { const b = el("button", "gllnk", "喺呢部機重新問我"); b.type = "button"; b.addEventListener("click", () => { glSetOff(false); if (!(td in glAll())) glPut({ [td]: "" }); renderGlance(); bk.append(el("div", "sub", "已經開返，下個交易日開始問你估大市")); }); bk.append(b); }
+  const me = all[td]; $("glLogH").textContent = "先估後睇：" + (me ? "今日你估「" + me + "」" : late && me == null ? "今日冇估，開咗市就唔計" : "今日冇估");
   const gen = ++glGen, body = $("glLogB"), ds = Object.keys(all).filter(d => all[d] && d <= td).sort().reverse();
   getChart("NASDAQ:NDX").then(P => P, () => null).then(P => {
     if (gen !== glGen) return; body.replaceChildren(); const ix = new Map(); if (P) P.t.forEach((t, i) => ix.set(etDate(t), i));
@@ -1519,8 +1522,6 @@ function renderGlance() {
       const u = el("ul", "gllog"); st.forEach(x => u.append(el("li", null, x))); body.append(u);
       const l = el("ul", "gllog"); ds.slice(0, 10).forEach(d => { const p = k => { const v = res(d, k); return k + " 日後" + (v == null ? "未到" : " " + pct(v) + " = " + glRes(k, v) + (glRes(k, v) === all[d] ? " ✓" : " ✗")); }; l.append(el("li", null, md(d) + " 估「" + all[d] + "」：" + p(5) + "，" + p(20))); }); body.append(l);
     }
-    // 開返嗰日已經睇晒內容，所以當日唔計，下個交易日先問
-    if (glOff()) { const b = el("button", "gllnk", "喺呢部機重新問我"); b.type = "button"; b.addEventListener("click", () => { glSetOff(false); if (!(td in glAll())) glPut({ [td]: "" }); $("glMsg").textContent = "已經開返，下個交易日開始問"; renderGlance(); }); body.append(b); }
     if (me) { const b = el("button", "gllnk", "撳錯咗？今日唔計"); b.type = "button"; b.addEventListener("click", () => { glPut({ [td]: "" }); renderGlance(); }); body.append(b); }
   });
 }
@@ -2247,7 +2248,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-27e";
+const PAGE_VER = "2026-12-27f";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
