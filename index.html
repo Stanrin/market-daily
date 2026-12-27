@@ -1842,7 +1842,7 @@ function ghMerge(a, b) { const m = new Map(b.map(x => [x.id, x])); a.forEach(x =
 const GM = { net: "連唔到 GitHub", slow: "GitHub 話太密，遲啲自動再試", key: "鎖匙過期或者唔啱，要換過一條", perm: "條鎖匙未夠權限：Contents 要揀 Read and write", repo: "搵唔到個私人倉，或者條鎖匙冇揀到呢個倉", pub: "呢個倉係公開嘅，唔會放紀錄入去。去 GitHub 改做 Private 先", bad: "私人倉嗰份紀錄讀唔到，冇覆蓋佢", full: "呢部機儲存唔到，瀏覽器唔畀寫入", other: "同步唔到，遲啲自動再試" };
 function ghSay(busy) {
   const e = $("jrSt"), c = ghCfg(); if (!c) { e.className = "sub"; e.textContent = document.body.classList.contains("jr-own") ? "" : "紀錄只存喺呢部機嘅呢個瀏覽器"; return; }
-  const n = ghWait(); e.className = "sub" + (busy ? "" : ghErr ? " bad" : ghAt ? " ok" : ""); e.textContent = busy ? "同步緊…" : ghErr ? GM[ghErr] + (n ? "。有 " + n + " 單暫時淨係存喺呢部機" : "") : ghAt ? "已同步" : "";
+  const n = ghWait(); e.className = "sub" + (busy ? "" : ghErr ? " bad" : ghAt && !n ? " ok" : ""); e.textContent = busy ? "同步緊…" : ghErr ? GM[ghErr] + (n ? "。有 " + n + " 單暫時淨係存喺呢部機" : "") : !ghAt ? "" : n ? "有 " + n + " 單未上載，遲啲自動再試" : "已同步";
 }
 // 答返 "" = 成功，其他 = GM 入面嘅原因。force = 內容一樣都寫一次，用嚟試條鎖匙寫唔寫到
 function ghSync(force) {
@@ -1866,7 +1866,8 @@ function ghSync(force) {
       if (!done) throw "other"; ghErr = ""; ghAt = Date.now();
       try { const v = (await ghGet(c, "reviews.json")).v, o = JSON.stringify(jrGet(GR, {})); if (v && typeof v === "object" && !Array.isArray(v) && JSON.stringify(v) !== o) { jrSet_(GR, v); chg = true; } } catch (e) {}
     } catch (e) { ghErr = GM[e] ? e : "other"; if (ghErr === "pub" || ghErr === "repo") ghOk = ""; }
-    ghRun = null; ghSay(); jrNav(); if (chg && jrOn() && !document.querySelector("#jrOpen form")) jrDraw(); return ghErr;
+    ghRun = null; ghSay(); jrNav(); if (chg && jrOn() && !document.querySelector("#jrOpen form")) jrDraw();
+    return !ghErr && (ghAgain || ghWait()) ? ghSync() : ghErr; // 讀緊分析嗰陣又記多一單：即刻再同步
   })(); return ghRun;
 }
 const ghRepo = v => { const m = /^(?:https?:\/\/github\.com\/)?(?:([\w.-]+)\/)?([\w.-]+?)(?:\.git)?\/?$/.exec(v.trim()), o = m && (m[1] || (/^([\w-]+)\.github\.io$/.exec(location.hostname) || [])[1]); return o ? o + "/" + m[2] : ""; };
@@ -2242,7 +2243,8 @@ function render() {
   const pm = $("pagemsg"); pm.replaceChildren();
   if (D.status === "pending") pm.append(el("div", "banner", "第一份日報準備緊，美股收市後會自動出現。"));
   if (D.status === "market_closed") pm.append(el("div", "banner warn", "美股 " + (D.closedDate || "上個交易日") + " 休市，以下係最近一個交易日（" + D.tradingDate + "）嘅數據。"));
-  $("stamp").textContent = D.tradingDate ? D.tradingDate + " 收市數據 · 自動更新於 " + new Intl.DateTimeFormat("zh-HK", { timeZone: "Asia/Hong_Kong", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(D.generatedAt)) + " 香港時間" : "未有數據";
+  const upAt = new Date(D.generatedAt || NaN); // 冇更新時間就淨係唔寫嗰句，唔可以令成頁讀唔到
+  $("stamp").textContent = D.tradingDate ? D.tradingDate + " 收市數據" + (isNaN(upAt) ? "" : " · 自動更新於 " + new Intl.DateTimeFormat("zh-HK", { timeZone: "Asia/Hong_Kong", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(upAt) + " 香港時間") : "未有數據";
   renderMarketGrid();
   renderFilter(); renderSectors(); renderMag(); renderEtfRel(); renderHistory();
   renderGlance(); renderBrief(); renderGauge(); renderEvents(); renderReview(); renderSemi(); renderSectorPage();
@@ -2476,7 +2478,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-27z3";
+const PAGE_VER = "2026-12-27z4";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
