@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=Noto+Sans+HK:wght@400;500;700&display=swap">
 <style>
-/* Layout: phone-first daily snapshot — sticky header with section chips, card grid for market/portfolio, table for the Panel screen, sheet for one symbol */
+/* Layout: phone-first daily snapshot — sticky header with section chips, card grid for market, table for the Panel screen, sheet for one symbol */
 :root{
   --bg:#f4f5f8; --surface:#ffffff; --ink:#15171c; --muted:#5d6370; --line:#dde0e7; --hl:#0b57d0;
   --accent:#7b3fe4; --accent-soft:#efe8fd;
@@ -182,7 +182,7 @@ table{border-collapse:collapse;width:100%;min-width:720px;font-size:13px}
 th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
 th{font-weight:500;color:var(--muted);font-size:12px;background:var(--surface)}
 th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--surface)}
-tbody tr{cursor:pointer}
+tbody tr[tabindex="0"]{cursor:pointer}
 tbody tr:hover td{background:var(--bg)}
 tbody tr:last-child td{border-bottom:0}
 tbody tr.grp{cursor:default}
@@ -281,9 +281,6 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 @media (max-width:520px){table.sptbl{font-size:11.5px}.sptbl th,.sptbl td{padding:4px 2px}.sptbl td:first-child{white-space:normal}.sptbl .sw{margin-right:3px}}
 .stance{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin:0 0 10px;font-size:14px;line-height:1.55}
 .stance .stbox{flex-basis:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg)}.stance .stth{display:block;margin-bottom:2px;font-size:13px;font-weight:600;color:var(--muted)}.stance .sttrig{margin:0;padding-left:1.2em;line-height:1.6}.stance .chip{font-size:13px;font-weight:600;padding:2px 10px}.stance .gjump{color:var(--ink);text-decoration:none}.stance .gjump b{margin-left:5px}
-.stance .mines{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
-.stance .mines .chip{font-weight:500;font-size:12px;padding:1px 8px;white-space:normal;max-width:100%}
-.stance .mines .mlab{font-weight:600}
 /* 2026-12-17 市場心電圖：每日一格，顏色 = Opus 取態 */
 .brief .strip .chip.tap{cursor:pointer} .brief .strip .chip.tap.on{border-color:var(--ink)}
 .brief .strip .gline{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px}
@@ -385,11 +382,11 @@ details.flist[open]>summary::before{transform:rotate(90deg)}
 details.ftblw{margin:0 0 12px}
 details.ftblw .tblbox{margin-bottom:0!important;border:0;box-shadow:none}
 /* 重點：所有細標籤統一中性外觀，顏色只留做前面一粒細圓點，減少紅綠燈 */
-.brief .strip .chip,.stance .mines .chip{background:transparent;border:1px solid var(--line);color:var(--ink)}
-.brief .strip .chip.up::before,.brief .strip .chip.down::before,.brief .strip .chip.warn::before,.stance .mines .chip.up::before,.stance .mines .chip.down::before,.stance .mines .chip.warn::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--muted)}
-.brief .strip .chip.up::before,.stance .mines .chip.up::before{background:var(--up)}
-.brief .strip .chip.down::before,.stance .mines .chip.down::before{background:var(--down)}
-.brief .strip .chip.warn::before,.stance .mines .chip.warn::before{background:var(--warn)}
+.brief .strip .chip{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.brief .strip .chip.up::before,.brief .strip .chip.down::before,.brief .strip .chip.warn::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--muted)}
+.brief .strip .chip.up::before{background:var(--up)}
+.brief .strip .chip.down::before{background:var(--down)}
+.brief .strip .chip.warn::before{background:var(--warn)}
 /* 2026-12-18 用戶要求：紅色（差）嘅照用紅底紅字 highlight，唔使圓點 */
 .brief .strip .chip.down{background:var(--down-soft);border-color:transparent;color:var(--down);font-weight:600}
 .brief .strip .chip.down::before{display:none}
@@ -456,7 +453,7 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
   <span class="stamp" id="stamp">載入緊…</span>
   <span class="spacer"></span>
   <nav class="jump" aria-label="跳去">
-    <a class="sv" href="#semi">分析</a><a class="sv" href="#semiList">強勢股名單</a><a class="sv" href="#semiCharts">細圖</a><a href="#today">重點</a><a href="#market">大市</a><a href="#review" id="navReview" hidden>週結</a><a href="#gauge">溫度計</a><a href="#portfolio">持倉</a><a href="#filter">強勢股</a><a href="#etfrel" id="navEtf" hidden>板塊 ETF</a><a href="#mag7">Mega 8</a><a href="#history">歷史</a>
+    <a class="sv" href="#semi">分析</a><a class="sv" href="#semiList">強勢股名單</a><a class="sv" href="#semiCharts">細圖</a><a href="#today">重點</a><a href="#market">大市</a><a href="#review" id="navReview" hidden>週結</a><a href="#gauge">溫度計</a><a href="#filter">強勢股</a><a href="#etfrel" id="navEtf" hidden>板塊 ETF</a><a href="#mag7">Mega 8</a><a href="#history">歷史</a>
   </nav>
 </div></header>
 
@@ -495,13 +492,12 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
       <div class="riskr" id="riskr" hidden></div>
     </div>
   </section>
-  <section id="portfolio"><div class="sec-head"><h2>持倉</h2></div><div class="fgrid mgrid" id="pfCards"></div></section>
   <section id="filter">
     <div class="sec-head"><h2>強勢股名單</h2><span class="sub" id="filterSub"></span></div>
     <!-- 2026-12-23 用戶要求：名單最頂兩句：有咩異動、焦點板塊（由今日重點搬落嚟）；「名單變化背後嘅故事」兩頁都拎走 -->
     <div class="panel brief toptwo" id="filterTop"></div>
     <details class="crit" id="filterCrit"><summary class="clh">入名單條件</summary><div class="clh">基本條件</div><ul class="cl"><li>資訊科技股；其他行業要同一細分行業有 3 隻或以上通過強勢條件先收，通過嘅全部列喺「非 IT 合格」</li><li>美股主要上市</li><li>市值 ≥ 50 億美元</li><li>30 日平均成交額 > 5 億美元</li><li>營收按年增長（季度）> 10%</li><li>經調整 EPS（最近一季）> 0</li><li>自由現金流（最近 12 個月）> 0</li></ul><div class="clh">強勢條件</div><ul class="cl"><li>① 高過年線（滾動 252 日 VWAP）</li><li>② 距 52W 高 -20% 至 0%</li><li>③ 高過 52W 高線（新入選先計）</li><li>④ 高過 52W 低線</li><li>⑤ 高過 EMA21</li><li>⑥ 高過今年開市價（每年頭 20 個交易日用上一年開市價）</li><li>⑦ ADR 同 ATR(14) ≥ 2%</li><li>⑧ 收市高過 SMA200、EMA200 同 30 週線</li><li>⑨ 週線 MACD ≥ 0</li></ul><div class="clh">已經喺名單嘅股</div><ul class="cl"><li>③ 唔再計：每次創新高，條線都會貼返住股價，少少回調就會跌穿</li><li>⑤ 有寬限：連續 2 日收市低過 EMA21 而當日低超過 2%，或者連續 3 日低過，先會跌出</li><li>其他條件冇寬限，一唔符合就跌出</li></ul><div class="clh">新上市未夠數據</div><ul class="cl"><li>① 年線：由上市第一日起計</li><li>② ③ ④ 嘅 52W 高低位：睇上市之後嘅高低位</li><li>⑥ 今年上市嘅，用上市第一日開市價</li><li>⑧ 冇 SMA200、EMA200 或 30 週線：改睇 SMA50</li><li>⑨ 冇 30 週線：改睇日線 MACD ≥ 0</li><li>上市未夠 50 日：改睇 EMA21</li><li>上市未夠 30 日：改睇 10 日平均成交額 > 5 億美元</li><li>上市未夠一年冇營收按年增長數：當通過</li><li>上市未夠一年冇 12 個月自由現金流：改睇最近一季 > 0</li></ul><div class="cl-note"><span class="tag-ipo">IPO</span> = 上市未夠 200 日，用緊上面嘅頂替條件</div><div class="clh">Group move 標籤（唔影響入名單）</div><ul class="cl"><li>同一細分行業有 3 隻或以上</li><li>近 60 日股價扣走大市影響之後，平均同步程度 ≥ 0.3（0 = 冇關係，1 = 完全同步）</li><li>標咗之後，要跌穿 0.2 先會拎走</li><li>新股由上市起計，最少要 20 日數據</li><li>夠 3 隻但股價唔係一齊郁，標「各有各郁」，唔係警號</li><li>成組同步，但有成員同其他成員嘅平均低過 0.2，會寫明邊隻唔同步</li><li>主頁同 Semi-Liquid 都係 Group move，就標「主題共振」</li></ul><div class="clh">其他標籤（唔影響入名單）</div><ul class="cl"><li>領導股：呢個名單入面，60 日跑贏 NDX 最多嘅 5 隻；上市未夠 60 日唔計。Semi-Liquid 同非 IT 合格嘅股冇份計</li><li>RS 新高：相對 NDX 強弱線創 250 日新高（上市未夠 250 日就由上市起計）</li><li>RS 領先：RS 新高，但股價當日未創新高，距 52W 高超過 2%</li><li>有量／冇量突破：只睇第一次收市創 52 週新高嗰日（之前 20 日冇創過）。成交量係 50 日均 1.4 倍或以上 = 有量，低過 1 倍 = 冇量，中間唔標；期權結算日同半日市唔判斷，過咗 10 日唔再標</li><li>回調常見位、反彈常見位、極端位：睇延伸程度，用當日最高或最低價計，唔係收市價</li></ul></details>
-    <div class="panel" style="margin-bottom:12px"><h3 id="sectorHead">細分行業分佈</h3><div id="sectorBox" class="sector"></div><details class="gcritd"><summary>睇說明</summary><p class="sub" id="sectorStar" style="margin:6px 0 0" hidden></p><p class="sub" style="margin:6px 0 0">主要收資訊科技股（GICS）；其他行業要同一細分行業有 3 隻或以上先會出現。Group move = 同一細分行業夠 3 隻，兼近 60 日股價一齊升跌（新股由上市起計）。「各有各郁」= 夠 3 隻，但股價唔係一齊郁，唔係警號。細分行業同業務由 Claude 判斷。</p></details></div>
+    <div class="panel" style="margin-bottom:12px"><h3 id="sectorHead">細分行業分佈</h3><div id="sectorBox" class="sector"></div><details class="gcritd"><summary>睇說明</summary><p class="sub" id="sectorStar" style="margin:6px 0 0" hidden></p><p class="sub" style="margin:6px 0 0">主要收資訊科技股（GICS）；其他行業要同一細分行業有 3 隻或以上先會出現。焦點板塊 = 同一細分行業夠 3 隻，只計隻數。Group move = 夠 3 隻，兼近 60 日股價一齊升跌（新股由上市起計）。「各有各郁」= 夠 3 隻，但股價唔係一齊郁，唔係警號。細分行業同業務由 Claude 判斷。</p></details></div>
     <!-- 2026-12-25 用戶要求：非 IT 合格，寫明細分行業同底層業務（screen.json "pass"，任務 1 第 7C 步寫） -->
     <div class="panel" id="othPanel" style="margin-bottom:12px" hidden><h3>非 IT 合格 <span class="sub" id="othN"></span></h3><div class="othw" id="othBox"></div><details class="gcritd"><summary>睇說明</summary><p class="sub" style="margin:6px 0 0">通過晒同一套條件，但唔係資訊科技股；按行業分開，高 beta 排到低 beta（beta = 2018 年起板塊跟 SPY 郁得幾大，唔係講強弱），撳任何一隻開大圖。夠 3 隻嘅細分行業會入強勢股名單。Group move 睇細分行業，唔係睇行業：夠 3 隻，兼近 60 日股價一齊升跌先會標；夠 3 隻但股價唔係一齊郁，就標「各有各郁」，唔係警號。細分行業同業務由 Claude 判斷。</p></details></div>
     <!-- 2026-12-22 用戶要求：細圖由今日重點下面搬返嚟圓形圖下面，預設打開 -->
@@ -539,7 +535,7 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
       <thead><tr><th>代號</th><th>日變</th><th>距 52W 高</th><th>⑤ EMA21</th><th title="新入選先要高過；入咗名單之後唔再計">③ 52W高線</th><th title="ATR(14)% 同 ADR% 細嗰個至大嗰個（TradingView 數）">ATR/ADR%</th><th>成交額（÷前日50日均）</th><th>延伸程度</th></tr></thead>
       <tbody id="semiBody"></tbody>
     </table></div></details>
-    <div class="panel" id="smallPanel" style="margin-top:12px" hidden><details class="crit"><summary class="clh">入名單條件</summary><ul class="cl"><li>同主頁強勢股名單一樣，除咗：</li><li>市值 10 億美元或以上</li><li>30 日平均成交額 1 億美元或以上</li><li>股價 ≥ 10 美元</li></ul><div class="cl-note">市值同成交額已經夠主頁要求嘅股票，唔會喺呢頁出現</div><div class="cl-note">Group move 同其他標籤同主頁一樣計法，睇呢頁自己嘅股；領導股只喺主頁名單揀</div></details></div>
+    <div class="panel" id="smallPanel" style="margin-top:12px" hidden><details class="crit"><summary class="clh">入名單條件</summary><ul class="cl"><li>同主頁強勢股名單一樣，除咗：</li><li>市值 10 億美元或以上</li><li>30 日平均成交額 1 億美元或以上</li><li>股價 ≥ 10 美元</li></ul><div class="cl-note">市值同成交額已經夠主頁要求嘅股票，唔會喺呢頁出現</div><div class="cl-note">焦點板塊、Group move 同其他標籤同主頁一樣計法，睇呢頁自己嘅股；領導股只喺主頁名單揀</div></details></div>
   </section>
   <section id="journal" style="padding-top:16px">
     <div class="panel" id="jrOwn" hidden></div>
@@ -653,23 +649,6 @@ function statusChips(box, it, noEma) {
   const sw = el("div", "sigrow sigw"), sg = el("div", "sigrow sigg"); box.append(sw, sg);
   fl.forEach(([t, s, tip]) => { const c = el("span", "chip " + t, s); if (tip) c.title = tip; (/^(warn|down|low[12])$/.test(t) ? sw : sg).append(c); });
 }
-function drawLines(cv, sp, opts) {
-  if (!sp || !sp.c || sp.c.length < 2) return;
-  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 240, h = cv.clientHeight || 46;
-  cv.width = w * dpr; cv.height = h * dpr; const g = cv.getContext("2d"); g.scale(dpr, dpr);
-  const n = sp.c.length, all = sp.c.concat(sp.ema9 || [], sp.ema21 || [], sp.yav || []).filter(v => v != null && isFinite(v));
-  const mn = Math.min(...all), mx = Math.max(...all), R = opts.axis ? 54 : 3, pad = opts.axis ? 10 : 3;
-  const X = i => pad + i * (w - pad - R) / (n - 1), Y = v => h - pad - (v - mn) / ((mx - mn) || 1) * (h - 2 * pad);
-  const up = sp.c[n - 1] >= sp.c[0];
-  if (opts.axis) { g.font = "11px " + css("--f-num"); g.strokeStyle = css("--line"); g.fillStyle = css("--muted"); for (let k = 0; k <= 4; k++) { const v = mn + (mx - mn) * k / 4, yy = Math.round(Y(v)) + .5; g.beginPath(); g.moveTo(0, yy); g.lineTo(w - R, yy); g.stroke(); g.fillText(fmt(v, pd(v)), w - R + 6, yy + 4); } }
-  else { g.beginPath(); sp.c.forEach((v, i) => i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v))); g.lineTo(X(n - 1), h); g.lineTo(X(0), h); g.closePath(); g.fillStyle = css(up ? "--up-soft" : "--down-soft"); g.fill(); }
-  const line = (a, col, wd, dash) => { if (!a) return; g.beginPath(); g.setLineDash(dash || []); let s = false; a.forEach((v, i) => { if (v == null || !isFinite(v)) return; s ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)); s = true; }); g.strokeStyle = col; g.lineWidth = wd; g.stroke(); g.setLineDash([]); };
-  line(sp.yav, css("--accent"), opts.axis ? 2 : 1.2, opts.axis ? [] : [3, 2]);
-  line(sp.ema21, css("--warn"), opts.axis ? 1.4 : 1);
-  line(sp.ema9, css("--ema"), opts.axis ? 1.4 : 1);
-  line(sp.c, opts.axis ? css("--ink") : css(up ? "--up" : "--down"), opts.axis ? 1.8 : 1.6);
-  g.beginPath(); g.arc(X(n - 1), Y(sp.c[n - 1]), 3, 0, 7); g.fillStyle = css(up ? "--up" : "--down"); g.fill();
-}
 
 /* ---------- own daily chart: data from charts/<SYMBOL>.json (t,o,h,l,c,v) ---------- */
 const COL = { w30: "#8A8F98", pw: "#BCAAA4", mo: "#26A69A", qo: "#E91E63", yo: "#9575CD", ema9: "#5B8CFF", ema21: "#43A047", sma50: "#FF9800", sma200: "#F23645", yav: "#7E57C2", ink: "#e6e8ee", grid: "#363b47", axis: "#9aa1b0", up: "#26a69a", down: "#ef5350" };
@@ -734,17 +713,6 @@ function getChart(s) {
   return chartCache.get(s);
 }
 function sizeCanvas(cv) { const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); return { g, w, h }; }
-function sparkFromChart(cv, P) {
-  const { g, w, h } = sizeCanvas(cv), n = Math.min(60, P.n), off = P.n - n, pad = 3;
-  const sl = k => P[k].slice(off), c = sl("c"), L = { yav: sl("yav"), sma200: sl("s200"), sma50: sl("s50"), ema21: sl("e21"), ema9: sl("e9") };
-  const vals = c.concat(...Object.values(L)).filter(x => x != null && isFinite(x)), mn = Math.min(...vals), mx = Math.max(...vals);
-  const X = i => pad + i * (w - 2 * pad) / (n - 1), Y = v => h - pad - (v - mn) / ((mx - mn) || 1) * (h - 2 * pad), up = c[n - 1] >= c[0];
-  g.beginPath(); c.forEach((v, i) => i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v))); g.lineTo(X(n - 1), h); g.lineTo(X(0), h); g.closePath(); g.fillStyle = css(up ? "--up-soft" : "--down-soft"); g.fill();
-  const line = (a, col, wd, dash) => { g.beginPath(); g.setLineDash(dash || []); let s = false; a.forEach((v, i) => { if (v == null) { s = false; return; } s ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)); s = true; }); g.strokeStyle = col; g.lineWidth = wd; g.stroke(); g.setLineDash([]); };
-  line(L.yav, COL.yav, 1.2, [3, 2]); line(L.sma200, COL.sma200, 1); line(L.sma50, COL.sma50, 1); line(L.ema21, COL.ema21, 1); line(L.ema9, COL.ema9, 1);
-  line(c, css(up ? "--up" : "--down"), 1.6);
-  g.beginPath(); g.arc(X(n - 1), Y(c[n - 1]), 3, 0, 7); g.fillStyle = css(up ? "--up" : "--down"); g.fill();
-}
 let chartState = null;
 // 2026-12-23 用戶要求：大圖可以縮放。ZM.n = 顯示幾多支 K 線（null = 預設），ZM.e = 右邊收埋咗幾多支（0 = 最新）
 const ZM = { n: null, e: 0 }, ZMIN = 20;
@@ -993,7 +961,7 @@ function drawTile(cv) {
   getChart(cv.dataset.s).then(P => { if (cv.clientWidth) miniCandles(cv, P); else delete cv.dataset.done;
   }).catch(() => { if (!cv.clientWidth) { delete cv.dataset.done; return; } const { g, w, h } = sizeCanvas(cv); g.fillStyle = css("--muted"); g.font = "11px sans-serif"; g.fillText("未有圖表", 6, h / 2); });
 }
-function drawMissing() { document.querySelectorAll("#marketGrid canvas,#pfCards canvas,#glAsk canvas").forEach(drawTile); drawGridVisible(); }
+function drawMissing() { document.querySelectorAll("#marketGrid canvas,#glAsk canvas").forEach(drawTile); drawGridVisible(); }
 function drawGridVisible() {
   const cvs = [...document.querySelectorAll("#filterGrid canvas,#semiGrid canvas")];
   if (!("IntersectionObserver" in window)) { cvs.forEach(drawTile); return; }
@@ -1067,7 +1035,7 @@ function renderFilterGrid(groups, items, added, boxId) {
 // 2026-12-14 用戶要求：大市改用指數 NDX（納指 100）、SPX、DJI（有成交額嘅指數代號），加 IWM，共 6 格；
 // 所有以前用 QQQ／VOO 做基準嘅計算同字眼改做 NDX／SPX。舊 data.json 冇 NDX 就退返用 QQQ。
 function benchItem() { const m = D.market || []; return m.find(x => x.label === "NDX") || m.find(x => x.label === "QQQ"); }
-// 強勢股、Semi-Liquid 同持倉細圖共用嘅標籤（2026-12-22 用戶要求持倉都跟同一套規則）
+// 強勢股同 Semi-Liquid 細圖共用嘅標籤（持倉 2026-12-27 用戶要求拎走）
 function tagRows(it) {
   const wn = flags(it).filter(([c, lb]) => (/^(warn|down|low[12])$/.test(c) || /^放量/.test(lb)) && !/^回調中/.test(lb)).map(([c, lb, tip]) => [c === "down" ? "tag-grace" : c === "up" ? "tag-up" : /^low/.test(c) ? "tag-" + c : "tag-earn", lb, tip || ""]);
   // 2026-12-22 用戶要求歸類：領導股一行、警號一行、利好一行
@@ -1075,46 +1043,23 @@ function tagRows(it) {
   rt.forEach(([c, lb, tip]) => { const s = el("span", c, lb); if (tip) s.title = tip; (c === "tag-lead" ? r1 : c === "tag-vol" ? rn : /^tag-(earn|grace|low[12])$/.test(c) ? rw : rg).append(s); });
   return tg;
 }
-// 2026-12-18 用戶要求：持倉都用同大市一樣嘅蠟燭細圖（boxId、items、空嘅時候嘅字；持倉 ticker 後面加細分行業）
-function renderMarketGrid(boxId, list, emptyText) {
-  const box = $(boxId || "marketGrid"); box.replaceChildren();
-  const items = (boxId ? list : D.market) || [];
-  if (!items.length) { box.append(el("div", "empty", emptyText || "未有數據")); return; }
+function renderMarketGrid() {
+  const box = $("marketGrid"); box.replaceChildren();
+  const items = D.market || [];
+  if (!items.length) { box.append(el("div", "empty", "未有數據")); return; }
   items.forEach(it => {
     const t = el("div", "ftile"); t.setAttribute("role", "button"); t.dataset.s = it.s; clickable(t, it, items);
     // 2026-12-18 用戶要求：細圖名只用全名（唔加代號）
     const lb = it.label || tick(it.s), FULL = { NDX: "Nasdaq", SPX: "S&P 500", DJI: "Dow Jones", IWM: "Russell 2000", GOLD: "Gold", BTCUSD: "Bitcoin" };
-    const tk = el("span", "tk", FULL[lb] || lb), sub = boxId ? subFull(it.s, true) : "";
-    if (sub) { const u = el("span", "tsub", sub); u.title = sub; tk.append(u); }
+    const tk = el("span", "tk", FULL[lb] || lb);
     const th = el("div", "th"); th.append(tk,el("span", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 2)));
     const ts = el("div", "ts num"); ts.append(el("b", "near", fmt(it.close, pd(it.close))), document.createTextNode(" · 距高 " + pct(it.d52h) + (it.barDate && it.barDate !== D.tradingDate ? " · 截至 " + it.barDate.slice(5) : "")));
-    const cv = el("canvas"); cv.dataset.s = it.s; cv.setAttribute("aria-hidden", "true"); if (!boxId) cv.dataset.dark = "1";
+    const cv = el("canvas"); cv.dataset.s = it.s; cv.setAttribute("aria-hidden", "true"); cv.dataset.dark = "1";
     const ps = el("div", "ps");
     // 2026-12-12 用戶要求：用返舊大市卡嘅完整標籤（年線、52W 高／低線、EMA9／21、SMA50／200 上定下，加訊號）
-    if (boxId) { // 持倉：均線行照舊，下面用返強勢股細圖嗰套標籤
-      maRows(ps, it);
-      const x = (it.tight ? " · 收窄波幅" : "") + (it.grace ? " · 回調中" : ""); if (x) ts.append(document.createTextNode(x));
-      t.append(th, cv, ts, ps, tagRows(it)); box.append(t);
-    } else {
-      statusChips(ps, it, true);
-      t.append(th, cv, ts, ps); box.append(t);
-    }
+    statusChips(ps, it, true);
+    t.append(th, cv, ts, ps); box.append(t);
     setTimeout(() => drawTile(cv), 0);
-  });
-}
-function cards(box, items, emptyText) {
-  box.replaceChildren();
-  if (!items || !items.length) { box.append(el("div", "empty", emptyText)); return; }
-  items.forEach(it => {
-    const c = el("div", "card"); c.setAttribute("role", "button"); clickable(c, it);
-    const r1 = el("div", "row1"); r1.append(el("span", "tk", it.label || tick(it.s)), el("span", "nm", it.name || ""));
-    const r2 = el("div", "row1"); r2.append(el("span", "px", fmt(it.close, pd(it.close))), el("span", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 2)));
-    if (it.barDate && it.barDate !== D.tradingDate) r2.append(el("span", "sub", "截至 " + it.barDate.slice(5) + " 收市"));
-    const cv = el("canvas", "spark"); const ch = el("div", "chips");
-    const sub = subOf(it.s); if (sub) r1.append(el("span", "tag-sub", subFull(it.s)));
-    statusChips(ch, it);
-    c.append(r1, r2, cv, ch); box.append(c);
-    getChart(it.s).then(P => { requestAnimationFrame(() => sparkFromChart(cv, P)); }).catch(() => { requestAnimationFrame(() => drawLines(cv, it.spark, {})); });
   });
 }
 function cond(v, ok) { const td = el("td", "num"); td.append(el("span", "dot " + (ok ? "y" : "n"), ok ? "✓ " : "✗ "), document.createTextNode(pct(v))); return td; }
@@ -1175,7 +1120,7 @@ function renderOther() {
 const TKSTOP = new Set(["IT", "AI", "RS", "ON", "MA", "PE", "EPS", "ETF", "ADR", "ATR", "IPO"]);
 function linkTickers() {
   const m = new Map(); if (!D) return;
-  [othItems(), semiItems(), D.mag7 || [], D.portfolio || [], (D.filter || {}).items || []].forEach(l => l.forEach(i => { if (!TKSTOP.has(tick(i.s))) m.set(tick(i.s), i); }));
+  [othItems(), semiItems(), D.mag7 || [], (D.filter || {}).items || []].forEach(l => l.forEach(i => { if (!TKSTOP.has(tick(i.s))) m.set(tick(i.s), i); }));
   const w = document.createTreeWalker(document.querySelector("main"), NodeFilter.SHOW_TEXT), ns = [], re = /(^|[^A-Za-z0-9&.$])([A-Z]{1,5})(?![A-Za-z0-9&.%])/g;
   while (w.nextNode()) { const n = w.currentNode, p = n.parentElement; if (p && /[A-Z]/.test(n.nodeValue) && !p.closest("[role=button],[tabindex],a,button,summary,svg,script,style,select,textarea,input,h2,h3")) ns.push(n); }
   ns.forEach(n => {
@@ -1192,7 +1137,7 @@ function loadTags() {
   fetch(src("tags.json"), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => {
     if (t === tgKey) return; tgKey = t;
     try { TG = t ? JSON.parse(t) : null; } catch (e) { TG = null; }
-    if (D) { renderMarketGrid("pfCards", D.portfolio, "Portfolio watchlist 冇股票"); renderFilter(); renderSectors(); renderBrief(); renderEtfRel(); renderSemi(); document.querySelectorAll(".glpile").forEach(x => x._fill()); }
+    if (D) { renderFilter(); renderSectors(); renderBrief(); renderEtfRel(); renderSemi(); document.querySelectorAll(".glpile").forEach(x => x._fill()); }
   }).catch(() => {});
 }
 // 2026-12-22：主頁同 Semi-Liquid 頁共用一個表格
@@ -1399,8 +1344,10 @@ function focusChips(box, cl0, ln, mk) {
   let open = null; const qP = strongSubs().qP;
   // 2026-12-18 用戶要求：表現最亮眼（成員 20 日升幅中位數最高）嗰個 highlight；要有 2 個或以上先標
   const pc = cl.filter(c => c.p20 != null), bestC = pc.length >= 2 ? pc.reduce((a, b) => b.p20 > a.p20 ? b : a) : null;
+  // 2026-12-27 用戶指出 Group move 定義改咗，焦點板塊仲係只計隻數：夠 3 隻但股價唔係一齊郁，標籤直接寫「各有各郁」
+  const soloOf = u => { const x = syncOf(/^Semi/.test(ln) ? "semi" : "main", u); return !x || x.on ? "" : x.c == null ? "股價數據未夠" : "各有各郁"; };
   cl.forEach(c => { const isNew = c.prev != null && c.prev < 3;
-    const ch = mk("tap " + (isNew ? "up" : "") + (c === bestC ? " best" : ""), c.u + (c.its[0] && c.its[0].sector && c.its[0].sector !== "資訊科技" ? "（" + c.its[0].sector + "）" : ""), c.n + " 隻 · " + (isNew ? "新" : "第 " + c.st.k + (c.st.all ? "+" : "") + " 日") + " ▾");
+    const ch = mk("tap " + (isNew ? "up" : "") + (c === bestC ? " best" : ""), c.u + (c.its[0] && c.its[0].sector && c.its[0].sector !== "資訊科技" ? "（" + c.its[0].sector + "）" : ""), c.n + " 隻 · " + (isNew ? "新" : "第 " + c.st.k + (c.st.all ? "+" : "") + " 日") + (soloOf(c.u) ? " · " + soloOf(c.u) : "") + " ▾");
     ch.title = c.ts.join("、") + (c.prev != null ? "；" + md3(c.prevDate) + " " + c.prev + " 隻" : "") + "。同一細分行業有 3 隻或以上喺 " + ln + (c === bestC ? "。成員 20 日升幅中位數最高" : "");
     ch.setAttribute("role", "button"); ch.tabIndex = 0;
     const toggle = () => { const was = open && open.c === c; if (open) { open.line.remove(); open.ch.classList.remove("on"); open = null; } if (was) return;
@@ -1481,7 +1428,7 @@ function renderGlance() {
   const late = glLate(td), ask = !(td in all) && !late && !glOff(); document.body.classList.toggle("ask-on", ask); $("glDate").textContent = td + " 收市";
   const q = $("glAsk"), put = g => { glPut({ [td]: g }); render(); window.scrollTo({ top: 0, behavior: "instant" }); }; q.hidden = !ask; q.replaceChildren();
   // 一週前名單嗰批股（名單規則改咗都唔影響）：估之前睇佢哋對 NDX 嘅升跌，估完睇仲有幾多隻高過 EMA21
-  const h5 = (D.history || []).filter(h => h.date < td).sort((a, b) => a.date < b.date ? 1 : -1)[4], pool = [].concat((D.filter || {}).items || [], othItems(), semiItems(), D.mag7 || [], D.portfolio || []), nx = benchItem();
+  const h5 = (D.history || []).filter(h => h.date < td).sort((a, b) => a.date < b.date ? 1 : -1)[4], pool = [].concat((D.filter || {}).items || [], othItems(), semiItems(), D.mag7 || []), nx = benchItem();
   if (ask) {
     // 2026-12-27 用戶指出：估之前要有圖表同數據睇先，唔係就全憑感覺。只擺原始圖同數，唔擺標籤同解讀
     const see = el("div", "glsee"), blk = t => { const b = el("div", "glb"); b.append(el("div", "glq", t)); see.append(b); return b; }, gen = ++glGen;
@@ -1582,28 +1529,6 @@ function renderBrief() {
   // 2026-12-23 用戶要求：溫度計隔離再加固定規則嘅 Risk On／中性／Off（tools/gauge.py 計，backtests/2026-12-23-risk-on-off-rule.md），撳落去跳去說明
   const rkS = riskLv(D.gauge); if (rkS) { const ra = el("a", "chip gjump " + rkS.cls, "Risk"); ra.href = "#riskr"; ra.append(el("b", null, rkS.t + " ›")); const cs = stEl.querySelectorAll(":scope > .chip"); if (cs.length) cs[cs.length - 1].after(ra); else stEl.prepend(ra); }
   const ecgBox = el("div", "ecg"), scBox = el("div", "ecg score"); ecgBox.hidden = scBox.hidden = true; stEl.append(ecgBox, scBox); renderEcg(ecgBox, scBox);
-  // 2026-12-12 用戶要求：環境分級下面加「地雷」：未來 7 日影響 4–5 分嘅數據（FOMC、CPI、非農、核心 PCE、失業率）同持倉 10 個交易日內業績倒數
-  const mines = [], now = nowMs(), md = new Intl.DateTimeFormat("zh-HK", { timeZone: "Asia/Hong_Kong", month: "numeric", day: "numeric", weekday: "short" });
-  // 2026-12-15 用戶問點解四巫日係星期六：美股星期五收市 = 香港星期六朝早 5 點 → 市場結構事件（kind market）用美國日期
-  const mdNY = new Intl.DateTimeFormat("zh-HK", { timeZone: "America/New_York", month: "numeric", day: "numeric", weekday: "short" });
-  const seen = new Set();
-  ((D.events && D.events.items) || []).forEach(x => {
-    const tm = Date.parse(x.date), nm = x.zh || x.title || ""; if (!isFinite(tm) || tm < now - 3600e3 || tm > now + 7 * 864e5 || impactOf(nm) < 4) return;
-    // 2026-12-15 用戶話地雷太長：括號解釋（例如四巫日嗰段）搬去 hover
-    const short = nm.replace(/ (按年|按月|按季年率)$/, "").replace(/（[^）]*）$/, "");
-    // 2026-12-18 用戶要求：下個星期嘅標「下週三」，避免誤會（星期一開始計；美國日期用紐約時間，其餘用香港時間）
-    const off = x.kind === "market" ? -5 * 3600e3 : 8 * 3600e3, wk = ms => Math.floor((Math.floor((ms + off) / 864e5) + 3) / 7);
-    const dl = (x.kind === "market" ? mdNY : md).format(new Date(tm)), dl2 = wk(tm) > wk(now) ? dl.replace(/（週|\(週/, m => m[0] + "下週") : dl;
-    const k = short + " " + (x.kind === "market" ? "美國 " + dl2 : dl2); if (seen.has(k)) return; seen.add(k); mines.push(["warn", k, nm !== short ? nm : null]);
-  });
-  (D.portfolio || []).filter(it => it.earnTD != null && it.earnTD >= 0 && it.earnTD <= 10).sort((a, b) => a.earnTD - b.earnTD)
-    .forEach(it => mines.push([it.earnTD <= 2 ? "down" : "warn", tick(it.s) + " 業績" + (it.earnTD === 0 ? "今日" : "倒數 " + it.earnTD + " 個交易日")]));
-  const mn = el("div", "mines"); mn.append(el("span", "mlab", "💣 地雷"));
-  if (mines.length) mines.forEach(([c, t2, full]) => { const ch = el("span", "chip " + c, t2); if (full) ch.title = full; mn.append(ch); });
-  else mn.append(el("span", "sub", "未來 7 日冇重大數據，持倉 10 個交易日內冇業績"));
-  mn.title = "重大數據 = 影響 4–5 分（FOMC、CPI、非農、核心 PCE、失業率、四巫日），香港日期；四巫日呢類美股收市事件用美國日期；業績倒數用交易日計";
-  // 2026-12-18 用戶要求移除地雷：唔再加落頁面（數據仍然喺下面事件日曆，持倉業績睇持倉卡）
-  void mn;
   $("stFold").hidden = !stEl.querySelector(":scope > :not([hidden])");
   // 最頂一行狀態：溫度計、廣度、派發日、指數支持位（數據冇就唔顯示）
   const strip = $("briefStrip"); strip.replaceChildren();
@@ -1898,7 +1823,7 @@ const jrLate = v => (v.d && v.d > jrToday()) || (v.xd && v.xd > jrToday()) ? "�
 const jrBusy = () => jrDirty || !!document.querySelector("#jrOpen form");   // 有未儲存嘅字
 const JB = "tradeJournal.backup", jrBacked = () => { try { localStorage.setItem(JB, String(Date.now())); } catch (e) {} $("jrWarn").hidden = true; };
 const jrNum = v => { const x = parseFloat(String(v == null ? "" : v).replace(/,/g, "")); return isFinite(x) && x > 0 ? x : null; };
-const jrItem = tk => D ? [].concat((D.filter || {}).items || [], D.mag7 || [], D.portfolio || [], semiItems(), othItems()).find(i => tick(i.s) === tk) : null;
+const jrItem = tk => D ? [].concat((D.filter || {}).items || [], D.mag7 || [], semiItems(), othItems()).find(i => tick(i.s) === tk) : null;
 // 2026-12-27 用戶要求：板塊自動入。次序：今日數據 → 跳空名單 → 細分行業標籤 → 以前記過嗰隻；全部冇先畀佢揀
 function jrFind(tk) {
   if (!tk) return null; const hit = o => Object.keys(o || {}).find(k => tick(k) === tk), it = jrItem(tk), g = jrGap && jrGap.find(r => tick(r.s) === tk);
@@ -2187,7 +2112,7 @@ function renderSectorPage() {
   qa("前兩個月、近一個月、近一星期，方向係咪一致？", "最重要呢步：前兩個月同近一個月都強，先算一直強；得近一個月強，就係近月轉強；前兩個月強但近一個月弱，就係近月轉弱。近一星期用嚟睇有冇開始變。");
   const dn = E.down && all.filter(r => r.dn != null).sort((a, b) => b.dn - a.dn); const upd = dn && dn.filter(r => r.dn > 0);
   qa("大市跌嗰日，邊個企得住？", dn && dn.length ? md(E.down.date) + " SPY 跌 " + Math.abs(E.down.spy).toFixed(1) + "%：" + (upd.length ? "仲升到嘅有" + upd.slice(0, 3).map(r => r.name + " +" + r.dn.toFixed(1) + "%").join("、") : "冇一個升") + "；跌得最多係" + dn[dn.length - 1].name + " " + dn[dn.length - 1].dn.toFixed(1) + "%。" : "近 10 個交易日 SPY 冇明顯跌過。");
-  qa("成個板塊郁，定係得幾隻大股？", "科技睇強勢股名單嘅焦點板塊，防守睇防守板塊廣度；其他板塊頁面未有數據，可以喺 TradingView 睇成份股同成交量。");
+  qa("成個板塊郁，定係得幾隻大股？", "科技睇強勢股名單有冇標 Group move（焦點板塊只計隻數），防守睇防守板塊廣度；其他板塊頁面未有數據，可以喺 TradingView 睇成份股同成交量。");
   pn("睇板塊問自己 4 條問題", q);
   const s4 = E.sec.concat(E.tech).slice().sort((a, b) => b.m4 - a.m4), old = l => l.map(r => r.name + "（之後 " + sg(r.since, 1) + "）").join("、");
   pn("點樣練", ul(["每個週末睇一次就夠，大約 5 分鐘；日日睇好易俾雜訊帶走", "先唔好睇數，寫低你估最強同最弱嘅三個，再對答案", "寫低邊個近月轉強、邊個近月轉弱，四星期後返嚟睇自己有冇睇啱"]), el("h3", "s4h", "四星期前嘅答案（" + md(E.then) + "）"), ul(["當時最強：" + old(s4.slice(0, 3)), "當時最弱：" + old(s4.slice(-3).reverse())]), el("div", "sub", "之後 = 由嗰日到今日，跑贏或跑輸 SPY 幾多個百分點"));
@@ -2206,7 +2131,6 @@ function render() {
   if (D.status === "market_closed") pm.append(el("div", "banner warn", "美股 " + (D.closedDate || "上個交易日") + " 休市，以下係最近一個交易日（" + D.tradingDate + "）嘅數據。"));
   $("stamp").textContent = D.tradingDate ? D.tradingDate + " 收市數據 · 自動更新於 " + new Intl.DateTimeFormat("zh-HK", { timeZone: "Asia/Hong_Kong", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(D.generatedAt)) + " 香港時間" : "未有數據";
   renderMarketGrid();
-  renderMarketGrid("pfCards", D.portfolio, "Portfolio watchlist 冇股票");
   renderFilter(); renderSectors(); renderMag(); renderEtfRel(); renderHistory();
   renderGlance(); renderBrief(); renderGauge(); renderEvents(); renderReview(); renderSemi(); renderSectorPage();
   placeSections(); setView(false); if (jrOn() && !jrLink()) { jrFill(); if ($("jrForm").jrAuto) $("jrForm").jrAuto(); }
@@ -2217,8 +2141,8 @@ function render() {
 function placeSections() {
   const wkend = !!(D && RV && ["weekly", "monthly"].some(k => RV[k] && RV[k].date === D.tradingDate));
   // 2026-12-19 用戶要求：板塊 ETF 一直排溫度計前面，只有週結會郁位
-  const order = wkend ? ["glance", "review", "today", "market", "etfrel", "gauge", "portfolio", "filter", "exlead", "life", "mag7", "history"]
-    : ["glance", "today", "market", "etfrel", "gauge", "portfolio", "filter", "exlead", "life", "mag7", "history", "review"];
+  const order = wkend ? ["glance", "review", "today", "market", "etfrel", "gauge", "filter", "exlead", "life", "mag7", "history"]
+    : ["glance", "today", "market", "etfrel", "gauge", "filter", "exlead", "life", "mag7", "history", "review"];
   const main = document.querySelector("main"), fine = main.querySelector("p.fine"), nav = document.querySelector("nav.jump");
   order.forEach((id, i) => { const s = $(id); if (s) { main.insertBefore(s, fine); s.style.paddingTop = i ? "" : "16px"; } const a = nav.querySelector('a[href="#' + id + '"]'); if (a) nav.append(a); });
 }
@@ -2439,7 +2363,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-27s";
+const PAGE_VER = "2026-12-27t";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
@@ -2470,7 +2394,7 @@ function load(first) {
       if (!first && D && key === lastRaw) { renderEvents(); if (document.body.classList.contains("ask-on") && glLate(D.tradingDate)) renderGlance(); return; } // 數據冇變，但時間會過：事件日曆同「先估後睇」截止都要跟
       const d = JSON.parse(raw); lastRaw = key; SJ = null; jrNdx = null; jrNdxAt = 0; // 記分牌同交易日誌用嘅大市數據都要跟新，唔可以用舊嗰份
       const y = window.scrollY; D = d; chartCache.clear(); render();
-      if (!first) { if (jrOn() && !jrLink()) jrShow(); window.scrollTo(0, y); if (openIt && !openIt.gapRow) { const s = openIt.s, all = [].concat(D.market || [], D.portfolio || [], D.mag7 || [], (D.filter || {}).items || [], semiItems(), othItems()); const n = all.find(i => i.s === s); if (n) openDetail(n); else closeDetail(); } }
+      if (!first) { if (jrOn() && !jrLink()) jrShow(); window.scrollTo(0, y); if (openIt && !openIt.gapRow) { const s = openIt.s, all = [].concat(D.market || [], D.mag7 || [], (D.filter || {}).items || [], semiItems(), othItems()); const n = all.find(i => i.s === s); if (n) openDetail(n); else closeDetail(); } }
     })
     .catch(() => { if (first) { $("pagemsg").append(el("div", "banner warn", "讀唔到今日數據，遲啲會自動再試。")); $("stamp").textContent = "未有數據"; } lastCheck = 0; })
     .finally(() => { loading = false; });
