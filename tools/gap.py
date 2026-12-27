@@ -13,7 +13,7 @@ COLS = ["close", "high", "low", "gap", "change", "change_from_open", "Value.Trad
 SCR = OUT + "/screener/" + "_".join(re.sub(r"[^A-Za-z0-9.]", "_", c) for c in COLS) + ".json"
 HOL = {"2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25",
        "2027-12-24", "2028-01-17", "2028-02-21", "2028-04-14", "2028-05-29", "2028-06-19", "2028-07-04", "2028-09-04", "2028-11-23", "2028-12-25"}
-PRE, MULT, MCAP, MAXC, KEEP = 1.5, 2.0, 1.0, 50, 5  # MAXC 50: user OK with 50-100 TradingView calls a day (12/23); KEEP 5 trading days (user 12/23)
+PRE, MULT, MCAP, MAXC, KEEP, KEEPX = 1.5, 2.0, 1.0, 50, 10, 5  # MAXC 50: user OK with 50-100 TradingView calls a day (12/23); user 12/27: a stock stays KEEP trading days, an expired one (brk) KEEPX, both counted from the gap day
 safe = lambda s: re.sub(r"[^A-Za-z0-9.]", "_", s)
 load = lambda p: json.load(open(p, encoding="utf-8"))
 def ohlcv(s, n=60):
@@ -38,9 +38,20 @@ def extend(CD, s, b, D):  # 2026-12-26: an earlier day's stock gets its newest d
     g = load(p); o = [dict(zip(K6, q)) for q in zip(*(g[k] for k in K6))]; q = next((x for x in b if x["t"] == o[-1]["t"]), None)
     if not q or abs(q["c"] / o[-1]["c"] - 1) > 0.005: return False
     chart(CD, s, [x for x in o if x["t"] < b[0]["t"]] + b); return True
+def age(d, D):  # trading days from d to D, d itself = 1
+    x, n = dt.date.fromisoformat(d), 1
+    while x.isoformat() < D:
+        x += dt.timedelta(days=1); n += x.weekday() < 5 and x.isoformat() not in HOL
+    return n
+def stay(days, D):  # after the update: expired stocks leave after KEEPX trading days (one that expires later is still shown on the day it broke), the others after KEEP; an old day without stocks goes too
+    o = []
+    for d in days:
+        a = age(d["date"], D); rows = [r for r in d["rows"] if not r.get("brk") or a <= KEEPX or r["brk"] == D]
+        if a <= KEEPX or (a <= KEEP and rows): o.append(dict(d, rows=rows))
+    return o
 def older(D):  # the stocks of the earlier days that stay on the page together with day D
     g = load("gap.json") if os.path.exists("gap.json") else {"days": []}
-    return [r["s"] for d in [x for x in g["days"] if x["date"] < D][:KEEP - 1] for r in d["rows"] if not r.get("brk")]
+    return [r["s"] for d in g["days"] if d["date"] < D and age(d["date"], D) <= KEEP for r in d["rows"] if not r.get("brk")]
 def tday():  # the last NYSE trading day before today's Hong Kong date
     d = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=8)).date() - dt.timedelta(days=1)
     while d.weekday() > 4 or d.isoformat() in HOL: d -= dt.timedelta(days=1)
@@ -93,12 +104,13 @@ def main(a):
             if not x or not levels(r, [p for p in x[0] if p["d"] <= D], D): bad.append(r["s"] + " (AVWAP not updated)")
             rows.append(dict(r, cap=round(cap, 1), d52h=None if d52 is None else round(d52, 1), sector=i.get("sector", ""), sub=i.get("sub", ""), why=i.get("why", ""), src=(i.get("src") or [])[:2]))
         g = load(path) if os.path.exists(path) else {"days": []}
-        g["days"] = sorted([x for x in g["days"] if x["date"] != D] + [{"date": D, "rows": rows}], key=lambda x: x["date"], reverse=True)[:KEEP]
+        g["days"] = sorted([x for x in g["days"] if x["date"] != D] + [{"date": D, "rows": rows}], key=lambda x: x["date"], reverse=True); g["days"] = [x for x in g["days"] if age(x["date"], D) <= KEEP]
         for d in g["days"]:  # the earlier days' stocks: AVWAP and big chart up to D
             for r in [q for q in d["rows"] if d["date"] < D and not q.get("brk")]:
                 x = ohlcv(r["s"]); b = [p for p in x[0] if p["d"] <= D] if x else []
                 if not b or b[-1]["d"] != D or not levels(r, b, d["date"]): bad.append(r["s"] + " (AVWAP not updated)")
                 elif not extend(CD, r["s"], b, D): bad.append(r["s"] + " (chart not extended)")
+        g["days"] = stay(g["days"], D)
         g["updated"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         json.dump(g, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
         want = {safe(r["s"]) + ".json" for d in g["days"] for r in d["rows"]}

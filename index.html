@@ -76,6 +76,11 @@ body:not(.jr-on) #journal,body.jr-on main>section:not(#journal),body.jr-on nav.j
 @media (max-width:520px){header.top .swap{padding:3px 9px;font-size:13px}}
 /* 2026-12-23 用戶要求：板塊獨立頁（網址 #sectors），唔想第一眼睇到佢 */
 body.gapv>:not(.drawer){display:none!important} /* 2026-12-23：由跳空頁（gap.html）撳入嚟睇大圖，淨係顯示大圖 */
+/* 2026-12-27 用戶要求：最頂三行講大市；每日先估後睇（未撳之前主頁其他內容收埋） */
+body.ask-on:not(.semi-on):not(.sec-on):not(.jr-on) main>section:not(#glance),body.ask-on:not(.semi-on):not(.sec-on):not(.jr-on) nav.jump,body.ask-on:not(.semi-on):not(.sec-on):not(.jr-on) main>.fine,body.ask-on:not(.semi-on):not(.sec-on):not(.jr-on) main>details,body.ask-on #glRows,body.ask-on #glNote,body.ask-on #glLog{display:none!important}
+.glrow{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:0 10px;padding:9px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;cursor:pointer}.glrow:first-child{border-top:0;padding-top:2px}.glrow .k{color:var(--muted);font-size:14px;line-height:1.6}.glrow .v{font-size:16px;font-weight:600;line-height:1.45}.glrow .v .up{color:var(--up)}.glrow .v .down{color:var(--down)}.glrow .d{grid-column:2;color:var(--muted);font-size:12.5px;line-height:1.5}
+.glask p{margin:0 0 10px;font-size:16px;font-weight:600}.glask .bt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.glask .bt button{font:600 17px/1.2 var(--f-body);padding:14px 4px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.glask .bt button:hover,.glask .bt button:focus-visible{border-color:var(--accent)}
+.gllnk{border:0;background:none;color:var(--accent);font:500 13px/1.6 var(--f-body);padding:4px 0;margin:6px 14px 0 0;cursor:pointer}.gllog{margin:8px 0 0;padding-left:1.2em;font-size:13.5px;line-height:1.7}#glIO{width:100%;height:64px;margin-top:6px;font-size:12px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
 body:not(.sec-on) #sectors,body.sec-on main>section:not(#sectors),body.sec-on nav.jump,body.sec-on main>.fine{display:none!important}
 #sectors .panel{margin-top:12px}#sectors .s4h{margin-top:14px}#sectors .panel>.sub{margin-top:8px}#sectors h3{margin:0 0 6px}#sectors .sq{margin:0;padding-left:1.4em;line-height:1.7}#sectors .sq li+li{margin-top:10px}#sectors .sq b{display:block}#sectors .sq div{color:var(--muted);font-size:14px}#sectors .sgrp td{text-align:left;color:#14161c;background:#d9dce6;font-size:13.5px;font-weight:700;padding:6px 10px}
 #sectors table{min-width:0}#sectors th:first-child,#sectors td:first-child{text-align:left}#sectors td:first-child .sub{margin-left:5px}@media (max-width:520px){#sectors th,#sectors td{padding:7px 5px}#sectors td:first-child .sub{display:block;margin:0}}
@@ -447,13 +452,22 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
 
 <main class="wrap">
   <div id="pagemsg"></div>
+  <!-- 2026-12-27 用戶要求：一眼睇到大市狀況：三行放最頂（週末都係），先估後睇 -->
+  <section id="glance" hidden><div class="panel brief">
+    <div class="sec-head" style="margin-bottom:6px"><h2>大市而家點</h2><span class="sub" id="glDate"></span></div>
+    <div class="glask" id="glAsk" hidden></div>
+    <div id="glRows"></div>
+    <details class="gcritd" id="glNote"><summary>睇說明</summary><div class="sub">大跌風險即係 Risk 標籤：On = 低、中性 = 中等、Off = 高。佢講之後大跌嘅機會高唔高，唔係講升定跌，亦都講唔到你入場會唔會贏。NDX 嗰行講今日收市喺邊幾條均線上面或者下面。強勢股嗰行睇一週前（5 個交易日前）名單嗰批股，今日收市仲有幾多隻高過 EMA21；唔用今日名單，因為入名單本身就要高過 EMA21。三行都係講現況，試過嘅指標冇一個可以穩定預測之後升定跌。</div></details>
+    <details class="gcritd" id="glLog"><summary id="glLogH">先估後睇</summary><div id="glLogB"></div><div class="sub" style="margin-top:8px">每日撳一次，之後自動用 NDX 對答案。5 個交易日後升 1.6% 或以上 = 好，跌 0.7% 或以上 = 差；20 個交易日後升 4.2% 或以上 = 好，跌 0.4% 或以上 = 差；其餘 = 普通。咁分係因為 2018 年起三樣各佔大約三分一，亂估都有三分一啱。日日估，20 日結果重疊得好犀利，要幾個月先睇得出你準唔準。下一個交易日開咗市就唔可以再估。紀錄淨係存喺呢個瀏覽器，手機同電腦各有各存，想合埋或者備份就用下面兩個掣。</div><button type="button" class="gllnk" id="glCopy">複製紀錄</button><button type="button" class="gllnk" id="glPaste">貼上紀錄</button><span class="sub" id="glMsg"></span><textarea id="glIO" aria-label="先估後睇紀錄" hidden></textarea></details>
+  </div></section>
   <!-- 2026-12-12 大市改做同 Filter 一樣嘅細圖；2026-12-22 用戶要求：重點搬返上大市前面 -->
   <section id="today"><div class="panel brief">
     <div class="sec-head" style="margin-bottom:6px"><h2>今日重點</h2><span class="sub" id="briefDate"></span></div>
     <!-- 2026-12-23 用戶要求：重點同當日市場解讀置頂，一句講完；同日再要求拎走「睇詳細分析」 -->
     <p class="headline" id="briefHead"></p>
-    <div class="stance" id="briefStance" hidden></div>
     <div class="strip" id="briefStrip" hidden></div>
+    <!-- 2026-12-27 用戶同意：最頂已經有三行，三個標籤、升級條件同狀態檢查收埋；廣度照留喺面 -->
+    <details class="gcritd" id="stFold" hidden><summary>睇模式、溫度計、Risk 標籤同升級條件</summary><div class="stance" id="briefStance" style="margin-top:8px"></div></details>
     <div id="evWrap" hidden><h3>事件日曆</h3><div class="evlist" id="evBody"></div></div>
   </div></section>
   <section id="market"><div class="sec-head"><h2>大市</h2><span class="sub">NDX · SPX · DJI · IWM · 黃金 · BTC · 撳開大圖</span></div><div class="fgrid mgrid" id="marketGrid"></div></section>
@@ -904,7 +918,7 @@ function gapStats(it) { // 跳空頁嘅數字（gap.json），唔係收市日報
     ["成交額", "$" + fmt(it.val / 10, 2) + "B（前日50日均嘅 " + fmt(it.mult, 1) + "×）"], ["市值", it.cap == null ? "—" : "$" + fmt(it.cap, 1) + "B"]];
   const st = $("dStats"); st.replaceChildren(...rows.map(([k, v, c]) => { const d = el("div"); d.append(el("span", null, k), el("span", "num" + (c ? " " + c : ""), v)); return d; }));
   if (it.low != null) { const sd = x => (+x.slice(5, 7)) + "/" + (+x.slice(8)), lv = (k, v, c) => { const d = el("div"); d.style.gridColumn = "1/-1"; d.append(el("span", null, k), el("span", c, v)); st.append(d); }; // 2026-12-26 用戶要求：跳空日低位同 AVWAP；跌穿低位就當失效
-    if (it.avw != null && !it.brk) lv("跳空日低位／AVWAP", "$" + fmt(it.low, pd(it.low)) + "/" + fmt(it.avw, pd(it.avw)) + "（計到 " + sd(it.avwd) + "）", "num"); else lv("跳空日低位", "$" + fmt(it.low, pd(it.low)), "num"); if (it.brk) lv("狀態", "已失效（" + sd(it.brk) + " 跌穿跳空日低位）", "down"); }
+    if (it.avw != null && !it.brk) lv("跳空日低位／AVWAP", "$" + fmt(it.low, pd(it.low)) + "/" + fmt(it.avw, pd(it.avw)) + "（計到 " + sd(it.avwd) + "）", "num"); else lv("跳空日低位", "$" + fmt(it.low, pd(it.low)), "num"); if (it.brk) { lv("狀態", "已失效（" + sd(it.brk) + " 跌穿跳空日低位）", "down"); st.prepend(st.lastChild); } }
   const nw = el("div"); nw.style.gridColumn = "1/-1"; nw.append(el("span", null, "新聞"), el("span", null, it.why || "—")); st.append(nw);
   (it.src || []).filter(x => x && /^https:\/\//.test(x.u)).forEach(x => { const d = el("div"); d.style.gridColumn = "1/-1"; const a = el("a", null, (x.p ? x.p + "：" : "") + (x.t || "")); a.href = x.u; a.target = "_blank"; a.rel = "noopener"; d.append(a); st.append(d); });
 }
@@ -1138,7 +1152,7 @@ function renderOther() {
   const card = i => {
     const o = el("div", "oth"), r = el("div", "r1"), z = el("div", "ts num"); o.setAttribute("role", "button"); o.dataset.s = i.s; clickable(o, i, list);
     r.append(el("b", "tk", tick(i.s)), el("span", "tag-sub", i.sub)); if (g.get(i.sub).length >= 3) r.append(gmTag("oth", i.sub, "非 IT 合格"));
-    z.append(el("span", (i.chg || 0) >= 0 ? "up" : "down", pct(i.chg, 1)), el(i.d52h != null && Math.abs(i.d52h) <= 10 ? "b" : "span", null, "距高 " + pct(i.d52h)));
+    z.append(el("span", (i.chg || 0) >= 0 ? "up" : "down", pct(i.chg, 1)), el(i.d52h != null && Math.abs(i.d52h) <= 10 ? "b" : "span", null, "距高 " + pct(i.d52h))); { const x = (i.tight ? " · 收窄波幅" : "") + (i.grace ? " · 回調中" : ""); if (x) z.lastChild.append(document.createTextNode(x)); } // 2026-12-27 用戶要求：同其他細圖一樣寫收窄波幅、回調中
     o.append(r, addTags(el("div", "bz", i.biz), i.s), z); return o; };
   $("othBox").replaceChildren(...[...bs].map(([sec, v]) => { const w = el("div", v.length === 1 ? "one" : null), h = el("div", "osh", sec || "其他"), c = el("div", "othg"); w.style.setProperty("--n", v.length); h.append(el("span", "num", v.length + " 隻")); c.append(...v.map(card)); w.append(h, c); return w; }));
 }
@@ -1432,6 +1446,57 @@ function stripRows() {
     rows.breadth.box.prepend(miniChart(bh.map(x => x.date), [{ name: "S&P500", cls: "s5", v: sb, fmt: v => Math.round(v) + "%" }].concat(sq.some(v => v != null) ? [{ name: "NQ", cls: "nq", v: sq, fmt: v => Math.round(v) + "%" }] : [], si.some(v => v != null) ? [{ name: "IWM", cls: "sl", v: si, fmt: v => Math.round(v) + "%" }] : []), { min: 0, max: 100, mid: 50, h: 120, legend: false, tail: true, yfmt: v => v + "%" })); } }
   return rows;
 }
+// 2026-12-27 用戶要求：最頂三行 + 先估後睇（backtests/2026-12-27-market-read.md）。三行只用已有數據，唔加新訊號
+const MG = "mktGuess", GL = ["好", "普通", "差"], GCUT = { 5: [-0.7, 1.6], 20: [-0.4, 4.2] }, GMEM = {}; let glGen = 0;
+const NYHOL = new Set(["2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24", "2028-01-17", "2028-02-21", "2028-04-14", "2028-05-29", "2028-06-19", "2028-07-04", "2028-09-04", "2028-11-23", "2028-12-25"]); // 同 tools/gap.py 一樣
+const glOk = o => { const r = {}; if (o && typeof o === "object" && !Array.isArray(o)) Object.keys(o).forEach(d => { if (/^\d{4}-\d{2}-\d{2}$/.test(d) && (o[d] === "" || GL.includes(o[d]))) r[d] = o[d]; }); return r; };
+const glAll = () => { let o = {}; try { o = glOk(JSON.parse(localStorage.getItem(MG) || "{}")); } catch (e) {} return Object.assign(o, GMEM); };
+function glPut(x) { Object.assign(GMEM, x); try { localStorage.setItem(MG, JSON.stringify(glAll())); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); return true; } catch (e) { return false; } }
+// 下一個交易日 9:30 開咗市就太遲
+function glLate(td) {
+  const x = new Date(td + "T12:00:00Z"), iso = () => x.toISOString().slice(0, 10); do x.setUTCDate(x.getUTCDate() + 1); while (x.getUTCDay() % 6 === 0 || NYHOL.has(iso()));
+  const n = new Date(nowMs()); return etY.format(n) + " " + new Intl.DateTimeFormat("en-GB", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit" }).format(n) >= iso() + " 09:30";
+}
+const glRes = (k, v) => v <= GCUT[k][0] ? "差" : v >= GCUT[k][1] ? "好" : "普通";
+function renderGlance() {
+  const td = D && D.tradingDate, all = glAll(), md = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)); $("glance").hidden = !td; if (!td) return;
+  const late = glLate(td), ask = !(td in all) && !late && !GAPV; document.body.classList.toggle("ask-on", ask); $("glDate").textContent = td + " 收市";
+  const q = $("glAsk"), put = g => { glPut({ [td]: g }); render(); window.scrollTo({ top: 0, behavior: "instant" }); }; q.hidden = !ask; q.replaceChildren();
+  if (ask) {
+    const bt = el("div", "bt"), sk = el("button", "gllnk", "今日唔估，直接睇"); sk.type = "button"; sk.addEventListener("click", () => put(""));
+    GL.forEach(g => { const b = el("button", null, g); b.type = "button"; b.addEventListener("click", () => put(g)); bt.append(b); });
+    q.append(el("p", null, "未睇之前，你估大市之後點？"), bt, el("div", "sub", "撳咗先見到今日內容。5 個同 20 個交易日後，自動用 NDX 對答案。"), sk); q.querySelector(".sub").style.marginTop = "8px"; return;
+  }
+  const box = $("glRows"), row = (k, v, d, go) => { const r = el("a", "glrow"), b = el("span", "v"); b.append(...v); r.append(el("span", "k", k), b); if (d) r.append(el("span", "d", d)); if (typeof go === "string") r.href = go; else { r.setAttribute("role", "button"); r.tabIndex = 0; go(r); } box.append(r); }; box.replaceChildren();
+  const rk = riskLv(D.gauge), RT = { on: ["低", "up", "2 成"], mid: ["中等", "", "3 成"], off: ["高", "down", "4 成半"] };
+  if (rk) { const r = rk.r, t = RT[r.level]; row("大跌風險", [el("span", t[1], t[0])], "2022 年起，呢個讀數之後 20 日，NDX 跌超過 5% 嘅機會約 " + t[2] + (r.raw !== r.level && RT[r.raw] ? "。最新讀數係「" + RT[r.raw][0] + "」，第 " + r.run + " 日，連續 3 日先轉" : ""), "#riskr"); }
+  const nx = benchItem();
+  if (nx) {
+    const ls = [["EMA21", nx.ema21], ["SMA50", nx.sma50], ["SMA200", nx.sma200]].filter(x => x[1] != null), up = ls.filter(x => nx.close >= x[1]).map(x => x[0]).join("、"), dn = ls.filter(x => nx.close < x[1]).map(x => x[0]).join("、"), ms = (D.marketState || []).find(x => x.label === nx.label), v = [];
+    if (up) v.push(el("span", "up", up + " 上面")); if (up && dn) v.push(document.createTextNode("，")); if (dn) v.push(el("span", "down", dn + " 下面"));
+    row(nx.label || "NDX", v, (ms && ms.sideDays && ms.vsSma50 != null ? "SMA50 " + (ms.vsSma50 >= 0 ? "上面" : "下面") + "第 " + ms.sideDays + " 日，" : "") + "距 52 週高 " + pct(nx.d52h), r => clickable(r, nx, D.market));
+  }
+  // 一週前名單嗰批股，今日仲有幾多隻高過 EMA21（名單規則改咗都唔影響）
+  const h5 = (D.history || []).filter(h => h.date < td).sort((a, b) => a.date < b.date ? 1 : -1)[4], pool = [].concat((D.filter || {}).items || [], othItems(), semiItems(), D.mag7 || [], D.portfolio || []);
+  if (h5 && (h5.symbols || []).length) { const its = h5.symbols.map(s => pool.find(i => i.s === s && i.ema21 != null && (!i.barDate || i.barDate === td))).filter(Boolean), n = its.length, k = its.filter(i => i.close >= i.ema21).length, ms = h5.symbols.length - n;
+    if (n) row("強勢股", [document.createTextNode(n + " 隻" + (k === n ? "全部" : "之中 " + k + " 隻") + "仲喺 EMA21 上面")], "睇緊一週前（" + md(h5.date) + "）名單嗰批" + (ms ? "，" + ms + " 隻冇數據未計" : ""), "#filter"); }
+  const me = all[td]; $("glLogH").textContent = "先估後睇：" + (me ? "今日你估「" + me + "」" : late && me == null ? "今日冇估，開咗市就唔計" : "今日冇估");
+  const gen = ++glGen, body = $("glLogB"), ds = Object.keys(all).filter(d => all[d] && d <= td).sort().reverse();
+  getChart("NASDAQ:NDX").then(P => P, () => null).then(P => {
+    if (gen !== glGen) return; body.replaceChildren(); const ix = new Map(); if (P) P.t.forEach((t, i) => ix.set(etDate(t), i));
+    const res = (d, k) => { const i = ix.get(d); return i == null || i + k >= P.n ? null : (P.c[i + k] / P.c[i] - 1) * 100; };
+    if (!ds.length) body.append(el("div", "sub", "未有紀錄")); else {
+      const st = [5, 20].map(k => { const r = ds.map(d => [all[d], res(d, k)]).filter(x => x[1] != null), ok = r.filter(x => glRes(k, x[1]) === x[0]).length; return k + " 日後：" + (r.length >= 20 ? r.length + " 次啱 " + ok + " 次（亂估大約啱 " + Math.round(r.length / 3) + " 次）" : r.length + " 次有答案，夠 20 次先計啱幾多"); });
+      const u = el("ul", "gllog"); st.forEach(x => u.append(el("li", null, x))); body.append(u);
+      const l = el("ul", "gllog"); ds.slice(0, 10).forEach(d => { const p = k => { const v = res(d, k); return k + " 日後" + (v == null ? "未到" : " " + pct(v) + " = " + glRes(k, v) + (glRes(k, v) === all[d] ? " ✓" : " ✗")); }; l.append(el("li", null, md(d) + " 估「" + all[d] + "」：" + p(5) + "，" + p(20))); }); body.append(l);
+    }
+    if (me) { const b = el("button", "gllnk", "撳錯咗？今日唔計"); b.type = "button"; b.addEventListener("click", () => { glPut({ [td]: "" }); renderGlance(); }); body.append(b); }
+  });
+}
+$("glCopy").addEventListener("click", () => { const x = JSON.stringify(glAll()), m = $("glMsg"), man = () => { const t = $("glIO"); t.hidden = false; t.value = x; t.select(); m.textContent = "自動複製唔到，請自己複製格入面嘅字"; }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(x).then(() => { m.textContent = "已複製"; }, man); else man(); });
+$("glPaste").addEventListener("click", () => { const t = $("glIO"), m = $("glMsg"); if (t.hidden || !t.value.trim()) { t.hidden = false; t.value = ""; t.focus(); m.textContent = "貼入下面格仔，再撳一次「貼上紀錄」"; return; }
+  let j = null; try { j = glOk(JSON.parse(t.value)); } catch (e) {} if (!j || !Object.keys(j).length) { m.textContent = "呢段唔係紀錄"; return; }
+  const a = glAll(), add = {}; Object.keys(j).forEach(d => { if (!a[d] && j[d]) add[d] = j[d]; }); m.textContent = glPut(add) ? "加入咗 " + Object.keys(add).length + " 日" : "儲存唔到，瀏覽器唔畀寫入"; t.value = ""; t.hidden = true; renderGlance(); });
 function renderBrief() {
   const b = D.brief || null, head = $("briefHead");
   $("briefDate").textContent = D.tradingDate ? D.tradingDate + " 收市" : "";
@@ -1467,7 +1532,7 @@ function renderBrief() {
   mn.title = "重大數據 = 影響 4–5 分（FOMC、CPI、非農、核心 PCE、失業率、四巫日），香港日期；四巫日呢類美股收市事件用美國日期；業績倒數用交易日計";
   // 2026-12-18 用戶要求移除地雷：唔再加落頁面（數據仍然喺下面事件日曆，持倉業績睇持倉卡）
   void mn;
-  stEl.hidden = !stEl.children.length;
+  $("stFold").hidden = !stEl.querySelector(":scope > :not([hidden])");
   // 最頂一行狀態：溫度計、廣度、派發日、指數支持位（數據冇就唔顯示）
   const strip = $("briefStrip"); strip.replaceChildren();
   // 2026-12-14 用戶要求：標籤唔好痴埋一舊，分類每類一行（風險／廣度／大市／均線）
@@ -1922,7 +1987,7 @@ function render() {
   renderMarketGrid();
   renderMarketGrid("pfCards", D.portfolio, "Portfolio watchlist 冇股票");
   renderFilter(); renderSectors(); renderMag(); renderEtfRel(); renderHistory();
-  renderBrief(); renderGauge(); renderEvents(); renderReview(); renderSemi(); renderSectorPage();
+  renderGlance(); renderBrief(); renderGauge(); renderEvents(); renderReview(); renderSemi(); renderSectorPage();
   placeSections(); setView(false);
 }
 // 2026-12-18 用戶要求：週結搬去大市後面、重點前面；其他時候週結搬去最尾（歷史後面），板塊 ETF 頂返週結原本位置（重點後面）。跳去掣跟同一個次序
@@ -1931,8 +1996,8 @@ function render() {
 function placeSections() {
   const wkend = !!(D && RV && ["weekly", "monthly"].some(k => RV[k] && RV[k].date === D.tradingDate));
   // 2026-12-19 用戶要求：板塊 ETF 一直排溫度計前面，只有週結會郁位
-  const order = wkend ? ["review", "today", "market", "etfrel", "gauge", "portfolio", "filter", "exlead", "life", "mag7", "history"]
-    : ["today", "market", "etfrel", "gauge", "portfolio", "filter", "exlead", "life", "mag7", "history", "review"];
+  const order = wkend ? ["glance", "review", "today", "market", "etfrel", "gauge", "portfolio", "filter", "exlead", "life", "mag7", "history"]
+    : ["glance", "today", "market", "etfrel", "gauge", "portfolio", "filter", "exlead", "life", "mag7", "history", "review"];
   const main = document.querySelector("main"), fine = main.querySelector("p.fine"), nav = document.querySelector("nav.jump");
   order.forEach((id, i) => { const s = $(id); if (s) { main.insertBefore(s, fine); s.style.paddingTop = i ? "" : "16px"; } const a = nav.querySelector('a[href="#' + id + '"]'); if (a) nav.append(a); });
 }
@@ -2153,7 +2218,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-26p";
+const PAGE_VER = "2026-12-27a";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");

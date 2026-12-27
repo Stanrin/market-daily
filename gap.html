@@ -23,7 +23,7 @@ details.day>summary{cursor:pointer;list-style:none}details.day>summary::-webkit-
 details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}details.day[open]>summary h2::after{content:"▾"}
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}@media (min-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}.card{min-width:0}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;transition:border-color .15s}.card:hover,.card:focus-visible{border-color:var(--accent);outline:none}.big{margin-left:auto;color:var(--accent);text-decoration:none;font-size:12.5px;white-space:nowrap}
-.top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.brk{margin-bottom:6px}.brk .chip{font-size:13px;padding:2px 10px}.top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .tk{font:700 18px/1.2 var(--f-num);text-decoration:none}.tk:hover{text-decoration:underline}
 .nm{color:var(--muted);font-size:13px;flex:1 1 140px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
@@ -47,7 +47,7 @@ details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}de
     <li>當日成交額 ≥ 50 日平均 2 倍</li>
   </ul></details>
   <div id="box"><div class="none">載入中…</div></div>
-  <details class="crit fine"><summary>說明</summary><p>撳每張卡睇大圖（同收市日報一樣）。卡底細圖係最近 1 個月：淺色底 = 跳空嗰日，虛線 = 嗰日最高、收市同最低（大圖由嗰日起畫埋最低位），黃色帶 = 裂口（前一日最高至嗰日最低）；底部成交額，實色 = 前 50 日平均 2 倍或以上，紫線 = 前 50 日平均。缺口 = 當日最低高過昨日最高幾多 %，即係圖上見到嘅裂口。跳空日低位 = 跳空嗰日最低價；之後任何一日盤中跌穿佢，就標「已失效」，唔再計 AVWAP。AVWAP = 由跳空嗰日起計嘅成交量加權平均價，每朝用最新收市更新，格仔寫明計到邊日；用日線計，同盤中見到嘅會有少少出入。兩個都係位置，唔係訊號：回測 2018 年起，突破或者回調入場都未證實可靠咁跑贏 SPY。新聞欄只係列出嗰日開市前同盤中嘅新聞標題講咩，唔代表一定就係跳空嘅原因。行業同細分行業由 Claude 按公司主要收入判斷。數據來自 TradingView，每朝更新，保留最近 5 個交易日。</p></details>
+  <details class="crit fine"><summary>說明</summary><p>撳每張卡睇大圖（同收市日報一樣）。卡底細圖係最近 1 個月：淺色底 = 跳空嗰日，虛線 = 嗰日最高、收市同最低（大圖由嗰日起畫埋最低位），黃色帶 = 裂口（前一日最高至嗰日最低）；底部成交額，實色 = 前 50 日平均 2 倍或以上，紫線 = 前 50 日平均。缺口 = 當日最低高過昨日最高幾多 %，即係圖上見到嘅裂口。跳空日低位 = 跳空嗰日最低價；之後任何一日盤中跌穿佢，就標「已失效」，唔再計 AVWAP。AVWAP = 由跳空嗰日起計嘅成交量加權平均價，每朝用最新收市更新，格仔寫明計到邊日；用日線計，同盤中見到嘅會有少少出入。兩個都係位置，唔係訊號：回測 2018 年起，突破或者回調入場都未證實可靠咁跑贏 SPY。新聞欄只係列出嗰日開市前同盤中嘅新聞標題講咩，唔代表一定就係跳空嘅原因。行業同細分行業由 Claude 按公司主要收入判斷。數據來自 TradingView，每朝更新。未失效嘅股留 10 個交易日，已失效嘅留 5 個（由跳空嗰日計）；第 6 日或之後先失效嘅，失效嗰日仲會見到，下一次更新先拎走。</p></details>
 </main>
 <script>
 (() => {
@@ -64,8 +64,8 @@ details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}de
     a.href = big; c.tabIndex = 0;
     c.addEventListener("click", e => { const h = e.target.closest("a,details"); if (!h || !c.contains(h)) location.href = big; }); // 2026-12-26：張卡喺日子 details 入面，淨係計卡入面嘅連結同摺疊，唔係撳卡會冇反應
     c.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target === c) { e.preventDefault(); location.href = big; } });
-    top.append(a, el("span", "nm", r.name || ""), Object.assign(el("a", "big", "睇大圖 ›"), { href: big })); c.append(top);
-    const ch = el("div", "chips"); ch.append(el("span", "chip d", md(d).replace(/（.*/, "") + " 跳空")); /* 2026-12-23 用戶要求：每張卡標明係邊日嘅紀錄 */ if (r.brk) ch.append(el("span", "chip x", "已失效（" + sd(r.brk) + " 跌穿低位）")); /* 2026-12-26 用戶要求：跌穿跳空當日低位就當失效 */ if (r.sector) ch.append(el("span", "chip s", r.sector)); if (r.sub) ch.append(el("span", "chip", r.sub)); if (ch.childNodes.length) c.append(ch);
+    top.append(a, el("span", "nm", r.name || ""), Object.assign(el("a", "big", "睇大圖 ›"), { href: big })); if (r.brk) { const b = el("div", "brk"); b.append(el("span", "chip x", "已失效（" + sd(r.brk) + " 跌穿低位）")); c.append(b); } /* 2026-12-26 用戶要求：跌穿跳空當日低位就當失效；2026-12-27：標籤獨立一行放卡片頂 */ c.append(top);
+    const ch = el("div", "chips"); ch.append(el("span", "chip d", md(d).replace(/（.*/, "") + " 跳空")); /* 2026-12-23 用戶要求：每張卡標明係邊日嘅紀錄 */ if (r.sector) ch.append(el("span", "chip s", r.sector)); if (r.sub) ch.append(el("span", "chip", r.sub)); if (ch.childNodes.length) c.append(ch);
     const n = el("div", "nums"), cell = (v, k, cls) => { const d = el("div"); d.append(el("b", cls, v), el("span", null, k)); n.append(d); };
     if (r.gapl != null) cell(sg(r.gapl), "缺口", r.gapl > 0 ? "up" : ""); /* 負數 = 盤中跌返入昨日範圍，缺口已補 */ else cell(sg(r.gap), "跳空", "up"); /* 2026-12-23 用戶要求：缺口（當日最低 vs 昨日最高）取代跳空（開市 vs 昨日收市） */ cell(sg(r.chg), "全日", r.chg > 0 ? "up" : ""); cell(r.mult.toFixed(1) + " 倍", "成交額 vs 50 日");
     cell(r.d52h == null ? "—" : r.d52h.toFixed(1) + "%", "距 52 週高"); cell(r.cap >= 100 ? Math.round(r.cap).toLocaleString("en-US") + "B" : r.cap.toFixed(1) + "B", "市值（美元）"); cell("$" + (r.high != null ? r.high.toFixed(2) + "/" : "") + r.close.toFixed(2), r.high != null ? "最高／收市" : "收市"); // 2026-12-23 用戶要求：最高同收市一齊寫
@@ -133,7 +133,7 @@ details.day>summary h2::after{content:"▸";color:var(--muted);font-size:14px}de
   }
   // 2026-12-23 用戶話呢頁唔識自己更新：同收市日報一樣，網頁有新版就自己重新載入（每次改 gap.html 要改 PAGE_VER），
   // 打開時、之後每 15 分鐘、同埋切返嚟呢個視窗時，檢查 gap.json 有冇變，有變先重畫
-  const PAGE_VER = "2026-12-26f";
+  const PAGE_VER = "2026-12-27a";
   function checkPage() {
     fetch(location.href.split("#")[0], { cache: "reload" }).then(r => r.ok ? r.text() : "").then(t => {
       const m = t.match(/const PAGE_VER = "([^"]+)"/); if (!m || m[1] === PAGE_VER) return;
