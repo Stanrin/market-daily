@@ -428,7 +428,7 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
 .gbar .z{height:8px;width:var(--w)}.gbar .z.m{width:calc(100% - 2*var(--w));background:color-mix(in srgb,var(--warn) 45%,var(--surface))}.gbar .z.d{background:color-mix(in srgb,var(--down) 55%,var(--surface));border-radius:4px 0 0 4px}.gbar .z.u{background:color-mix(in srgb,var(--up) 55%,var(--surface));border-radius:0 4px 4px 0}
 .gbar .pin{position:absolute;top:3px;left:var(--p);width:4px;height:16px;margin-left:-2px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 2px var(--surface)}
 .gbar em{font-style:normal;font-size:12px;color:var(--muted);width:var(--w);text-align:center;margin-top:5px}.gbar em:nth-of-type(2){width:calc(100% - 2*var(--w))}
-.brief .strip .chip{border-radius:12px}
+.brief .strip .chip{border-radius:12px}/* 2026-12-27 用戶要求：焦點板塊個名同隻數之間用直線隔開；太長就喺掣入面轉行 */.brief .strip .chip.tap{display:inline-flex;align-items:center;max-width:100%;box-sizing:border-box;padding:0 10px;white-space:normal}.brief .strip .chip.tap b{align-self:stretch;display:flex;align-items:center;margin-left:9px;padding:2px 0 2px 9px;border-left:1px solid #5a6072}.brief .strip .chip.tap::before{flex:none}
 .jwarn{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
 @media (max-width:520px){
   header.top .pages{flex:1 1 100%}header.top .pages .swap{flex:1;padding:6px 4px;font-size:14px}
@@ -2359,7 +2359,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-27w";
+const PAGE_VER = "2026-12-27x";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
