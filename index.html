@@ -70,7 +70,7 @@ body:not(.jr-on) #journal,body.jr-on main>section:not(#journal),body.jr-on nav.j
 .jform{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 12px}.jform label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);min-width:0}.jform .wide{grid-column:1/-1}
 .jform input,.jform select,.jform textarea,#jrIO{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-width:0;box-sizing:border-box}.jform textarea,#jrIO{min-height:68px;resize:vertical}#jrAskT{width:100%;min-height:120px;margin-top:8px;box-sizing:border-box;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}.jform [hidden],#jrAskW [hidden]{display:none!important}.jform .jchk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px;cursor:pointer}.jform .jchk input{width:18px;height:18px;flex:none;accent-color:var(--accent)}#jrStatBox table{min-width:0;width:100%}#jrStatBox th,#jrStatBox td{padding:7px 6px;min-width:0;width:auto;position:static}#jrStatBox th:first-child,#jrStatBox td:first-child{width:30%}@media (max-width:480px){#jrStatBox th,#jrStatBox td{font-size:12.5px;padding:7px 4px}}.jform .jxt{display:grid;grid-template-columns:subgrid;gap:10px 12px;border-left:3px solid var(--accent);padding-left:10px}
 .jbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.jbtns .pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}.jerr{color:var(--down,#e5484d);font-size:13px}
-.jcard{border-top:1px solid var(--line);padding:10px 0}.jcard:first-child{border-top:0;padding-top:0}.jcard .jh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.jcard .jh b{font-size:16px}.jcard p{margin:6px 0 0;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+body.jr-own #journal>:not(#jrOwn){display:none!important}#jrOwn a{display:inline-block;text-decoration:none;border:1px solid var(--accent);border-radius:8px;padding:6px 12px;background:var(--accent);color:#fff;font-weight:600}.jcard{border-top:1px solid var(--line);padding:10px 0}.jcard:first-child{border-top:0;padding-top:0}.jcard .jh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.jcard .jh b{font-size:16px}.jcard p{margin:6px 0 0;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
 #jrStat .tblbox{margin-top:10px}#jrStat td:first-child{white-space:normal}
 @media (max-width:720px){.jform{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){header.top .swap{padding:3px 9px;font-size:13px}}
@@ -452,7 +452,7 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
 
 <header class="top"><div class="wrap">
   <h1 class="vh">收市日報</h1>
-  <nav class="pages" aria-label="揀頁"><a class="swap" href="#main" id="navMain" aria-current="page">收市日報</a><a class="swap" href="#semi" id="navSemi" hidden>Semi-Liquid</a><a class="swap" href="#sectors" id="navSec" hidden>板塊</a><a class="swap" href="#gap" id="navGap">跳空高走</a><a class="swap" href="#journal" id="navJr">交易日誌</a></nav>
+  <nav class="pages" aria-label="揀頁"><a class="swap" href="#main" id="navMain" aria-current="page">收市日報</a><a class="swap" href="#semi" id="navSemi" hidden>Semi-Liquid</a><a class="swap" href="#sectors" id="navSec" hidden>板塊</a><a class="swap" href="#gap" id="navGap">跳空高走</a><a class="swap" href="#journal" id="navJr" hidden>交易日誌</a></nav>
   <span class="stamp" id="stamp">載入緊…</span>
   <span class="spacer"></span>
   <nav class="jump" aria-label="跳去">
@@ -542,6 +542,7 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
     <div class="panel" id="smallPanel" style="margin-top:12px" hidden><details class="crit"><summary class="clh">入名單條件</summary><ul class="cl"><li>同主頁強勢股名單一樣，除咗：</li><li>市值 10 億美元或以上</li><li>30 日平均成交額 1 億美元或以上</li><li>股價 ≥ 10 美元</li></ul><div class="cl-note">市值同成交額已經夠主頁要求嘅股票，唔會喺呢頁出現</div><div class="cl-note">Group move 同其他標籤同主頁一樣計法，睇呢頁自己嘅股；領導股只喺主頁名單揀</div></details></div>
   </section>
   <section id="journal" style="padding-top:16px">
+    <div class="panel" id="jrOwn" hidden></div>
     <div class="sec-head"><h2>交易日誌</h2><span class="sub">紀錄只存喺呢部機嘅呢個瀏覽器，唔會放上網；手機同電腦各有各存，要用最底「備份同搬機」合埋</span></div>
     <div class="banner warn jwarn" id="jrWarn" hidden><span id="jrWarnT"></span><button type="button" id="jrWarnB">下載備份</button></div>
     <details class="panel" id="jrNew"><summary><b id="jrNewSum">記一單新交易</b></summary><form class="jform" id="jrForm" autocomplete="off" style="margin-top:10px"></form></details>
@@ -1559,6 +1560,7 @@ function copyTx(x, box, m, ok) {
 }
 $("glCopy").addEventListener("click", () => copyTx(JSON.stringify(glAll()), $("glIO"), $("glMsg"), () => { $("glMsg").textContent = "已複製"; }));
 $("glPaste").addEventListener("click", () => { const t = $("glIO"), m = $("glMsg"); if (t.hidden || !t.value.trim()) { t.hidden = false; t.value = ""; t.focus(); m.textContent = "貼入下面格仔，再撳一次「貼上紀錄」"; return; }
+  const tk = jrTok(t.value); if (tk) { t.value = ""; t.hidden = true; m.textContent = ""; if (jrSetLink(tk)) location.hash = "#journal"; else m.textContent = "儲存唔到，瀏覽器唔畀寫入"; return; }
   let j = null; try { const r = JSON.parse(t.value); j = glOk(r && r.journal ? r.guess : r); } catch (e) {} if (!j || !Object.keys(j).length) { m.textContent = "呢段唔係紀錄"; return; }
   const a = glAll(), add = {}; Object.keys(j).forEach(d => { if (!a[d] && j[d]) add[d] = j[d]; }); m.textContent = glPut(add) ? "加入咗 " + Object.keys(add).length + " 日" : "儲存唔到，瀏覽器唔畀寫入"; t.value = ""; t.hidden = true; renderGlance(); });
 function renderBrief() {
@@ -1862,6 +1864,18 @@ const JK = "tradeJournal.v1"; let jrDirty = false, jrEdit = null, jrNdx = null, 
 function jrLoad() { try { const a = JSON.parse(localStorage.getItem(JK) || "[]"); return Array.isArray(a) ? a.filter(x => x && x.id) : []; } catch (e) { return []; } }
 function jrSave(a) { try { localStorage.setItem(JK, JSON.stringify(a)); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); return true; } catch (e) { return false; } }
 const jrToday = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+// 2026-12-27：日誌個掣可以指去自己嘅頁，連結淨係存喺呢部機；冇連結又冇舊紀錄嘅機，唔會見到個掣
+const JO = "jrLink", JT = /^[A-Za-z0-9]{16,40}$/, jrHas = () => jrLoad().some(x => !x.del), jrLink = () => { let v = ""; try { v = localStorage.getItem(JO) || ""; } catch (e) {} return JT.test(v) ? v : ""; };
+const jrSetLink = v => { try { if (v) localStorage.setItem(JO, v); else localStorage.removeItem(JO); return true; } catch (e) { return false; } }, jrTok = v => { const m = /^\s*https:\/\/claude\.ai\/artifact\/([A-Za-z0-9]{16,40})\/?\s*$/.exec(v || ""); return m ? m[1] : ""; };
+function jrNav() {
+  const m = /^#myjournal=([A-Za-z0-9]{16,40}|off)$/.exec(location.hash); if (m) { const v = m[1] === "off" ? "" : m[1]; history.replaceState(null, "", jrSetLink(v) && v ? "#journal" : "#main"); }
+  const k = jrLink(), a = $("navJr"), n = jrLoad().filter(x => !x.del).length, o = $("jrOwn"); a.hidden = !k && !n; a.href = k ? "https://claude.ai/artifact/" + k : "#journal"; if (k) { a.target = "_blank"; a.rel = "noopener"; } else a.removeAttribute("target");
+  document.body.classList.toggle("jr-own", !!k); o.hidden = !k; if (!k || o.dataset.k === k + n) return; o.dataset.k = k + n;
+  const b = el("div", "jbtns"), l = el("a", null, "開交易日誌"), s = el("span", "sub"); l.href = a.href; l.target = "_blank"; l.rel = "noopener"; b.append(l); s.setAttribute("role", "status");
+  o.replaceChildren(el("h3", null, "呢部機加咗「交易日誌」個掣"), el("div", "sub", "以後喺最上面撳「交易日誌」就開到。"));
+  if (n) { o.append(el("p", null, "呢部機有 " + n + " 單舊紀錄。撳「複製舊紀錄」，開交易日誌，喺「搬舊紀錄同備份」貼上，再撳「匯入」。")); const c = el("button", null, "複製舊紀錄"), x = el("textarea"); c.type = "button"; x.hidden = true; x.setAttribute("aria-label", "舊紀錄"); x.style.cssText = "width:100%;margin-top:8px;font-size:16px"; c.addEventListener("click", () => copyTx(jrText(), x, s, () => { s.textContent = "已複製 " + n + " 單"; })); b.append(c); o.append(b, x); } else o.append(b);
+  b.append(s);
+}
 const jrLate = v => (v.d && v.d > jrToday()) || (v.xd && v.xd > jrToday()) ? "日期未到" : "";
 const jrBusy = () => jrDirty || !!document.querySelector("#jrOpen form");   // 有未儲存嘅字
 const JB = "tradeJournal.backup", jrBacked = () => { try { localStorage.setItem(JB, String(Date.now())); } catch (e) {} $("jrWarn").hidden = true; };
@@ -2032,7 +2046,7 @@ function spy() {
 window.addEventListener("scroll", () => { if (!spyT) spyT = requestAnimationFrame(spy); }, { passive: true });
 // 網址尾 #semi…／#smallPanel = Semi-Liquid 頁，其他 = 主頁；返主頁會去返之前睇緊嘅位置
 let mainY = 0;
-const JR_SHOW = true; // 2026-12-22 收埋，2026-12-27 用戶要求重開；想再收埋就改 false，#navJr 加返 hidden
+jrNav();
 const jrOn = () => document.body.classList.contains("jr-on");
 const secOn = () => document.body.classList.contains("sec-on");
 const gapOn = () => document.body.classList.contains("gap-on"), mainOn = () => !semiOn() && !jrOn() && !secOn() && !gapOn();
@@ -2117,12 +2131,12 @@ function gapLoad() {
 }
 function gapShow() { if (!gpRaw || Date.now() - gpAt > 6e4) gapLoad(); setTimeout(gapRedraw, 0); }
 function setView(jump) {
-  const h = location.hash, jr = JR_SHOW && /^#journal/.test(h), on = !jr && /^#(semi|smallPanel)/.test(h) && !!(D && D.smallCap), wasS = semiOn(), wasJ = jrOn(), wasG = gapOn(), was = !mainOn(), gp = /^#gap/.test(h), sc = !jr && !on && /^#sectors/.test(h) && !!(D && D.sectorRel);
+  jrNav(); const h = location.hash, jr = /^#journal/.test(h) && (!!jrLink() || jrHas()), on = !jr && /^#(semi|smallPanel)/.test(h) && !!(D && D.smallCap), wasS = semiOn(), wasJ = jrOn(), wasG = gapOn(), was = !mainOn(), gp = /^#gap/.test(h), sc = !jr && !on && /^#sectors/.test(h) && !!(D && D.sectorRel);
   document.body.classList.toggle("semi-on", on); document.body.classList.toggle("jr-on", jr); document.body.classList.toggle("sec-on", sc); document.body.classList.toggle("gap-on", gp);
   const nm = jr ? "交易日誌" : gp ? "跳空高走" : sc ? "板塊" : on ? "Semi-Liquid" : "收市日報";
   document.title = nm === "收市日報" ? nm : nm + " · 收市日報"; document.querySelector("header.top h1").textContent = nm;
   $("navSemi").hidden = !(D && D.smallCap); $("navSec").hidden = !(D && D.sectorRel); [["navMain", !on && !jr && !sc && !gp], ["navSec", sc], ["navSemi", on], ["navJr", jr], ["navGap", gp]].forEach(([k, z]) => { if (z) $(k).setAttribute("aria-current", "page"); else $(k).removeAttribute("aria-current"); }); spy();
-  if (jr && !wasJ) jrShow();
+  if (jr && !wasJ && !jrLink()) jrShow();
   if (gp && !wasG) gapShow();
   if (!jump) return;
   setTimeout(() => {
@@ -2177,7 +2191,7 @@ function render() {
   renderMarketGrid("pfCards", D.portfolio, "Portfolio watchlist 冇股票");
   renderFilter(); renderSectors(); renderMag(); renderEtfRel(); renderHistory();
   renderGlance(); renderBrief(); renderGauge(); renderEvents(); renderReview(); renderSemi(); renderSectorPage();
-  placeSections(); setView(false); if (jrOn()) { jrFill(); if ($("jrForm").jrAuto) $("jrForm").jrAuto(); }
+  placeSections(); setView(false); if (jrOn() && !jrLink()) { jrFill(); if ($("jrForm").jrAuto) $("jrForm").jrAuto(); }
 }
 // 2026-12-18 用戶要求：週結搬去大市後面、重點前面；其他時候週結搬去最尾（歷史後面），板塊 ETF 頂返週結原本位置（重點後面）。跳去掣跟同一個次序
 // 2026-12-19 用戶更正：唔係睇香港星期幾，係日報更新到一週最後一個交易日（週結／月結寫喺同一日）先搬上前，
@@ -2407,7 +2421,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-27p";
+const PAGE_VER = "2026-12-27q";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
@@ -2438,7 +2452,7 @@ function load(first) {
       if (!first && D && key === lastRaw) { renderEvents(); if (document.body.classList.contains("ask-on") && glLate(D.tradingDate)) renderGlance(); return; } // 數據冇變，但時間會過：事件日曆同「先估後睇」截止都要跟
       const d = JSON.parse(raw); lastRaw = key; SJ = null; jrNdx = null; jrNdxAt = 0; // 記分牌同交易日誌用嘅大市數據都要跟新，唔可以用舊嗰份
       const y = window.scrollY; D = d; chartCache.clear(); render();
-      if (!first) { if (jrOn()) jrShow(); window.scrollTo(0, y); if (openIt && !openIt.gapRow) { const s = openIt.s, all = [].concat(D.market || [], D.portfolio || [], D.mag7 || [], (D.filter || {}).items || [], semiItems(), othItems()); const n = all.find(i => i.s === s); if (n) openDetail(n); else closeDetail(); } }
+      if (!first) { if (jrOn() && !jrLink()) jrShow(); window.scrollTo(0, y); if (openIt && !openIt.gapRow) { const s = openIt.s, all = [].concat(D.market || [], D.portfolio || [], D.mag7 || [], (D.filter || {}).items || [], semiItems(), othItems()); const n = all.find(i => i.s === s); if (n) openDetail(n); else closeDetail(); } }
     })
     .catch(() => { if (first) { $("pagemsg").append(el("div", "banner warn", "讀唔到今日數據，遲啲會自動再試。")); $("stamp").textContent = "未有數據"; } lastCheck = 0; })
     .finally(() => { loading = false; });
