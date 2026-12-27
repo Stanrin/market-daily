@@ -113,8 +113,8 @@ body:not(.semi-on) #semi,body:not(.semi-on) nav.jump a.sv,body.semi-on main>sect
 .chips .pos.up{color:var(--up)} .chips .pos.down{color:var(--down)}
 .chips .pos .pm{font-size:10px} .chips .pos .yl{color:var(--accent);font-weight:600}
 .chips .pos span{white-space:nowrap}
-.pos.trio{display:flex;flex-wrap:wrap;gap:0 7px}.pos.trio .up{color:var(--up)}.pos.trio .down{color:var(--down)}.pos.trio i{font-style:normal;font-size:.75em;margin-right:1px}
-.mgrid .ftile .pos.trio{flex-wrap:nowrap;gap:0 5px}.mgrid .ftile .ps .pos.trio span{font-size:10.5px;letter-spacing:-.2px}
+
+
 .chip{font-size:11.5px;padding:1px 7px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
 .chip.up{background:var(--up-soft);border-color:transparent;color:var(--up)}
 .chip.down{background:var(--down-soft);border-color:transparent;color:var(--down)}
@@ -221,7 +221,7 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .streak{color:var(--muted);font-size:11.5px;margin-left:6px;font-family:var(--f-body)}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
 @media (max-width:760px){.split{grid-template-columns:1fr}}
-.ps>.pos{flex-basis:100%}.sigrow{display:flex;flex-wrap:wrap;gap:3px;flex-basis:100%;width:100%;margin-top:3px}.sigrow:empty{display:none}.volrow{display:block;flex-basis:100%;width:100%;margin-top:3px}
+.ps>.pos{flex-basis:100%}.lnw{display:block;line-height:1.6}.lnw.up{color:var(--up)}.lnw.down{color:var(--down)}.lnw b{font-weight:700}.lnw span{white-space:nowrap;color:inherit}.sigrow{display:flex;flex-wrap:wrap;gap:3px;flex-basis:100%;width:100%;margin-top:3px}.sigrow:empty{display:none}.volrow{display:block;flex-basis:100%;width:100%;margin-top:3px}
 .toptwo{margin-bottom:12px}.brief #briefHead{max-width:none}.brief.toptwo .strip{margin:0}.strip .chgln{font-size:13.5px;line-height:1.6;padding-top:1px}.mvl{display:grid;grid-template-columns:3.4em 1fr;gap:10px;padding:8px 10px;border:1px solid var(--line);border-left:3px solid var(--muted);border-radius:8px;background:var(--bg)}.mvl+.mvl{margin-top:8px}.mvl b{color:var(--ink);font-weight:700}.mvl.now{border-left-color:var(--accent)}.mvl.now b{color:var(--accent)}.mvl.near{border-left-color:var(--warn)}.mvl.near b{color:var(--warn)}.chgln .gcritd{margin-top:6px}.brief .strip a.chip{text-decoration:none;cursor:pointer}
 /* 手機：頂部跳去一行打橫掃（唔再兩行食位）；Mag 7 每行改做上下兩層，詳情用返全寬 */
 @media (max-width:600px){
@@ -636,13 +636,11 @@ function macdSeries(c) { // 全段 MACD 線、訊號線、柱（null 位留空�
   return { m, s, h };
 }
 function maRows(box, it) {
-  // 2026-12-22 用戶話資訊太多：縮做一行，只睇 EMA21、SMA50、SMA200（綠 ▲ = 收市喺線上，紅 ▼ = 線下）；其餘線撳開大圖睇
-  // 2026-12-22 用戶再要求：下面加多一行 52W 高線、52W 低線；同日再加返 EMA9，分三行：EMA、SMA、52W
-  /* 2026-12-22 用戶要求：標籤直接用數字，全名留返喺提示 */ [[["ema9", "EMA9", "9"], ["ema21", "EMA21", "21"]], [["sma50", "SMA50", "50"], ["sma200", "SMA200", "200"]], [["hav", "52W高線"], ["lav", "52W低線"]]].forEach(g => {
-    const row = el("div", "pos trio");
-    g.forEach(([k, l, sh]) => { const r = rel(it.close, it[k]); if (r == null) return;
-      const s = el("span", r >= 0 ? "up" : "down"); s.append(el("i", null, r >= 0 ? "▲" : "▼"), document.createTextNode(sh || l)); s.title = "收市喺 " + l + (r >= 0 ? " 之上" : " 之下"); row.append(s); });
-    if (row.childNodes.length) box.append(row);
+  // 2026-12-27 用戶揀：唔要箭嘴，改做「高過 9、21、50」「低過 200」兩組，全部同一邊就一句講晒（之前 12-22 係三行 ▲▼ 加數字）。大市、持倉、Mega 8 共用
+  const A = [["ema9", "9", "EMA9"], ["ema21", "21", "EMA21"], ["sma50", "50", "SMA50"], ["sma200", "200", "SMA200"], ["hav", "52W高線"], ["lav", "52W低線"]].map(([k, l, n]) => ({ l, n: n || l, r: rel(it.close, it[k]) })).filter(x => x.r != null);
+  [["up", "高過", A.filter(x => x.r >= 0)], ["down", "低過", A.filter(x => x.r < 0)]].forEach(([c, w, l]) => {
+    if (!l.length) return; const row = el("div", "pos lnw " + c), all = l.length === A.length && l.length > 2; row.title = "收市" + w + " " + l.map(x => x.n).join("、");
+    row.append(el("b", null, all ? w + "全部 " + l.length + " 條線" : w + " ")); if (!all) l.forEach((x, i) => row.append(el("span", null, x.l + (i < l.length - 1 ? "、" : "")))); box.append(row);
   });
 }
 function statusChips(box, it, noEma) {
@@ -2409,7 +2407,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-27n";
+const PAGE_VER = "2026-12-27o";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
