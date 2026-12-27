@@ -82,7 +82,7 @@ body:not(.gap-on) #gap,body.gap-on main>section:not(#gap),body.gap-on nav.jump,b
 .gp-card{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;transition:border-color .15s}.gp-card:hover,.gp-card:focus-visible{border-color:var(--accent);outline:none}
 .gp-top{display:flex;align-items:baseline;gap:8px}.gp-top b{font:700 18px/1.2 var(--f-num)}.gp-nm{color:var(--muted);font-size:13px;flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gp-big{color:var(--accent);font-size:12.5px;white-space:nowrap}
 .gp-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.gp-chips span{font-size:12px;border-radius:999px;padding:1px 9px;background:var(--accent-soft);color:var(--ink)}.gp-chips .s{background:var(--bg);color:var(--muted)}.gp-chips .d{background:var(--warn-soft);color:var(--warn);font-weight:600}.gp-chips.brk{margin:0 0 6px}.gp-chips .x{background:var(--down-soft);color:var(--down);font-weight:600;font-size:13px;padding:2px 10px}
-.gp-nums{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}.gp-nums>div{grid-column:span 2}.gp-nums>div:nth-child(4),.gp-nums>div:nth-child(5){grid-column:span 3}.gp-nums div{background:var(--bg);border-radius:10px;padding:6px 8px;min-width:0}.gp-nums b{display:block;font:600 15px/1.3 var(--f-num)}.gp-nums span{color:var(--muted);font-size:11.5px}.gp-nums .up{color:var(--up)}.gp-nums>.full{grid-column:1/-1}.gp-nums .lv{margin:0;font-size:14px;line-height:1.75}.gp-nums .lv:nth-child(-n+2){margin-left:-.45em}.gp-nums .lv b{display:inline;font-size:15px}.gp-nums .lv span{font-size:12px}.gp-nums .off b{color:var(--muted)}@media (max-width:420px){.gp-nums>div,.gp-nums>div:nth-child(4){grid-column:span 3}.gp-nums>div:nth-child(5){grid-column:1/-1}}
+.gp-nums{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}.gp-nums>div{grid-column:span 2}.gp-nums>div:nth-child(4),.gp-nums>div:nth-child(5){grid-column:span 3}.gp-nums div{background:var(--bg);border-radius:10px;padding:6px 8px;min-width:0}.gp-nums b{display:block;font:600 15px/1.3 var(--f-num)}.gp-nums span{color:var(--muted);font-size:11.5px}.gp-nums .up{color:var(--up)}.gp-nums>.full{grid-column:1/-1}.gp-nums .lv{margin:0;font-size:14px;line-height:1.75}.gp-nums .lv:nth-child(-n+2){margin-left:-.45em}.gp-nums .lv+.lv{margin-top:9px}.gp-nums .lv b{display:inline;font-size:15px}.gp-nums .lv span{font-size:12px}.gp-nums .off b{color:var(--muted)}@media (max-width:420px){.gp-nums>div,.gp-nums>div:nth-child(4){grid-column:span 3}.gp-nums>div:nth-child(5){grid-column:1/-1}}
 .gp-why{margin-top:10px;font-size:14.5px;line-height:1.6}.gp-why span{color:var(--muted);font-size:12px;margin-right:6px}.gp-src{margin-top:6px;display:flex;flex-direction:column;gap:2px}.gp-src a{color:var(--muted);font-size:12.5px;line-height:1.7;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gp-src a:hover{color:var(--ink);text-decoration:underline}
 .gp-none{color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:10px;padding:14px;margin-top:12px}.gp-day .gp-none{margin-top:0}.gp-mini{display:block;width:100%;height:150px;margin-top:10px;border-radius:6px}
 /* 2026-12-27 用戶要求：最頂三行講大市；每日先估後睇（未撳之前主頁其他內容收埋） */
@@ -897,7 +897,7 @@ function gapStats(it) { // 跳空頁嘅數字（gap.json），唔係收市日報
     ["成交額", "$" + fmt(it.val / 10, 2) + "B（前日50日均嘅 " + fmt(it.mult, 1) + "×）"], ["市值", it.cap == null ? "—" : "$" + fmt(it.cap, 1) + "B"]];
   const st = $("dStats"); st.replaceChildren(...rows.map(([k, v, c]) => { const d = el("div"); d.append(el("span", null, k), el("span", "num" + (c ? " " + c : ""), v)); return d; }));
   const lv = (k, v, c) => { const d = el("div"); d.style.gridColumn = "1/-1"; d.append(el("span", null, k), el("span", c, v)); st.append(d); }; gpLv(it).forEach(([k, v, t]) => lv(k, v + t, "num")); // 同卡片一樣：兩種 setup 同止損
-  if (it.brk) { lv("狀態", "已失效（" + rvDate(it.brk) + " 跌穿止損位）", "down"); st.prepend(st.lastChild); }
+  if (it.brk) { lv("狀態", "已失效（" + rvDate(it.brk) + " 跌穿止損）", "down"); st.prepend(st.lastChild); }
   const nw = el("div"); nw.style.gridColumn = "1/-1"; nw.append(el("span", null, "新聞"), el("span", null, it.why || "—")); st.append(nw);
   (it.src || []).filter(x => x && /^https:\/\//.test(x.u)).forEach(x => { const d = el("div"); d.style.gridColumn = "1/-1"; const a = el("a", null, (x.p ? x.p + "：" : "") + (x.t || "")); a.href = x.u; a.target = "_blank"; a.rel = "noopener"; d.append(a); st.append(d); });
 }
@@ -2000,7 +2000,7 @@ function gapCard(r, list) {
   c.addEventListener("click", e => { if (!e.target.closest("a")) openDetail(r, list); });
   c.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target === c) { e.preventDefault(); openDetail(r, list); } });
   // 2026-12-26 用戶要求：跌穿跳空當日低位就當失效；2026-12-27：標籤獨立一行放卡片頂
-  if (r.brk) chips(" brk", ["x", "已失效（" + rvDate(r.brk) + " 跌穿低位）"]);
+  if (r.brk) chips(" brk", ["x", "已失效（" + rvDate(r.brk) + " 跌穿止損）"]);
   top.append(el("b", null, tick(r.s)), el("span", "gp-nm", r.name || ""), el("span", "gp-big", "睇大圖 ›")); c.append(top);
   chips("", ["d", rvDate(r.gapD) + " 跳空"], ["s", r.sector], [null, r.sub]);
   const n = el("div", "gp-nums"), cell = (v, k, cls) => { const d = el("div"); d.append(el("b", cls, v), el("span", null, k)); n.append(d); return d; };
@@ -2359,7 +2359,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-27x";
+const PAGE_VER = "2026-12-27y";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
