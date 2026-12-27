@@ -1488,7 +1488,7 @@ function renderGlance() {
         // 2026-12-27 用戶指出：綠色以前代表升咗，TXN 升少過 NDX 都係綠。改做同 NDX 比，用畫面見到嗰個小數位比，一樣就當打和
         const r1 = v => Number(v.toFixed(1)), nr = r1(nv);
         [["跑贏", "up", v => v > nr], ["打和", "", v => v === nr], ["跑輸", "down", v => v < nr]].forEach(([k, cl, f]) => {
-          const g = r.filter(x => f(r1(x.v))); if (!g.length) return; const w = el("div", "glgrp"), cs = el("div", "glchips"); w.append(el("b", null, k + " " + g.length + " 隻"), cs); b.append(w);
+          const g = r.filter(x => f(r1(x.v))); if (!g.length) return; const w = el("div", "glgrp"), cs = el("div", "glchips"); w.append(el("b", null, k + " " + g.length + " 隻（" + Math.round(g.length / r.length * 100) + "%）"), cs); b.append(w);
           g.forEach(x => { const c = el("span", "chip " + cl, tick(x.s) + " " + pct(x.v)); if (x.it) { c.setAttribute("role", "button"); clickable(c, x.it, its); } cs.append(c); });
         });
       });
@@ -1509,7 +1509,7 @@ function renderGlance() {
     row(nx.label || "NDX", v, (ms && ms.sideDays && ms.vsSma50 != null ? "SMA50 " + (ms.vsSma50 >= 0 ? "上面" : "下面") + "第 " + ms.sideDays + " 日，" : "") + "距 52 週高 " + pct(nx.d52h), r => clickable(r, nx, D.market));
   }
   if (h5 && (h5.symbols || []).length) { const its = h5.symbols.map(s => pool.find(i => i.s === s && i.ema21 != null && (!i.barDate || i.barDate === td))).filter(Boolean), n = its.length, k = its.filter(i => i.close >= i.ema21).length, ms = h5.symbols.length - n;
-    if (n) row("強勢股", [document.createTextNode(n + " 隻" + (k === n ? "全部" : "之中 " + k + " 隻") + "仲喺 EMA21 上面")], "睇緊一週前（" + md(h5.date) + "）名單嗰批" + (ms ? "，" + ms + " 隻冇數據未計" : ""), "#filter"); }
+    if (n) row("強勢股", [document.createTextNode(n + " 隻之中 " + k + " 隻（" + Math.round(k / n * 100) + "%）仲喺 EMA21 上面")], "睇緊一週前（" + md(h5.date) + "）名單嗰批" + (ms ? "，" + ms + " 隻冇數據未計" : ""), "#filter"); }
   // 2026-12-27 用戶指出：閂咗之後「先估後睇」嗰行仲喺度。閂咗就成行收埋，開返嘅掣放喺「睇說明」；開返嗰日已經睇晒內容，所以當日唔計
   const off = glOff(), bk = $("glBack"); $("glLog").hidden = off; bk.replaceChildren();
   if (off) { const b = el("button", "gllnk", "喺呢部機重新問我"); b.type = "button"; b.addEventListener("click", () => { glSetOff(false); if (!(td in glAll())) glPut({ [td]: "" }); renderGlance(); bk.append(el("div", "sub", "已經開返，下個交易日開始問你估大市")); }); bk.append(b); }
@@ -2299,7 +2299,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-27h";
+const PAGE_VER = "2026-12-27i";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
