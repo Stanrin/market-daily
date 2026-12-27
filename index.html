@@ -399,7 +399,7 @@ details.ftblw .tblbox{margin-bottom:0!important;border:0;box-shadow:none}
 .mgrid .ps span,.mgrid .ftile .tgs span{font-size:11.5px;padding:1px 6px}
 .mgrid .ftile .pos,.mgrid .ftile .ps .pos span{font-size:12.5px;padding:0;line-height:1.6}
 #etfBox tr.etftech td{background:rgba(139,92,246,.08)}
-.etfcmp{margin-bottom:10px}.etfcmp b{font-size:14px}.defbr{margin-bottom:16px;padding:12px;border:1px solid var(--line);border-radius:10px}.defbr.hot{border-color:var(--down);box-shadow:inset 3px 0 0 var(--down)}.defbr .dbh{display:block;font-size:14px}.defbr.hot .dbh,.defbr.hot .dbst{color:var(--down)}.defbr .sptbl{margin:4px 0 6px}.defbr .dbst{font-size:12.5px;color:var(--muted);margin-bottom:8px}.defbr .mcwrap{max-width:560px}.dbpair{display:grid;grid-template-columns:minmax(0,1fr);column-gap:12px}@media(min-width:760px){.dbpair.two{grid-template-columns:repeat(2,minmax(0,1fr))}}.mchart .tc{stroke:#2fb8a6;fill:#2fb8a6}.mchart text.tc{stroke:none}:is(.mcleg,.mcread) .tc i{background:#2fb8a6}.mchart .tp{stroke:#a58bf5;fill:#a58bf5}.mchart text.tp{stroke:none}:is(.mcleg,.mcread) .tp i{background:#a58bf5}.defbr .dbnum{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:8px 0}.defbr .dbnum .chip b{margin-left:4px}.dbsw{display:flex;gap:6px;margin-bottom:4px}.dbsw button{font:inherit;font-size:12px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}.dbsw button[aria-pressed=true]{color:var(--ink);border-color:var(--accent)}
+.etfcmp{margin-bottom:10px}.etfcmp b{font-size:14px}.defbr{margin-bottom:16px;padding:12px;border:1px solid var(--line);border-radius:10px}.defbr.hot{border-color:var(--down);box-shadow:inset 3px 0 0 var(--down)}.defbr .dbh{display:block;font-size:14px}.defbr.hot .dbh,.defbr.hot .dbst{color:var(--down)}.defbr .sptbl{margin:4px 0 6px}.defbr .dbst{font-size:12.5px;color:var(--muted);margin-bottom:8px}.defbr .mcwrap{max-width:560px}.dbpair{display:grid;grid-template-columns:minmax(0,1fr);column-gap:12px}@media(min-width:760px){.dbpair.two{grid-template-columns:repeat(2,minmax(0,1fr))}}.mchart .tc{stroke:#2fb8a6;fill:#2fb8a6}.mchart text.tc{stroke:none}:is(.mcleg,.mcread) .tc i{background:#2fb8a6}.mchart .tp{stroke:#a58bf5;fill:#a58bf5}.mchart text.tp{stroke:none}:is(.mcleg,.mcread) .tp i{background:#a58bf5}.mchart .to{stroke:#f08c4a;fill:#f08c4a}.mchart text.to{stroke:none}:is(.mcleg,.mcread) .to i{background:#f08c4a}.defbr .dbnum{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:8px 0}.defbr .dbnum .chip b{margin-left:4px}.dbsw{display:flex;gap:6px;margin-bottom:4px}.dbsw button{font:inherit;font-size:12px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}.dbsw button[aria-pressed=true]{color:var(--ink);border-color:var(--accent)}
 .riskr{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;line-height:1.65;scroll-margin-top:130px}.riskr .rkh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.riskr ul{margin:6px 0 0;padding-left:1.2em}.riskr .rkn{margin-top:4px;font-weight:600}
 details.gcritd>summary{cursor:pointer;color:var(--accent);font-size:12.5px;margin-top:6px}
 .sleg .tks .gmove{margin-left:6px;font-family:var(--f-body);font-size:11px;font-weight:600;padding:0 7px;border-radius:999px;background:var(--up-soft);color:var(--up)}
@@ -1745,13 +1745,13 @@ function defBreadth(box) {
   w.append(foldNote((B.red ? "" : "未轉紅：要三隻都有 " + B.th + "% 或以上企喺 EMA21 之上，而家 " + nOk + " 隻夠。") + "指住或者撳張圖，睇嗰日嘅數字。每隻成份股計一票，睇佢收市有冇高過自己嘅 EMA21。轉紅條件：XLP、XLU、XLV 三隻同時有 80% 或以上成份股企喺 EMA21 之上。2018 年起回測，出現之後 20 個交易日內 NDX 最差跌 5% 或以上嘅機會：2018 至 2021 年 35%（平時 25%），2022 年起 60%（平時 31%）。證據唔算強：主要嚟自 2021、2022 同 2026 年，9 年入面有 5 年冇比平時差，而且用今日嘅成份股計返以前。單睇一隻 ETF，試過 60% 至 90% 都搵唔到一個數字前後兩段都啱用，所以唔會單獨轉紅。"));
   box.append(w);
 }
-// 2026-12-25 用戶要求：SMH／IGV 成份股企喺 EMA21 之上嘅比率，同防守板塊廣度同一個計法，並排比較（tools/defbreadth.py → data.json techBreadth）。純比較，冇轉紅
+// 2026-12-27 用戶要求：加 CIBR（網安）。2026-12-25 用戶要求：SMH／IGV 成份股企喺 EMA21 之上嘅比率，同防守板塊廣度同一個計法，並排比較（tools/defbreadth.py → data.json techBreadth）。純比較，冇轉紅
 function techBreadth(box) {
   const B = D.techBreadth; if (!B || !(B.rows || []).length) return;
-  const h = last2m((B.hist || []).slice().reverse()), C = { SMH: "tc", IGV: "tp" }, md = s => +s.slice(5, 7) + "/" + +s.slice(8, 10); if (h.length < 2) return;
+  const h = last2m((B.hist || []).slice().reverse()), C = { SMH: "tc", IGV: "tp", CIBR: "to" }, md = s => +s.slice(5, 7) + "/" + +s.slice(8, 10); if (h.length < 2) return;
   const w = el("div", "defbr"), dh = el("b", "dbh", "科技板塊廣度"); dh.append(el("span", "bdef", "（EMA21以上股票比率）" + (B.date !== D.tradingDate ? "（截至 " + md(B.date) + "）" : ""))); w.append(dh);
   w.append(miniChart(h.map(x => x.date), B.rows.map(r => ({ name: r.s, label: r.s + " " + r.name, cls: C[r.s] || "a", v: h.map(x => x[r.s] ? x[r.s][1] : null), fmt: v => Math.round(v) + "%" })), { min: 0, max: 100, mid: 50, h: 120, tail: true, yfmt: v => v + "%" }));
-  w.append(foldNote("SMH 係半導體、IGV 係軟件。指住或者撳張圖，睇嗰日嘅數字。同防守板塊廣度同一個計法：每隻成份股計一票，睇佢收市有冇高過自己嘅 EMA21。" + B.rows.map(r => r.s + " 計 " + r.n + " 隻").join("、") + "。中間條線係 50%，即係一半成份股。呢幅圖只係用嚟同防守板塊對比，唔係訊號，唔會轉紅。" + (B.asOf ? "成份股名單截至 " + md(B.asOf) + "，之前嘅日子都係用同一張名單計。" : "")));
+  w.append(foldNote("SMH 係半導體、IGV 係軟件、CIBR 係網安。指住或者撳張圖，睇嗰日嘅數字。同防守板塊廣度同一個計法：每隻成份股計一票，睇佢收市有冇高過自己嘅 EMA21。" + B.rows.map(r => r.s + " 計 " + r.n + " 隻").join("、") + "，冇喺美國上市嘅成份股唔計，同一隻股可以同時喺兩隻 ETF 入面。中間條線係 50%，即係一半成份股。呢幅圖只係用嚟同防守板塊對比，唔係訊號，唔會轉紅。" + (B.asOf ? "成份股名單截至 " + [...new Set(B.rows.map(r => r.asOf || B.asOf))].map((d, i, a) => md(d) + (a.length > 1 ? "（" + B.rows.filter(r => (r.asOf || B.asOf) === d).map(r => r.s).join("、") + "）" : "")).join("、") + "，之前嘅日子都係用同一張名單計。" : "")));
   box.append(w);
 }
 // 2026-12-22 用戶要求：兩邊嘅連榜股生命週期拎走（回測：連榜第幾日分唔出之後好壞，backtests/2026-12-22-semi-leaders.md）
@@ -2407,7 +2407,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-27o";
+const PAGE_VER = "2026-12-27p";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
