@@ -1526,7 +1526,12 @@ function renderGlance() {
     if (me) { const b = el("button", "gllnk", "撳錯咗？今日唔計"); b.type = "button"; b.addEventListener("click", () => { glPut({ [td]: "" }); renderGlance(); }); body.append(b); }
   });
 }
-$("glCopy").addEventListener("click", () => { const x = JSON.stringify(glAll()), m = $("glMsg"), man = () => { const t = $("glIO"); t.hidden = false; t.value = x; t.select(); m.textContent = "自動複製唔到，請自己複製格入面嘅字"; }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(x).then(() => { m.textContent = "已複製"; }, man); else man(); });
+// 複製：瀏覽器唔准直接寫剪貼簿，就揀咗格入面啲字再複製；兩樣都唔得先叫人自己複製
+function copyTx(x, box, m, ok) {
+  const two = () => { const h = box.hidden, v = box.value; let y = false; box.hidden = false; box.value = x; box.focus({ preventScroll: true }); box.setSelectionRange(0, x.length); try { y = document.execCommand("copy"); } catch (e) {} if (y) { box.blur(); box.value = v; box.hidden = h; ok(); } else m.textContent = "自動複製唔到，請自己複製格入面嘅字"; };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(x).then(ok, two); else two();
+}
+$("glCopy").addEventListener("click", () => copyTx(JSON.stringify(glAll()), $("glIO"), $("glMsg"), () => { $("glMsg").textContent = "已複製"; }));
 $("glPaste").addEventListener("click", () => { const t = $("glIO"), m = $("glMsg"); if (t.hidden || !t.value.trim()) { t.hidden = false; t.value = ""; t.focus(); m.textContent = "貼入下面格仔，再撳一次「貼上紀錄」"; return; }
   let j = null; try { const r = JSON.parse(t.value); j = glOk(r && r.journal ? r.guess : r); } catch (e) {} if (!j || !Object.keys(j).length) { m.textContent = "呢段唔係紀錄"; return; }
   const a = glAll(), add = {}; Object.keys(j).forEach(d => { if (!a[d] && j[d]) add[d] = j[d]; }); m.textContent = glPut(add) ? "加入咗 " + Object.keys(add).length + " 日" : "儲存唔到，瀏覽器唔畀寫入"; t.value = ""; t.hidden = true; renderGlance(); });
@@ -1957,8 +1962,7 @@ function jrAsk(l) {
     if (x.mk) L.push("買入前（" + x.mk.d + " 收市）大市：" + jrMkT(x.mk)); if (x.setup) L.push("Setup：" + x.setup); L.push("買入原因：" + (x.why || "冇記"));
     if (x.xd) { const r = jrRes(x); L.push("離場 " + x.xd + "，價 " + x.xp + "，" + (x.xr || "其他") + "，" + pct(r.g) + (r.r != null ? "，" + (r.r > 0 ? "+" : "") + fmt(r.r, 1) + "R" : "")); if (x.note) L.push("檢討：" + x.note); } else L.push("仲揸緊"); L.push("");
   });
-  const x = L.join("\n").trim(), m = $("jrAskM"), t = $("jrAskT"), man = () => { t.hidden = false; t.value = x; t.select(); m.textContent = "自動複製唔到，請自己複製格入面嘅字"; }; t.hidden = true;
-  const done = () => { m.textContent = "已複製 " + (one ? l[0].s : l.length + " 單") + "，貼入同 Claude 嘅對話就得"; }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(x).then(done, man); else man(); $("jrAskW").scrollIntoView({ block: "nearest" });
+  $("jrAskT").hidden = true; copyTx(L.join("\n").trim(), $("jrAskT"), $("jrAskM"), () => { $("jrAskM").textContent = "已複製 " + (one ? l[0].s : l.length + " 單") + "，貼入同 Claude 嘅對話就得"; }); $("jrAskW").scrollIntoView({ block: "nearest" });
 }
 $("jrAskB").addEventListener("click", () => jrAsk(jrLoad().filter(x => !x.del)));
 $("jrForm").addEventListener("input", () => { jrDirty = true; });
@@ -1974,7 +1978,7 @@ $("jrForm").addEventListener("submit", e => {
   jrEdit = null; jrFormFill(); $("jrNew").open = false; jrDraw();
 });
 const jrText = () => JSON.stringify({ journal: 1, trades: jrLoad(), guess: glAll() }); // 2026-12-27：估市紀錄一齊搬
-$("jrCopy").addEventListener("click", () => { const x = jrText(), done = () => { jrBacked(); $("jrMsg").textContent = "已複製，記得貼去安全地方"; }, man = () => { $("jrIO").value = x; $("jrIO").select(); $("jrMsg").textContent = "自動複製唔到，請自己複製格入面嘅字"; }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(x).then(done, man); else man(); });
+$("jrCopy").addEventListener("click", () => copyTx(jrText(), $("jrIO"), $("jrMsg"), () => { jrBacked(); $("jrMsg").textContent = "已複製，記得貼去安全地方"; }));
 $("jrDown").addEventListener("click", () => { const a = el("a"); a.href = URL.createObjectURL(new Blob([jrText()], { type: "application/json" })); a.download = "trade-journal-" + jrToday() + ".json"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); jrBacked(); $("jrMsg").textContent = "已下載"; });
 $("jrWarnB").addEventListener("click", () => $("jrDown").click());
 $("jrImp").addEventListener("click", () => {
@@ -2295,7 +2299,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-27g";
+const PAGE_VER = "2026-12-27h";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
