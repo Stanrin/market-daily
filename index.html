@@ -80,6 +80,7 @@ body.gapv>:not(.drawer){display:none!important} /* 2026-12-23：由跳空頁（g
 body.ask-on:not(.semi-on):not(.sec-on):not(.jr-on) main>section:not(#glance),body.ask-on:not(.semi-on):not(.sec-on):not(.jr-on) nav.jump,body.ask-on:not(.semi-on):not(.sec-on):not(.jr-on) main>.fine,body.ask-on:not(.semi-on):not(.sec-on):not(.jr-on) main>details,body.ask-on #glRows,body.ask-on #glNote,body.ask-on #glLog{display:none!important}
 .glrow{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:0 10px;padding:9px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;cursor:pointer}.glrow:first-child{border-top:0;padding-top:2px}.glrow .k{color:var(--muted);font-size:14px;line-height:1.6}.glrow .v{font-size:16px;font-weight:600;line-height:1.45}.glrow .v .up{color:var(--up)}.glrow .v .down{color:var(--down)}.glrow .d{grid-column:2;color:var(--muted);font-size:12.5px;line-height:1.5}
 .glask p{margin:0 0 10px;font-size:16px;font-weight:600}.glask .bt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.glask .bt button{font:600 17px/1.2 var(--f-body);padding:14px 4px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.glask .bt button:hover,.glask .bt button:focus-visible{border-color:var(--accent)}
+.glsee{margin:0 0 14px}.glsee .glb+.glb{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.glsee .glq{font-size:14.5px;font-weight:600;margin-bottom:6px}.glsee .ftile{padding:7px 8px 6px}.glsee .ftile .th{font-size:14px}.glsee .ftile canvas{aspect-ratio:2/1}.glsee .strip{margin:0}.glleg{display:flex;flex-wrap:wrap;gap:0 12px;font-size:12px;color:var(--muted);margin-top:4px}.glleg i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:4px;vertical-align:3px}.glchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.glchips .chip{cursor:pointer;font-size:12.5px}@media (min-width:760px){.glsee{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.glsee .glb+.glb{margin-top:0;padding-top:0;border-top:0}.glsee .glb:nth-child(3){grid-column:1/-1}}
 .gllnk{border:0;background:none;color:var(--accent);font:500 13px/1.6 var(--f-body);padding:4px 0;margin:6px 14px 0 0;cursor:pointer}.gllog{margin:8px 0 0;padding-left:1.2em;font-size:13.5px;line-height:1.7}#glIO{width:100%;height:64px;margin-top:6px;font-size:12px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
 body:not(.sec-on) #sectors,body.sec-on main>section:not(#sectors),body.sec-on nav.jump,body.sec-on main>.fine{display:none!important}
 #sectors .panel{margin-top:12px}#sectors .s4h{margin-top:14px}#sectors .panel>.sub{margin-top:8px}#sectors h3{margin:0 0 6px}#sectors .sq{margin:0;padding-left:1.4em;line-height:1.7}#sectors .sq li+li{margin-top:10px}#sectors .sq b{display:block}#sectors .sq div{color:var(--muted);font-size:14px}#sectors .sgrp td{text-align:left;color:#14161c;background:#d9dce6;font-size:13.5px;font-weight:700;padding:6px 10px}
@@ -442,7 +443,7 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
 
 <header class="top"><div class="wrap">
   <h1 class="vh">收市日報</h1>
-  <nav class="pages" aria-label="揀頁"><a class="swap" href="#main" id="navMain" aria-current="page">收市日報</a><a class="swap" href="#semi" id="navSemi" hidden>Semi-Liquid</a><a class="swap" href="#sectors" id="navSec" hidden>板塊</a><a class="swap" href="gap.html" id="navGap">跳空高走</a><a class="swap" href="#journal" id="navJr" hidden>交易日誌</a></nav>
+  <nav class="pages" aria-label="揀頁"><a class="swap" href="#main" id="navMain" aria-current="page">收市日報</a><a class="swap" href="#semi" id="navSemi" hidden>Semi-Liquid</a><a class="swap" href="#sectors" id="navSec" hidden>板塊</a><a class="swap" href="gap.html" id="navGap">跳空高走</a><a class="swap" href="#journal" id="navJr">交易日誌</a></nav>
   <span class="stamp" id="stamp">載入緊…</span>
   <span class="spacer"></span>
   <nav class="jump" aria-label="跳去">
@@ -526,13 +527,13 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
     <div class="panel" id="smallPanel" style="margin-top:12px" hidden><details class="crit"><summary class="clh">入名單條件</summary><ul class="cl"><li>同主頁強勢股名單一樣，除咗：</li><li>市值 10 億美元或以上</li><li>30 日平均成交額 1 億美元或以上</li><li>股價 ≥ 10 美元</li></ul><div class="cl-note">市值同成交額已經夠主頁要求嘅股票，唔會喺呢頁出現</div><div class="cl-note">Group move 同其他標籤同主頁一樣計法，睇呢頁自己嘅股；領導股只喺主頁名單揀</div></details></div>
   </section>
   <section id="journal" style="padding-top:16px">
-    <div class="sec-head"><h2>交易日誌</h2><span class="sub">紀錄只存喺呢部機嘅呢個瀏覽器，唔會放上網；電話同電腦要用備份搬</span></div>
+    <div class="sec-head"><h2>交易日誌</h2><span class="sub">紀錄只存喺呢部機嘅呢個瀏覽器，唔會放上網；手機同電腦各有各存，要用最底「備份同搬機」合埋</span></div>
     <div class="banner warn jwarn" id="jrWarn" hidden><span id="jrWarnT"></span><button type="button" id="jrWarnB">下載備份</button></div>
     <details class="panel" id="jrNew"><summary><b id="jrNewSum">記一單新交易</b></summary><form class="jform" id="jrForm" autocomplete="off" style="margin-top:10px"></form></details>
     <div class="panel"><h3 id="jrOpenHead">揸緊</h3><div id="jrOpen"></div></div>
     <div class="panel" id="jrStat"><h3>統計</h3><div id="jrStatBox"></div></div>
     <details class="panel" id="jrDoneW"><summary><b id="jrDoneSum">已完成</b></summary><div id="jrDone" style="margin-top:10px"></div></details>
-    <details class="panel" id="jrBak"><summary><b>備份同搬機</b></summary><p class="sub" style="margin:8px 0">清除瀏覽器資料會連紀錄一齊冇咗，耐唔耐下載一份。搬去另一部機：喺度複製，去嗰部機貼上，再撳「匯入」。同一單會用最後改嗰個版本。iPhone 嘅 Safari 幾日冇開過呢個網站，可能會自動清走紀錄。</p>
+    <details class="panel" id="jrBak"><summary><b>備份同搬機</b></summary><p class="sub" style="margin:8px 0">清除瀏覽器資料會連紀錄一齊冇咗，耐唔耐下載一份。搬去另一部機：喺度複製，去嗰部機貼上，再撳「匯入」。同一單會用最後改嗰個版本，「先估後睇」嘅紀錄會一齊搬。同一單交易淨係喺一部機入，兩部都入會變兩單。iPhone 嘅 Safari 幾日冇開過呢個網站，可能會自動清走紀錄。</p>
       <textarea id="jrIO" aria-label="備份內容" placeholder="將另一部機嘅備份貼喺度"></textarea>
       <div class="jbtns"><button type="button" id="jrCopy">複製備份</button><button type="button" id="jrDown">下載備份</button><button type="button" id="jrImp">匯入</button><span class="sub" id="jrMsg" role="status"></span></div></details>
   </section>
@@ -978,7 +979,7 @@ function drawTile(cv) {
   getChart(cv.dataset.s).then(P => { if (cv.clientWidth) miniCandles(cv, P); else delete cv.dataset.done;
   }).catch(() => { if (!cv.clientWidth) { delete cv.dataset.done; return; } const { g, w, h } = sizeCanvas(cv); g.fillStyle = css("--muted"); g.font = "11px sans-serif"; g.fillText("未有圖表", 6, h / 2); });
 }
-function drawMissing() { document.querySelectorAll("#marketGrid canvas,#pfCards canvas").forEach(drawTile); drawGridVisible(); }
+function drawMissing() { document.querySelectorAll("#marketGrid canvas,#pfCards canvas,#glAsk canvas").forEach(drawTile); drawGridVisible(); }
 function drawGridVisible() {
   const cvs = [...document.querySelectorAll("#filterGrid canvas,#semiGrid canvas")];
   if (!("IntersectionObserver" in window)) { cvs.forEach(drawTile); return; }
@@ -1462,22 +1463,42 @@ function renderGlance() {
   const td = D && D.tradingDate, all = glAll(), md = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)); $("glance").hidden = !td; if (!td) return;
   const late = glLate(td), ask = !(td in all) && !late && !GAPV; document.body.classList.toggle("ask-on", ask); $("glDate").textContent = td + " 收市";
   const q = $("glAsk"), put = g => { glPut({ [td]: g }); render(); window.scrollTo({ top: 0, behavior: "instant" }); }; q.hidden = !ask; q.replaceChildren();
+  // 一週前名單嗰批股（名單規則改咗都唔影響）：估之前睇佢哋對 NDX 嘅升跌，估完睇仲有幾多隻高過 EMA21
+  const h5 = (D.history || []).filter(h => h.date < td).sort((a, b) => a.date < b.date ? 1 : -1)[4], pool = [].concat((D.filter || {}).items || [], othItems(), semiItems(), D.mag7 || [], D.portfolio || []), nx = benchItem();
   if (ask) {
+    // 2026-12-27 用戶指出：估之前要有圖表同數據睇先，唔係就全憑感覺。只擺原始圖同數，唔擺標籤同解讀
+    const see = el("div", "glsee"), blk = t => { const b = el("div", "glb"); b.append(el("div", "glq", t)); see.append(b); return b; }, gen = ++glGen;
+    if (nx) {
+      const b = blk("1. NDX 企喺均線上面定下面？"), t = el("div", "ftile"), th = el("div", "th"), cv = el("canvas"), lg = el("div", "glleg"); t.setAttribute("role", "button"); clickable(t, nx, D.market); cv.dataset.s = nx.s; cv.setAttribute("aria-hidden", "true");
+      th.append(el("span", "num", fmt(nx.close, pd(nx.close)) + " · 距高 " + pct(nx.d52h)), el("span", "num " + ((nx.chg || 0) >= 0 ? "up" : "down"), pct(nx.chg, 2))); [["EMA9", COL.ema9], ["EMA21", COL.ema21], ["SMA50", COL.sma50], ["SMA200", COL.sma200]].forEach(([n, c]) => { const k = el("span"), i = el("i"); i.style.background = c; k.append(i, document.createTextNode(n)); lg.append(k); });
+      t.append(th, cv, lg); b.append(t); setTimeout(() => drawTile(cv), 0);
+    }
+    const br = stripRows().breadth; if (br && br.box.childElementCount) { const w = el("div", "strip"); w.append(br); blk("2. 高過 SMA50 嘅股票多咗定少咗？").append(w); }
+    if (h5 && (h5.symbols || []).length && nx) {
+      const b = blk("3. 強勢股跑贏定跑輸 NDX？"), ln = el("div", "sub", "載入緊…"), cs = el("div", "glchips"); b.append(ln, cs);
+      const mv = s => getChart(s).then(P => { let a = -1, z = -1; P.t.forEach((t, i) => { const d = etDate(t); if (d === h5.date) a = i; if (d === td) z = i; }); return a >= 0 && z >= 0 ? (P.c[z] / P.c[a] - 1) * 100 : null; }).catch(() => null);
+      Promise.all([mv(nx.s)].concat(h5.symbols.map(mv))).then(([nv, ...vs]) => {
+        if (gen !== glGen) return; const r = h5.symbols.map((s, i) => ({ s, v: vs[i], it: pool.find(x => x.s === s) })).filter(x => x.v != null).sort((a, b) => b.v - a.v), n = r.length; if (!n || nv == null) { ln.textContent = "未有數據"; return; }
+        const m = n % 2 ? r[n >> 1].v : (r[n / 2 - 1].v + r[n / 2].v) / 2, its = r.map(x => x.it).filter(Boolean);
+        ln.textContent = "一週前（" + md(h5.date) + "）名單嗰批，" + n + " 隻有 " + r.filter(x => x.v > nv).length + " 隻跑贏。之後升跌中位數 " + pct(m) + "，NDX " + pct(nv) + (n < h5.symbols.length ? "；" + (h5.symbols.length - n) + " 隻冇數據未計" : "");
+        r.forEach(x => { const c = el("span", "chip " + (x.v >= 0 ? "up" : "down"), tick(x.s) + " " + pct(x.v)); if (x.it) { c.setAttribute("role", "button"); clickable(c, x.it, its); } cs.append(c); });
+      });
+    }
+    q.append(see);
     const bt = el("div", "bt"), sk = el("button", "gllnk", "今日唔估，直接睇"); sk.type = "button"; sk.addEventListener("click", () => put(""));
     GL.forEach(g => { const b = el("button", null, g); b.type = "button"; b.addEventListener("click", () => put(g)); bt.append(b); });
-    q.append(el("p", null, "未睇之前，你估大市之後點？"), bt, el("div", "sub", "撳咗先見到今日內容。5 個同 20 個交易日後，自動用 NDX 對答案。"), sk); q.querySelector(".sub").style.marginTop = "8px"; return;
+    const s1 = el("div", "sub", "撳咗先見到解讀同其他內容。5 個同 20 個交易日後，自動用 NDX 對答案。"), nt = el("details", "gcritd"); s1.style.marginTop = "8px";
+    nt.append(el("summary", null, "睇說明"), el("div", "sub", "好 = NDX 5 個交易日後升 1.6% 或以上，20 個交易日後升 4.2% 或以上；差 = 5 日後跌 0.7% 或以上，20 日後跌 0.4% 或以上；其餘 = 普通。2018 年起三樣各佔大約三分一。上面三樣都係講而家，回測過冇一樣可以穩定預測之後升定跌；估係用嚟練習，對返答案先知自己睇得準唔準。"));
+    q.append(el("p", null, "睇完上面三樣，你估大市之後點？"), bt, s1, nt, sk); return;
   }
   const box = $("glRows"), row = (k, v, d, go) => { const r = el("a", "glrow"), b = el("span", "v"); b.append(...v); r.append(el("span", "k", k), b); if (d) r.append(el("span", "d", d)); if (typeof go === "string") r.href = go; else { r.setAttribute("role", "button"); r.tabIndex = 0; go(r); } box.append(r); }; box.replaceChildren();
   const rk = riskLv(D.gauge), RT = { on: ["低", "up", "2 成"], mid: ["中等", "", "3 成"], off: ["高", "down", "4 成半"] };
   if (rk) { const r = rk.r, t = RT[r.level]; row("大跌風險", [el("span", t[1], t[0])], "2022 年起，呢個讀數之後 20 日，NDX 跌超過 5% 嘅機會約 " + t[2] + (r.raw !== r.level && RT[r.raw] ? "。最新讀數係「" + RT[r.raw][0] + "」，第 " + r.run + " 日，連續 3 日先轉" : ""), "#riskr"); }
-  const nx = benchItem();
   if (nx) {
     const ls = [["EMA21", nx.ema21], ["SMA50", nx.sma50], ["SMA200", nx.sma200]].filter(x => x[1] != null), up = ls.filter(x => nx.close >= x[1]).map(x => x[0]).join("、"), dn = ls.filter(x => nx.close < x[1]).map(x => x[0]).join("、"), ms = (D.marketState || []).find(x => x.label === nx.label), v = [];
     if (up) v.push(el("span", "up", up + " 上面")); if (up && dn) v.push(document.createTextNode("，")); if (dn) v.push(el("span", "down", dn + " 下面"));
     row(nx.label || "NDX", v, (ms && ms.sideDays && ms.vsSma50 != null ? "SMA50 " + (ms.vsSma50 >= 0 ? "上面" : "下面") + "第 " + ms.sideDays + " 日，" : "") + "距 52 週高 " + pct(nx.d52h), r => clickable(r, nx, D.market));
   }
-  // 一週前名單嗰批股，今日仲有幾多隻高過 EMA21（名單規則改咗都唔影響）
-  const h5 = (D.history || []).filter(h => h.date < td).sort((a, b) => a.date < b.date ? 1 : -1)[4], pool = [].concat((D.filter || {}).items || [], othItems(), semiItems(), D.mag7 || [], D.portfolio || []);
   if (h5 && (h5.symbols || []).length) { const its = h5.symbols.map(s => pool.find(i => i.s === s && i.ema21 != null && (!i.barDate || i.barDate === td))).filter(Boolean), n = its.length, k = its.filter(i => i.close >= i.ema21).length, ms = h5.symbols.length - n;
     if (n) row("強勢股", [document.createTextNode(n + " 隻" + (k === n ? "全部" : "之中 " + k + " 隻") + "仲喺 EMA21 上面")], "睇緊一週前（" + md(h5.date) + "）名單嗰批" + (ms ? "，" + ms + " 隻冇數據未計" : ""), "#filter"); }
   const me = all[td]; $("glLogH").textContent = "先估後睇：" + (me ? "今日你估「" + me + "」" : late && me == null ? "今日冇估，開咗市就唔計" : "今日冇估");
@@ -1495,7 +1516,7 @@ function renderGlance() {
 }
 $("glCopy").addEventListener("click", () => { const x = JSON.stringify(glAll()), m = $("glMsg"), man = () => { const t = $("glIO"); t.hidden = false; t.value = x; t.select(); m.textContent = "自動複製唔到，請自己複製格入面嘅字"; }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(x).then(() => { m.textContent = "已複製"; }, man); else man(); });
 $("glPaste").addEventListener("click", () => { const t = $("glIO"), m = $("glMsg"); if (t.hidden || !t.value.trim()) { t.hidden = false; t.value = ""; t.focus(); m.textContent = "貼入下面格仔，再撳一次「貼上紀錄」"; return; }
-  let j = null; try { j = glOk(JSON.parse(t.value)); } catch (e) {} if (!j || !Object.keys(j).length) { m.textContent = "呢段唔係紀錄"; return; }
+  let j = null; try { const r = JSON.parse(t.value); j = glOk(r && r.journal ? r.guess : r); } catch (e) {} if (!j || !Object.keys(j).length) { m.textContent = "呢段唔係紀錄"; return; }
   const a = glAll(), add = {}; Object.keys(j).forEach(d => { if (!a[d] && j[d]) add[d] = j[d]; }); m.textContent = glPut(add) ? "加入咗 " + Object.keys(add).length + " 日" : "儲存唔到，瀏覽器唔畀寫入"; t.value = ""; t.hidden = true; renderGlance(); });
 function renderBrief() {
   const b = D.brief || null, head = $("briefHead");
@@ -1820,7 +1841,7 @@ function jrFormFill() {
   const d = jrField(f, "d", "買入日期", jrInput("date", x.d || jrToday()));
   jrField(f, "px", "買入價", jrInput("text", x.px, "decimal")); jrField(f, "stop", "止蝕價", jrInput("text", x.stop, "decimal"));
   const su = jrField(f, "setup", "Setup", jrInput("text", x.setup)); su.setAttribute("list", "jrSetups"); su.maxLength = 30;
-  const dl = el("datalist"); dl.id = "jrSetups"; [...new Set(jrLoad().filter(a => !a.del).map(a => a.setup).filter(Boolean).concat(["突破", "回調企返 EMA9", "回調企返 EMA21", "跟進日"]))].forEach(v => { const o = el("option"); o.value = v; dl.append(o); }); f.append(dl);
+  const dl = el("datalist"); dl.id = "jrSetups"; [...new Set(jrLoad().filter(a => !a.del).map(a => a.setup).filter(Boolean).concat(["突破", "回調企返 EMA9", "回調企返 EMA21", "突破跳空日高位", "回調跳空 AVWAP"]))].forEach(v => { const o = el("option"); o.value = v; dl.append(o); }); f.append(dl);
   const env = jrField(f, "env", "當日環境分級", jrSelect([["", "未知"], ["進取", "進取"], ["試探", "試探"], ["防守", "防守"]], x.env));
   const sec = jrField(f, "sec", "板塊", jrSelect([["", "未分類"]].concat(Object.keys(SECTOR_COLORS).map(k => [k, k])), x.sec));
   jrField(f, "why", "買入原因", el("textarea"), true).value = x.why || "";
@@ -1898,7 +1919,7 @@ $("jrForm").addEventListener("submit", e => {
   if (!jrPut(v)) { $("jrErr").textContent = "儲存唔到，瀏覽器唔畀寫入"; return; }
   jrEdit = null; jrFormFill(); $("jrNew").open = false; jrDraw();
 });
-const jrText = () => JSON.stringify({ journal: 1, trades: jrLoad() });
+const jrText = () => JSON.stringify({ journal: 1, trades: jrLoad(), guess: glAll() }); // 2026-12-27：估市紀錄一齊搬
 $("jrCopy").addEventListener("click", () => { const x = jrText(), done = () => { jrBacked(); $("jrMsg").textContent = "已複製，記得貼去安全地方"; }, man = () => { $("jrIO").value = x; $("jrIO").select(); $("jrMsg").textContent = "自動複製唔到，請自己複製格入面嘅字"; }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(x).then(done, man); else man(); });
 $("jrDown").addEventListener("click", () => { const a = el("a"); a.href = URL.createObjectURL(new Blob([jrText()], { type: "application/json" })); a.download = "trade-journal-" + jrToday() + ".json"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); jrBacked(); $("jrMsg").textContent = "已下載"; });
 $("jrWarnB").addEventListener("click", () => $("jrDown").click());
@@ -1910,7 +1931,8 @@ $("jrImp").addEventListener("click", () => {
     const y = x.del ? { id: x.id, u, del: 1 } : { id: x.id, u, s: str(x.s, 10), d: day(x.d), px: jrNum(x.px), stop: jrNum(x.stop), setup: str(x.setup, 30), env: str(x.env, 4), sec: str(x.sec, 10), why: str(x.why, 5000) };
     if (!x.del && x.xd) Object.assign(y, { xd: day(x.xd), xp: jrNum(x.xp), xr: str(x.xr, 4), note: str(x.note, 5000) });
     if (!y.del && jrCheck(y, !!x.xd)) { bad++; return; } m.set(y.id, y); c++; });
-  $("jrMsg").textContent = jrSave([...m.values()]) ? "匯入咗 " + c + " 單" + (bad ? "，有 " + bad + " 單資料唔齊冇匯入" : "") : "儲存唔到，瀏覽器唔畀寫入"; if (c) $("jrIO").value = ""; jrDraw();
+  const ga = glAll(), gj = glOk(j.guess), gn = {}; Object.keys(gj).forEach(d => { if (!ga[d] && gj[d]) gn[d] = gj[d]; }); const gk = Object.keys(gn).length, gs = !gk || glPut(gn), sv = [...m.values()].filter(x => !x.del), dup = sv.length - new Set(sv.map(x => [x.s, x.d, x.px].join("|"))).size;
+  $("jrMsg").textContent = jrSave([...m.values()]) ? "匯入咗 " + c + " 單" + (bad ? "，有 " + bad + " 單資料唔齊冇匯入" : "") + (gk && gs ? "，估市紀錄 " + gk + " 日" : "") + (dup ? "。有 " + dup + " 單似係重複，自己刪走多出嗰單" : "") : "儲存唔到，瀏覽器唔畀寫入"; if (c || gk) $("jrIO").value = ""; jrDraw(); if (gk && D) render();
 });
 // 2026-12-22：頂部跳去掣標住而家睇緊邊一格，打橫掃嗰行自動跟住移
 let spyT = 0, spyOn = null;
@@ -1925,7 +1947,7 @@ function spy() {
 window.addEventListener("scroll", () => { if (!spyT) spyT = requestAnimationFrame(spy); }, { passive: true });
 // 網址尾 #semi…／#smallPanel = Semi-Liquid 頁，其他 = 主頁；返主頁會去返之前睇緊嘅位置
 let mainY = 0;
-const JR_SHOW = false; // 2026-12-22 用戶要求：交易日誌先收埋（功能同瀏覽器入面嘅紀錄都保留）；想用返就改 true，再拎走 #navJr 嘅 hidden
+const JR_SHOW = true; // 2026-12-22 收埋，2026-12-27 用戶要求重開；想再收埋就改 false，#navJr 加返 hidden
 const jrOn = () => document.body.classList.contains("jr-on");
 const secOn = () => document.body.classList.contains("sec-on");
 function setView(jump) {
@@ -2218,7 +2240,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-27a";
+const PAGE_VER = "2026-12-27b";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
