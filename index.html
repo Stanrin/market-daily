@@ -597,7 +597,8 @@ function earnTxt(it) {
 // 2026-12-23 用戶要求：延伸程度唔再用一刀切嘅 3，改用佢自己個 TradingView 指標：每隻股票由自己過去嘅 swing 學出常見位（一半）同極端位（高位 90%、低位 80%）
 // ext.json（tools/ext.py 每日寫）：[高常見, 高極端, 低常見, 低極端, 當日最高價倍數, 當日最低價倍數, 日子]；同指標一樣，用當日最高／最低價睇有冇掂到
 let EX = null;
-function loadExt() { return fetch(src("ext.json"), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { EX = j; }).catch(() => {}); }
+const sideKey = { ext: "", def: "" }; // 2026-12-27：ext.json／defetf.json 自己變咗都要重新畫
+function loadExt() { return fetch(src("ext.json"), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { if (j) { EX = j; sideKey.ext = JSON.stringify(j); } }).catch(() => {}); }
 function extLv(s) { return EX && EX.x && EX.x[s] || null; }
 function extTxt(s, x, a, b) { const v = extLv(s), p = v ? (x >= 0 ? [v[0], v[1]] : [v[2], v[3]]) : [null, null]; return p[1] == null ? "" : a + (x >= 0 ? "回調常見位 " : "反彈常見位 ") + fmt(p[0], 1) + "・極端位 " + fmt(p[1], 1) + b; }
 function extState(it) {
@@ -1009,7 +1010,7 @@ function loadDefEtf() {
   return fetch(src("defetf.json"), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => {
     if (!j) return; const m = new Map();
     ["XLU", "XLV", "XLP"].forEach(e => (j[e] || []).forEach(t => m.set(t, e)));
-    DEFH = m; DEF_ASOF = j.asOf || "";
+    DEFH = m; DEF_ASOF = j.asOf || ""; sideKey.def = JSON.stringify(j);
   }).catch(() => {});
 }
 function defTag(s) {
@@ -1495,7 +1496,7 @@ function renderGlance() {
       const b = blk("3. 強勢股跑贏定跑輸 NDX？"), ln = el("div", "sub", "載入緊…"); b.append(ln);
       const mv = s => getChart(s).then(P => { let a = -1, z = -1; P.t.forEach((t, i) => { const d = etDate(t); if (d === h5.date) a = i; if (d === td) z = i; }); return a >= 0 && z >= 0 ? (P.c[z] / P.c[a] - 1) * 100 : null; }).catch(() => null);
       Promise.all([mv(nx.s)].concat(h5.symbols.map(mv))).then(([nv, ...vs]) => {
-        if (gen !== glGen) return; const r = h5.symbols.map((s, i) => ({ s, v: vs[i], it: pool.find(x => x.s === s) })).filter(x => x.v != null).sort((a, b) => b.v - a.v), n = r.length; if (!n || nv == null) { ln.textContent = "未有數據"; return; }
+        if (gen !== glGen) return; const r = h5.symbols.map((s, i) => ({ s, v: vs[i], it: pool.find(x => x.s === s) || { s } })).filter(x => x.v != null).sort((a, b) => b.v - a.v), n = r.length; if (!n || nv == null) { ln.textContent = "未有數據"; return; }
         const m = n % 2 ? r[n >> 1].v : (r[n / 2 - 1].v + r[n / 2].v) / 2, its = r.map(x => x.it).filter(Boolean);
         ln.textContent = "一週前（" + md(h5.date) + "）名單嗰批，之後到 " + md(td) + "：NDX " + pct(nv) + "，佢哋中位數 " + pct(m) + (n < h5.symbols.length ? "；" + (h5.symbols.length - n) + " 隻冇數據未計" : "");
         // 2026-12-27 用戶指出：綠色以前代表升咗，TXN 升少過 NDX 都係綠。改做同 NDX 比，用畫面見到嗰個小數位比，一樣就當打和
@@ -1520,7 +1521,7 @@ function renderGlance() {
     const bt = el("div", "bt"), sk = el("button", "gllnk", "今日唔估，直接睇"); sk.type = "button"; sk.addEventListener("click", () => put("")); const so = el("button", "gllnk", "呢部機以後都唔問"); so.type = "button"; so.addEventListener("click", () => { glSetOff(true); render(); window.scrollTo({ top: 0, behavior: "instant" }); });
     GL.forEach(g => { const b = el("button", null, g); b.type = "button"; b.addEventListener("click", () => put(g)); bt.append(b); });
     const s1 = el("div", "sub", "撳咗先見到解讀同其他內容。5 個同 20 個交易日後，自動用 NDX 對答案。"), nt = el("details", "gcritd"); s1.style.marginTop = "8px";
-    nt.append(el("summary", null, "睇說明"), el("div", "sub", "好 = NDX 5 個交易日後升 1.6% 或以上，20 個交易日後升 4.2% 或以上；差 = 5 日後跌 0.7% 或以上，20 日後跌 0.4% 或以上；其餘 = 普通。2018 年起三樣各佔大約三分一。點解睇呢三樣：1 係指數自己企喺邊，2 係跟住升嘅股票多定少，3 係之前最強嗰批仲撐唔撐得住，三樣答唔同問題。跑贏、跑輸係同 NDX 同期升跌比，唔係睇自己升定跌。三樣都係講而家，回測過冇一樣可以穩定預測之後升定跌；估係用嚟練習，對返答案先知自己睇得準唔準。撳咗「呢部機以後都唔問」而想開返，去頁頂「睇說明」撳「喺呢部機重新問我」。"));
+    nt.append(el("summary", null, "睇說明"), el("div", "sub", "好 = NDX 5 個交易日後升 1.6% 或以上，20 個交易日後升 4.2% 或以上；差 = 5 日後跌 0.7% 或以上，20 日後跌 0.4% 或以上；其餘 = 普通。2018 年起三樣各佔大約三分一。點解睇呢三樣：1 係指數自己企喺邊，2 係跟住升嘅股票多定少，3 係之前最強嗰批仲撐唔撐得住，三樣答唔同問題。跑贏、跑輸係同 NDX 同期升跌比，唔係睇自己升定跌；之後跌咗出名單嘅股都照計。三樣都係講而家，回測過冇一樣可以穩定預測之後升定跌；估係用嚟練習，對返答案先知自己睇得準唔準。撳咗「呢部機以後都唔問」而想開返，去頁頂「睇說明」撳「喺呢部機重新問我」。"));
     q.append(el("p", null, "睇完上面三樣，你估大市之後點？"), bt, s1, nt, sk, so); return;
   }
   const box = $("glRows"), row = (k, v, d, go) => { const r = el("a", "glrow"), b = el("span", "v"); b.append(...v); r.append(el("span", "k", k), b); if (d) r.append(el("span", "d", d)); if (typeof go === "string") r.href = go; else { r.setAttribute("role", "button"); r.tabIndex = 0; go(r); } box.append(r); }; box.replaceChildren();
@@ -1531,8 +1532,12 @@ function renderGlance() {
     if (up) v.push(el("span", "up", up + " 上面")); if (up && dn) v.push(document.createTextNode("，")); if (dn) v.push(el("span", "down", dn + " 下面"));
     row(nx.label || "NDX", v, (ms && ms.sideDays && ms.vsSma50 != null ? "SMA50 " + (ms.vsSma50 >= 0 ? "上面" : "下面") + "第 " + ms.sideDays + " 日，" : "") + "距 52 週高 " + pct(nx.d52h), r => clickable(r, nx, D.market));
   }
-  if (h5 && (h5.symbols || []).length) { const its = h5.symbols.map(s => pool.find(i => i.s === s && i.ema21 != null && (!i.barDate || i.barDate === td))).filter(Boolean), n = its.length, k = its.filter(i => i.close >= i.ema21).length, ms = h5.symbols.length - n;
-    if (n) row("強勢股", [document.createTextNode(n + " 隻之中 " + k + " 隻（" + Math.round(k / n * 100) + "%）仲喺 EMA21 上面")], "睇緊一週前（" + md(h5.date) + "）名單嗰批" + (ms ? "，" + ms + " 隻冇數據未計" : ""), "#filter"); }
+  // 2026-12-27：跌出晒所有名單嘅股都要計，唔係就淨係計到仲企得住嗰啲，會睇好過實際。佢哋冇名單數，用自己個圖計 EMA21
+  if (h5 && (h5.symbols || []).length) {
+    const got = h5.symbols.map(s => pool.find(i => i.s === s && i.ema21 != null && (!i.barDate || i.barDate === td))).filter(Boolean).map(i => ({ s: i.s, up: i.close >= i.ema21 })), lost = h5.symbols.filter(s => !got.some(x => x.s === s)), key = box._k = {};
+    const add = l => { const n = l.length, k = l.filter(x => x.up).length, ms = h5.symbols.length - n; if (n) row("強勢股", [document.createTextNode(n + " 隻之中 " + k + " 隻（" + Math.round(k / n * 100) + "%）仲喺 EMA21 上面")], "睇緊一週前（" + md(h5.date) + "）名單嗰批" + (ms ? "，" + ms + " 隻冇數據未計" : ""), "#filter"); };
+    if (!lost.length) add(got); else Promise.all(lost.map(s => getChart(s).then(P => { const z = P.t.length - 1; return etDate(P.t[z]) === td && P.e21[z] != null ? { s, up: P.c[z] >= P.e21[z] } : null; }).catch(() => null))).then(x => { if (box._k === key) add(got.concat(x.filter(Boolean))); });
+  }
   // 2026-12-27 用戶指出：閂咗之後「先估後睇」嗰行仲喺度。閂咗就成行收埋，開返嘅掣放喺「睇說明」；開返嗰日已經睇晒內容，所以當日唔計
   const off = glOff(), bk = $("glBack"); $("glLog").hidden = off; bk.replaceChildren();
   if (off) { const b = el("button", "gllnk", "喺呢部機重新問我"); b.type = "button"; b.addEventListener("click", () => { glSetOff(false); if (!(td in glAll())) glPut({ [td]: "" }); renderGlance(); bk.append(el("div", "sub", "已經開返，下個交易日開始問你估大市")); }); bk.append(b); }
@@ -2110,7 +2115,7 @@ function gapLoad() {
     [...chartCache.keys()].filter(k => String(k).startsWith("gap|")).forEach(k => chartCache.delete(k)); gpDrawn.clear(); box.replaceChildren();
     if (!g.days || !g.days.length) { box.append(el("div", "gp-none", "未有數據")); return; }
     $("gapAsof").textContent = g.days[0].date + " 收市"; g.days.forEach((d, i) => box.append(gapDay(d, i))); if (again && gapOn()) window.scrollTo({ top: y, behavior: "instant" });
-  }).catch(() => { if (!gpRaw) box.replaceChildren(el("div", "gp-none", "讀唔到數據，遲啲再試")); }).finally(() => { gpBusy = false; });
+  }).catch(() => { if (!gpRaw) box.replaceChildren(el("div", "gp-none", "讀唔到數據，遲啲會自動再試")); gpAt = 0; }).finally(() => { gpBusy = false; });
 }
 function gapShow() { if (!gpRaw || Date.now() - gpAt > 6e4) gapLoad(); setTimeout(gapRedraw, 0); }
 function setView(jump) {
@@ -2130,7 +2135,7 @@ function setView(jump) {
   }, 0);
 }
 document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return; document.documentElement.style.setProperty("--hdr", Math.ceil(document.querySelector("header.top").getBoundingClientRect().height) + "px"); if (a.id === "navMain" && mainOn()) { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); return; } if (mainOn()) mainY = window.scrollY; if (a.getAttribute("href") === location.hash) { e.preventDefault(); setView(true); } });
-window.addEventListener("hashchange", () => { if (!$("drawer").hidden) closeDetail(); setView(true); });
+window.addEventListener("hashchange", () => { if (!$("drawer").hidden) closeDetail(); setView(true); recheck(); }); // 2026-12-27 用戶要求：每個 tab 都識自己更新，轉 tab 都會睇有冇新數據
 // 2026-12-23 用戶要求：板塊分頁 = 每個板塊對 SPY 嘅強弱（tools/sectors.py 計）＋ 點樣睇、點樣練。回測：backtests/2026-12-23-sector-rel.md
 const SEC_READ = { "強": ["一直強", "up"], "轉強": ["近月轉強", "up"], "平": ["近月貼大市", ""], "轉弱": ["近月轉弱", "down"], "弱": ["一直弱", "down"] };
 function renderSectorPage() {
@@ -2404,7 +2409,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-27m";
+const PAGE_VER = "2026-12-27n";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
@@ -2426,24 +2431,25 @@ function checkPage() {
 let loading = false, lastCheck = 0, lastRaw = ""; // 2026-12-22：睇成份 data.json 有冇變，唔止睇更新時間（補數據都會自動顯示）
 function load(first) {
   if (loading) return; loading = true; lastCheck = Date.now();
-  checkPage(); loadReview(); loadTags(); if (gapOn()) gapLoad();
+  checkPage(); loadReview(); loadTags(); if (gapOn() || gpRaw) gapLoad();
   const dp = Promise.all([loadDefEtf(), loadExt()]);
   fetch(src("data.json"), { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
     .then(raw => dp.then(() => raw))
     .then(raw => {
-      if (!first && D && raw === lastRaw) return;
-      const d = JSON.parse(raw); lastRaw = raw;
+      const key = raw + sideKey.ext + sideKey.def;
+      if (!first && D && key === lastRaw) { renderEvents(); if (document.body.classList.contains("ask-on") && glLate(D.tradingDate)) renderGlance(); return; } // 數據冇變，但時間會過：事件日曆同「先估後睇」截止都要跟
+      const d = JSON.parse(raw); lastRaw = key; SJ = null; jrNdx = null; jrNdxAt = 0; // 記分牌同交易日誌用嘅大市數據都要跟新，唔可以用舊嗰份
       const y = window.scrollY; D = d; chartCache.clear(); render();
-      if (!first) { window.scrollTo(0, y); if (openIt && !openIt.gapRow) { const s = openIt.s, all = [].concat(D.market || [], D.portfolio || [], D.mag7 || [], (D.filter || {}).items || [], semiItems(), othItems()); const n = all.find(i => i.s === s); if (n) openDetail(n); else closeDetail(); } }
+      if (!first) { if (jrOn()) jrShow(); window.scrollTo(0, y); if (openIt && !openIt.gapRow) { const s = openIt.s, all = [].concat(D.market || [], D.portfolio || [], D.mag7 || [], (D.filter || {}).items || [], semiItems(), othItems()); const n = all.find(i => i.s === s); if (n) openDetail(n); else closeDetail(); } }
     })
-    .catch(() => { if (first) { $("pagemsg").append(el("div", "banner warn", "讀唔到今日數據，請稍後再重新載入。")); $("stamp").textContent = "未有數據"; } })
+    .catch(() => { if (first) { $("pagemsg").append(el("div", "banner warn", "讀唔到今日數據，遲啲會自動再試。")); $("stamp").textContent = "未有數據"; } lastCheck = 0; })
     .finally(() => { loading = false; });
 }
 load(true);
 if (/^#gap/.test(location.hash)) setView(false); // 跳空高走唔使等 data.json
 setInterval(() => { if (document.visibilityState === "visible") load(false); }, 15 * 60 * 1000);
 const recheck = () => { if (document.visibilityState === "visible" && Date.now() - lastCheck > 60 * 1000) load(false); };
-document.addEventListener("visibilitychange", recheck); window.addEventListener("focus", recheck);
+document.addEventListener("visibilitychange", recheck); window.addEventListener("focus", recheck); window.addEventListener("online", recheck); window.addEventListener("pageshow", e => { if (e.persisted) recheck(); });
 let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (D) render(); gapRedraw(); if (openIt) openDetail(openIt, navList); }, 200); });
 })();
 </script>
