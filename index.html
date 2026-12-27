@@ -68,7 +68,7 @@ h3{font-size:13.5px;font-weight:600;margin:0 0 8px}
 body:not(.jr-on) #journal,body.jr-on main>section:not(#journal),body.jr-on nav.jump,body.jr-on main>.fine,body.jr-on #stamp,body.jr-on #pagemsg{display:none!important}
 #journal .panel{margin-top:12px}#journal h3{margin:0 0 8px}
 .jform{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 12px}.jform label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);min-width:0}.jform .wide{grid-column:1/-1}
-.jform input,.jform select,.jform textarea,#jrIO{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-width:0;box-sizing:border-box}.jform textarea,#jrIO{min-height:68px;resize:vertical}
+.jform input,.jform select,.jform textarea,#jrIO{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-width:0;box-sizing:border-box}.jform textarea,#jrIO{min-height:68px;resize:vertical}#jrAskT{width:100%;min-height:120px;margin-top:8px;box-sizing:border-box;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}.jform [hidden],#jrAskW [hidden]{display:none!important}.jform .jchk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px;cursor:pointer}.jform .jchk input{width:18px;height:18px;flex:none;accent-color:var(--accent)}#jrStatBox table{min-width:0;width:100%}#jrStatBox th,#jrStatBox td{padding:7px 6px;min-width:0;width:auto;position:static}#jrStatBox th:first-child,#jrStatBox td:first-child{width:30%}@media (max-width:480px){#jrStatBox th,#jrStatBox td{font-size:12.5px;padding:7px 4px}}.jform .jxt{display:grid;grid-template-columns:subgrid;gap:10px 12px;border-left:3px solid var(--accent);padding-left:10px}
 .jbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.jbtns .pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}.jerr{color:var(--down,#e5484d);font-size:13px}
 .jcard{border-top:1px solid var(--line);padding:10px 0}.jcard:first-child{border-top:0;padding-top:0}.jcard .jh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.jcard .jh b{font-size:16px}.jcard p{margin:6px 0 0;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
 #jrStat .tblbox{margin-top:10px}#jrStat td:first-child{white-space:normal}
@@ -531,6 +531,7 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
     <div class="banner warn jwarn" id="jrWarn" hidden><span id="jrWarnT"></span><button type="button" id="jrWarnB">下載備份</button></div>
     <details class="panel" id="jrNew"><summary><b id="jrNewSum">記一單新交易</b></summary><form class="jform" id="jrForm" autocomplete="off" style="margin-top:10px"></form></details>
     <div class="panel"><h3 id="jrOpenHead">揸緊</h3><div id="jrOpen"></div></div>
+    <div class="panel" id="jrAskW"><h3>俾 Claude 分析</h3><div class="sub">寫好買入原因，複製之後貼入同 Claude 嘅對話，佢會對返圖表同結果</div><div class="jbtns"><button type="button" class="pri" id="jrAskB" hidden>複製全部紀錄</button><span class="sub" id="jrAskM" role="status"></span></div><textarea id="jrAskT" aria-label="俾 Claude 分析嘅紀錄" hidden></textarea></div>
     <div class="panel" id="jrStat"><h3>統計</h3><div id="jrStatBox"></div></div>
     <details class="panel" id="jrDoneW"><summary><b id="jrDoneSum">已完成</b></summary><div id="jrDone" style="margin-top:10px"></div></details>
     <details class="panel" id="jrBak"><summary><b>備份同搬機</b></summary><p class="sub" style="margin:8px 0">清除瀏覽器資料會連紀錄一齊冇咗，耐唔耐下載一份。搬去另一部機：喺度複製，去嗰部機貼上，再撳「匯入」。同一單會用最後改嗰個版本，「先估後睇」嘅紀錄會一齊搬。同一單交易淨係喺一部機入，兩部都入會變兩單。iPhone 嘅 Safari 幾日冇開過呢個網站，可能會自動清走紀錄。</p>
@@ -1825,8 +1826,8 @@ function renderSemi() {
   $("semiCharts").hidden = !items.length;
   renderFilterGrid(groups, items, realNew(today, true), "semiGrid");
 }
-// ---------- 交易日誌（2026-12-22 用戶要求）：每單 {id,u,s,d,px,stop,setup,env,sec,why,xd,xp,xr,note}；u = 最後修改時間，del = 已刪除（匯入時唔會復活）
-const JK = "tradeJournal.v1"; let jrDirty = false, jrEdit = null, jrStance = null, jrStAt = 0;
+// ---------- 交易日誌（2026-12-22 用戶要求）：每單 {id,u,s,d,px,stop,why,mk,sec,sub,bk,xd,xp,xr,note}；mk = 買入前一個交易日收市嘅大市 {d,r,up,dn}，bk = 事後補記；舊單可能有 setup／env；u = 最後修改時間，del = 已刪除（匯入時唔會復活）
+const JK = "tradeJournal.v1"; let jrDirty = false, jrEdit = null, jrNdx = null, jrNdxAt = 0, jrGap = null;
 function jrLoad() { try { const a = JSON.parse(localStorage.getItem(JK) || "[]"); return Array.isArray(a) ? a.filter(x => x && x.id) : []; } catch (e) { return []; } }
 function jrSave(a) { try { localStorage.setItem(JK, JSON.stringify(a)); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); return true; } catch (e) { return false; } }
 const jrToday = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
@@ -1835,10 +1836,32 @@ const jrBusy = () => jrDirty || !!document.querySelector("#jrOpen form");   // �
 const JB = "tradeJournal.backup", jrBacked = () => { try { localStorage.setItem(JB, String(Date.now())); } catch (e) {} $("jrWarn").hidden = true; };
 const jrNum = v => { const x = parseFloat(String(v == null ? "" : v).replace(/,/g, "")); return isFinite(x) && x > 0 ? x : null; };
 const jrItem = tk => D ? [].concat((D.filter || {}).items || [], D.mag7 || [], D.portfolio || [], semiItems(), othItems()).find(i => tick(i.s) === tk) : null;
-function jrSec(tk) { const it = jrItem(tk); if (it && it.sector) return it.sector; const m = Object.assign({}, (D && D.liquidSectors) || {}, (D && D.smallCap && D.smallCap.sectors) || {}), k = Object.keys(m).find(x => tick(x) === tk); return k ? m[k] : ""; }
-// 當日環境分級：用買入日或之前最近一個有分級嘅交易日（最多早 5 日）
-function jrEnv(d) { if (!jrStance || !d) return ""; const k = Object.keys(jrStance).filter(x => /^\d{4}-/.test(x) && x <= d && jrStance[x]).sort().pop(); return k && (Date.parse(d) - Date.parse(k)) / 864e5 <= 5 ? jrStance[k] : ""; }
-const jrRes = x => { const g = (x.xp / x.px - 1) * 100, r = (x.xp - x.px) / (x.px - x.stop); return { g, r: isFinite(r) ? r : null }; };
+// 2026-12-27 用戶要求：板塊自動入。次序：今日數據 → 跳空名單 → 細分行業標籤 → 以前記過嗰隻；全部冇先畀佢揀
+function jrFind(tk) {
+  if (!tk) return null; const hit = o => Object.keys(o || {}).find(k => tick(k) === tk), it = jrItem(tk), g = jrGap && jrGap.find(r => tick(r.s) === tk);
+  if (g && !(it && it.sector)) return { sec: g.sector || "", sub: g.sub || "" };
+  const L = Object.assign({}, (D && D.liquidSectors) || {}, (D && D.smallCap && D.smallCap.sectors) || {}), k = hit(L), tg = hit(TG && TG.sub), full = (it && it.s) || k || tg, sub = full ? subOf(full) : "";
+  let sec = (it && it.sector) || (k ? L[k] : ""); if (!sec && sub && D) { const p = [].concat((D.filter || {}).items || [], semiItems(), othItems()).find(i => i.sector && subOf(i.s) === sub); if (p) sec = p.sector; }
+  if (sec || sub) return { sec, sub }; const o = jrLoad().filter(x => !x.del && x.s === tk && x.sec).pop(); return o ? { sec: o.sec, sub: o.sub || "" } : null;
+}
+// 2026-12-27 用戶要求：環境跟返「大市而家點」嗰個睇法。用買入前一個交易日收市，即係買嗰陣見到嘅日報；用當日收市就變咗事後先知
+function jrMk(d) {
+  if (!jrNdx || !/^\d{4}-/.test(d || "")) return null; const P = jrNdx, T = P.jd || (P.jd = P.t.map(etDate)); let i = -1; for (let k = T.length - 1; k >= 0; k--) if (T[k] < d) { i = k; break; }
+  if (i < 0 || (Date.parse(d) - Date.parse(T[i])) / 864e5 > 6) return null;
+  const ls = [["EMA21", P.e21[i]], ["SMA50", P.s50[i]], ["SMA200", P.s200[i]]].filter(x => x[1] != null), nm = f => ls.filter(f).map(x => x[0]).join("、"); let r = "";
+  ((D && D.gauge && D.gauge.risk && D.gauge.risk.hist) || []).forEach(x => { if (x[0] <= T[i]) r = { on: "低", mid: "中等", off: "高" }[x[1]] || ""; });
+  return ls.length ? { d: T[i], r, up: nm(x => P.c[i] >= x[1]), dn: nm(x => P.c[i] < x[1]) } : null;
+}
+const jrMd = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10));
+const jrMkT = m => (m.r ? "大跌風險" + m.r + "，" : "") + "NDX " + [m.up && m.up + " 上面", m.dn && m.dn + " 下面"].filter(Boolean).join("，");
+const jrShut = d => !!d && (new Date(d + "T12:00:00Z").getUTCDay() % 6 === 0 || NYHOL.has(d));
+// 買入日期預設 = 美國最近一個交易日（香港過咗半夜買，美國仲係前一日）
+const jrUsDay = () => { const x = new Date(etDate(Date.now()) + "T12:00:00Z"); while (jrShut(x.toISOString().slice(0, 10))) x.setUTCDate(x.getUTCDate() - 1); return x.toISOString().slice(0, 10); };
+// 未有大市或者板塊嘅單，有數據就補返；唔改最後修改時間，搬機合併唔受影響
+function jrFill() {
+  const a = jrLoad(); let n = 0; a.forEach(x => { if (x.del) return; if (!x.mk) { const m = jrMk(x.d); if (m) { x.mk = m; n++; } } if (!x.sub) { const f = jrFind(x.s); if (f && (f.sub || (!x.sec && f.sec))) { x.sec = f.sec || x.sec; x.sub = f.sub; n++; } } }); if (n) jrSave(a);
+}
+const jrRes = x => { const g = (x.xp / x.px - 1) * 100, r = x.stop ? (x.xp - x.px) / (x.px - x.stop) : NaN; return { g, r: isFinite(r) ? r : null }; };
 function jrField(f, name, label, node, wide) { const l = el("label", wide ? "wide" : null, label); node.name = name; l.append(node); f.append(l); return node; }
 function jrInput(type, v, mode) { const i = el("input"); i.type = type; if (mode) i.inputMode = mode; if (v != null) i.value = v; return i; }
 function jrSelect(opts, v) { const s = el("select"); opts.forEach(([k, n]) => { const o = el("option", null, n); o.value = k; s.append(o); }); if (v && !opts.some(o => o[0] === v)) { const o = el("option", null, v); o.value = v; s.append(o); } s.value = v || ""; return s; }
@@ -1846,29 +1869,32 @@ function jrFormFill() {
   const f = $("jrForm"), x = jrEdit ? jrLoad().find(a => a.id === jrEdit) || {} : {}; f.replaceChildren(); jrDirty = false;
   $("jrNewSum").textContent = jrEdit ? "修改 " + (x.s || "") : "記一單新交易";
   const tk = jrField(f, "s", "代號", jrInput("text", x.s)); tk.autocapitalize = "characters"; tk.maxLength = 10;
-  const d = jrField(f, "d", "買入日期", jrInput("date", x.d || jrToday()));
-  jrField(f, "px", "買入價", jrInput("text", x.px, "decimal")); jrField(f, "stop", "止蝕價", jrInput("text", x.stop, "decimal"));
-  const su = jrField(f, "setup", "Setup", jrInput("text", x.setup)); su.setAttribute("list", "jrSetups"); su.maxLength = 30;
-  const dl = el("datalist"); dl.id = "jrSetups"; [...new Set(jrLoad().filter(a => !a.del).map(a => a.setup).filter(Boolean).concat(["突破", "回調企返 EMA9", "回調企返 EMA21", "突破跳空日高位", "回調跳空 AVWAP"]))].forEach(v => { const o = el("option"); o.value = v; dl.append(o); }); f.append(dl);
-  const env = jrField(f, "env", "當日環境分級", jrSelect([["", "未知"], ["進取", "進取"], ["試探", "試探"], ["防守", "防守"]], x.env));
-  const sec = jrField(f, "sec", "板塊", jrSelect([["", "未分類"]].concat(Object.keys(SECTOR_COLORS).map(k => [k, k])), x.sec));
-  jrField(f, "why", "買入原因", el("textarea"), true).value = x.why || "";
-  let envT = !!jrEdit, secT = !!jrEdit;
-  const auto = () => { if (!envT) env.value = jrEnv(d.value); if (!secT) sec.value = jrSec(tk.value.trim().toUpperCase()) || ""; };
-  env.addEventListener("change", () => { envT = true; }); sec.addEventListener("change", () => { secT = true; });
-  tk.addEventListener("input", auto); d.addEventListener("input", auto); auto(); f.jrAuto = auto;
-  if (jrEdit && x.xd) { jrField(f, "xd", "離場日期", jrInput("date", x.xd)); jrField(f, "xp", "離場價", jrInput("text", x.xp, "decimal")); jrField(f, "xr", "離場原因", jrSelect([["止蝕", "止蝕"], ["止賺", "止賺"], ["其他", "其他"]], x.xr)); jrField(f, "note", "檢討", el("textarea"), true).value = x.note || ""; }
+  const d = jrField(f, "d", "買入日期（美國）", jrInput("date", x.d || jrUsDay()));
+  jrField(f, "px", "買入價", jrInput("text", x.px, "decimal")); jrField(f, "stop", "止蝕價（買入嗰時）", jrInput("text", x.stop, "decimal"));
+  const wy = jrField(f, "why", "買入原因", el("textarea"), true); wy.value = x.why || ""; wy.placeholder = "點解揀呢隻、點解係嗰日買、出現咩情況就算睇錯";
+  // 2026-12-27 用戶要求：已經離咗場都可以補返紀錄
+  const ex = el("div", "jxt wide"), ot = el("input"); let sel = null; ot.type = "checkbox"; ot.name = "out"; ot.checked = !!x.xd;
+  if (!jrEdit) { const l = el("label", "wide jchk"); l.append(ot, document.createTextNode("已經離場，想補返紀錄")); f.append(l); }
+  if (!jrEdit || x.xd) { jrField(ex, "xd", "離場日期（美國）", jrInput("date", x.xd || jrUsDay())); jrField(ex, "xp", "離場價", jrInput("text", x.xp, "decimal")); jrField(ex, "xr", "離場原因", jrSelect([["止蝕", "止蝕"], ["止賺", "止賺"], ["其他", "其他"]], x.xr || "止蝕")); jrField(ex, "note", "檢討（可以唔填）", el("textarea"), true).value = x.note || ""; ex.append(el("div", "sub wide", "唔記得止蝕價或者買入原因，可以留空")); f.append(ex); }
+  const at = el("div", "sub wide jauto"), fb = el("label", null, "板塊（認唔到，自己揀）"); sel = jrSelect([["", "未分類"]].concat(Object.keys(SECTOR_COLORS).map(k => [k, k])), x.sec); sel.name = "sec"; fb.append(sel); f.append(fb, at);
+  const auto = () => {
+    ex.hidden = !ot.checked; const k = tk.value.trim().toUpperCase(), s = jrFind(k), m = jrMk(d.value), p = []; fb.hidden = !k || !!(s && s.sec);
+    p.push(m ? "大市（" + jrMd(m.d) + " 收市）：" + jrMkT(m) : "大市：呢個日期未有數據"); if (s && (s.sec || s.sub)) p.push("板塊：" + [s.sec, s.sub].filter(Boolean).join("・"));
+    at.textContent = "自動記低　" + p.join("　") + (jrShut(d.value) ? "　⚠️ 買入嗰日美股冇開市，睇下日期有冇揀錯" : "");
+  };
+  [tk, d, ot].forEach(z => { z.addEventListener("input", auto); z.addEventListener("change", auto); }); auto(); f.jrAuto = auto;
   const b = el("div", "jbtns wide"), ok = el("button", "pri", jrEdit ? "儲存修改" : "儲存"), er = el("span", "jerr"); ok.type = "submit"; er.id = "jrErr"; er.setAttribute("role", "alert"); b.append(ok);
   if (jrEdit) { const c = el("button", null, "取消"); c.type = "button"; c.addEventListener("click", () => { jrEdit = null; jrFormFill(); $("jrNew").open = false; }); b.append(c); }
   b.append(er); f.append(b);
 }
-function jrCheck(v, exit) {
-  if (!exit) {
+// ex = 有離場資料；only = 淨係檢查離場嗰幾格。已經離場嘅單，止蝕價同買入原因可以留空
+function jrCheck(v, ex, only) {
+  if (!only) {
     if (!/^[A-Z][A-Z0-9.\-]{0,9}$/.test(v.s)) return "代號未啱";
-    if (!v.d) return "未揀買入日期"; if (!v.px) return "未填買入價"; if (!v.stop) return "未填止蝕價";
-    if (v.stop >= v.px) return "止蝕價要低過買入價"; if (!v.setup) return "未填 setup"; if (!v.why) return "未填買入原因";
+    if (!v.d) return "未揀買入日期"; if (!v.px) return "未填買入價"; if (!ex && !v.stop) return "未填止蝕價";
+    if (v.stop && v.stop >= v.px) return "止蝕價要低過買入價，填買入嗰時嗰個"; if (!ex && !v.why) return "未填買入原因";
   }
-  if (v.xd || exit) { if (!v.xd) return "未揀離場日期"; if (v.d && v.xd < v.d) return "離場日期早過買入日期"; if (!v.xp) return "未填離場價"; }
+  if (ex) { if (!v.xd) return "未揀離場日期"; if (v.d && v.xd < v.d) return "離場日期早過買入日期"; if (!v.xp) return "未填離場價"; }
   return "";
 }
 function jrPut(x) { const a = jrLoad(), i = a.findIndex(b => b.id === x.id); x.u = Date.now(); if (i < 0) a.push(x); else a[i] = x; return jrSave(a); }
@@ -1877,25 +1903,27 @@ function jrCard(x) {
   if (it) { nm.setAttribute("role", "button"); clickable(nm, it); }
   h.append(nm, el("span", "sub", x.d + (x.xd ? " 至 " + x.xd : "")));
   if (x.xd) { const r = jrRes(x); h.append(el("span", "chip " + (r.g >= 0 ? "up" : "down"), pct(r.g) + (r.r != null ? " · " + (r.r > 0 ? "+" : "") + fmt(r.r, 1) + "R" : ""))); h.append(el("span", "chip", x.xr || "其他")); }
-  [x.setup, x.env && "環境" + x.env, x.sec].filter(Boolean).forEach(z => h.append(el("span", "chip", z)));
-  c.append(h, el("div", "sub num", "買入 " + fmt(x.px) + " · 止蝕 " + fmt(x.stop) + "（" + pct((x.stop / x.px - 1) * 100) + "）" + (x.xd ? " · 離場 " + fmt(x.xp) : "")));
-  c.append(el("p", null, x.why)); if (x.note) c.append(el("p", "sub", "檢討：" + x.note));
+  [x.setup, x.sub || x.sec, x.bk && "事後補記"].filter(Boolean).forEach(z => h.append(el("span", "chip", z)));
+  c.append(h, el("div", "sub num", "買入 " + fmt(x.px) + (x.stop ? " · 止蝕 " + fmt(x.stop) + "（" + pct((x.stop / x.px - 1) * 100) + "）" : "") + (x.xd ? " · 離場 " + fmt(x.xp) : "")));
+  if (x.mk) c.append(el("div", "sub", "買入前（" + jrMd(x.mk.d) + " 收市）：" + jrMkT(x.mk)));
+  if (x.why) c.append(el("p", null, x.why)); if (x.note) c.append(el("p", "sub", "檢討：" + x.note));
   const b = el("div", "jbtns"), mk = (n, fn) => { const k = el("button", null, n); k.type = "button"; k.addEventListener("click", fn); b.append(k); return k; };
   if (!x.xd) mk("記離場", e => {
     if (c.querySelector("form")) { c.querySelector("form").remove(); return; }
     const f = el("form", "jform"); f.style.marginTop = "10px"; f.autocomplete = "off";
-    jrField(f, "xd", "離場日期", jrInput("date", jrToday())); jrField(f, "xp", "離場價", jrInput("text", null, "decimal")); jrField(f, "xr", "離場原因", jrSelect([["止蝕", "止蝕"], ["止賺", "止賺"], ["其他", "其他"]], "止蝕")); jrField(f, "note", "檢討（可以唔填）", el("textarea"), true);
+    jrField(f, "xd", "離場日期（美國）", jrInput("date", jrUsDay())); jrField(f, "xp", "離場價", jrInput("text", null, "decimal")); jrField(f, "xr", "離場原因", jrSelect([["止蝕", "止蝕"], ["止賺", "止賺"], ["其他", "其他"]], "止蝕")); jrField(f, "note", "檢討（可以唔填）", el("textarea"), true);
     const bb = el("div", "jbtns wide"), ok = el("button", "pri", "儲存離場"), er = el("span", "jerr"); ok.type = "submit"; er.setAttribute("role", "alert"); bb.append(ok, er); f.append(bb);
-    f.addEventListener("submit", ev => { ev.preventDefault(); const v = { d: x.d, xd: f.elements.xd.value, xp: jrNum(f.elements.xp.value), xr: f.elements.xr.value, note: f.elements.note.value.trim() }, m = jrCheck(v, true) || jrLate(v); if (m) { er.textContent = m; return; } if (!jrPut(Object.assign({}, x, v))) { er.textContent = "儲存唔到，瀏覽器唔畀寫入"; return; } jrDraw(); });
+    f.addEventListener("submit", ev => { ev.preventDefault(); const v = { d: x.d, xd: f.elements.xd.value, xp: jrNum(f.elements.xp.value), xr: f.elements.xr.value, note: f.elements.note.value.trim() }, m = jrCheck(v, true, true) || jrLate(v); if (m) { er.textContent = m; return; } if (!jrPut(Object.assign({}, x, v))) { er.textContent = "儲存唔到，瀏覽器唔畀寫入"; return; } jrDraw(); });
     c.append(f);
   });
   if (x.xd) mk("取消離場", () => { if (!confirm("將 " + x.s + " 放返去揸緊？離場價同檢討會刪走。")) return; const y = Object.assign({}, x); ["xd", "xp", "xr", "note"].forEach(k => delete y[k]); jrPut(y); if (jrEdit === x.id) { jrEdit = null; jrFormFill(); } jrDraw(); });
+  mk("複製俾 Claude", () => jrAsk([x]));
   mk("修改", () => { if (jrDirty && !confirm("上面有未儲存嘅字，照樣改呢單？")) return; jrEdit = x.id; jrFormFill(); $("jrNew").open = true; $("jrNew").scrollIntoView({ block: "center" }); });
   mk("刪除", () => { if (confirm("刪除 " + x.s + " " + x.d + " 呢單紀錄？")) { jrPut({ id: x.id, del: 1 }); if (jrEdit === x.id) { jrEdit = null; jrFormFill(); } jrDraw(); } });
   c.append(b); return c;
 }
 function jrTable(name, rows, key) {
-  const g = new Map(); rows.forEach(x => { const k = x[key] || (key === "sec" ? "未分類" : "未知"); if (!g.has(k)) g.set(k, []); g.get(k).push(x); });
+  const g = new Map(); rows.forEach(x => { const k = key(x) || "未知"; if (!g.has(k)) g.set(k, []); g.get(k).push(x); });
   const w = el("div", "tblbox"), t = el("table"), th = el("thead"), hr = el("tr"), tb = el("tbody"); [name, "單數", "賺錢", "平均升跌", "平均 R", "止蝕"].forEach(h => hr.append(el("th", null, h))); th.append(hr);
   [...g].sort((a, b) => b[1].length - a[1].length).forEach(([k, v]) => {
     const r = v.map(jrRes), av = z => z.length ? z.reduce((s, q) => s + q, 0) / z.length : null, mg = av(r.map(q => q.g)), mr = av(r.map(q => q.r).filter(q => q != null)), tr = el("tr");
@@ -1909,21 +1937,39 @@ function jrDraw() {
   $("jrOpen").replaceChildren(...(op.length ? op.map(jrCard) : [el("div", "empty", "未有紀錄。")])); $("jrDone").replaceChildren(...(dn.length ? dn.map(jrCard) : [el("div", "empty", "未有紀錄。")]));
   let lb = 0; try { lb = +localStorage.getItem(JB) || 0; } catch (e) {} const nb = jrLoad().filter(x => !x.del && (x.u || 0) > lb).length, first = Math.min(...jrLoad().filter(x => !x.del).map(x => x.u || 0));
   $("jrWarn").hidden = !(nb && Date.now() - Math.max(lb, lb ? 0 : first) > 7 * 864e5); $("jrWarnT").textContent = "有 " + nb + " 單未備份，清除瀏覽器資料就會冇咗。";
+  $("jrAskB").hidden = !a.length;
   const s = $("jrStatBox"); s.replaceChildren();
-  if (!dn.length) { s.append(el("div", "empty", "有咗離場紀錄先會計：邊種環境順手、邊種 setup 有效、邊個板塊成日止蝕。")); return; }
+  if (!dn.length) { s.append(el("div", "empty", "有咗離場紀錄先會計：大市點嗰陣最順手、邊個板塊成日止蝕。")); return; }
   s.append(el("div", "sub", (dn.length < 30 ? "而家得 " + dn.length + " 單，未夠 30 單，數字好易俾一兩單拉歪。" : "共 " + dn.length + " 單。") + "1 R = 買入價同止蝕價嘅距離。"));
-  s.append(jrTable("環境分級", dn, "env"), jrTable("Setup", dn, "setup"), jrTable("板塊", dn, "sec"));
+  s.append(jrTable("大跌風險", dn, x => x.mk && x.mk.r), jrTable("NDX", dn, x => x.mk && (/SMA50/.test(x.mk.up) ? "SMA50 上面" : /SMA50/.test(x.mk.dn) ? "SMA50 下面" : "")), jrTable("板塊", dn, x => x.sub || x.sec));
 }
 function jrShow() {
   if (!jrDirty) jrFormFill(); if (!document.querySelector("#jrOpen form")) jrDraw(); if (!jrLoad().some(x => !x.del)) $("jrNew").open = true;
-  if (!jrStance || Date.now() - jrStAt > 36e5) fetch("stance.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { if (!j) return; jrStance = j; jrStAt = Date.now(); const f = $("jrForm"); if (f.jrAuto) f.jrAuto(); }).catch(() => {});
+  const go = () => { jrFill(); const f = $("jrForm"); if (f.jrAuto) f.jrAuto(); if (!document.querySelector("#jrOpen form")) jrDraw(); };
+  if (!jrNdx || Date.now() - jrNdxAt > 36e5) Promise.all([getChart("NASDAQ:NDX").then(P => { jrNdx = P; jrNdxAt = Date.now(); }, () => {}), fetch("gap.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(g => { if (g) jrGap = (g.days || []).flatMap(x => x.rows || []); }).catch(() => {})]).then(go); else go();
 }
+// 2026-12-27 用戶要求：唔要固定 setup，寫好買入原因，複製俾 Claude 分析（網頁自己分析唔到文字）
+function jrAsk(l) {
+  const one = l.length === 1, L = [one ? "幫我分析呢單交易（由收市日報嘅交易日誌複製）：" : "幫我分析呢 " + l.length + " 單交易（由收市日報嘅交易日誌複製）："];
+  L.push("1. 買入原因同當時個市、隻股嘅實際走勢夾唔夾，用圖表數據核對", one ? "2. 呢單屬於咩買法，有咩做得好、有咩可以改" : "2. 按買入原因分類，邊類贏得多、邊類成日止蝕，有冇重複犯嘅錯", "3. 直接講，唔好附和；單數太少就講明睇唔到規律，事後補記嘅原因分開睇", "");
+  l.slice().sort((a, b) => a.d.localeCompare(b.d)).forEach((x, i) => {
+    L.push("【" + (i + 1) + "】" + x.s + ([x.sec, x.sub].some(Boolean) ? "（" + [x.sec, x.sub].filter(Boolean).join("・") + "）" : "") + (x.bk ? "，事後補記" : ""), "買入 " + x.d + "，價 " + x.px + (x.stop ? "，止蝕 " + x.stop + "（" + pct((x.stop / x.px - 1) * 100) + "）" : "，冇記止蝕價"));
+    if (x.mk) L.push("買入前（" + x.mk.d + " 收市）大市：" + jrMkT(x.mk)); if (x.setup) L.push("Setup：" + x.setup); L.push("買入原因：" + (x.why || "冇記"));
+    if (x.xd) { const r = jrRes(x); L.push("離場 " + x.xd + "，價 " + x.xp + "，" + (x.xr || "其他") + "，" + pct(r.g) + (r.r != null ? "，" + (r.r > 0 ? "+" : "") + fmt(r.r, 1) + "R" : "")); if (x.note) L.push("檢討：" + x.note); } else L.push("仲揸緊"); L.push("");
+  });
+  const x = L.join("\n").trim(), m = $("jrAskM"), t = $("jrAskT"), man = () => { t.hidden = false; t.value = x; t.select(); m.textContent = "自動複製唔到，請自己複製格入面嘅字"; }; t.hidden = true;
+  const done = () => { m.textContent = "已複製 " + (one ? l[0].s : l.length + " 單") + "，貼入同 Claude 嘅對話就得"; }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(x).then(done, man); else man(); $("jrAskW").scrollIntoView({ block: "nearest" });
+}
+$("jrAskB").addEventListener("click", () => jrAsk(jrLoad().filter(x => !x.del)));
 $("jrForm").addEventListener("input", () => { jrDirty = true; });
 $("jrForm").addEventListener("submit", e => {
   e.preventDefault(); const f = e.target, g = n => f.elements[n] ? f.elements[n].value.trim() : undefined, old = jrEdit ? jrLoad().find(x => x.id === jrEdit) : null;
-  const v = Object.assign({}, old || { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7) }, { s: g("s").toUpperCase(), d: g("d"), px: jrNum(g("px")), stop: jrNum(g("stop")), setup: g("setup"), env: g("env"), sec: g("sec"), why: g("why") });
-  if (g("xd") !== undefined) Object.assign(v, { xd: g("xd"), xp: jrNum(g("xp")), xr: g("xr"), note: g("note") });
-  const m = jrCheck(v, g("xd") !== undefined) || jrLate(v); if (m) { $("jrErr").textContent = m; return; }
+  const ex = old ? !!old.xd : f.elements.out.checked, tk = g("s").toUpperCase(), fd = jrFind(tk) || {}, v = Object.assign({}, old || { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7) }, { s: tk, d: g("d"), px: jrNum(g("px")), stop: jrNum(g("stop")), why: g("why"), sec: fd.sec || g("sec") || "", sub: fd.sub || "" });
+  if (ex) Object.assign(v, { xd: g("xd"), xp: jrNum(g("xp")), xr: g("xr"), note: g("note") });
+  if (!old || old.d !== v.d || !v.mk) { const m = jrMk(v.d); if (m) v.mk = m; else delete v.mk; }
+  // 已經離場先記，或者買咗超過 4 日先記 = 事後補記
+  if (!old && (ex || Date.parse(jrUsDay()) - Date.parse(v.d) > 4 * 864e5)) v.bk = 1;
+  const m = jrCheck(v, ex) || jrLate(v); if (m) { $("jrErr").textContent = m; return; }
   if (!jrPut(v)) { $("jrErr").textContent = "儲存唔到，瀏覽器唔畀寫入"; return; }
   jrEdit = null; jrFormFill(); $("jrNew").open = false; jrDraw();
 });
@@ -1936,11 +1982,12 @@ $("jrImp").addEventListener("click", () => {
   if (!j || !j.journal || !Array.isArray(j.trades)) { $("jrMsg").textContent = "呢段唔係日誌備份"; return; }
   const str = (v, n) => typeof v === "string" ? v.slice(0, n) : "", day = v => /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v)) ? v : "", m = new Map(jrLoad().map(x => [x.id, x])); let c = 0, bad = 0;
   j.trades.forEach(x => { if (!x || typeof x.id !== "string") return; const u = Number(x.u) || 0, o = m.get(x.id); if (o && (o.u || 0) >= u) return;
-    const y = x.del ? { id: x.id, u, del: 1 } : { id: x.id, u, s: str(x.s, 10), d: day(x.d), px: jrNum(x.px), stop: jrNum(x.stop), setup: str(x.setup, 30), env: str(x.env, 4), sec: str(x.sec, 10), why: str(x.why, 5000) };
+    const y = x.del ? { id: x.id, u, del: 1 } : { id: x.id, u, s: str(x.s, 10), d: day(x.d), px: jrNum(x.px), stop: jrNum(x.stop), setup: str(x.setup, 30), env: str(x.env, 4), sec: str(x.sec, 10), sub: str(x.sub, 20), why: str(x.why, 5000) };
+    if (!x.del && x.bk) y.bk = 1; if (!x.del && x.mk && day(x.mk.d)) y.mk = { d: day(x.mk.d), r: str(x.mk.r, 4), up: str(x.mk.up, 30), dn: str(x.mk.dn, 30) };
     if (!x.del && x.xd) Object.assign(y, { xd: day(x.xd), xp: jrNum(x.xp), xr: str(x.xr, 4), note: str(x.note, 5000) });
     if (!y.del && jrCheck(y, !!x.xd)) { bad++; return; } m.set(y.id, y); c++; });
   const ga = glAll(), gj = glOk(j.guess), gn = {}; Object.keys(gj).forEach(d => { if (!ga[d] && gj[d]) gn[d] = gj[d]; }); const gk = Object.keys(gn).length, gs = !gk || glPut(gn), sv = [...m.values()].filter(x => !x.del), dup = sv.length - new Set(sv.map(x => [x.s, x.d, x.px].join("|"))).size;
-  $("jrMsg").textContent = jrSave([...m.values()]) ? "匯入咗 " + c + " 單" + (bad ? "，有 " + bad + " 單資料唔齊冇匯入" : "") + (gk && gs ? "，估市紀錄 " + gk + " 日" : "") + (dup ? "。有 " + dup + " 單似係重複，自己刪走多出嗰單" : "") : "儲存唔到，瀏覽器唔畀寫入"; if (c || gk) $("jrIO").value = ""; jrDraw(); if (gk && D) render();
+  $("jrMsg").textContent = jrSave([...m.values()]) ? "匯入咗 " + c + " 單" + (bad ? "，有 " + bad + " 單資料唔齊冇匯入" : "") + (gk && gs ? "，估市紀錄 " + gk + " 日" : "") + (dup ? "。有 " + dup + " 單似係重複，自己刪走多出嗰單" : "") : "儲存唔到，瀏覽器唔畀寫入"; if (c || gk) $("jrIO").value = ""; jrFill(); jrDraw(); if (gk && D) render();
 });
 // 2026-12-22：頂部跳去掣標住而家睇緊邊一格，打橫掃嗰行自動跟住移
 let spyT = 0, spyOn = null;
@@ -2018,7 +2065,7 @@ function render() {
   renderMarketGrid("pfCards", D.portfolio, "Portfolio watchlist 冇股票");
   renderFilter(); renderSectors(); renderMag(); renderEtfRel(); renderHistory();
   renderGlance(); renderBrief(); renderGauge(); renderEvents(); renderReview(); renderSemi(); renderSectorPage();
-  placeSections(); setView(false);
+  placeSections(); setView(false); if (jrOn()) { jrFill(); if ($("jrForm").jrAuto) $("jrForm").jrAuto(); }
 }
 // 2026-12-18 用戶要求：週結搬去大市後面、重點前面；其他時候週結搬去最尾（歷史後面），板塊 ETF 頂返週結原本位置（重點後面）。跳去掣跟同一個次序
 // 2026-12-19 用戶更正：唔係睇香港星期幾，係日報更新到一週最後一個交易日（週結／月結寫喺同一日）先搬上前，
@@ -2248,7 +2295,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-27f";
+const PAGE_VER = "2026-12-27g";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");

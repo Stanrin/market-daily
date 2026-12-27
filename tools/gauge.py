@@ -220,10 +220,10 @@ try:
         p = [(tot[t] / of + 1) / 2, 1 - below] + ([r2[t] / 100] if t in r2 else [])
         z = sum(p) / len(p); raw = "off" if z <= .4 else "on" if z >= .6 else "mid"
         run = run + 1 if raw == prev else 1; prev = raw
-        if run >= 3 and raw != cur: cur, since = raw, t
+        if run >= 3 and raw != cur: cur, since = raw, t; lv.append([t, raw])  # lv: every change in this window; the trade journal looks up the level of a past day (2026-12-27)
     if cur is None: raise ValueError("no level held three days")
     g["risk"] = {"level": cur, "since": since, "raw": raw, "run": run, "score": round(z, 2), "gauge": env, "vix": round(v[-1], 2), "vixPct": round(100 * below),
-                 "r2fi": (g["r2fi"] or {}).get("v"), "r2d": (g["r2fi"] or {}).get("d")}
+                 "r2fi": (g["r2fi"] or {}).get("v"), "r2d": (g["r2fi"] or {}).get("d"), "hist": lv}
 except Exception as ex:
     print("gauge: risk label left out:", ex)
 json.dump(g, open(out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
