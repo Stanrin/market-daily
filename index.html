@@ -65,7 +65,7 @@ h3{font-size:13.5px;font-weight:600;margin:0 0 8px}
 .banner.warn{border-color:var(--warn);background:var(--warn-soft)}
 .empty{color:var(--muted);font-size:13px;padding:8px 0}
 /* 2026-12-22 用戶要求：交易日誌獨立頁（網址 #journal）；紀錄只存喺瀏覽器 localStorage，唔會上 GitHub */
-body:not(.jr-on) #journal,body.jr-on main>section:not(#journal),body.jr-on nav.jump,body.jr-on main>.fine,body.jr-on #stamp,body.jr-on #pagemsg{display:none!important}
+body:not(.jr-on) #journal,body.jr-on main>section:not(#journal),body.jr-on nav.jump,body.jr-on main>.fine,body.jr-on main>details,body.jr-on #stamp,body.jr-on #pagemsg{display:none!important}
 #journal .panel{margin-top:12px}#journal h3{margin:0 0 8px}
 .jform{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 12px}.jform label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);min-width:0}.jform .wide{grid-column:1/-1}
 .jform input,.jform select,.jform textarea,#jrIO{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-width:0;box-sizing:border-box}.jform textarea,#jrIO{min-height:68px;resize:vertical}#jrAskT{width:100%;min-height:120px;margin-top:8px;box-sizing:border-box;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}.jform [hidden],#jrAskW [hidden]{display:none!important}.jform .jchk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px;cursor:pointer}.jform .jchk input{width:18px;height:18px;flex:none;accent-color:var(--accent)}#jrStatBox table{min-width:0;width:100%}#jrStatBox th,#jrStatBox td{padding:7px 6px;min-width:0;width:auto;position:static}#jrStatBox th:first-child,#jrStatBox td:first-child{width:30%}@media (max-width:480px){#jrStatBox th,#jrStatBox td{font-size:12.5px;padding:7px 4px}}.jform .jxt{display:grid;grid-template-columns:subgrid;gap:10px 12px;border-left:3px solid var(--accent);padding-left:10px}
@@ -75,18 +75,27 @@ body:not(.jr-on) #journal,body.jr-on main>section:not(#journal),body.jr-on nav.j
 @media (max-width:720px){.jform{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){header.top .swap{padding:3px 9px;font-size:13px}}
 /* 2026-12-23 用戶要求：板塊獨立頁（網址 #sectors），唔想第一眼睇到佢 */
-body.gapv>:not(.drawer){display:none!important} /* 2026-12-23：由跳空頁（gap.html）撳入嚟睇大圖，淨係顯示大圖 */
+/* 2026-12-27 用戶要求：跳空高走變返做一個 tab（網址 #gap） */
+body:not(.gap-on) #gap,body.gap-on main>section:not(#gap),body.gap-on nav.jump,body.gap-on main>.fine,body.gap-on main>details,body.gap-on #stamp,body.gap-on #pagemsg{display:none!important}
+.gp-day{margin-top:18px}.gp-day>summary{cursor:pointer;list-style:none}.gp-day>summary::-webkit-details-marker{display:none}.gp-day h3{font:600 17px/1.3 var(--f-display);margin:0 0 10px;display:flex;gap:10px;align-items:baseline}.gp-day h3::after{content:"▸";color:var(--muted);font-size:14px}.gp-day[open] h3::after{content:"▾"}
+.gp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:12px}
+.gp-card{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;transition:border-color .15s}.gp-card:hover,.gp-card:focus-visible{border-color:var(--accent);outline:none}
+.gp-top{display:flex;align-items:baseline;gap:8px}.gp-top b{font:700 18px/1.2 var(--f-num)}.gp-nm{color:var(--muted);font-size:13px;flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gp-big{color:var(--accent);font-size:12.5px;white-space:nowrap}
+.gp-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.gp-chips span{font-size:12px;border-radius:999px;padding:1px 9px;background:var(--accent-soft);color:var(--ink)}.gp-chips .s{background:var(--bg);color:var(--muted)}.gp-chips .d{background:var(--warn-soft);color:var(--warn);font-weight:600}.gp-chips.brk{margin:0 0 6px}.gp-chips .x{background:var(--down-soft);color:var(--down);font-weight:600;font-size:13px;padding:2px 10px}
+.gp-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}.gp-nums div{background:var(--bg);border-radius:10px;padding:6px 8px;min-width:0}.gp-nums b{display:block;font:600 15px/1.3 var(--f-num)}.gp-nums span{color:var(--muted);font-size:11.5px}.gp-nums .up{color:var(--up)}.gp-nums .full{grid-column:1/-1}@media (max-width:420px){.gp-nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gp-why{margin-top:10px;font-size:14.5px;line-height:1.6}.gp-why span{color:var(--muted);font-size:12px;margin-right:6px}.gp-src{margin-top:6px;display:flex;flex-direction:column;gap:2px}.gp-src a{color:var(--muted);font-size:12.5px;line-height:1.7;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gp-src a:hover{color:var(--ink);text-decoration:underline}
+.gp-none{color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:10px;padding:14px;margin-top:12px}.gp-day .gp-none{margin-top:0}.gp-mini{display:block;width:100%;height:150px;margin-top:10px;border-radius:6px}
 /* 2026-12-27 用戶要求：最頂三行講大市；每日先估後睇（未撳之前主頁其他內容收埋） */
-body.ask-on:not(.semi-on):not(.sec-on):not(.jr-on) main>section:not(#glance),body.ask-on:not(.semi-on):not(.sec-on):not(.jr-on) nav.jump,body.ask-on:not(.semi-on):not(.sec-on):not(.jr-on) main>.fine,body.ask-on:not(.semi-on):not(.sec-on):not(.jr-on) main>details,body.ask-on #glRows,body.ask-on #glNote,body.ask-on #glLog{display:none!important}
+body.ask-on:not(.semi-on):not(.sec-on):not(.jr-on):not(.gap-on) main>section:not(#glance),body.ask-on:not(.semi-on):not(.sec-on):not(.jr-on):not(.gap-on) nav.jump,body.ask-on:not(.semi-on):not(.sec-on):not(.jr-on):not(.gap-on) main>.fine,body.ask-on:not(.semi-on):not(.sec-on):not(.jr-on):not(.gap-on) main>details,body.ask-on #glRows,body.ask-on #glNote,body.ask-on #glLog{display:none!important}
 .glrow{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:0 10px;padding:9px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;cursor:pointer}.glrow:first-child{border-top:0;padding-top:2px}.glrow .k{color:var(--muted);font-size:14px;line-height:1.6}.glrow .v{font-size:16px;font-weight:600;line-height:1.45}.glrow .v .up{color:var(--up)}.glrow .v .down{color:var(--down)}.glrow .d{grid-column:2;color:var(--muted);font-size:12.5px;line-height:1.5}
 .glask p{margin:0 0 10px;font-size:16px;font-weight:600}.glask .bt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.glask .bt button{font:600 17px/1.2 var(--f-body);padding:14px 4px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.glask .bt button:hover,.glask .bt button:focus-visible{border-color:var(--accent)}
 .glsee{margin:0 0 14px}.glsee .glb+.glb{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.glsee .glq{font-size:14.5px;font-weight:600;margin-bottom:6px}.glsee .ftile{padding:7px 8px 6px}.glsee .ftile .th{font-size:14px}.glsee .ftile canvas{aspect-ratio:2/1}.glsee .strip{margin:0}.glleg{display:flex;flex-wrap:wrap;gap:0 12px;font-size:12px;color:var(--muted);margin-top:4px}.glleg i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:4px;vertical-align:3px}.glchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.glchips .chip{cursor:pointer;font-size:12.5px}.glgrp{display:grid;grid-template-columns:5em minmax(0,1fr);gap:8px;align-items:start;margin-top:8px}.glgrp .glchips{margin-top:0}.glgrp>b{font-size:13px;line-height:1.9;font-weight:600}@media (min-width:760px){.glsee{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.glsee .glb+.glb{margin-top:0;padding-top:0;border-top:0}.glsee .glb:nth-child(3){grid-column:1/-1}}
 .gllnk{border:0;background:none;color:var(--accent);font:500 13px/1.6 var(--f-body);padding:4px 0;margin:6px 14px 0 0;cursor:pointer}.gllog{margin:8px 0 0;padding-left:1.2em;font-size:13.5px;line-height:1.7}#glIO{width:100%;height:64px;margin-top:6px;font-size:12px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
-body:not(.sec-on) #sectors,body.sec-on main>section:not(#sectors),body.sec-on nav.jump,body.sec-on main>.fine{display:none!important}
+body:not(.sec-on) #sectors,body.sec-on main>section:not(#sectors),body.sec-on nav.jump,body.sec-on main>.fine,body.sec-on main>details{display:none!important}
 #sectors .panel{margin-top:12px}#sectors .s4h{margin-top:14px}#sectors .panel>.sub{margin-top:8px}#sectors h3{margin:0 0 6px}#sectors .sq{margin:0;padding-left:1.4em;line-height:1.7}#sectors .sq li+li{margin-top:10px}#sectors .sq b{display:block}#sectors .sq div{color:var(--muted);font-size:14px}#sectors .sgrp td{text-align:left;color:#14161c;background:#d9dce6;font-size:13.5px;font-weight:700;padding:6px 10px}
 #sectors table{min-width:0}#sectors th:first-child,#sectors td:first-child{text-align:left}#sectors td:first-child .sub{margin-left:5px}@media (max-width:520px){#sectors th,#sectors td{padding:7px 5px}#sectors td:first-child .sub{display:block;margin:0}}
 /* 2026-12-22 用戶要求：Semi-Liquid 獨立頁（網址 #semi），同主頁共用圖表程式 */
-body:not(.semi-on) #semi,body:not(.semi-on) nav.jump a.sv,body.semi-on main>section:not(#semi),body.semi-on nav.jump a:not(.sv),body.semi-on main>.fine{display:none!important}
+body:not(.semi-on) #semi,body:not(.semi-on) nav.jump a.sv,body.semi-on main>section:not(#semi),body.semi-on nav.jump a:not(.sv),body.semi-on main>.fine,body.semi-on main>details{display:none!important}
 #semi>div[id],#semi>details{scroll-margin-top:calc(var(--hdr,96px) + 8px)}
 #semi .splist{margin:6px 0 0;padding-left:18px}#semi .splist li{margin:6px 0;line-height:1.6}
 .semilink{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--ink);text-decoration:none;margin-top:12px}.semilink b{color:var(--accent);white-space:nowrap}.semilink[hidden]{display:none}
@@ -443,7 +452,7 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
 
 <header class="top"><div class="wrap">
   <h1 class="vh">收市日報</h1>
-  <nav class="pages" aria-label="揀頁"><a class="swap" href="#main" id="navMain" aria-current="page">收市日報</a><a class="swap" href="#semi" id="navSemi" hidden>Semi-Liquid</a><a class="swap" href="#sectors" id="navSec" hidden>板塊</a><a class="swap" href="gap.html" id="navGap">跳空高走</a><a class="swap" href="#journal" id="navJr">交易日誌</a></nav>
+  <nav class="pages" aria-label="揀頁"><a class="swap" href="#main" id="navMain" aria-current="page">收市日報</a><a class="swap" href="#semi" id="navSemi" hidden>Semi-Liquid</a><a class="swap" href="#sectors" id="navSec" hidden>板塊</a><a class="swap" href="#gap" id="navGap">跳空高走</a><a class="swap" href="#journal" id="navJr">交易日誌</a></nav>
   <span class="stamp" id="stamp">載入緊…</span>
   <span class="spacer"></span>
   <nav class="jump" aria-label="跳去">
@@ -513,6 +522,12 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
     <div class="sec-head"><h2>板塊</h2><span class="sub" id="secSub"></span></div>
     <div id="secBox"></div>
   </section>
+  <section id="gap" style="padding-top:16px">
+    <div class="sec-head"><h2>跳空高走</h2><span class="sub" id="gapAsof"></span></div>
+    <div class="panel" style="margin-top:12px"><details class="crit"><summary class="clh">篩選條件</summary><ul class="cl"><li>30 日平均成交額 ≥ 1 億美元、市值 ≥ 10 億美元、股價 ≥ 10 美元</li><li>開市高過昨日最高位（中間有缺口）</li><li>收市高過開市價，而且收市喺當日高低位上半部（50% 或以上）</li><li>當日成交額 ≥ 50 日平均 2 倍</li></ul></details></div>
+    <div id="gapBox"><div class="gp-none">載入緊…</div></div>
+    <details class="gcritd"><summary>睇說明</summary><p class="sub" style="margin:6px 0 0">撳每張卡睇大圖。卡底細圖係最近 1 個月：淺色底 = 跳空嗰日，虛線 = 嗰日最高、收市同最低（大圖由嗰日起畫埋最低位），黃色帶 = 裂口（前一日最高至嗰日最低）；底部成交額，實色 = 前 50 日平均 2 倍或以上，紫線 = 前 50 日平均。缺口 = 當日最低高過昨日最高幾多 %，即係圖上見到嘅裂口。跳空日低位 = 跳空嗰日最低價；之後任何一日盤中跌穿佢，就標「已失效」，唔再計 AVWAP。AVWAP = 由跳空嗰日起計嘅成交量加權平均價，每朝用最新收市更新，格仔寫明計到邊日；用日線計，同盤中見到嘅會有少少出入。兩個都係位置，唔係訊號：回測 2018 年起，突破或者回調入場都未證實可靠咁跑贏 SPY。新聞欄只係列出嗰日開市前同盤中嘅新聞標題講咩，唔代表一定就係跳空嘅原因。行業同細分行業由 Claude 按公司主要收入判斷。數據來自 TradingView，每朝更新。未失效嘅股留 10 個交易日，已失效嘅留 5 個（由跳空嗰日計）；第 6 日或之後先失效嘅，失效嗰日仲會見到，下一次更新先拎走。</p></details>
+  </section>
   <section id="semi" style="padding-top:16px">
     <div class="sec-head"><h2>Semi-Liquid</h2><span class="sub" id="semiSub"></span></div>
     <div class="panel" id="semiText"></div>
@@ -568,9 +583,8 @@ const pct = (v, d = 1) => (v == null || !isFinite(v)) ? "—" : (v > 0 ? "+" : "
 const rel = (c, v) => (c == null || v == null || !v) ? null : (c / v - 1) * 100;
 const tick = s => String(s).split(":").pop();
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-// 2026-12-23 用戶要求：跳空頁（gap.html）撳入嚟睇大圖，同收市日報一樣：./?gap=日子&s=代號，圖表數據喺 gapcharts/
-const GAPV = (() => { const q = new URLSearchParams(location.search), d = q.get("gap"), s = q.get("s"); return d && s ? { d, s } : null; })();
-if (GAPV) document.body.classList.add("gapv");
+// 2026-12-27：跳空高走變返做 tab（#gap）。舊網址 ./?gap=日子&s=代號 直接轉去嗰個 tab
+if (new URLSearchParams(location.search).has("gap")) history.replaceState(null, "", location.pathname + "#gap");
 function el(t, c, x) { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
 let D = null;
 
@@ -713,8 +727,8 @@ const chartCache = new Map();
 // 2026-12-22 用戶要求拎走時光機（揀返以前日子嗰個掣）；replay/ 同 GitHub 歷史版本照留喺 repo
 const src = f => f + "?t=" + Date.now();
 const nowMs = () => Date.now();
-const GAPS = new Set(); // 跳空頁嘅股：圖表喺 gapcharts/
-const chartFile = s => (GAPS.has(s) ? "gapcharts/" : "charts/") + String(s).replace(/[^A-Za-z0-9.]/g, "_") + ".json";
+// 跳空高走嘅圖喺 gapcharts/，用 "gap|代號" 做鎖匙；同一隻股喺其他名單照用 charts/
+const chartFile = s => (String(s).startsWith("gap|") ? "gapcharts/" : "charts/") + String(s).replace(/^gap\|/, "").replace(/[^A-Za-z0-9.]/g, "_") + ".json";
 function getChart(s) {
   if (!chartCache.has(s)) chartCache.set(s, fetch(chartFile(s), { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(prep).catch(e => { chartCache.delete(s); throw e; }));
   return chartCache.get(s);
@@ -785,7 +799,7 @@ function drawChart(cv, P, hover) {
     hline(lv, st, col, lb);
   });
   if (pw) { hline(pw.h, pw.st - off, COL.pw, "PWH"); hline(pw.l, pw.st - off, COL.pw, "PWL"); }
-  if (GAPV && openIt && openIt.gapRow && openIt.low != null) { const gi = t.findIndex(ms => etDate(ms) >= GAPV.d); if (gi >= 0) { g.setLineDash([4, 3]); hline(openIt.low, gi, "#c9ccd6", +GAPV.d.slice(5, 7) + "/" + +GAPV.d.slice(8) + " 低"); g.setLineDash([]); } } // 2026-12-26 用戶要求：圖表標埋跳空日低位，由嗰日起畫到最新
+  if (openIt && openIt.gapRow && openIt.low != null) { const gi = t.findIndex(ms => etDate(ms) >= openIt.gapD); if (gi >= 0) { g.setLineDash([4, 3]); hline(openIt.low, gi, "#c9ccd6", +openIt.gapD.slice(5, 7) + "/" + +openIt.gapD.slice(8) + " 低"); g.setLineDash([]); } } // 2026-12-26 用戶要求：圖表標埋跳空日低位，由嗰日起畫到最新
   g.save(); g.beginPath(); g.rect(0, top.p, plotW, hp); g.clip(); lines.forEach(([arr, col, wd]) => path(arr, YP, col, wd)); g.restore();
   // 右邊標籤：由上至下排，每個最少相隔 13px，白底令佢企喺線上面都睇得清
   tags.sort((a, b) => a.y - b.y); let prevY = -1e9;
@@ -895,7 +909,7 @@ function openDetail(it, list) {
   if (!wasOpen) detY = window.scrollY;
   $("drawer").hidden = false; document.body.classList.add("det-on");
   if (!wasOpen) { if (getComputedStyle($("drawer")).position === "static") window.scrollTo({ top: 0, behavior: "instant" }); else $("drawer").scrollTop = 0; $("dClose").focus({ preventScroll: true }); }
-  showChart(it.s);
+  showChart(it.gapRow ? "gap|" + it.s : it.s);
   if (it.gapRow) { gapStats(it); return; }
   const rows = [
     ["收市", fmt(it.close, pd(it.close))], ["日變", pct(it.chg, 2)],
@@ -925,11 +939,10 @@ function gapStats(it) { // 跳空頁嘅數字（gap.json），唔係收市日報
   (it.src || []).filter(x => x && /^https:\/\//.test(x.u)).forEach(x => { const d = el("div"); d.style.gridColumn = "1/-1"; const a = el("a", null, (x.p ? x.p + "：" : "") + (x.t || "")); a.href = x.u; a.target = "_blank"; a.rel = "noopener"; d.append(a); st.append(d); });
 }
 function closeDetail() {
-  if (GAPV) { if (history.length > 1 && /gap\.html/.test(document.referrer)) history.back(); else location.href = "gap.html"; return; }
   const full = getComputedStyle($("drawer")).position === "static";
   $("drawer").hidden = true; document.body.classList.remove("det-on"); if (full) window.scrollTo({ top: detY, behavior: "instant" }); const last = openIt; openIt = null; ZM.n = null; ZM.e = 0;
   // 用箭咀行過幾隻之後關圖：焦點同畫面返去最後睇嗰隻（表格行或細圖）
-  const node = last && navList && !(lastFocus && lastFocus.closest("#histBox")) ? document.querySelector((navList[0] && othItems().includes(navList[0]) ? "#othBox" : semiOn() ? "#semiGrid" : gridMode() ? "#filterGrid" : "#filterBody") + " [data-s=\"" + CSS.escape(last.s) + "\"]") : null;
+  const node = last && last.gapRow ? document.querySelector("#gapBox [data-s=\"" + CSS.escape(last.s) + "\"][data-d=\"" + last.gapD + "\"]") : last && navList && !(lastFocus && lastFocus.closest("#histBox")) ? document.querySelector((navList[0] && othItems().includes(navList[0]) ? "#othBox" : semiOn() ? "#semiGrid" : gridMode() ? "#filterGrid" : "#filterBody") + " [data-s=\"" + CSS.escape(last.s) + "\"]") : null;
   navList = null;
   if (node) { node.focus({ preventScroll: true }); node.scrollIntoView({ block: "nearest" }); } else if (lastFocus) lastFocus.focus({ preventScroll: true });
 }
@@ -1465,7 +1478,7 @@ function glLate(td) {
 const glRes = (k, v) => v <= GCUT[k][0] ? "差" : v >= GCUT[k][1] ? "好" : "普通";
 function renderGlance() {
   const td = D && D.tradingDate, all = glAll(), md = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)); $("glance").hidden = !td; if (!td) return;
-  const late = glLate(td), ask = !(td in all) && !late && !GAPV && !glOff(); document.body.classList.toggle("ask-on", ask); $("glDate").textContent = td + " 收市";
+  const late = glLate(td), ask = !(td in all) && !late && !glOff(); document.body.classList.toggle("ask-on", ask); $("glDate").textContent = td + " 收市";
   const q = $("glAsk"), put = g => { glPut({ [td]: g }); render(); window.scrollTo({ top: 0, behavior: "instant" }); }; q.hidden = !ask; q.replaceChildren();
   // 一週前名單嗰批股（名單規則改咗都唔影響）：估之前睇佢哋對 NDX 嘅升跌，估完睇仲有幾多隻高過 EMA21
   const h5 = (D.history || []).filter(h => h.date < td).sort((a, b) => a.date < b.date ? 1 : -1)[4], pool = [].concat((D.filter || {}).items || [], othItems(), semiItems(), D.mag7 || [], D.portfolio || []), nx = benchItem();
@@ -2009,22 +2022,104 @@ let mainY = 0;
 const JR_SHOW = true; // 2026-12-22 收埋，2026-12-27 用戶要求重開；想再收埋就改 false，#navJr 加返 hidden
 const jrOn = () => document.body.classList.contains("jr-on");
 const secOn = () => document.body.classList.contains("sec-on");
+const gapOn = () => document.body.classList.contains("gap-on"), mainOn = () => !semiOn() && !jrOn() && !secOn() && !gapOn();
+// ---------- 跳空高走（2026-12-23 用戶要求；2026-12-27 由獨立頁 gap.html 變返做 tab）：數據 gap.json、圖 gapcharts/，任務 8 每朝更新 ----------
+const gpDrawn = new Set(); let gpRaw = "", gpAt = 0, gpBusy = false;
+const gpShut = () => { try { return JSON.parse(sessionStorage.getItem("gapShut")) || []; } catch (e) { return []; } };
+const gpPct = v => (v > 0 ? "+" : "") + v.toFixed(1) + "%";
+function gapCard(r, list) {
+  const c = el("div", "gp-card"), top = el("div", "gp-top"), chips = (cls, ...a) => { const b = el("div", "gp-chips" + cls); a.filter(x => x[1]).forEach(x => b.append(el("span", x[0], x[1]))); c.append(b); };
+  c.tabIndex = 0; c.dataset.s = r.s; c.dataset.d = r.gapD;
+  c.addEventListener("click", e => { if (!e.target.closest("a")) openDetail(r, list); });
+  c.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target === c) { e.preventDefault(); openDetail(r, list); } });
+  // 2026-12-26 用戶要求：跌穿跳空當日低位就當失效；2026-12-27：標籤獨立一行放卡片頂
+  if (r.brk) chips(" brk", ["x", "已失效（" + rvDate(r.brk) + " 跌穿低位）"]);
+  top.append(el("b", null, tick(r.s)), el("span", "gp-nm", r.name || ""), el("span", "gp-big", "睇大圖 ›")); c.append(top);
+  chips("", ["d", rvDate(r.gapD) + " 跳空"], ["s", r.sector], [null, r.sub]);
+  const n = el("div", "gp-nums"), cell = (v, k, cls) => { const d = el("div"); d.append(el("b", cls, v), el("span", null, k)); n.append(d); return d; };
+  if (r.gapl != null) cell(gpPct(r.gapl), "缺口", r.gapl > 0 ? "up" : ""); else cell(gpPct(r.gap), "跳空", "up"); // 缺口 = 當日最低 vs 昨日最高；負數 = 盤中已經補咗
+  cell(gpPct(r.chg), "全日", r.chg > 0 ? "up" : ""); cell(r.mult.toFixed(1) + " 倍", "成交額 vs 50 日"); cell(r.d52h == null ? "—" : r.d52h.toFixed(1) + "%", "距 52 週高");
+  cell(r.cap == null ? "—" : r.cap >= 100 ? Math.round(r.cap).toLocaleString("en-US") + "B" : r.cap.toFixed(1) + "B", "市值（美元）"); cell("$" + (r.high != null ? r.high.toFixed(2) + "/" : "") + r.close.toFixed(2), r.high != null ? "最高／收市" : "收市");
+  // 2026-12-26 用戶要求：跳空日低位同 AVWAP 用新一格，寫明計到邊日；失效之後唔再計 AVWAP
+  if (r.low != null) (r.avw != null && !r.brk ? cell("$" + r.low.toFixed(2) + "/" + r.avw.toFixed(2), "跳空日低位／AVWAP（計到 " + rvDate(r.avwd) + "）") : cell("$" + r.low.toFixed(2), "跳空日低位")).className = "full";
+  c.append(n);
+  const w = el("div", "gp-why"); w.append(el("span", null, "新聞"), document.createTextNode(r.why || "未有")); c.append(w);
+  const s = (r.src || []).filter(x => x && /^https:\/\//.test(x.u)); if (s.length) { const b = el("div", "gp-src"); s.forEach(x => { const l = el("a", null, (x.p ? x.p + "：" : "") + (x.t || "")); l.href = x.u; l.target = "_blank"; l.rel = "noopener"; b.append(l); }); c.append(b); }
+  const cv = el("canvas", "gp-mini"); cv.dataset.s = r.s; cv.setAttribute("role", "img"); cv.setAttribute("aria-label", tick(r.s) + " 最近 1 個月 K 線同成交額"); c.append(cv);
+  cv._load = () => getChart("gap|" + r.s).then(P => { if (!cv.isConnected) return; if (!cv.clientWidth) { gpObs.observe(cv); return; } cv._p = P; cv._d = r.gapD; if (gapMini(cv, P, r.gapD)) gpDrawn.add(cv); else cv.remove(); }, () => cv.remove());
+  gpObs.observe(cv); return c;
+}
+const gpObs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { gpObs.unobserve(x.target); x.target._load(); } }), { rootMargin: "200px" });
+function gapMini(cv, P, d) {
+  let e = P.n; while (e > 0 && etDate(P.t[e - 1]) > d) e--;
+  const C = P.c.slice(0, e); if (e < 2) return false;
+  const dvA = C.map((x, i) => x * (P.v[i] || 0)), avg = dvA.map((_, i) => i >= 50 ? dvA.slice(i - 50, i).reduce((s, y) => s + y, 0) / 50 : null);
+  const n = Math.min(21, e), off = e - n, S = a => a.slice(off, e), o = S(P.o), hi = S(P.h), lo = S(P.l), c = S(C), dv = S(dvA), da = S(avg), z = n - 1; // z = 跳空嗰日
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight; if (!w) return false;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const vh = Math.round(h * 0.2), ph = h - vh - 3, padT = Math.max(6, Math.round(ph * 0.09)), padB = 4, fmt = v => v.toFixed(v >= 1000 ? 0 : 2); const LBF = "600 10px " + getComputedStyle(document.body).getPropertyValue("--f-num"); g.font = LBF; const lbW = Math.ceil(Math.max(...["高 " + fmt(hi[z]), "收 " + fmt(c[z]), "低 " + fmt(lo[z])].map(x => g.measureText(x).width))) + 10, rm = lbW + 4, cw = (w - 2 - rm) / n, X = i => 1 + (i + 0.5) * cw;
+  const vals = hi.concat(lo), mn = Math.min(...vals), mx = Math.max(...vals); // 只按 K 線定高低
+  const Y = v => padT + (mx - v) / ((mx - mn) || 1) * (ph - padT - padB);
+  g.fillStyle = "#2a2e38"; g.fillRect(0, 0, w, h);
+  // 2026-12-23 用戶要求：淺淺 highlight 跳空嗰日；唔畫均線；橫線標記當日最高同收市；標記裂口（前一日最高至當日最低）
+  g.fillStyle = "rgba(255,255,255,.07)"; g.fillRect(X(z) - cw / 2, 0, cw, h);
+  if (z >= 1 && lo[z] > hi[z - 1]) { const ya = Y(lo[z]), yb = Y(hi[z - 1]), xa = X(z - 1) - cw / 2; g.fillStyle = "rgba(229,162,58,.30)"; g.fillRect(xa, ya, w - rm - xa, Math.max(1.5, yb - ya)); }
+  { const txt = cv.dataset.s.split(":")[1] + ", 1D"; let fs = Math.round(w * 0.16); g.font = "600 " + fs + "px sans-serif"; const tw = g.measureText(txt).width; if (tw > w * 0.86) { fs = Math.floor(fs * w * 0.86 / tw); g.font = "600 " + fs + "px sans-serif"; } g.fillStyle = "rgba(120,123,134,.16)"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, w / 2, ph / 2); g.textAlign = "start"; g.textBaseline = "alphabetic"; }
+  const vmx = Math.max(...dv.concat(da).filter(x => x != null && isFinite(x)), 1e-9), bw = Math.max(1, cw * 0.62);
+  for (let i = 0; i < n; i++) { const bh = dv[i] / vmx * (vh - 1), spike = da[i] && dv[i] >= 2 * da[i]; g.fillStyle = spike ? (c[i] >= o[i] ? "#089981" : "#e53935") : c[i] >= o[i] ? "rgba(38,166,154,.5)" : "rgba(239,83,80,.45)"; g.fillRect(X(i) - bw / 2, h - bh, bw, bh); }
+  { g.beginPath(); let st = false; da.forEach((v, i) => { if (v == null) { st = false; return; } const y = h - v / vmx * (vh - 1); st ? g.lineTo(X(i), y) : g.moveTo(X(i), y); st = true; }); g.strokeStyle = "#b07cd8"; g.lineWidth = 1.2; g.stroke(); }
+  for (let i = 0; i < n; i++) {
+    const up = c[i] >= o[i], x = Math.round(X(i)) + .5; g.strokeStyle = up ? "#26a69a" : "#ef5350"; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x, Y(hi[i])); g.lineTo(x, Y(lo[i])); g.stroke();
+    const y1 = Y(Math.max(o[i], c[i])), y2 = Y(Math.min(o[i], c[i])); g.fillStyle = up ? "#26a69a" : "#ef5350"; g.fillRect(X(i) - bw / 2, y1, bw, Math.max(1, y2 - y1));
+  }
+  // 2026-12-26 用戶要求：標埋低位；三個標籤太近就上下錯開，唔會疊埋
+  { const L = [["高 ", hi[z], "#c9ccd6", "#3a3f4b"], ["收 ", c[z], "#26a69a", "#173d38"], ["低 ", lo[z], "#c9ccd6", "#3a3f4b"]].map(([k, v, col, bg]) => ({ y: Y(v), ly: Y(v), txt: k + fmt(v), col, bg })), m = L.length - 1;
+    for (let k = 0; k < 30; k++) for (let i = 1; i <= m; i++) { const q = 13 - (L[i].ly - L[i - 1].ly); if (q > 0) { L[i - 1].ly -= q / 2; L[i].ly += q / 2; } }
+    L.forEach((x, i) => { x.ly = Math.max(x.ly, 6 + 13 * i, i ? L[i - 1].ly + 13 : 0); }); for (let i = m; i >= 0; i--) L[i].ly = Math.min(L[i].ly, ph - 6 - 13 * (m - i), i < m ? L[i + 1].ly - 13 : 1e9);
+    L.forEach(({ y, ly, txt, col, bg }) => {
+      g.beginPath(); g.setLineDash([3, 3]); g.moveTo(0, Math.round(y) + .5); g.lineTo(w - rm, Math.round(y) + .5); g.strokeStyle = col; g.globalAlpha = .75; g.lineWidth = 1; g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+      const bx = w - lbW - 2; g.font = LBF; g.fillStyle = bg; g.fillRect(bx, ly - 6.5, lbW, 13); g.fillStyle = col; g.textBaseline = "middle"; g.fillText(txt, bx + 5, ly + .5); g.textBaseline = "alphabetic";
+    }); }
+  return true;
+}
+function gapRedraw() { gpDrawn.forEach(cv => { if (!cv.isConnected) gpDrawn.delete(cv); else if (cv.clientWidth && cv.width !== Math.round(cv.clientWidth * (window.devicePixelRatio || 1))) gapMini(cv, cv._p, cv._d); }); }
+function gapDay(d, i) {
+  const list = d.rows.map(r => Object.assign({}, r, { gapRow: true, gapD: d.date })), k = d.date + "|" + list.length, nb = list.filter(r => r.brk).length, det = el("details", "gp-day"), sm = el("summary"), h = el("h3", null, rvDate(d.date) + "（週" + "日一二三四五六"[new Date(d.date + "T12:00:00Z").getUTCDay()] + "）");
+  h.append(el("span", "sub", list.length ? list.length + " 隻" + (nb ? "（" + nb + " 隻已失效）" : "") : "冇")); sm.append(h); det.append(sm);
+  // 2026-12-26 用戶要求：有股票嘅日子自動打開；自己收埋咗嘅照舊收埋（隻數變咗當新一日）
+  det.open = (i === 0 || list.length > 0) && !gpShut().includes(k);
+  det.addEventListener("toggle", () => { const a = gpShut().filter(x => x !== k); if (!det.open) a.push(k); try { sessionStorage.setItem("gapShut", JSON.stringify(a)); } catch (e) {} });
+  if (list.length) { const g = el("div", "gp-grid"); list.forEach(r => g.append(gapCard(r, list))); det.append(g); } else det.append(el("div", "gp-none", "呢日冇股票符合全部條件"));
+  return det;
+}
+function gapLoad() {
+  if (gpBusy) return; gpBusy = true; gpAt = Date.now(); const box = $("gapBox");
+  fetch(src("gap.json"), { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(raw => {
+    if (raw === gpRaw) return; const g = JSON.parse(raw), y = window.scrollY, again = !!gpRaw; gpRaw = raw;
+    [...chartCache.keys()].filter(k => String(k).startsWith("gap|")).forEach(k => chartCache.delete(k)); gpDrawn.clear(); box.replaceChildren();
+    if (!g.days || !g.days.length) { box.append(el("div", "gp-none", "未有數據")); return; }
+    $("gapAsof").textContent = g.days[0].date + " 收市"; g.days.forEach((d, i) => box.append(gapDay(d, i))); if (again && gapOn()) window.scrollTo({ top: y, behavior: "instant" });
+  }).catch(() => { if (!gpRaw) box.replaceChildren(el("div", "gp-none", "讀唔到數據，遲啲再試")); }).finally(() => { gpBusy = false; });
+}
+function gapShow() { if (!gpRaw || Date.now() - gpAt > 6e4) gapLoad(); setTimeout(gapRedraw, 0); }
 function setView(jump) {
-  const h = location.hash, jr = JR_SHOW && /^#journal/.test(h), on = !jr && /^#(semi|smallPanel)/.test(h) && !!(D && D.smallCap), wasS = semiOn(), wasJ = jrOn(), was = wasS || wasJ || secOn(), sc = !jr && !on && /^#sectors/.test(h) && !!(D && D.sectorRel);
-  document.body.classList.toggle("semi-on", on); document.body.classList.toggle("jr-on", jr); document.body.classList.toggle("sec-on", sc);
-  const nm = jr ? "交易日誌" : sc ? "板塊" : on ? "Semi-Liquid" : "收市日報";
-  document.title = GAPV ? tick(GAPV.s) + " · 跳空高走" : nm === "收市日報" ? nm : nm + " · 收市日報"; document.querySelector("header.top h1").textContent = nm;
-  $("navSemi").hidden = !(D && D.smallCap); $("navSec").hidden = !(D && D.sectorRel); [["navMain", !on && !jr && !sc], ["navSec", sc], ["navSemi", on], ["navJr", jr]].forEach(([k, z]) => { if (z) $(k).setAttribute("aria-current", "page"); else $(k).removeAttribute("aria-current"); }); spy();
+  const h = location.hash, jr = JR_SHOW && /^#journal/.test(h), on = !jr && /^#(semi|smallPanel)/.test(h) && !!(D && D.smallCap), wasS = semiOn(), wasJ = jrOn(), wasG = gapOn(), was = !mainOn(), gp = /^#gap/.test(h), sc = !jr && !on && /^#sectors/.test(h) && !!(D && D.sectorRel);
+  document.body.classList.toggle("semi-on", on); document.body.classList.toggle("jr-on", jr); document.body.classList.toggle("sec-on", sc); document.body.classList.toggle("gap-on", gp);
+  const nm = jr ? "交易日誌" : gp ? "跳空高走" : sc ? "板塊" : on ? "Semi-Liquid" : "收市日報";
+  document.title = nm === "收市日報" ? nm : nm + " · 收市日報"; document.querySelector("header.top h1").textContent = nm;
+  $("navSemi").hidden = !(D && D.smallCap); $("navSec").hidden = !(D && D.sectorRel); [["navMain", !on && !jr && !sc && !gp], ["navSec", sc], ["navSemi", on], ["navJr", jr], ["navGap", gp]].forEach(([k, z]) => { if (z) $(k).setAttribute("aria-current", "page"); else $(k).removeAttribute("aria-current"); }); spy();
   if (jr && !wasJ) jrShow();
+  if (gp && !wasG) gapShow();
   if (!jump) return;
   setTimeout(() => {
-    if (jr || sc) window.scrollTo({ top: 0, behavior: "instant" });
+    if (jr || sc || gp) window.scrollTo({ top: 0, behavior: "instant" });
     else if (on) { const e = h === "#semi" ? null : $(h.slice(1)); if (e) { if (e.tagName === "DETAILS") e.open = true; e.scrollIntoView({ behavior: wasS ? "smooth" : "instant" }); } else window.scrollTo({ top: 0, behavior: "instant" }); }
     else if (was) { const e = h === "#main" || !h ? null : $(h.slice(1)); if (e) e.scrollIntoView({ behavior: "instant" }); else window.scrollTo({ top: mainY, behavior: "instant" }); }
     drawMissing();
   }, 0);
 }
-document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return; document.documentElement.style.setProperty("--hdr", Math.ceil(document.querySelector("header.top").getBoundingClientRect().height) + "px"); if (a.id === "navMain" && !semiOn() && !jrOn() && !secOn()) { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); return; } if (!semiOn() && !jrOn() && !secOn()) mainY = window.scrollY; if (a.getAttribute("href") === location.hash) { e.preventDefault(); setView(true); } });
+document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return; document.documentElement.style.setProperty("--hdr", Math.ceil(document.querySelector("header.top").getBoundingClientRect().height) + "px"); if (a.id === "navMain" && mainOn()) { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); return; } if (mainOn()) mainY = window.scrollY; if (a.getAttribute("href") === location.hash) { e.preventDefault(); setView(true); } });
 window.addEventListener("hashchange", () => { if (!$("drawer").hidden) closeDetail(); setView(true); });
 // 2026-12-23 用戶要求：板塊分頁 = 每個板塊對 SPY 嘅強弱（tools/sectors.py 計）＋ 點樣睇、點樣練。回測：backtests/2026-12-23-sector-rel.md
 const SEC_READ = { "強": ["一直強", "up"], "轉強": ["近月轉強", "up"], "平": ["近月貼大市", ""], "轉弱": ["近月轉弱", "down"], "弱": ["一直弱", "down"] };
@@ -2299,7 +2394,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-27i";
+const PAGE_VER = "2026-12-27j";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
@@ -2321,7 +2416,7 @@ function checkPage() {
 let loading = false, lastCheck = 0, lastRaw = ""; // 2026-12-22：睇成份 data.json 有冇變，唔止睇更新時間（補數據都會自動顯示）
 function load(first) {
   if (loading) return; loading = true; lastCheck = Date.now();
-  checkPage(); loadReview(); loadTags();
+  checkPage(); loadReview(); loadTags(); if (gapOn()) gapLoad();
   const dp = Promise.all([loadDefEtf(), loadExt()]);
   fetch(src("data.json"), { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
     .then(raw => dp.then(() => raw))
@@ -2329,17 +2424,17 @@ function load(first) {
       if (!first && D && raw === lastRaw) return;
       const d = JSON.parse(raw); lastRaw = raw;
       const y = window.scrollY; D = d; chartCache.clear(); render();
-      if (!first) { window.scrollTo(0, y); if (openIt && !GAPV) { const s = openIt.s, all = [].concat(D.market || [], D.portfolio || [], D.mag7 || [], (D.filter || {}).items || [], semiItems(), othItems()); const n = all.find(i => i.s === s); if (n) openDetail(n); else closeDetail(); } }
+      if (!first) { window.scrollTo(0, y); if (openIt && !openIt.gapRow) { const s = openIt.s, all = [].concat(D.market || [], D.portfolio || [], D.mag7 || [], (D.filter || {}).items || [], semiItems(), othItems()); const n = all.find(i => i.s === s); if (n) openDetail(n); else closeDetail(); } }
     })
     .catch(() => { if (first) { $("pagemsg").append(el("div", "banner warn", "讀唔到今日數據，請稍後再重新載入。")); $("stamp").textContent = "未有數據"; } })
     .finally(() => { loading = false; });
 }
 load(true);
-if (GAPV) { document.title = tick(GAPV.s) + " · 跳空高走"; fetch(src("gap.json"), { cache: "no-store" }).then(r => r.json()).then(g => { const day = (g.days || []).find(x => x.date === GAPV.d) || { rows: [] }, list = day.rows.map(r => Object.assign({}, r, { gapRow: true })), it = list.find(x => x.s === GAPV.s); list.forEach(x => GAPS.add(x.s)); if (it) openDetail(it, list); else location.replace("gap.html"); }).catch(() => location.replace("gap.html")); }
+if (/^#gap/.test(location.hash)) setView(false); // 跳空高走唔使等 data.json
 setInterval(() => { if (document.visibilityState === "visible") load(false); }, 15 * 60 * 1000);
 const recheck = () => { if (document.visibilityState === "visible" && Date.now() - lastCheck > 60 * 1000) load(false); };
 document.addEventListener("visibilitychange", recheck); window.addEventListener("focus", recheck);
-let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (D) render(); if (openIt) openDetail(openIt, navList); }, 200); });
+let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (D) render(); gapRedraw(); if (openIt) openDetail(openIt, navList); }, 200); });
 })();
 </script>
 

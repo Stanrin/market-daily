@@ -1,6 +1,6 @@
-# 任務 8：跳空高走股（gap.html）
+# 任務 8：跳空高走股（index.html#gap）
 
-Daily job for the user's gap-up page (repo Stanrin/market-daily, checked out in your working directory; page gap.html, data gap.json). The user asked on 2026-12-23 for a table of US stocks that gapped up on heavy trading and kept going, with each stock's sector, sub-sector and the day's news. Work quietly. Never use Agent or any subagent.
+Daily job for the user's gap-up page (repo Stanrin/market-daily, checked out in your working directory; page index.html#gap, a tab of the main page since 2026-12-27 (gap.html only redirects there), data gap.json). The user asked on 2026-12-23 for a table of US stocks that gapped up on heavy trading and kept going, with each stock's sector, sub-sector and the day's news. Work quietly. Never use Agent or any subagent.
 
 What you may change: only gap.json and the files in gapcharts/ in the repo (commit and push them to main). Never edit any other file, never touch any TradingView watchlist, alert or Pine script (only run the one script named below), send no email except the PROBLEM EMAIL.
 
