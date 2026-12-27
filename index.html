@@ -1867,12 +1867,23 @@ const jrToday = () => { const d = new Date(); return d.getFullYear() + "-" + Str
 // 2026-12-27：日誌個掣可以指去自己嘅頁，連結淨係存喺呢部機；冇連結又冇舊紀錄嘅機，唔會見到個掣
 const JO = "jrLink", JT = /^[A-Za-z0-9]{16,40}$/, jrHas = () => jrLoad().some(x => !x.del), jrLink = () => { let v = ""; try { v = localStorage.getItem(JO) || ""; } catch (e) {} return JT.test(v) ? v : ""; };
 const jrSetLink = v => { try { if (v) localStorage.setItem(JO, v); else localStorage.removeItem(JO); return true; } catch (e) { return false; } }, jrTok = v => { const m = /^\s*https:\/\/claude\.ai\/artifact\/([A-Za-z0-9]{16,40})\/?\s*$/.exec(v || ""); return m ? m[1] : ""; };
+// 用戶要求：手機撳個掣直接用 Chrome 開（主畫面開嘅網頁自己有一套登入）。本身已經喺 Chrome 或者電腦就照開；jrVia = off 就唔用 Chrome
+const jrCan = () => { const u = navigator.userAgent; return /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? (/CriOS/.test(u) ? "" : "ios") : /Android/.test(u) && /SamsungBrowser|EdgA|OPR|Firefox/.test(u) ? "and" : ""; };
+const jrVia = () => { try { if (localStorage.getItem("jrVia") === "off") return ""; } catch (e) {} return jrCan(); };
+function jrAim(a, k) {
+  const v = jrVia(), w = "claude.ai/artifact/" + k; a.href = v === "ios" ? "googlechromes://" + w : v ? "intent://" + w + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent("https://" + w) + ";end" : "https://" + w;
+  a.rel = "noopener"; if (v) { a.removeAttribute("target"); a.dataset.via = v; } else { a.target = "_blank"; delete a.dataset.via; }
+}
+// Chrome 冇開到（冇裝或者唔畀開）：3 秒後網頁仲喺前面，就出返設定畀用戶轉
+let jrT = 0; document.addEventListener("click", e => { if (!(e.target.closest && e.target.closest("a[data-via]"))) return; const q = $("jrOwnM"); if (q) q.textContent = ""; clearTimeout(jrT); jrT = setTimeout(() => { if (document.hidden) return; location.hash = "#journal"; const m = $("jrOwnM"); if (m) m.textContent = "Chrome 冇開到？撳「唔用 Chrome 開」再試。"; }, 3000); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) clearTimeout(jrT); }); window.addEventListener("pagehide", () => clearTimeout(jrT));
 function jrNav() {
   const m = /^#myjournal=([A-Za-z0-9]{16,40}|off)$/.exec(location.hash); if (m) { const v = m[1] === "off" ? "" : m[1]; history.replaceState(null, "", jrSetLink(v) && v ? "#journal" : "#main"); }
-  const k = jrLink(), a = $("navJr"), n = jrLoad().filter(x => !x.del).length, o = $("jrOwn"); a.hidden = !k && !n; a.href = k ? "https://claude.ai/artifact/" + k : "#journal"; if (k) { a.target = "_blank"; a.rel = "noopener"; } else a.removeAttribute("target");
-  document.body.classList.toggle("jr-own", !!k); o.hidden = !k; if (!k || o.dataset.k === k + n) return; o.dataset.k = k + n;
-  const b = el("div", "jbtns"), l = el("a", null, "開交易日誌"), s = el("span", "sub"); l.href = a.href; l.target = "_blank"; l.rel = "noopener"; b.append(l); s.setAttribute("role", "status");
-  o.replaceChildren(el("h3", null, "呢部機加咗「交易日誌」個掣"), el("div", "sub", "以後喺最上面撳「交易日誌」就開到。"));
+  const k = jrLink(), a = $("navJr"), n = jrLoad().filter(x => !x.del).length, o = $("jrOwn"); a.hidden = !k && !n; if (k) jrAim(a, k); else { a.href = "#journal"; a.removeAttribute("target"); delete a.dataset.via; }
+  document.body.classList.toggle("jr-own", !!k); o.hidden = !k; const can = jrCan(), via = jrVia(), key = [k, n, can, via].join(); if (!k || o.dataset.k === key) return; o.dataset.k = key;
+  const b = el("div", "jbtns"), l = el("a", null, "開交易日誌"), s = el("span", "sub"); jrAim(l, k); b.append(l); s.id = "jrOwnM"; s.setAttribute("role", "status");
+  if (can) { const c = el("button", null, via ? "唔用 Chrome 開" : "用 Chrome 開"); c.type = "button"; c.addEventListener("click", () => { try { if (via) localStorage.setItem("jrVia", "off"); else localStorage.removeItem("jrVia"); } catch (e) {} jrNav(); }); b.append(c); }
+  o.replaceChildren(el("h3", null, "呢部機加咗「交易日誌」個掣"), el("div", "sub", "以後喺最上面撳「交易日誌」就" + (via ? "會用 Chrome 開。" : "開到。")));
   if (n) { o.append(el("p", null, "呢部機有 " + n + " 單舊紀錄。撳「複製舊紀錄」，開交易日誌，喺「搬舊紀錄同備份」貼上，再撳「匯入」。")); const c = el("button", null, "複製舊紀錄"), x = el("textarea"); c.type = "button"; x.hidden = true; x.setAttribute("aria-label", "舊紀錄"); x.style.cssText = "width:100%;margin-top:8px;font-size:16px"; c.addEventListener("click", () => copyTx(jrText(), x, s, () => { s.textContent = "已複製 " + n + " 單"; })); b.append(c); o.append(b, x); } else o.append(b);
   b.append(s);
 }
@@ -2421,7 +2432,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-27q";
+const PAGE_VER = "2026-12-27r";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
