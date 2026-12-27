@@ -89,7 +89,7 @@ body:not(.gap-on) #gap,body.gap-on main>section:not(#gap),body.gap-on nav.jump,b
 body.ask-on:not(.semi-on):not(.sec-on):not(.jr-on):not(.gap-on) main>section:not(#glance),body.ask-on:not(.semi-on):not(.sec-on):not(.jr-on):not(.gap-on) nav.jump,body.ask-on:not(.semi-on):not(.sec-on):not(.jr-on):not(.gap-on) main>.fine,body.ask-on:not(.semi-on):not(.sec-on):not(.jr-on):not(.gap-on) main>details,body.ask-on #glRows,body.ask-on #glNote,body.ask-on #glLog,body.ask-on #briefStrip,body.ask-on #stFold,body.ask-on #evWrap{display:none!important}
 #glance #briefStrip{border-top:1px solid var(--line);padding-top:10px;margin-bottom:4px}
 .glrow{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:0 10px;padding:9px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;cursor:pointer}.glrow:first-child{border-top:0;padding-top:2px}.glrow .k{color:var(--muted);font-size:14px;line-height:1.6}.glrow .v{font-size:16px;font-weight:600;line-height:1.45}.glrow .v .up{color:var(--up)}.glrow .v .down{color:var(--down)}.glrow .d{grid-column:2;color:var(--muted);font-size:12.5px;line-height:1.5}
-.glask p{margin:0 0 10px;font-size:16px;font-weight:600}.glask .bt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.glask .bt button{font:600 17px/1.2 var(--f-body);padding:14px 4px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.glask .bt button:hover,.glask .bt button:focus-visible{border-color:var(--accent)}
+.glask p{margin:0 0 10px;font-size:16px;font-weight:600}.glask .bt{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}.glask .now{font-size:14.5px;margin-bottom:4px}.glask .bt button{font:600 17px/1.2 var(--f-body);padding:14px 4px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.glask .bt button:hover,.glask .bt button:focus-visible{border-color:var(--accent)}
 .glsee{margin:0 0 14px}.glsee .glb+.glb{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.glsee .glq{font-size:14.5px;font-weight:600;margin-bottom:6px}.glsee .ftile{padding:7px 8px 6px}.glsee .ftile .th{font-size:14px}.glsee .ftile canvas{aspect-ratio:2/1}.glsee .strip{margin:0}.glleg{display:flex;flex-wrap:wrap;gap:0 12px;font-size:12px;color:var(--muted);margin-top:4px}.glleg i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:4px;vertical-align:3px}.glchips{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:6px}.glsb{flex:0 1 calc(var(--n)*152px);min-width:0}.glsb>.sub{font-size:12.5px;font-weight:600;margin-bottom:4px}.glsb>div:last-child{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}.glchips .chip{cursor:pointer;font-size:12.5px;display:flex;flex-direction:column;border-radius:8px;padding:4px 9px;line-height:1.5;white-space:normal}.glchips .tsub{margin:0;font-size:11.5px;white-space:normal}.glpile{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}.glgrp{--c:#4a4f5e;flex:var(--n) 1 calc(var(--n)*165px);min-width:min(190px,100%);box-sizing:border-box;border:1px solid var(--c);border-radius:9px;overflow:hidden}.glgrp.up{--c:#1b7f4f}.glgrp.down{--c:#b9373c}.glgrp>b{display:block;padding:5px 11px;font-size:14px;font-weight:700;background:var(--c);color:#fff}.glgrp .glchips{margin:0;padding:9px 11px 11px}@media (max-width:520px){.glgrp{flex-basis:100%}.glsb{flex-basis:100%}}@media (min-width:760px){.glsee{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.glsee .glb+.glb{margin-top:0;padding-top:0;border-top:0}.glsee .glb:nth-child(3){grid-column:1/-1}}
 .gllnk{border:0;background:none;color:var(--accent);font:500 13px/1.6 var(--f-body);padding:4px 0;margin:6px 14px 0 0;cursor:pointer}.gllog{margin:8px 0 0;padding-left:1.2em;font-size:13.5px;line-height:1.7}.gllog .glh{list-style:none;margin:6px 0 0 -1.2em;font-weight:700}#glIO{width:100%;height:64px;margin-top:6px;font-size:12px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
 body:not(.sec-on) #sectors,body.sec-on main>section:not(#sectors),body.sec-on nav.jump,body.sec-on main>.fine,body.sec-on main>details{display:none!important}
@@ -468,7 +468,7 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
     <div class="strip" id="briefStrip" hidden></div>
     <details class="gcritd" id="glNote"><summary>睇說明</summary><div class="sub">大跌風險即係 Risk 標籤：On = 低、中性 = 中等、Off = 高。佢講之後大跌嘅機會高唔高，唔係講升定跌，亦都講唔到你入場會唔會贏。NDX 嗰行講今日收市喺邊幾條均線上面或者下面。強勢股嗰行睇一週前（5 個交易日前）名單嗰批股，今日收市仲有幾多隻高過 EMA21；唔用今日名單，因為入名單本身就要高過 EMA21。三行都係講現況，試過嘅指標冇一個可以穩定預測之後升定跌。</div><div id="glBack"></div></details>
     <details class="gcritd" id="stFold" hidden><summary>睇模式、溫度計、Risk 標籤同升級條件</summary><div class="stance" id="briefStance" style="margin-top:8px"></div></details>
-    <details class="gcritd" id="glLog"><summary id="glLogH">先估後睇</summary><div id="glLogB"></div><div class="sub" style="margin-top:8px">每日撳一次就得，唔使自己對答案：夠日子之後，上面會自動用 NDX 計出結果。5 個交易日後升 1.6% 或以上 = 好，跌 0.7% 或以上 = 差；20 個交易日後升 4.2% 或以上 = 好，跌 0.4% 或以上 = 差；其餘 = 普通。咁分係因為 2018 年起三樣各佔大約三分一，亂估都有三分一啱。日日估，20 日結果重疊得好犀利，要幾個月先睇得出你準唔準。下一個交易日開咗市就唔可以再估。紀錄淨係存喺呢個瀏覽器，手機同電腦各有各存，想合埋或者備份就用下面兩個掣。</div><button type="button" class="gllnk" id="glCopy">複製紀錄</button><button type="button" class="gllnk" id="glPaste">貼上紀錄</button><span class="sub" id="glMsg"></span><textarea id="glIO" aria-label="先估後睇紀錄" hidden></textarea></details>
+    <details class="gcritd" id="glLog"><summary id="glLogH">先估後睇</summary><div id="glLogB"></div><div class="sub" style="margin-top:8px">每個交易日撳一次「維持睇法」或者「改變睇法」就得，某日冇撳就當維持。每段由你揀嗰日收市計到改變嗰日收市，自動用 NDX 對：睇好要升、睇淡要跌先算啱，中立唔計啱錯。大市長期向上嗰陣，睇好自然容易啱啲；完咗嘅段數少過 20，亦講唔到你準唔準。下一個交易日開咗市就唔可以再揀。紀錄淨係存喺呢個瀏覽器，手機同電腦各有各存，想合埋或者備份就用下面兩個掣。</div><button type="button" class="gllnk" id="glCopy">複製紀錄</button><button type="button" class="gllnk" id="glPaste">貼上紀錄</button><span class="sub" id="glMsg"></span><textarea id="glIO" aria-label="先估後睇紀錄" hidden></textarea></details>
     <div id="evWrap" hidden><h3>事件日曆</h3><div class="evlist" id="evBody"></div></div>
   </div></section>
   <!-- 2026-12-12 大市改做同 Filter 一樣嘅細圖 -->
@@ -1404,7 +1404,7 @@ function stripRows() {
   return rows;
 }
 // 2026-12-27 用戶要求：最頂三行 + 先估後睇（backtests/2026-12-27-market-read.md）。三行只用已有數據，唔加新訊號
-const MG = "mktGuess", GL = ["好", "普通", "差"], GCUT = { 5: [-0.7, 1.6], 20: [-0.4, 4.2] }, GMEM = {}; let glGen = 0;
+const MG = "mktGuess", GL = ["好", "普通", "差"], GV = { "好": "睇好", "普通": "中立", "差": "睇淡" }, GMEM = {}; let glGen = 0, glRedo = "";
 const NYHOL = new Set(["2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24", "2028-01-17", "2028-02-21", "2028-04-14", "2028-05-29", "2028-06-19", "2028-07-04", "2028-09-04", "2028-11-23", "2028-12-25"]); // 同 tools/gap.py 一樣
 const glOk = o => { const r = {}; if (o && typeof o === "object" && !Array.isArray(o)) Object.keys(o).forEach(d => { if (/^\d{4}-\d{2}-\d{2}$/.test(d) && (o[d] === "" || GL.includes(o[d]))) r[d] = o[d]; }); return r; };
 const glAll = () => { let o = {}; try { o = glOk(JSON.parse(localStorage.getItem(MG) || "{}")); } catch (e) {} return Object.assign(o, GMEM); };
@@ -1417,11 +1417,13 @@ function glLate(td) {
   const x = new Date(td + "T12:00:00Z"), iso = () => x.toISOString().slice(0, 10); do x.setUTCDate(x.getUTCDate() + 1); while (x.getUTCDay() % 6 === 0 || NYHOL.has(iso()));
   const n = new Date(nowMs()); return etY.format(n) + " " + new Intl.DateTimeFormat("en-GB", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit" }).format(n) >= iso() + " 09:30";
 }
-const glRes = (k, v) => v <= GCUT[k][0] ? "差" : v >= GCUT[k][1] ? "好" : "普通";
+// 2026-12-27 用戶指出：一直睇淡，日日估「差」冇意思。改做每日問維持定改變睇法；一段睇法由揀嗰日收市計到改變嗰日收市（仲未改就計到今日），冇撳嘅日子當維持。舊紀錄格式照用
+const glSegs = (all, td) => { const r = []; Object.keys(all).filter(d => all[d] && d <= td).sort().forEach(d => { const z = r[r.length - 1]; if (z && z.g === all[d]) return; if (z) z.to = d; r.push({ g: all[d], from: d }); }); return r; };
+const glRet = (P, x, td) => { if (!P) return null; let a = -1, z = -1; P.t.forEach((t, i) => { const d = etDate(t); if (d === x.from) a = i; if (d === (x.to || td)) z = i; }); return a >= 0 && z > a ? Number(((P.c[z] / P.c[a] - 1) * 100).toFixed(1)) : null; };
 function renderGlance() {
   const td = D && D.tradingDate, all = glAll(), md = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)); $("glance").hidden = !td; if (!td) return;
-  const late = glLate(td), ask = !(td in all) && !late && !glOff(); document.body.classList.toggle("ask-on", ask); $("glDate").textContent = td + " 收市";
-  const q = $("glAsk"), put = g => { glPut({ [td]: g }); render(); window.scrollTo({ top: 0, behavior: "instant" }); }; q.hidden = !ask; q.replaceChildren();
+  const late = glLate(td), ask = (!(td in all) || glRedo === td) && !late && !glOff(); document.body.classList.toggle("ask-on", ask); $("glDate").textContent = td + " 收市";
+  const q = $("glAsk"), put = g => { glRedo = ""; glPut({ [td]: g }); render(); window.scrollTo({ top: 0, behavior: "instant" }); }; q.hidden = !ask; q.replaceChildren();
   // 一週前名單嗰批股（名單規則改咗都唔影響）：估之前睇佢哋對 NDX 嘅升跌，估完睇仲有幾多隻高過 EMA21
   const h5 = (D.history || []).filter(h => h.date < td).sort((a, b) => a.date < b.date ? 1 : -1)[4], pool = [].concat((D.filter || {}).items || [], othItems(), semiItems(), D.mag7 || []), nx = benchItem();
   if (ask) {
@@ -1459,11 +1461,17 @@ function renderGlance() {
       });
     }
     q.append(see);
-    const bt = el("div", "bt"), sk = el("button", "gllnk", "今日唔估，直接睇"); sk.type = "button"; sk.addEventListener("click", () => put("")); const so = el("button", "gllnk", "呢部機以後都唔問"); so.type = "button"; so.addEventListener("click", () => { glSetOff(true); render(); window.scrollTo({ top: 0, behavior: "instant" }); });
-    GL.forEach(g => { const b = el("button", null, g); b.type = "button"; b.addEventListener("click", () => put(g)); bt.append(b); });
-    const s1 = el("div", "sub", "撳咗先見到解讀同其他內容。5 個同 20 個交易日後，自動用 NDX 對答案。"), nt = el("details", "gcritd"); s1.style.marginTop = "8px";
-    nt.append(el("summary", null, "睇說明"), el("div", "sub", "好 = NDX 5 個交易日後升 1.6% 或以上，20 個交易日後升 4.2% 或以上；差 = 5 日後跌 0.7% 或以上，20 日後跌 0.4% 或以上；其餘 = 普通。2018 年起三樣各佔大約三分一。點解睇呢三樣：1 係指數自己企喺邊，2 係跟住升嘅股票多定少，3 係之前最強嗰批仲撐唔撐得住，三樣答唔同問題。跑贏、跑輸係同 NDX 同期升跌比，唔係睇自己升定跌；之後跌咗出名單嘅股都照計。三樣都係講而家，回測過冇一樣可以穩定預測之後升定跌；估係用嚟練習，對返答案先知自己睇得準唔準。撳咗「呢部機以後都唔問」而想開返，去頁頂「睇說明」撳「喺呢部機重新問我」。"));
-    q.append(el("p", null, "睇完上面三樣，你估大市之後點？"), bt, s1, nt, sk, so); return;
+    const cur = glSegs(Object.fromEntries(Object.entries(all).filter(([d]) => d < td)), td).pop(), now = el("div", "now"), ask1 = el("p"), bt = el("div", "bt"), lnk = (t, f) => { const b = el("button", "gllnk", t); b.type = "button"; b.addEventListener("click", f); return b; };
+    const sk = lnk("今日唔揀，直接睇", () => put("")), so = lnk("呢部機以後都唔問", () => { glRedo = ""; glSetOff(true); render(); window.scrollTo({ top: 0, behavior: "instant" }); }), bk0 = lnk("返回", () => { step(false); bt.firstChild.focus(); });
+    const btn = (t, f) => { const b = el("button", null, t); b.type = "button"; b.addEventListener("click", f); bt.append(b); };
+    const step = chg => { // 未有睇法：三揀一；有睇法：維持定改變；撳咗改變：揀另外兩個
+      bt.replaceChildren(); bk0.hidden = !chg; sk.hidden = !!cur; now.hidden = !cur; ask1.textContent = !cur ? "睇完上面三樣，你而家點睇大市？" : chg ? "改成點？" : "睇完上面三樣，今日維持定改變睇法？";
+      if (cur && !chg) { btn("維持睇法", () => put(cur.g)); btn("改變睇法", () => { step(true); bt.firstChild.focus(); }); } else GL.filter(g => !cur || g !== cur.g).forEach(g => btn(GV[g], () => put(g)));
+    };
+    step(false); if (cur) { now.textContent = "你由 " + md(cur.from) + " 起" + GV[cur.g]; getChart("NASDAQ:NDX").then(P => { const v = glRet(P, cur, td); if (v != null) now.append("，NDX 至今 " + pct(v)); }, () => {}); }
+    const s1 = el("div", "sub", "撳咗先見到解讀同其他內容。" + (cur ? "" : "下個交易日開始，只係問你維持定改變睇法。")), nt = el("details", "gcritd"); s1.style.marginTop = "8px";
+    nt.append(el("summary", null, "睇說明"), el("div", "sub", "睇法會一直計落去，直到你改變為止；某日冇撳就當維持。每段由你揀嗰日收市計到改變嗰日收市，睇好要 NDX 升、睇淡要 NDX 跌先算啱，中立唔計啱錯。點解睇呢三樣：1 係指數自己企喺邊，2 係跟住升嘅股票多定少，3 係之前最強嗰批仲撐唔撐得住，三樣答唔同問題。跑贏、跑輸係同 NDX 同期升跌比，唔係睇自己升定跌；之後跌咗出名單嘅股都照計。三樣都係講而家，回測過冇一樣可以穩定預測之後升定跌；如果三樣都變咗而你冇改變睇法，就問下自己憑咩。撳咗「呢部機以後都唔問」而想開返，去頁頂「睇說明」撳「喺呢部機重新問我」。"));
+    q.append(now, ask1, bt, bk0, s1, nt, sk, so); return;
   }
   const box = $("glRows"), row = (k, v, d, go) => { const r = el("a", "glrow"), b = el("span", "v"); b.append(...v); r.append(el("span", "k", k), b); if (d) r.append(el("span", "d", d)); if (typeof go === "string") r.href = go; else { r.setAttribute("role", "button"); r.tabIndex = 0; go(r); } box.append(r); }; box.replaceChildren();
   const rk = riskLv(D.gauge), RT = { on: ["低", "up", "2 成"], mid: ["中等", "", "3 成"], off: ["高", "down", "4 成半"] };
@@ -1481,24 +1489,16 @@ function renderGlance() {
   }
   // 2026-12-27 用戶指出：閂咗之後「先估後睇」嗰行仲喺度。閂咗就成行收埋，開返嘅掣放喺「睇說明」；開返嗰日已經睇晒內容，所以當日唔計
   const off = glOff(), bk = $("glBack"); $("glLog").hidden = off; bk.replaceChildren();
-  if (off) { const b = el("button", "gllnk", "喺呢部機重新問我"); b.type = "button"; b.addEventListener("click", () => { glSetOff(false); if (!(td in glAll())) glPut({ [td]: "" }); renderGlance(); bk.append(el("div", "sub", "已經開返，下個交易日開始問你估大市")); }); bk.append(b); }
-  const me = all[td]; $("glLogH").textContent = "先估後睇：" + (me ? "今日你估「" + me + "」" : late && me == null ? "今日冇估，開咗市就唔計" : "今日冇估");
-  const gen = ++glGen, body = $("glLogB"), ds = Object.keys(all).filter(d => all[d] && d <= td).sort().reverse();
+  if (off) { const b = el("button", "gllnk", "喺呢部機重新問我"); b.type = "button"; b.addEventListener("click", () => { glSetOff(false); if (!(td in glAll())) glPut({ [td]: "" }); renderGlance(); bk.append(el("div", "sub", "已經開返，下個交易日開始問你")); }); bk.append(b); }
+  const gen = ++glGen, body = $("glLogB"), segs = glSegs(all, td), cur = segs[segs.length - 1], hd = $("glLogH"); hd.textContent = "先估後睇：" + (cur ? "你由 " + md(cur.from) + " 起" + GV[cur.g] : "未揀睇法");
   getChart("NASDAQ:NDX").then(P => P, () => null).then(P => {
-    if (gen !== glGen) return; body.replaceChildren(); const ix = new Map(); if (P) P.t.forEach((t, i) => ix.set(etDate(t), i));
-    const res = (d, k) => { const i = ix.get(d); return i == null || i + k >= P.n ? null : (P.c[i + k] / P.c[i] - 1) * 100; };
-    if (!ds.length) body.append(el("div", "sub", "未有紀錄")); else {
-      // 2026-12-27：之前淨係列最近 10 次，日日估嘅話 20 日答案出嗰陣已經跌咗出去；改做兩種答案分開列，每種最新 5 次。5 日前估中定估錯直接寫喺標題
-      const mk = (d, k) => glRes(k, res(d, k)) === all[d] ? "✓" : "✗", u = el("ul", "gllog"), z = P ? P.n - 1 : 0;
-      [5, 20].forEach(k => {
-        const g = ds.filter(d => res(d, k) != null), ok = g.filter(d => mk(d, k) === "✓").length, i0 = ix.get(ds[ds.length - 1]);
-        u.append(el("li", "glh", k + " 日答案：" + (g.length >= 20 ? g.length + " 次啱 " + ok + " 次（亂估大約啱 " + Math.round(g.length / 3) + " 次）" : g.length ? g.length + " 次有答案，夠 20 次先計啱幾多" : "未有" + (i0 != null ? "，第一個仲要等 " + (k - z + i0) + " 個交易日" : ""))));
-        g.slice(0, 5).forEach(d => u.append(el("li", null, md(d) + " 估「" + all[d] + "」，之後 " + pct(res(d, k)) + " = " + glRes(k, res(d, k)) + " " + mk(d, k))));
-      });
-      u.append(el("li", "glh", "最近估過：" + ds.slice(0, 5).map(d => md(d) + " " + all[d]).join("、"))); body.append(u);
-      const y = ds.find(d => ix.get(d) === z - 5); if (y) $("glLogH").append("，5 日前估「" + all[y] + "」" + mk(y, 5));
+    if (gen !== glGen) return; body.replaceChildren(); const v = cur && glRet(P, cur, td); if (v != null) hd.append("，NDX 至今 " + pct(v));
+    const old = segs.slice(0, -1).reverse().map(x => { const r = glRet(P, x, td); return { ...x, r, ok: r == null || !r || x.g === "普通" ? null : r > 0 === (x.g === "好") }; }), jd = old.filter(x => x.ok != null);
+    if (!old.length) body.append(el("div", "sub", cur ? "改變睇法之後，上一段會連結果列喺度" : late ? "今日開咗市，下個交易日再問你" : "揀咗先有紀錄")); else {
+      const u = el("ul", "gllog"); u.append(el("li", "glh", "之前嘅睇法" + (jd.length ? "：計到啱錯嘅 " + jd.length + " 段，啱 " + jd.filter(x => x.ok).length + " 段" : "")));
+      old.slice(0, 5).forEach(x => u.append(el("li", null, md(x.from) + " 至 " + md(x.to) + " " + GV[x.g] + (x.r != null ? "，NDX " + pct(x.r) : "，未有 NDX 數據") + (x.ok == null ? "" : x.ok ? " ✓" : " ✗")))); if (old.length > 5) u.append(el("li", null, "再之前仲有 " + (old.length - 5) + " 段")); body.append(u);
     }
-    if (me) { const b = el("button", "gllnk", "撳錯咗？今日唔計"); b.type = "button"; b.addEventListener("click", () => { glPut({ [td]: "" }); renderGlance(); }); body.append(b); }
+    if (td in all && !late) { const b = el("button", "gllnk", "撳錯咗？再揀過"); b.type = "button"; b.addEventListener("click", () => { glRedo = td; render(); window.scrollTo({ top: 0, behavior: "instant" }); }); body.append(b); }
   });
 }
 // 複製：瀏覽器唔准直接寫剪貼簿，就揀咗格入面啲字再複製；兩樣都唔得先叫人自己複製
@@ -2358,7 +2358,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-27u";
+const PAGE_VER = "2026-12-27v";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
