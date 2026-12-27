@@ -141,10 +141,13 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
      (b) 舊 Semi-Liquid watchlist（略過「###」分隔）有 10 隻或以上，而新 Small cap 同佢共同擁有嘅股票少過舊名單隻數嘅一半。
      舊名單少過 10 隻（包括第一次跑、冇呢個 watchlist）就唔做 (b)。用戶手動刪減唔算出錯。
 
-8C. 每個細分行業總共有幾多隻可以揀（用戶 2026-12-27：網頁焦點板塊撳開會寫；第 8B 步做完或者停咗都要做，唔使再呼叫 TradingView，tools/pool.py 會讀返第 3 步同第 8B 步嘅 screener 結果）：
-   - 用一個 Bash 指令行，將 DATE 換做第 1 步嘅美東日期：
-     git fetch origin main && git checkout -B main origin/main && python3 tools/pool.py DATE
-   - 印出 NEED_SUB [...]：為每隻股按公司主要收入來源揀一個細分行業，寫入 /tmp/tv/sub_extra.json（{"EXCHANGE:TICKER": "細分行業"}，保留入面已有嘅項目），再行同一個指令。資訊科技股（GICS）只可以揀：網安, 軟件, 數據分析, 半導體, 半導體設備, 電腦硬件, 網絡設備, 電子元件, IT 服務；其他行業喺第 7C 步個清單揀。
+8C. 每個細分行業總共有幾多隻符合基本條件（用戶 2026-12-27：網頁焦點板塊撳開會寫，包括過到基本條件但入唔到名單嗰啲；第 8B 步做完或者停咗都要做）。由 repo 嘅 tools/pool.py 安排（只准行，唔准改），照佢印出嚟嘅做，做完再行同一個指令，一直到佢印出 POOL OK：
+   - 指令（DATE 換做第 1 步嘅美東日期）：
+     git fetch origin main && git checkout -B main origin/main; python3 /tmp/tvx.py | head -3; python3 tools/pool.py DATE
+   - RUN SCREENER {...} = 一次 run_screener，參數照嗰行 JSON 原封不動傳入。結果會自動存檔，唔使讀、唔使抄。
+   - RUN PREFILTER {...} = 一次「Semi-Liquid Prefilter」；RUN PANEL {...} = 一次「Semi-Liquid Panel Batch」（script_id 同其他參數照第 8B 步，inputs 照嗰行 JSON 原封不動傳入）；RUN ORIGINAL [...] = 名單入面每隻逐隻跑原本嘅 Liquid Panel Helper（timeframe 1D，return_bars 3）。節奏照舊（每個 message 最多 2 個，加 Bash）。平日冇或者好少；名單以外嘅股每 7 日查一次基本面（記喺 screen.json 嘅 "pool"），嗰日會多十幾次，係正常。
+   - NEED_SUB [...] = 為每隻股按公司主要收入來源揀一個細分行業，寫入 /tmp/tv/sub_extra.json（{"EXCHANGE:TICKER": "細分行業"}，保留入面已有嘅項目）。資訊科技股（GICS）只可以揀：網安, 軟件, 數據分析, 半導體, 半導體設備, 電腦硬件, 網絡設備, 電子元件, IT 服務；其他行業喺第 7C 步個清單揀。
+   - 同一批跑兩次都冇結果：改行 `python3 tools/pool.py DATE force`（用舊少少嘅記錄；仲係唔知嘅細分行業唔會寫總數，唔好自己估）。
    - 印出 POOL OK 先寫入：
      git add screen.json && (git diff --cached --quiet || git commit -m "screen pool: DATE") && git push origin HEAD:main
    - push 俾人拒絕：git pull --rebase origin main 再 push 一次。印出 POOL FAILED 或者有錯：再行一次，仲係唔得就唔好寫、唔好自己計，加入出錯清單（「焦點板塊總隻數冇更新，網頁會收埋嗰句」），照做第 9 步。第 5 步安全檢查觸發咗就成步跳過。
