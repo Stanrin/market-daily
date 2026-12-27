@@ -89,7 +89,7 @@ body:not(.gap-on) #gap,body.gap-on main>section:not(#gap),body.gap-on nav.jump,b
 body.ask-on:not(.semi-on):not(.sec-on):not(.jr-on):not(.gap-on) main>section:not(#glance),body.ask-on:not(.semi-on):not(.sec-on):not(.jr-on):not(.gap-on) nav.jump,body.ask-on:not(.semi-on):not(.sec-on):not(.jr-on):not(.gap-on) main>.fine,body.ask-on:not(.semi-on):not(.sec-on):not(.jr-on):not(.gap-on) main>details,body.ask-on #glRows,body.ask-on #glNote,body.ask-on #glLog{display:none!important}
 .glrow{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:0 10px;padding:9px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;cursor:pointer}.glrow:first-child{border-top:0;padding-top:2px}.glrow .k{color:var(--muted);font-size:14px;line-height:1.6}.glrow .v{font-size:16px;font-weight:600;line-height:1.45}.glrow .v .up{color:var(--up)}.glrow .v .down{color:var(--down)}.glrow .d{grid-column:2;color:var(--muted);font-size:12.5px;line-height:1.5}
 .glask p{margin:0 0 10px;font-size:16px;font-weight:600}.glask .bt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.glask .bt button{font:600 17px/1.2 var(--f-body);padding:14px 4px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.glask .bt button:hover,.glask .bt button:focus-visible{border-color:var(--accent)}
-.glsee{margin:0 0 14px}.glsee .glb+.glb{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.glsee .glq{font-size:14.5px;font-weight:600;margin-bottom:6px}.glsee .ftile{padding:7px 8px 6px}.glsee .ftile .th{font-size:14px}.glsee .ftile canvas{aspect-ratio:2/1}.glsee .strip{margin:0}.glleg{display:flex;flex-wrap:wrap;gap:0 12px;font-size:12px;color:var(--muted);margin-top:4px}.glleg i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:4px;vertical-align:3px}.glchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-top:6px}.glchips .chip{cursor:pointer;font-size:12.5px;display:flex;flex-direction:column;border-radius:8px;padding:4px 9px;line-height:1.5;white-space:normal}.glchips .tsub{margin:0;font-size:11.5px;white-space:normal}.glgrp{display:grid;grid-template-columns:8.6em minmax(0,1fr);gap:8px;align-items:start;margin-top:8px}.glgrp .glchips{margin-top:0}.glgrp>b{font-size:13px;line-height:1.9;font-weight:600}@media (max-width:520px){.glgrp{grid-template-columns:minmax(0,1fr);gap:4px;margin-top:12px}}@media (min-width:760px){.glsee{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.glsee .glb+.glb{margin-top:0;padding-top:0;border-top:0}.glsee .glb:nth-child(3){grid-column:1/-1}}
+.glsee{margin:0 0 14px}.glsee .glb+.glb{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.glsee .glq{font-size:14.5px;font-weight:600;margin-bottom:6px}.glsee .ftile{padding:7px 8px 6px}.glsee .ftile .th{font-size:14px}.glsee .ftile canvas{aspect-ratio:2/1}.glsee .strip{margin:0}.glleg{display:flex;flex-wrap:wrap;gap:0 12px;font-size:12px;color:var(--muted);margin-top:4px}.glleg i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:4px;vertical-align:3px}.glchips{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:6px}.glsb{flex:0 1 calc(var(--n)*152px);min-width:0}.glsb>.sub{font-size:12.5px;font-weight:600;margin-bottom:4px}.glsb>div:last-child{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}.glchips .chip{cursor:pointer;font-size:12.5px;display:flex;flex-direction:column;border-radius:8px;padding:4px 9px;line-height:1.5;white-space:normal}.glchips .tsub{margin:0;font-size:11.5px;white-space:normal}.glgrp{display:grid;grid-template-columns:8.6em minmax(0,1fr);gap:8px;align-items:start;margin-top:8px}.glgrp .glchips{margin-top:0}.glgrp>b{font-size:13px;line-height:1.9;font-weight:600}@media (max-width:520px){.glgrp{grid-template-columns:minmax(0,1fr);gap:4px;margin-top:14px}.glsb{flex-basis:100%}}@media (min-width:760px){.glsee{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.glsee .glb+.glb{margin-top:0;padding-top:0;border-top:0}.glsee .glb:nth-child(3){grid-column:1/-1}}
 .gllnk{border:0;background:none;color:var(--accent);font:500 13px/1.6 var(--f-body);padding:4px 0;margin:6px 14px 0 0;cursor:pointer}.gllog{margin:8px 0 0;padding-left:1.2em;font-size:13.5px;line-height:1.7}#glIO{width:100%;height:64px;margin-top:6px;font-size:12px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
 body:not(.sec-on) #sectors,body.sec-on main>section:not(#sectors),body.sec-on nav.jump,body.sec-on main>.fine,body.sec-on main>details{display:none!important}
 #sectors .panel{margin-top:12px}#sectors .s4h{margin-top:14px}#sectors .panel>.sub{margin-top:8px}#sectors h3{margin:0 0 6px}#sectors .sq{margin:0;padding-left:1.4em;line-height:1.7}#sectors .sq li+li{margin-top:10px}#sectors .sq b{display:block}#sectors .sq div{color:var(--muted);font-size:14px}#sectors .sgrp td{text-align:left;color:#14161c;background:#d9dce6;font-size:13.5px;font-weight:700;padding:6px 10px}
@@ -1192,7 +1192,7 @@ function loadTags() {
   fetch(src("tags.json"), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => {
     if (t === tgKey) return; tgKey = t;
     try { TG = t ? JSON.parse(t) : null; } catch (e) { TG = null; }
-    if (D) { renderMarketGrid("pfCards", D.portfolio, "Portfolio watchlist 冇股票"); renderFilter(); renderSectors(); renderBrief(); renderEtfRel(); renderSemi(); document.querySelectorAll(".glchips [data-sym]").forEach(glTag); }
+    if (D) { renderMarketGrid("pfCards", D.portfolio, "Portfolio watchlist 冇股票"); renderFilter(); renderSectors(); renderBrief(); renderEtfRel(); renderSemi(); document.querySelectorAll(".glpile").forEach(x => x._fill()); }
   }).catch(() => {});
 }
 // 2026-12-22：主頁同 Semi-Liquid 頁共用一個表格
@@ -1476,8 +1476,6 @@ function glLate(td) {
   const n = new Date(nowMs()); return etY.format(n) + " " + new Intl.DateTimeFormat("en-GB", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit" }).format(n) >= iso() + " 09:30";
 }
 const glRes = (k, v) => v <= GCUT[k][0] ? "差" : v >= GCUT[k][1] ? "好" : "普通";
-// 2026-12-27 用戶要求：「先估後睇」嗰批股都寫埋細分行業同底層業務；tags.json 遲過畫面返嚟就由 loadTags 補返
-function glTag(c) { const x = subFull(c.dataset.sym, true); let z = c.querySelector(".tsub"); if (!x) { if (z) z.remove(); return; } if (!z) { z = el("span", "tsub"); c.append(z); } z.textContent = x; }
 function renderGlance() {
   const td = D && D.tradingDate, all = glAll(), md = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)); $("glance").hidden = !td; if (!td) return;
   const late = glLate(td), ask = !(td in all) && !late && !glOff(); document.body.classList.toggle("ask-on", ask); $("glDate").textContent = td + " 收市";
@@ -1502,10 +1500,20 @@ function renderGlance() {
         ln.textContent = "一週前（" + md(h5.date) + "）名單嗰批，之後到 " + md(td) + "：NDX " + pct(nv) + "，佢哋中位數 " + pct(m) + (n < h5.symbols.length ? "；" + (h5.symbols.length - n) + " 隻冇數據未計" : "");
         // 2026-12-27 用戶指出：綠色以前代表升咗，TXN 升少過 NDX 都係綠。改做同 NDX 比，用畫面見到嗰個小數位比，一樣就當打和
         const r1 = v => Number(v.toFixed(1)), nr = r1(nv);
-        [["跑贏", "up", v => v > nr], ["打和", "", v => v === nr], ["跑輸", "down", v => v < nr]].forEach(([k, cl, f]) => {
-          const g = r.filter(x => f(r1(x.v))); if (!g.length) return; const w = el("div", "glgrp"), cs = el("div", "glchips"); w.append(el("b", null, k + " " + g.length + " 隻（" + Math.round(g.length / r.length * 100) + "%）"), cs); b.append(w);
-          g.forEach(x => { const c = el("span", "chip " + cl); c.append(el("span", null, tick(x.s) + " " + pct(x.v))); c.dataset.sym = x.s; glTag(c); if (x.it) { c.setAttribute("role", "button"); clickable(c, x.it, its); } cs.append(c); });
-        });
+        const px = el("div", "glpile"); b.append(px);
+        // 2026-12-27 用戶要求：寫埋細分行業同底層業務，同一細分行業擺埋一堆（多隻嘅行先，再睇升跌）；tags.json 遲過畫面返嚟，loadTags 會叫佢再排一次
+        px._fill = () => {
+          px.replaceChildren(); its.length = 0;
+          [["跑贏", "up", v => v > nr], ["打和", "", v => v === nr], ["跑輸", "down", v => v < nr]].forEach(([k, cl, f]) => {
+            const g = r.filter(x => f(r1(x.v))); if (!g.length) return; const w = el("div", "glgrp"), cs = el("div", "glchips"), m = new Map(); w.append(el("b", null, k + " " + g.length + " 隻（" + Math.round(g.length / r.length * 100) + "%）"), cs); px.append(w);
+            g.forEach(x => { const u = subOf(x.s) || "未分類"; if (!m.has(u)) m.set(u, []); m.get(u).push(x); });
+            [...m].sort((a, z) => z[1].length - a[1].length || z[1][0].v - a[1][0].v).forEach(([u, l]) => {
+              const s = el("div", "glsb"), gd = el("div"); s.style.setProperty("--n", l.length); s.append(el("div", "sub", u + " " + l.length + " 隻"), gd); cs.append(s);
+              l.forEach(x => { const c = el("span", "chip " + cl), z = bizOf(x.s); c.append(el("span", null, tick(x.s) + " " + pct(x.v))); if (z) c.append(el("span", "tsub", z)); if (x.it) { its.push(x.it); c.setAttribute("role", "button"); clickable(c, x.it, its); } gd.append(c); });
+            });
+          });
+        };
+        px._fill();
       });
     }
     q.append(see);
@@ -2396,7 +2404,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-27k";
+const PAGE_VER = "2026-12-27l";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
