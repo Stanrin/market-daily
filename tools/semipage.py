@@ -112,8 +112,9 @@ def others(dpath, opath, spath, cdir):
         it["rs"] = rs(ch, nd, it, skip) if nd and ch["t"][-1] == nd["t"][-1] else None
         it["adrp"] = adr.get(s); items.append(it)
     d["others"] = {"asOf": sc.get("passDate"), "nonIT": list(P), "items": items}
+    pl = sc.get("pool") or {}; d["pool"] = {k: pl.get(k) or {} for k in ("date", "main", "semi")} if pl.get("date") == td else None  # 2026-12-27: how many names each sub-sector had to choose from (tools/pool.py)
     json.dump(d, open(dpath, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    print(f"OTHERS non-IT {sum(i['s'] in P for i in items)} of {len(P)}, off every list {sum(i['s'] not in P for i in items)}, missing {miss}" + ("" if sc.get("passDate") == td else f", LIST IS OLD ({sc.get('passDate')})"))
+    print(f"OTHERS non-IT {sum(i['s'] in P for i in items)} of {len(P)}, off every list {sum(i['s'] not in P for i in items)}, missing {miss}" + ("" if sc.get("passDate") == td else f", LIST IS OLD ({sc.get('passDate')})") + ("" if d["pool"] else ", no pool counts today (the page leaves that line out)"))
 
 def build(dpath, opath, cdir):
     d = rj(dpath); old = rj(opath) if os.path.exists(opath) else {}

@@ -4,7 +4,7 @@
 
 全部用書面繁體中文夾廣東話語氣（例如「嘅」「係」「喺」）。只可以改名叫「filter」同「Semi-Liquid」嘅 watchlist，唔好改動任何其他 watchlist（「Liquid」都唔准改、唔使讀）。
 
-工作目錄有 GitHub repo Stanrin/market-daily（用戶嘅網頁）。呢個任務只可以讀佢嘅 data.json 同行 tools/batch.py（第 4 步）、tools/semi.py（第 8B 步），repo 只准改一個檔：screen.json（第 6 步，用戶 2026-12-22 批准），只准照第 6 步嘅指令 commit 同 push 呢一個檔；其他檔案絕對唔好改。
+工作目錄有 GitHub repo Stanrin/market-daily（用戶嘅網頁）。呢個任務只可以讀佢嘅 data.json 同行 tools/batch.py（第 4 步）、tools/semi.py（第 8B 步）、tools/pool.py（第 8C 步），repo 只准改一個檔：screen.json（第 6 步，用戶 2026-12-22 批准），只准照第 6、7C、8C 步嘅指令 commit 同 push 呢一個檔；其他檔案絕對唔好改。
 
 分隔標題：watchlist 入面以「###」開頭嘅項目（例如「###資訊科技」）係另一個網頁任務加嘅行業分隔，唔係股票。記低名單、計隻數、比較同更新時一律略過佢哋，唔好移除或者郁佢哋。
 
@@ -94,7 +94,7 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
 6. 將新 Liquid 寫入 repo 嘅 screen.json（數據任務由呢個檔讀 Liquid 名單，唔再經 TradingView）：
    - 用 python 將新 Liquid 寫入 /tmp/tv/new_liq.json（JSON 名單，EXCHANGE:TICKER，冇重複）。
    - 用一個 Bash 指令行以下內容，將 DATE 換做第 1 步嘅美東日期（YYYY-MM-DD）：
-     git fetch origin main && git checkout -B main origin/main && python3 -c 'import json; l=json.load(open("/tmp/tv/new_liq.json")); assert l and len(set(l))==len(l) and all(":" in s for s in l); o=json.load(open("screen.json")); json.dump({"date":"DATE","liquid":l,"pass":o.get("pass",{}),"passDate":o.get("passDate")},open("screen.json","w"),separators=(",",":"),ensure_ascii=False)' && git add screen.json && (git diff --cached --quiet || git commit -m "screen: DATE") && git push origin HEAD:main && git show origin/main:screen.json | head -c 60
+     git fetch origin main && git checkout -B main origin/main && python3 -c 'import json; l=json.load(open("/tmp/tv/new_liq.json")); assert l and len(set(l))==len(l) and all(":" in s for s in l); o=json.load(open("screen.json")); json.dump({"date":"DATE","liquid":l,"pass":o.get("pass",{}),"passDate":o.get("passDate"),"pool":o.get("pool")},open("screen.json","w"),separators=(",",":"),ensure_ascii=False)' && git add screen.json && (git diff --cached --quiet || git commit -m "screen: DATE") && git push origin HEAD:main && git show origin/main:screen.json | head -c 60
    - push 俾人拒絕：git pull --rebase origin main 再 push 一次。仲係唔得就加入出錯清單（「Liquid 名單寫唔入 GitHub，網頁會用上一份」），照樣繼續第 7 步。只可以 commit screen.json，唔准開 pull request，唔准 push 去其他 branch。
 
 7. Panel 篩選（喺新 Liquid 同其他行業 Liquid 入面，兩邊一樣計）。6 個條件：
@@ -140,6 +140,14 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
      (a) 第 5 步安全檢查觸發咗（Liquid 數據可能出錯，第 4 步結果唔可信）；
      (b) 舊 Semi-Liquid watchlist（略過「###」分隔）有 10 隻或以上，而新 Small cap 同佢共同擁有嘅股票少過舊名單隻數嘅一半。
      舊名單少過 10 隻（包括第一次跑、冇呢個 watchlist）就唔做 (b)。用戶手動刪減唔算出錯。
+
+8C. 每個細分行業總共有幾多隻可以揀（用戶 2026-12-27：網頁焦點板塊撳開會寫；第 8B 步做完或者停咗都要做，唔使再呼叫 TradingView，tools/pool.py 會讀返第 3 步同第 8B 步嘅 screener 結果）：
+   - 用一個 Bash 指令行，將 DATE 換做第 1 步嘅美東日期：
+     git fetch origin main && git checkout -B main origin/main && python3 tools/pool.py DATE
+   - 印出 NEED_SUB [...]：為每隻股按公司主要收入來源揀一個細分行業，寫入 /tmp/tv/sub_extra.json（{"EXCHANGE:TICKER": "細分行業"}，保留入面已有嘅項目），再行同一個指令。資訊科技股（GICS）只可以揀：網安, 軟件, 數據分析, 半導體, 半導體設備, 電腦硬件, 網絡設備, 電子元件, IT 服務；其他行業喺第 7C 步個清單揀。
+   - 印出 POOL OK 先寫入：
+     git add screen.json && (git diff --cached --quiet || git commit -m "screen pool: DATE") && git push origin HEAD:main
+   - push 俾人拒絕：git pull --rebase origin main 再 push 一次。印出 POOL FAILED 或者有錯：再行一次，仲係唔得就唔好寫、唔好自己計，加入出錯清單（「焦點板塊總隻數冇更新，網頁會收埋嗰句」），照做第 9 步。第 5 步安全檢查觸發咗就成步跳過。
 
 9. 完成後用 3 行報告（報告本身唔使 email）：第 1 行 新 Liquid 隻數同 filter 通過隻數，同埋新 Small cap 隻數同佢入面通過 6 個條件嘅隻數；第 2 行 filter 新加入、跌出同靠回調寬限留低嘅股票；第 3 行 有冇觸發安全檢查（同用咗邊份參考 Liquid）、1 月初處理、有冇股票跑唔到，同埋邊啲新上市股用咗頂替條件入 Liquid（冇就唔使寫）。
    - 出錯通知（用戶 2026-12-21 要求）：另外整一份「出錯清單」，每項一句（邊個名單、咩原因、有冇改到）。以下任何一樣都要入：第 1 步 AAPL 讀唔到（唔係休市）；第 5 步安全檢查觸發；plot_17 或 plot_15 攞唔到（script 版本唔啱）；Liquid Panel Helper 跑唔到超過 10%；批量 script 對數唔啱（MISMATCH）；TradingView 用量用晒；任何 watchlist 或者 screen.json 寫入失敗；第 8B 步任何出錯或者安全檢查觸發。休市唔算出錯。出錯清單唔係空，就照 trigger 指示發 email；係空就唔好發。
