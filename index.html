@@ -90,7 +90,7 @@ body.ask-on:not(.semi-on):not(.sec-on):not(.jr-on):not(.gap-on) main>section:not
 .glrow{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:0 10px;padding:9px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;cursor:pointer}.glrow:first-child{border-top:0;padding-top:2px}.glrow .k{color:var(--muted);font-size:14px;line-height:1.6}.glrow .v{font-size:16px;font-weight:600;line-height:1.45}.glrow .v .up{color:var(--up)}.glrow .v .down{color:var(--down)}.glrow .d{grid-column:2;color:var(--muted);font-size:12.5px;line-height:1.5}
 .glask p{margin:0 0 10px;font-size:16px;font-weight:600}.glask .bt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.glask .bt button{font:600 17px/1.2 var(--f-body);padding:14px 4px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.glask .bt button:hover,.glask .bt button:focus-visible{border-color:var(--accent)}
 .glsee{margin:0 0 14px}.glsee .glb+.glb{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.glsee .glq{font-size:14.5px;font-weight:600;margin-bottom:6px}.glsee .ftile{padding:7px 8px 6px}.glsee .ftile .th{font-size:14px}.glsee .ftile canvas{aspect-ratio:2/1}.glsee .strip{margin:0}.glleg{display:flex;flex-wrap:wrap;gap:0 12px;font-size:12px;color:var(--muted);margin-top:4px}.glleg i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:4px;vertical-align:3px}.glchips{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:6px}.glsb{flex:0 1 calc(var(--n)*152px);min-width:0}.glsb>.sub{font-size:12.5px;font-weight:600;margin-bottom:4px}.glsb>div:last-child{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}.glchips .chip{cursor:pointer;font-size:12.5px;display:flex;flex-direction:column;border-radius:8px;padding:4px 9px;line-height:1.5;white-space:normal}.glchips .tsub{margin:0;font-size:11.5px;white-space:normal}.glpile{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}.glgrp{--c:#4a4f5e;flex:var(--n) 1 calc(var(--n)*165px);min-width:min(190px,100%);box-sizing:border-box;border:1px solid var(--c);border-radius:9px;overflow:hidden}.glgrp.up{--c:#1b7f4f}.glgrp.down{--c:#b9373c}.glgrp>b{display:block;padding:5px 11px;font-size:14px;font-weight:700;background:var(--c);color:#fff}.glgrp .glchips{margin:0;padding:9px 11px 11px}@media (max-width:520px){.glgrp{flex-basis:100%}.glsb{flex-basis:100%}}@media (min-width:760px){.glsee{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.glsee .glb+.glb{margin-top:0;padding-top:0;border-top:0}.glsee .glb:nth-child(3){grid-column:1/-1}}
-.gllnk{border:0;background:none;color:var(--accent);font:500 13px/1.6 var(--f-body);padding:4px 0;margin:6px 14px 0 0;cursor:pointer}.gllog{margin:8px 0 0;padding-left:1.2em;font-size:13.5px;line-height:1.7}#glIO{width:100%;height:64px;margin-top:6px;font-size:12px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.gllnk{border:0;background:none;color:var(--accent);font:500 13px/1.6 var(--f-body);padding:4px 0;margin:6px 14px 0 0;cursor:pointer}.gllog{margin:8px 0 0;padding-left:1.2em;font-size:13.5px;line-height:1.7}.gllog .glh{list-style:none;margin:6px 0 0 -1.2em;font-weight:700}#glIO{width:100%;height:64px;margin-top:6px;font-size:12px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
 body:not(.sec-on) #sectors,body.sec-on main>section:not(#sectors),body.sec-on nav.jump,body.sec-on main>.fine,body.sec-on main>details{display:none!important}
 #sectors .panel{margin-top:12px}#sectors .s4h{margin-top:14px}#sectors .panel>.sub{margin-top:8px}#sectors h3{margin:0 0 6px}#sectors .sq{margin:0;padding-left:1.4em;line-height:1.7}#sectors .sq li+li{margin-top:10px}#sectors .sq b{display:block}#sectors .sq div{color:var(--muted);font-size:14px}#sectors .sgrp td{text-align:left;color:#14161c;background:#d9dce6;font-size:13.5px;font-weight:700;padding:6px 10px}
 #sectors table{min-width:0}#sectors th:first-child,#sectors td:first-child{text-align:left}#sectors td:first-child .sub{margin-left:5px}@media (max-width:520px){#sectors th,#sectors td{padding:7px 5px}#sectors td:first-child .sub{display:block;margin:0}}
@@ -468,7 +468,7 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
     <div class="glask" id="glAsk" hidden></div>
     <div id="glRows"></div>
     <details class="gcritd" id="glNote"><summary>睇說明</summary><div class="sub">大跌風險即係 Risk 標籤：On = 低、中性 = 中等、Off = 高。佢講之後大跌嘅機會高唔高，唔係講升定跌，亦都講唔到你入場會唔會贏。NDX 嗰行講今日收市喺邊幾條均線上面或者下面。強勢股嗰行睇一週前（5 個交易日前）名單嗰批股，今日收市仲有幾多隻高過 EMA21；唔用今日名單，因為入名單本身就要高過 EMA21。三行都係講現況，試過嘅指標冇一個可以穩定預測之後升定跌。</div><div id="glBack"></div></details>
-    <details class="gcritd" id="glLog"><summary id="glLogH">先估後睇</summary><div id="glLogB"></div><div class="sub" style="margin-top:8px">每日撳一次，之後自動用 NDX 對答案。5 個交易日後升 1.6% 或以上 = 好，跌 0.7% 或以上 = 差；20 個交易日後升 4.2% 或以上 = 好，跌 0.4% 或以上 = 差；其餘 = 普通。咁分係因為 2018 年起三樣各佔大約三分一，亂估都有三分一啱。日日估，20 日結果重疊得好犀利，要幾個月先睇得出你準唔準。下一個交易日開咗市就唔可以再估。紀錄淨係存喺呢個瀏覽器，手機同電腦各有各存，想合埋或者備份就用下面兩個掣。</div><button type="button" class="gllnk" id="glCopy">複製紀錄</button><button type="button" class="gllnk" id="glPaste">貼上紀錄</button><span class="sub" id="glMsg"></span><textarea id="glIO" aria-label="先估後睇紀錄" hidden></textarea></details>
+    <details class="gcritd" id="glLog"><summary id="glLogH">先估後睇</summary><div id="glLogB"></div><div class="sub" style="margin-top:8px">每日撳一次就得，唔使自己對答案：夠日子之後，上面會自動用 NDX 計出結果。5 個交易日後升 1.6% 或以上 = 好，跌 0.7% 或以上 = 差；20 個交易日後升 4.2% 或以上 = 好，跌 0.4% 或以上 = 差；其餘 = 普通。咁分係因為 2018 年起三樣各佔大約三分一，亂估都有三分一啱。日日估，20 日結果重疊得好犀利，要幾個月先睇得出你準唔準。下一個交易日開咗市就唔可以再估。紀錄淨係存喺呢個瀏覽器，手機同電腦各有各存，想合埋或者備份就用下面兩個掣。</div><button type="button" class="gllnk" id="glCopy">複製紀錄</button><button type="button" class="gllnk" id="glPaste">貼上紀錄</button><span class="sub" id="glMsg"></span><textarea id="glIO" aria-label="先估後睇紀錄" hidden></textarea></details>
   </div></section>
   <!-- 2026-12-12 大市改做同 Filter 一樣嘅細圖；2026-12-22 用戶要求：重點搬返上大市前面 -->
   <section id="today"><div class="panel brief">
@@ -1546,9 +1546,15 @@ function renderGlance() {
     if (gen !== glGen) return; body.replaceChildren(); const ix = new Map(); if (P) P.t.forEach((t, i) => ix.set(etDate(t), i));
     const res = (d, k) => { const i = ix.get(d); return i == null || i + k >= P.n ? null : (P.c[i + k] / P.c[i] - 1) * 100; };
     if (!ds.length) body.append(el("div", "sub", "未有紀錄")); else {
-      const st = [5, 20].map(k => { const r = ds.map(d => [all[d], res(d, k)]).filter(x => x[1] != null), ok = r.filter(x => glRes(k, x[1]) === x[0]).length; return k + " 日後：" + (r.length >= 20 ? r.length + " 次啱 " + ok + " 次（亂估大約啱 " + Math.round(r.length / 3) + " 次）" : r.length + " 次有答案，夠 20 次先計啱幾多"); });
-      const u = el("ul", "gllog"); st.forEach(x => u.append(el("li", null, x))); body.append(u);
-      const l = el("ul", "gllog"); ds.slice(0, 10).forEach(d => { const p = k => { const v = res(d, k); return k + " 日後" + (v == null ? "未到" : " " + pct(v) + " = " + glRes(k, v) + (glRes(k, v) === all[d] ? " ✓" : " ✗")); }; l.append(el("li", null, md(d) + " 估「" + all[d] + "」：" + p(5) + "，" + p(20))); }); body.append(l);
+      // 2026-12-27：之前淨係列最近 10 次，日日估嘅話 20 日答案出嗰陣已經跌咗出去；改做兩種答案分開列，每種最新 5 次。5 日前估中定估錯直接寫喺標題
+      const mk = (d, k) => glRes(k, res(d, k)) === all[d] ? "✓" : "✗", u = el("ul", "gllog"), z = P ? P.n - 1 : 0;
+      [5, 20].forEach(k => {
+        const g = ds.filter(d => res(d, k) != null), ok = g.filter(d => mk(d, k) === "✓").length, i0 = ix.get(ds[ds.length - 1]);
+        u.append(el("li", "glh", k + " 日答案：" + (g.length >= 20 ? g.length + " 次啱 " + ok + " 次（亂估大約啱 " + Math.round(g.length / 3) + " 次）" : g.length ? g.length + " 次有答案，夠 20 次先計啱幾多" : "未有" + (i0 != null ? "，第一個仲要等 " + (k - z + i0) + " 個交易日" : ""))));
+        g.slice(0, 5).forEach(d => u.append(el("li", null, md(d) + " 估「" + all[d] + "」，之後 " + pct(res(d, k)) + " = " + glRes(k, res(d, k)) + " " + mk(d, k))));
+      });
+      u.append(el("li", "glh", "最近估過：" + ds.slice(0, 5).map(d => md(d) + " " + all[d]).join("、"))); body.append(u);
+      const y = ds.find(d => ix.get(d) === z - 5); if (y) $("glLogH").append("，5 日前估「" + all[y] + "」" + mk(y, 5));
     }
     if (me) { const b = el("button", "gllnk", "撳錯咗？今日唔計"); b.type = "button"; b.addEventListener("click", () => { glPut({ [td]: "" }); renderGlance(); }); body.append(b); }
   });
@@ -1678,6 +1684,7 @@ function renderMag() {
 // 企穩 = 企 SMA50 上兼離自己高位 15% 以內；失守 = 跌穿 SMA200 或離高位超過 30%；其餘受壓。只係描述：回測（backtests/2026-12-12-group-sync.md 第二輪）持續度唔預測大市
 // 2026-12-14 用戶要求：Mag 7 後面新 section，溫度計「科技 vs 防守」嗰 6 隻 ETF（RSPT/SMH/IGV、XLP/XLV/XLU）20 日對 NDX 波幅調整後表現，
 // 最強排最頂，格式跟「名單變化背後嘅故事」板塊表（tools/gauge.py → D.gauge.etfRel）
+// 2026-12-27 用戶要求：科技改做 SMH／IGV／CIBR，防守三隻照留；RSPT 只留喺溫度計，溫度計唔加 CIBR（backtests/2026-12-27-gauge-overlap.md）
 // 2026-12-18 用戶要求：長說明預設收埋，撳「睇說明」先開
 function foldNote(text) { const d = el("details", "gcritd"); d.append(el("summary", null, "睇說明"), el("div", "sub", text)); return d; }
 function renderEtfRel() {
@@ -1686,7 +1693,7 @@ function renderEtfRel() {
   box.replaceChildren();
   // 2026-12-22 用戶要求：防守板塊廣度放最頂，之後先到 ETF 比較；2026-12-25 用戶要求：右手邊加 SMH／IGV 廣度並排比較（手機上下排）
   { const pr = el("div", "dbpair"); defBreadth(pr); techBreadth(pr); if (pr.children.length > 1) pr.classList.add("two"); if (pr.children.length) box.append(pr); }
-  { const h = el("div", "etfcmp"); h.append(el("b", null, "ETF 比較"), el("div", "sub", "風險溫度計「科技 vs 防守」用嘅 6 隻 ETF，逐隻同 NDX 比；科技排先，每邊按 20 日波幅調整排")); box.append(h); }
+  { const h = el("div", "etfcmp"); h.append(el("b", null, "ETF 比較"), el("div", "sub", "逐隻同 NDX 比；科技排先，每邊按 20 日波幅調整排")); box.append(h); }
   // 2026-12-14 用戶要求（第二次）：跟板塊表計法；只要今日、10 日同 20 日波幅調整；科技排先；+1 或以上（跑贏 NDX 一個日均波幅）加粗
   // 分析文字只要標題（etfStory.title，任務 5 寫），日期要係今日先顯示
   const es = D.etfStory; if (es && es.title && es.date === D.tradingDate) { const s = el("div", "flowstory etfttl"); s.append(el("b", null, es.title)); box.append(s); }
@@ -1710,7 +1717,7 @@ function renderEtfRel() {
     if (p != null) c.title = x0 + " " + n + " 日 " + sg(p, 1) + (own ? vol(a0) : "") + "，NDX 同期 " + sg(n === 10 ? E.benchPerf10 : E.benchPerf20, 1) + (own ? vol(E.benchAtrp) : ""); return c;
   };
   // 2026-12-20 用戶要求：板塊 ETF 都撳得開大圖（圖表由任務 2 STEP 6 起計）
-  const EXCH = { RSPT: "AMEX", IGV: "CBOE", SMH: "NASDAQ", XLV: "AMEX", XLU: "AMEX", XLP: "AMEX" };
+  const EXCH = { RSPT: "AMEX", IGV: "CBOE", SMH: "NASDAQ", CIBR: "NASDAQ", XLV: "AMEX", XLU: "AMEX", XLP: "AMEX" };
   const eIts = E.rows.map(x => ({ s: (EXCH[x.s] || "AMEX") + ":" + x.s, label: x.s, name: x.name, chg: x.chg }));
   E.rows.forEach((x, xi) => {
     // 2026-12-18 用戶要求：科技 ETF 嗰幾行微微 highlight（淺底）
@@ -1725,7 +1732,7 @@ function renderEtfRel() {
   t.append(th, tb);
   // 2026-12-18 用戶要求：說明預設收埋
   box.append(t, foldNote(own
-    ? "波幅調整 = 每隻自己 10 日／20 日升跌，除自己平時一日郁幾多（ATR%），再減 NDX 用同一計法嘅數；咁天生郁得少嘅防守股唔會因為大市跌就自動排前。0 以上即係以自己平時波幅計，抗跌過 NDX；+1 或以上用綠框標出。科技排先，每邊按 20 日排。NDX 10 日 " + sg(E.benchPerf10, 1) + "、20 日 " + sg(E.benchPerf20, 1) + vol(E.benchAtrp) + "。"
+    ? "波幅調整 = 每隻自己 10 日／20 日升跌，除自己平時一日郁幾多（ATR%），再減 NDX 用同一計法嘅數；咁天生郁得少嘅防守股唔會因為大市跌就自動排前。0 以上即係以自己平時波幅計，抗跌過 NDX；+1 或以上用綠框標出。科技排先，每邊按 20 日排。NDX 10 日 " + sg(E.benchPerf10, 1) + "、20 日 " + sg(E.benchPerf20, 1) + vol(E.benchAtrp) + "。" + (E.rows.some(x => x.s === "CIBR") ? "風險溫度計嘅「科技 vs 防守」係另外計，科技嗰邊用 RSPT、SMH、IGV，冇計 CIBR：佢同 IGV 有重疊，試過加入去亦冇變準。" : "")
     : "波幅調整 = 10 日／20 日跑贏 NDX 幾多個自己嘅日均波幅（ATR%）；+1 或以上用綠框標出。科技排先，每邊按 20 日排。NDX 10 日 " + sg(E.benchPerf10, 1) + "、20 日 " + sg(E.benchPerf20, 1) + "。"));
 }
 // 2026-12-22 用戶要求：防守板塊廣度走勢圖。XLP／XLU／XLV 各自有幾多成成份股企喺 EMA21 之上（tools/defbreadth.py → data.json defBreadth）
@@ -2432,7 +2439,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-27r";
+const PAGE_VER = "2026-12-27s";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");

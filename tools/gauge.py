@@ -182,7 +182,9 @@ except Exception as ex:
 # adjN = (ETF N-day % / ETF ATR%) - (NDX N-day % / NDX ATR%): each one measured in its own daily swings, NDX on the same scale
 # (above 0 = held up better than NDX for its own volatility). The old (ETF% - NDX%) / ETF ATR% added |NDX%| / ETF ATR% when NDX
 # fell, so quiet defensive ETFs rose to the top automatically (backtests/2026-12-15-etf-rank.md).
-ETFREL = [("RSPT", "等權科技", "科技"), ("SMH", "半導體", "科技"), ("IGV", "軟件", "科技"),
+# 2026-12-27 (user): the tech rows are the three sub-sectors SMH, IGV and CIBR; RSPT left the table but stays in the 科技 vs 防守 reading above,
+# which does not take CIBR (backtests/2026-12-27-gauge-overlap.md). An ETF without usable bars loses only its own row.
+ETFREL = [("SMH", "半導體", "科技"), ("IGV", "軟件", "科技"), ("CIBR", "網安", "科技"),
           ("XLP", "必需消費", "防守"), ("XLV", "醫療保健", "防守"), ("XLU", "公用事業", "防守")]
 def etfstat(k):
     j = json.load(open(os.path.join(src, k + ".json"), encoding="utf-8")); b = j.get("bars", j)
@@ -199,11 +201,13 @@ def etfstat(k):
 try:
     bn, rows = etfstat("NDX"), []
     for k, nm, side in ETFREL:
-        s = etfstat(k)
+        try: s = etfstat(k)
+        except Exception as ex: print("gauge: ETF table row left out:", k, ex); continue
         rows.append({"s": k, "name": nm, "side": side, "chg": round(s["chg"], 2), "vs20": round(s["perf20"] - bn["perf20"], 2),
                      "adj20": round(s["perf20"] / s["atrp"] - bn["perf20"] / bn["atrp"], 2) + 0.0, "adj10": round(s["perf10"] / s["atrp"] - bn["perf10"] / bn["atrp"], 2) + 0.0,
                      "own20": round(s["perf20"] / s["atrp"], 2) + 0.0, "own10": round(s["perf10"] / s["atrp"], 2) + 0.0, "perf20": round(s["perf20"], 2), "perf10": round(s["perf10"], 2), "atrp": round(s["atrp"], 2),
                      "vsE21": round(s["vsE21"], 2), "vsE21WeekAgo": round(s["vsE21WeekAgo"], 2)})
+    if not rows: raise ValueError("no rows")
     rows.sort(key=lambda r: (r["side"] != "科技", -r["adj20"]))
     g["etfRel"] = {"bench": "NDX", "method": "own", "benchPerf20": round(bn["perf20"], 2), "benchPerf10": round(bn["perf10"], 2), "benchChg": round(bn["chg"], 2),
                     "benchAtrp": round(bn["atrp"], 4), "benchOwn20": round(bn["perf20"] / bn["atrp"], 2), "benchOwn10": round(bn["perf10"] / bn["atrp"], 2), "rows": rows}
