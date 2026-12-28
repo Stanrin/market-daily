@@ -249,7 +249,7 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .bar i{position:absolute;top:0;bottom:0;border-radius:4px}
 .hist{display:flex;flex-direction:column;gap:8px}
 .hist details{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
-.hist summary{cursor:pointer;font-family:var(--f-num)}.hist .hm{display:inline-block;font-size:13px;color:var(--muted);margin-left:10px}.hist .hn{display:inline-block;min-width:3.4em}.hist .hd{min-width:4.4em}.hist details.gcritd{background:none;border:0;padding:0}#secBox th .sub{font-size:11px;font-weight:400;white-space:nowrap;margin:0}@media (max-width:520px){.hist details{padding:8px 10px}.hist summary{font-size:14px;white-space:nowrap}.hist .hm{font-size:12px;margin-left:6px}.hist .hd{min-width:4em}#secBox table{width:100%;min-width:0}#secBox th{white-space:normal;min-width:2.1em;vertical-align:bottom}#secBox th:first-child{white-space:nowrap}#secBox .h4{display:inline-block;width:2.1em}#secBox th,#secBox td{padding-left:5px;padding-right:5px}}
+.hist summary{cursor:pointer;font-family:var(--f-num)}.hist .hm{display:inline-block;font-size:13px;color:var(--muted);margin-left:10px}.hist .hn{display:inline-block;min-width:3.4em}.hist .hd{min-width:4.4em}.hist details.gcritd{background:none;border:0;padding:0}#secBox th .sub{font-size:11px;font-weight:400;white-space:nowrap;margin:0}.sec2{display:grid;gap:12px;margin-top:12px}@media (min-width:1000px){.sec2{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.sec2 table{width:100%}}@media (max-width:520px){.hist details{padding:8px 10px}.hist summary{font-size:14px;white-space:nowrap}.hist .hm{font-size:12px;margin-left:6px}.hist .hd{min-width:4em}#secBox table{width:100%;min-width:0}#secBox th{white-space:normal;min-width:2.1em;vertical-align:bottom}#secBox th:first-child{white-space:nowrap}#secBox .h4{display:inline-block;width:2.1em}#secBox th,#secBox td{padding-left:5px;padding-right:5px}}
 .drawer{position:fixed;inset:0;z-index:20;background:rgba(10,12,16,.45);display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;padding:max(16px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
 .sheet{background:var(--surface);border-radius:12px;width:100%;max-width:820px;padding:14px 16px;border:1px solid var(--line)}
 .sheet canvas{width:100%;height:240px;display:block;margin-top:8px}
@@ -2228,18 +2228,22 @@ function renderSectorPage() {
   if (top.length) ans.push("近一個月最強：" + nmv(top, "m")); if (bot.length) ans.push("近一個月最弱：" + nmv(bot, "m"));
   if (by("轉強")) ans.push("近月轉強：" + by("轉強")); if (by("轉弱")) ans.push("近月轉弱：" + by("轉弱"));
   pn("而家邊度最強？", ul(ans), foldNote("數字 = 跑贏或跑輸 SPY 幾多個百分點。beta = 2018 年起跟 SPY 郁得幾大，唔係講強弱。跑贏只代表買家肯追高啲價，證實唔到資金泊咗喺度：呢頁冇基金資金流數據"));
-  const t = el("table"), th = el("tr"), tb = el("tbody"); ["對 SPY", "前兩個月", "近一個月", "近一星期", "廣度", "點讀"].forEach((h, i) => { const c = el("th"); c.append(el("span", i > 0 && i < 4 ? "h4" : null, h)); if (h === "廣度") c.append(el("div", "sub", "EMA21 以上")); th.append(c); }); const hd = el("thead"); hd.append(th); t.append(hd, tb);
-  // 2026-12-28 用戶要求：每行撳得開大圖，隔離加廣度（tools/sectors.py 計）
-  const eIts = []; const grp = (n, l) => { const g = el("tr", "sgrp"), c = el("td", null, n); c.colSpan = 6; g.append(c); tb.append(g); l.forEach(r => { const x = el("tr"), eIt = etfItem(r); eIts.push(eIt); x.dataset.s = eIt.s; x.style.cursor = "pointer"; x.setAttribute("aria-label", r.name + " " + r.s + "，撳開大圖"); clickable(x, eIt, eIts); const a = el("td"), k = SEC_READ[r.read] || ["", ""]; a.append(el("b", null, r.name), el("span", "sub", r.s)); x.append(a); ["p", "m", "w"].forEach(f => x.append(el("td", "num " + (r[f] > 0 ? "up" : r[f] < 0 ? "down" : ""), sg(r[f])))); const bc = el("td", "num", r.br == null ? "—" : Math.round(r.br) + "%"); if (r.bn) bc.title = r.bn + " 隻成份股，收市高過自己條 EMA21 嘅比率"; x.append(bc, el("td", k[1], k[0])); tb.append(x); }); };
+  // 2026-12-28 用戶要求：每行撳得開大圖。2026-12-29 用戶要求：三段時間都要有廣度，淨係睇 ETF 自己、唔同 SPY 比 → 獨立一個表（tools/sectors.py 計 b3 = 三段時間每日廣度嘅平均，br = 而家）
+  const eIts = [], tw = el("div", "sec2"), nm = r => { const a = el("td"); a.append(el("b", null, r.name), el("span", "sub", r.s)); return a; };
+  const tbl = (heads, cells) => { const t = el("table"), hr = el("tr"), hd = el("thead"), tb = el("tbody"), bx = el("div", "tblbox"); heads.forEach(([h, s, k]) => { const c = el("th"); c.append(el("span", k, h)); if (s) c.append(el("div", "sub", s)); hr.append(c); }); hd.append(hr); t.append(hd, tb); bx.append(t); tw.append(bx);
+    return (n, L) => { const g = el("tr", "sgrp"), c = el("td", null, n); c.colSpan = heads.length; g.append(c); tb.append(g); L.forEach(r => { const x = el("tr"), it = etfItem(r); if (!eIts.some(e => e.s === it.s)) eIts.push(it); x.dataset.s = it.s; x.style.cursor = "pointer"; x.setAttribute("aria-label", r.name + " " + r.s + "，撳開大圖"); clickable(x, eIts.find(e => e.s === it.s), eIts); x.append(nm(r), ...cells(r)); tb.append(x); }); }; };
+  const vsSpy = tbl([["對 SPY", "百分點"], ["前兩個月", "", "h4"], ["近一個月", "", "h4"], ["近一星期", "", "h4"], ["點讀"]], r => ["p", "m", "w"].map(f => el("td", "num " + (+r[f].toFixed(0) > 0 ? "up" : +r[f].toFixed(0) < 0 ? "down" : ""), sg(r[f]))).concat(el("td", (SEC_READ[r.read] || ["", ""])[1], (SEC_READ[r.read] || ["", ""])[0])));
+  const pc = v => el("td", "num", v == null ? "—" : Math.round(v) + "%"), own = tbl([["廣度", "EMA21 以上"], ["前兩個月", "平均", "h4"], ["近一個月", "平均", "h4"], ["近一星期", "平均", "h4"], ["而家"]], r => [0, 1, 2].map(n => pc((r.b3 || [])[n])).concat(pc(r.br)));
   // 2026-12-23 用戶要求排序，2026-12-26 改叫「高 beta 排到低 beta」= 2018 年起每日同 SPY 一齊郁嘅幅度（beta），大嘅排先
   const ORD = ["XLK", "XLY", "XLF", "XLC", "XLI", "XLB", "XLE", "XLRE", "XLV", "XLU", "XLP", "SMH", "IGV", "CIBR"], ob = l => l.slice().sort((a, b) => ORD.indexOf(a.s) - ORD.indexOf(b.s));
-  grp("11 個板塊（高 beta 排到低 beta）", ob(E.sec)); grp("科技入面（高 beta 排到低 beta）", ob(E.tech)); const tw = el("div", "tblbox"); tw.style.marginTop = "12px"; tw.append(t); box.append(tw, foldNote("撳任何一行開大圖。前三欄 = 跑贏或跑輸 SPY 幾多個百分點。廣度 = 呢隻 ETF 嘅成份股，收市高過自己條 EMA21 嘅比率，一隻股計一票，唔理大細；佢講有幾多股企得住，唔係對 SPY 比較，亦唔代表之後會升。"));
+  [vsSpy, own].forEach(f => { f("11 個板塊（高 beta 排到低 beta）", ob(E.sec)); f("科技入面（高 beta 排到低 beta）", ob(E.tech)); });
+  box.append(tw, foldNote("撳任何一行開大圖。對 SPY 嗰個表 = 跑贏或跑輸 SPY 幾多個百分點。廣度嗰個表淨係講隻 ETF 自己，唔同 SPY 比：佢嘅成份股有幾多 % 收市高過自己條 EMA21，一隻股計一票，唔理大細。前三欄係嗰段時間每日廣度嘅平均，唔用單獨一日，因為一兩日可以差好遠；而家 = 最近收市嗰日。由左睇到右，數字愈嚟愈大，即係企得住嘅股愈嚟愈多。佢唔代表之後會升。2026 年 12 月 24 日之前嘅日子，大部分用同一張成份股名單計返。"));
   const q = el("ol", "sq"), qa = (h, ...n) => { const l = el("li"); l.append(el("b", null, h), ...n.filter(Boolean).map(x => el("div", null, x))); q.append(l); };
   qa("跑贏定跑輸大市？", "唔好只睇升跌，要減返 SPY 嘅升跌。");
   qa("前兩個月、近一個月、近一星期，方向係咪一致？", "最重要呢步：前兩個月同近一個月都強，先算一直強；得近一個月強，就係近月轉強；前兩個月強但近一個月弱，就係近月轉弱。近一星期用嚟睇有冇開始變。");
   const dn = E.down && all.filter(r => r.dn != null).sort((a, b) => b.dn - a.dn); const upd = dn && dn.filter(r => r.dn > 0);
   qa("大市跌嗰日，邊個企得住？", dn && dn.length ? md(E.down.date) + " SPY 跌 " + Math.abs(E.down.spy).toFixed(1) + "%：" + (upd.length ? "仲升到嘅有" + upd.slice(0, 3).map(r => r.name + " +" + r.dn.toFixed(1) + "%").join("、") : "冇一個升") + "；跌得最多係" + dn[dn.length - 1].name + " " + dn[dn.length - 1].dn.toFixed(1) + "%。" : "近 10 個交易日 SPY 冇明顯跌過。");
-  qa("成個板塊郁，定係得幾隻大股？", "睇表入面嘅廣度：跑贏大市兼廣度高，即係大部分成份股一齊企喺 EMA21 上面；跑贏但廣度低，即係靠少數股票撐住。想睇細分行業，就睇強勢股名單有冇標 Group move（焦點板塊只計隻數）。");
+  qa("成個板塊郁，定係得幾隻大股？", "睇廣度嗰個表：跑贏大市兼廣度高，即係大部分成份股一齊企喺 EMA21 上面；跑贏但廣度低，即係靠少數股票撐住。想睇細分行業，就睇強勢股名單有冇標 Group move（焦點板塊只計隻數）。");
   pn("睇板塊問自己 4 條問題", q);
   const s4 = E.sec.concat(E.tech).slice().sort((a, b) => b.m4 - a.m4), old = l => l.map(r => r.name + "（之後 " + sg(r.since, 1) + "）").join("、");
   pn("點樣練", ul(["每個週末睇一次就夠，大約 5 分鐘；日日睇好易俾雜訊帶走", "先唔好睇數，寫低你估最強同最弱嘅三個，再對答案", "寫低邊個近月轉強、邊個近月轉弱，四星期後返嚟睇自己有冇睇啱"]), el("h3", "s4h", "四星期前嘅答案（" + md(E.then) + "）"), ul(["當時最強：" + old(s4.slice(0, 3)), "當時最弱：" + old(s4.slice(-3).reverse())]), el("div", "sub", "之後 = 由嗰日到今日，跑贏或跑輸 SPY 幾多個百分點"));
@@ -2495,7 +2499,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-28a";
+const PAGE_VER = "2026-12-29a";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
