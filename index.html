@@ -460,14 +460,14 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
 
 <main class="wrap">
   <div id="pagemsg"></div>
-  <!-- 2026-12-27 用戶要求：一眼睇到大市狀況：三行放最頂（週末都係），先估後睇 -->
+  <!-- 2026-12-27 用戶要求：一眼睇到大市狀況：幾行放最頂（週末都係），先估後睇 -->
   <section id="glance" hidden><div class="panel brief">
     <div class="sec-head" style="margin-bottom:6px"><h2>大市而家點</h2><span class="sub" id="glDate"></span></div>
     <div class="glask" id="glAsk" hidden></div>
     <div id="glRows"></div>
     <!-- 2026-12-27 用戶揀「合併」：今日重點嗰句同標題拎走（大市而家點同名單異動已經有講），廣度、模式同升級條件、事件日曆搬入嚟；廣度一定要留喺面 -->
     <div class="strip" id="briefStrip" hidden></div>
-    <details class="gcritd" id="glNote"><summary>睇說明</summary><div class="sub">大跌風險即係 Risk 標籤：On = 低、中性 = 中等、Off = 高。佢講之後大跌嘅機會高唔高，唔係講升定跌，亦都講唔到你入場會唔會贏。NDX 嗰行講今日收市喺邊幾條均線上面或者下面。強勢股嗰行睇一週前（5 個交易日前）名單嗰批股，今日收市仲有幾多隻高過 EMA21；唔用今日名單，因為入名單本身就要高過 EMA21。三行都係講現況，試過嘅指標冇一個可以穩定預測之後升定跌。</div><div id="glBack"></div></details>
+    <details class="gcritd" id="glNote"><summary>睇說明</summary><div class="sub">大跌風險即係 Risk 標籤：On = 低、中性 = 中等、Off = 高。佢講之後大跌嘅機會高唔高，唔係講升定跌，亦都講唔到你入場會唔會贏。溫度計嗰行係風險溫度計嘅總分：正數偏進攻，負數偏防守，撳落去睇每一項；佢亦唔係講升定跌。NDX 嗰行講今日收市喺邊幾條均線上面或者下面。強勢股嗰行睇一週前（5 個交易日前）名單嗰批股，今日收市仲有幾多隻高過 EMA21；唔用今日名單，因為入名單本身就要高過 EMA21。四行都係講現況，試過嘅指標冇一個可以穩定預測之後升定跌。</div><div id="glBack"></div></details>
     <details class="gcritd" id="stFold" hidden><summary>睇模式、溫度計、Risk 標籤同升級條件</summary><div class="stance" id="briefStance" style="margin-top:8px"></div></details>
     <details class="gcritd" id="glLog"><summary id="glLogH">先估後睇</summary><div id="glLogB"></div><div class="sub" style="margin-top:8px">每個交易日撳一次「維持睇法」或者「改變睇法」就得，某日冇撳就當維持。每段由你揀嗰日收市計到改變嗰日收市，自動用 NDX 對：睇好要升、睇淡要跌先算啱，中立唔計啱錯。大市長期向上嗰陣，睇好自然容易啱啲；完咗嘅段數少過 20，亦講唔到你準唔準。下一個交易日開咗市就唔可以再揀。紀錄淨係存喺呢個瀏覽器，手機同電腦各有各存，想合埋或者備份就用下面兩個掣。</div><button type="button" class="gllnk" id="glCopy">複製紀錄</button><button type="button" class="gllnk" id="glPaste">貼上紀錄</button><span class="sub" id="glMsg"></span><textarea id="glIO" aria-label="先估後睇紀錄" hidden></textarea></details>
     <div id="evWrap" hidden><h3>事件日曆</h3><div class="evlist" id="evBody"></div></div>
@@ -1486,6 +1486,8 @@ function renderGlance() {
   const box = $("glRows"), row = (k, v, d, go) => { const r = el("a", "glrow"), b = el("span", "v"); b.append(...v); r.append(el("span", "k", k), b); if (d) r.append(el("span", "d", d)); if (typeof go === "string") r.href = go; else { r.setAttribute("role", "button"); r.tabIndex = 0; go(r); } box.append(r); }; box.replaceChildren();
   const rk = riskLv(D.gauge), RT = { on: ["低", "up", "2 成"], mid: ["中等", "", "3 成"], off: ["高", "down", "4 成半"] };
   if (rk) { const r = rk.r, t = RT[r.level]; row("大跌風險", [el("span", t[1], t[0])], "2022 年起，呢個讀數之後 20 日，NDX 跌超過 5% 嘅機會約 " + t[2] + (r.raw !== r.level && RT[r.raw] ? "。最新讀數係「" + RT[r.raw][0] + "」，第 " + r.run + " 日，連續 3 日先轉" : ""), "#riskr"); }
+  // 2026-12-29 用戶要求：加溫度計分數（之前 2026-12-23 係唔寫總分）。寫埋上一日同一週前，睇到佢轉緊好定轉緊差
+  const gt = gTrend(D.gauge); if (gt && gt.layered) { const ga = D.gauge.asOf || td, gh = (D.gauge.netHist || []).filter(x => Array.isArray(x) && typeof x[1] === "number" && x[0] < ga), n = gh.length; row("溫度計", [el("span", gt.cls, gt.env), document.createTextNode("，總分 " + gSign(gt.net))], [ga !== td ? "截至 " + md(ga) : "", n ? "上一個交易日 " + gSign(gh[n - 1][1]) : "", n > 4 ? "一週前 " + gSign(gh[n - 5][1]) : ""].filter(Boolean).join("，"), "#gauge"); }
   if (nx) {
     const ls = [["EMA21", nx.ema21], ["SMA50", nx.sma50], ["SMA200", nx.sma200]].filter(x => x[1] != null), up = ls.filter(x => nx.close >= x[1]).map(x => x[0]).join("、"), dn = ls.filter(x => nx.close < x[1]).map(x => x[0]).join("、"), ms = (D.marketState || []).find(x => x.label === nx.label), v = [];
     if (up) v.push(el("span", "up", up + " 上面")); if (up && dn) v.push(document.createTextNode("，")); if (dn) v.push(el("span", "down", dn + " 下面"));
@@ -2499,7 +2501,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-29a";
+const PAGE_VER = "2026-12-29b";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
