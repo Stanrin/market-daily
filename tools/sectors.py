@@ -3,6 +3,9 @@
 # Closes come from /tmp/tv/screener/name_close_EMA9_EMA21.json (the STEP 4G call; tools/defbreadth.py names lists these ETFs too).
 # Numbers = the ETF / SPY ratio today against its ratio 60 / 20 / 5 trading days ago in %, the start averaged over 5 / 5 / 3 days so that one wild
 # day does not decide the reading (backtests/2026-12-23-sector-rel.md: strong sectors did not go on to beat weak ones, so the page only describes).
+# 2026-12-28 (user): each row also has "br" = share of the ETF's stocks above their own EMA21 and "bn" = how many were counted. XLP XLU XLV SMH IGV CIBR come from
+# data.json defBreadth / techBreadth (run tools/defbreadth.py first), the other eight from the second STEP 4G call (every S&P 500 stock) and history/sp500_sector.json.
+#   python3 tools/sectors.py sector TICKER XLK   -> adds one new S&P 500 stock to history/sp500_sector.json (only for a name on the NEED_SECTOR line)
 import json, os, sys
 SEC = [("XLC", "通訊服務"), ("XLK", "資訊科技"), ("XLY", "非必需消費"), ("XLF", "金融"), ("XLI", "工業"), ("XLB", "物料"), ("XLE", "能源"),
        ("XLV", "醫療保健"), ("XLP", "必需消費"), ("XLU", "公用事業"), ("XLRE", "房地產")]
@@ -19,6 +22,20 @@ def rel(px, s, i):
 def before(px, s, i):  # against SPY from 60 to 20 trading days ago
     r = [a / b for a, b in zip(px[s], px["SPY"])]; b, e = (r[i - n - w:i - n + w + 1] for n, w in N[:2])
     return round((sum(e) / len(e) / (sum(b) / len(b)) - 1) * 100, 1)
+SPX, GICS = "name_close_EMA21_EMA9_SMA50_SMA200_change_change_abs_volume_description", "history/sp500_sector.json"
+def breadth(d, td):
+    out = {r["s"]: (r["e21"], r["n"]) for k in ("defBreadth", "techBreadth") if (d.get(k) or {}).get("date") == td for r in d[k]["rows"]}
+    f = os.environ.get("TVX_OUT", "/tmp/tv") + "/screener/" + SPX + ".json"; raw = load(f)["data"]["rows"] if os.path.exists(f) else []
+    if not 490 <= len(raw) <= 515: print("PROBLEM sector breadth: the S&P 500 call gave", len(raw), "rows - no breadth for eight sectors"); return out
+    g = load(GICS); now = {r["name"] for r in raw}; up = {r["name"]: r["close"] > r["EMA21"] for r in raw if None not in (r.get("close"), r.get("EMA21"))}
+    new = sorted(now - {t for s, _ in SEC for t in g[s]})
+    if new: print("NEED_SECTOR", json.dumps(new))
+    for s, _ in SEC:
+        if s in out: continue
+        ask = [t for t in g[s] if t in now]; ok = [up[t] for t in ask if t in up]  # a stock that left the index is not in now
+        if len(ok) < max(15, .9 * len(ask)): print("PROBLEM sector breadth:", s, "has only", len(ok), "of", len(ask)); continue
+        out[s] = (round(100 * sum(ok) / len(ok), 1), len(ok))
+    return out
 def main(path, oldp, hp):
     d, h = load(path), load(hp); td = d["tradingDate"]; keys = ["SPY"] + [s for s, _ in SEC + TECH]
     prev = (load(oldp) if os.path.exists(oldp) else {}).get("sectorRel"); bad = None
@@ -46,17 +63,23 @@ def main(path, oldp, hp):
         h = {"d": h["d"][-KEEP:], "px": {k: h["px"][k][-KEEP:] for k in keys}}; px, n = h["px"], len(h["d"])
         ch = lambda k, i: (px[k][i] / px[k][i - 1] - 1) * 100
         dn = next((i for i in range(n - 1, n - 11, -1) if ch("SPY", i) <= -.3), None)  # the last day SPY fell 0.3% or more, within ten days
+        try: br = breadth(d, td)
+        except Exception as ex: br = {}; print("PROBLEM sector breadth:", repr(ex))
         def rows(L):
             o = []
             for s, nm in L:
                 q, m, w = rel(px, s, n - 1); p = before(px, s, n - 1)
                 since = (px[s][-1] / px[s][n - 21] - px["SPY"][-1] / px["SPY"][n - 21]) * 100
                 o.append({"s": s, "name": nm, "q": q, "p": p, "m": m, "w": w, "read": read(p, m), "dn": None if dn is None else round(ch(s, dn), 1),
-                          "m4": rel(px, s, n - 21)[1], "since": round(since, 1)})  # m4 = its one-month number 20 trading days ago, since = against SPY from then to today
+                          "m4": rel(px, s, n - 21)[1], "since": round(since, 1), "br": br.get(s, (None,))[0], "bn": br.get(s, (None, None))[1]})  # m4 = its one-month number 20 trading days ago, since = against SPY from then to today
             return sorted(o, key=lambda r: -r["m"])
         d["sectorRel"] = {"date": td, "then": h["d"][n - 21], "down": None if dn is None else {"date": h["d"][dn], "spy": round(ch("SPY", dn), 1)},
                           "sec": rows(SEC), "tech": rows(TECH)}
         json.dump(h, open(hp, "w", encoding="utf-8"), separators=(",", ":"))
-        print("sectors", td, [(r["s"], r["p"], r["m"], r["w"], r["read"]) for r in d["sectorRel"]["sec"] + d["sectorRel"]["tech"]])
+        print("sectors", td, [(r["s"], r["p"], r["m"], r["w"], r["read"], r["br"], r["bn"]) for r in d["sectorRel"]["sec"] + d["sectorRel"]["tech"]])
     json.dump(d, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-if __name__ == "__main__": main(*sys.argv[1:4])
+def sector(t, e):
+    g = load(GICS); assert e in dict(SEC), "unknown ETF " + e
+    for s, _ in SEC: g[s] = sorted((set(g[s]) - {t}) | ({t} if s == e else set()))
+    json.dump(g, open(GICS, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":")); print("added", t, "to", e)
+if __name__ == "__main__": sector(*sys.argv[2:4]) if sys.argv[1] == "sector" else main(*sys.argv[1:4])

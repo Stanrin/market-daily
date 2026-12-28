@@ -119,7 +119,9 @@ for L in lay: lay[L].update(net=round(lay[L].pop("sum", 0), 2), w=W[L], n=sum(1 
 net = round(sum(W[L] * lay[L]["net"] for L in lay), 1)
 of = round(sum(W[L] * lay[L]["n"] for L in lay), 1)
 env = "進攻" if net >= TH else "防守" if net <= -TH else "中性"
-g = {"asOf": day(last_t), "v": 4, "rule": "avg18", "score": net, "net": net, "of": of, "th": TH, "env": env, "label": env, "layers": lay, "ratios": ratios,
+# 2026-12-28 (user): the 歷史名單 rows show the total score of each day; every day here is worked out with today's formula, so old and new days compare
+net_hist = [[t, net if t == common[-1] else round(tot[t], 1) + 0.0] for t in common[60:][-120:]]  # the first 60 bars only settle the averages
+g = {"asOf": day(last_t), "v": 4, "rule": "avg18", "score": net, "net": net, "of": of, "th": TH, "netHist": net_hist, "env": env, "label": env, "layers": lay, "ratios": ratios,
      "us10y": None, "s5fi": None, "ndfi": None, "r2fi": None}
 # US10Y anomaly alert (not scored): 5-day change in the yield against its normal swing = stdev of the previous 60 daily changes x sqrt(5)
 # z >= 2 = 失控急升, z <= -2 = 恐慌急插 (backtests/2026-12-08-gauge11-layered.md)
