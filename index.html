@@ -224,7 +224,7 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
 @media (max-width:760px){.split{grid-template-columns:1fr}}
 .ps>.pos{flex-basis:100%}.lnw{display:block;line-height:1.6}.lnw.up{color:var(--up)}.lnw.down{color:var(--down)}.lnw b{font-weight:700}.lnw span{white-space:nowrap;color:inherit}.sigrow{display:flex;flex-wrap:wrap;gap:3px;flex-basis:100%;width:100%;margin-top:3px}.sigrow:empty{display:none}.volrow{display:block;flex-basis:100%;width:100%;margin-top:3px}
-.toptwo{margin-bottom:12px}.brief.toptwo .strip{margin:0}.strip .chgln{font-size:13.5px;line-height:1.6;padding-top:1px}.mvl{display:grid;grid-template-columns:3.4em 1fr;gap:10px;padding:8px 10px;border:1px solid var(--line);border-left:3px solid var(--muted);border-radius:8px;background:var(--bg)}.mvl+.mvl{margin-top:8px}.mvl b{color:var(--ink);font-weight:700}.mvl.now{border-left-color:var(--accent)}.mvl.now b{color:var(--accent)}.mvl.near{border-left-color:var(--warn)}.mvl.near b{color:var(--warn)}.mvl li ul{margin-top:3px}.chgln .gcritd{margin-top:6px}.chgln ul{margin:0;padding-left:1.15em}.chgln li+li{margin-top:3px}.chgln li::marker{color:var(--muted)}.brief .strip a.chip{text-decoration:none;cursor:pointer}
+#semiText .toptwo{margin-bottom:12px}.brief.toptwo .strip{margin:0}.strip .chgln{font-size:13.5px;line-height:1.6;padding-top:1px}.mvl{display:grid;grid-template-columns:3.4em 1fr;gap:10px;padding:8px 10px;border:1px solid var(--line);border-left:3px solid var(--muted);border-radius:8px;background:var(--bg)}.mvl+.mvl{margin-top:8px}.mvl b{color:var(--ink);font-weight:700}.mvl.now{border-left-color:var(--accent)}.mvl.now b{color:var(--accent)}.mvl.near{border-left-color:var(--warn)}.mvl.near b{color:var(--warn)}.mvl li ul{margin-top:3px}.chgln .gcritd{margin-top:6px}.chgln ul{margin:0;padding-left:1.15em}.chgln li+li{margin-top:3px}.chgln li::marker{color:var(--muted)}.brief .strip a.chip{text-decoration:none;cursor:pointer}
 /* 手機：頂部跳去一行打橫掃（唔再兩行食位）；Mag 7 每行改做上下兩層，詳情用返全寬 */
 @media (max-width:600px){
   /* 2026-12-12 用戶話「歷史」突出畫面、Filter 後半被遮：改做兩行格仔，全部睇得晒 */
@@ -328,7 +328,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 .sleg .row+.row{margin-top:12px}
 .sleg .sw{width:12px;height:12px;border-radius:3px}
 .sleg .tks{grid-column:2/-1;color:var(--muted);font-size:12px;font-family:var(--f-num);overflow-wrap:anywhere}
-.etfsum{font-size:14px;line-height:1.6}.etfsum .dbh{display:block;margin-bottom:8px}
+.etfsum{font-size:14px;line-height:1.6;margin-bottom:4px}.etfsum .dbh{display:block;margin-bottom:4px}.etfsum .etl{display:grid;grid-template-columns:2.4em 1fr;gap:8px;margin-top:2px}.etfsum .etl>b{color:var(--muted)}
 
 .gtop{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;cursor:pointer;list-style:none}
 .gtop::-webkit-details-marker{display:none}
@@ -455,7 +455,7 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
   <span class="stamp" id="stamp">載入緊…</span>
   <span class="spacer"></span>
   <nav class="jump" aria-label="跳去">
-    <a class="sv" href="#semi">分析</a><a class="sv" href="#semiList">強勢股名單</a><a class="sv" href="#semiCharts">細圖</a><a href="#glance">而家點</a><a href="#market">大市</a><a href="#review" id="navReview" hidden>週結</a><a href="#gauge">溫度計</a><a href="#filter">強勢股</a><a href="#etfrel" id="navEtf" hidden>板塊 ETF</a><a href="#mag7">Mega 8</a><a href="#history">歷史</a>
+    <a class="sv" href="#semi">分析</a><a class="sv" href="#semiList">強勢股名單</a><a class="sv" href="#semiCharts">細圖</a><a href="#glance">而家點</a><a href="#chg">異動</a><a href="#market">大市</a><a href="#review" id="navReview" hidden>週結</a><a href="#gauge">溫度計</a><a href="#filter">強勢股</a><a href="#etfrel" id="navEtf" hidden>板塊 ETF</a><a href="#mag7">Mega 8</a><a href="#history">歷史</a>
   </nav>
 </div></header>
 
@@ -473,6 +473,8 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
     <details class="gcritd" id="glLog"><summary id="glLogH">先估後睇</summary><div id="glLogB"></div><details class="gcritd" style="margin-top:8px"><summary>睇說明</summary><div class="sub">每個交易日撳一次「維持睇法」或者「改變睇法」就得，某日冇撳就當維持。每段由你揀嗰日收市計到改變嗰日收市，並列同期 NDX 同強勢股升跌，唔判啱錯。強勢股 = 每日用前一日收市嘅強勢股名單，取嗰批股當日升跌嘅中位數，逐日連乘；名單換股佢就跟住換，唔等於真係揸住某一批股。下一個交易日開咗市就唔可以再揀。紀錄淨係存喺呢個瀏覽器，手機同電腦各有各存，想合埋或者備份就用下面兩個掣。</div></details><button type="button" class="gllnk" id="glCopy">複製紀錄</button><button type="button" class="gllnk" id="glPaste">貼上紀錄</button><span class="sub" id="glMsg"></span><textarea id="glIO" aria-label="先估後睇紀錄" hidden></textarea></details>
     <div id="evWrap" hidden><h3>事件日曆</h3><div class="evlist" id="evBody"></div></div>
   </div></section>
+  <!-- 2026-12-29 用戶要求：異動同焦點板塊由強勢股名單最頂搬上嚟，一打開就睇到大市、強勢喺邊個板塊、今日變咗咩；完整名單留返下面 -->
+  <section id="chg" hidden><div class="sec-head"><h2>強勢股異動</h2><span class="sub" id="chgSub"></span></div><div class="panel brief toptwo" id="filterTop"></div></section>
   <!-- 2026-12-12 大市改做同 Filter 一樣嘅細圖 -->
   <section id="market"><div class="sec-head"><h2>大市</h2><span class="sub">NDX · SPX · DJI · IWM · 黃金 · BTC · 撳開大圖</span></div><div class="fgrid mgrid" id="marketGrid"></div></section>
   <section id="review" hidden><div class="panel">
@@ -491,8 +493,6 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
   </section>
   <section id="filter">
     <div class="sec-head"><h2>強勢股名單</h2><span class="sub" id="filterSub"></span></div>
-    <!-- 2026-12-23 用戶要求：名單最頂兩句：有咩異動、焦點板塊（由今日重點搬落嚟）；「名單變化背後嘅故事」兩頁都拎走 -->
-    <div class="panel brief toptwo" id="filterTop"></div>
     <details class="crit" id="filterCrit"><summary class="clh">入名單條件</summary><div class="clh">基本條件</div><ul class="cl"><li>資訊科技股；其他行業要同一細分行業有 3 隻或以上通過強勢條件先收，通過嘅全部列喺「非 IT 合格」</li><li>美股主要上市</li><li>市值 ≥ 50 億美元</li><li>30 日平均成交額 > 5 億美元</li><li>營收按年增長（季度）> 10%</li><li>經調整 EPS（最近一季）> 0</li><li>自由現金流（最近 12 個月）> 0</li></ul><div class="clh">強勢條件</div><ul class="cl"><li>① 高過年線（滾動 252 日 VWAP）</li><li>② 距 52W 高 -20% 至 0%</li><li>③ 高過 52W 高線（新入選先計）</li><li>④ 高過 52W 低線</li><li>⑤ 高過 EMA21</li><li>⑥ 高過今年開市價（每年頭 20 個交易日用上一年開市價）</li><li>⑦ ADR 同 ATR(14) ≥ 2%</li><li>⑧ 收市高過 SMA200、EMA200 同 30 週線</li><li>⑨ 週線 MACD ≥ 0</li></ul><div class="clh">已經喺名單嘅股</div><ul class="cl"><li>③ 唔再計：每次創新高，條線都會貼返住股價，少少回調就會跌穿</li><li>⑤ 有寬限：連續 2 日收市低過 EMA21 而當日低超過 2%，或者連續 3 日低過，先會跌出</li><li>其他條件冇寬限，一唔符合就跌出</li></ul><div class="clh">新上市未夠數據</div><ul class="cl"><li>① 年線：由上市第一日起計</li><li>② ③ ④ 嘅 52W 高低位：睇上市之後嘅高低位</li><li>⑥ 今年上市嘅，用上市第一日開市價</li><li>⑧ 冇 SMA200、EMA200 或 30 週線：改睇 SMA50</li><li>⑨ 冇 30 週線：改睇日線 MACD ≥ 0</li><li>上市未夠 50 日：改睇 EMA21</li><li>上市未夠 30 日：改睇 10 日平均成交額 > 5 億美元</li><li>上市未夠一年冇營收按年增長數：當通過</li><li>上市未夠一年冇 12 個月自由現金流：改睇最近一季 > 0</li></ul><div class="cl-note"><span class="tag-ipo">IPO</span> = 上市未夠 200 日，用緊上面嘅頂替條件</div><div class="clh">Group move 標籤（唔影響入名單）</div><ul class="cl"><li>同一細分行業有 3 隻或以上</li><li>近 60 日股價扣走大市影響之後，平均同步程度 ≥ 0.3（0 = 冇關係，1 = 完全同步）</li><li>標咗之後，要跌穿 0.2 先會拎走</li><li>新股由上市起計，最少要 20 日數據</li><li>夠 3 隻但股價唔係一齊郁，標「走勢不一致」，唔係警號</li><li>成組同步，但有成員同其他成員嘅平均低過 0.2，會寫明邊隻唔同步</li><li>主頁同 Semi-Liquid 都係 Group move，就標「主題共振」</li></ul><div class="clh">其他標籤（唔影響入名單）</div><ul class="cl"><li>領導股：呢個名單入面，60 日跑贏 NDX 最多嘅 5 隻；上市未夠 60 日唔計。Semi-Liquid 同非 IT 合格嘅股冇份計</li><li>RS 新高：相對 NDX 強弱線創 250 日新高（上市未夠 250 日就由上市起計）</li><li>RS 領先：RS 新高，但股價當日未創新高，距 52W 高超過 2%</li><li>有量／冇量突破：只睇第一次收市創 52 週新高嗰日（之前 20 日冇創過）。成交量係 50 日均 1.4 倍或以上 = 有量，低過 1 倍 = 冇量，中間唔標；期權結算日同半日市唔判斷，過咗 10 日唔再標</li><li>回調常見位、反彈常見位、極端位：睇延伸程度，用當日最高或最低價計，唔係收市價</li></ul></details>
     <div class="panel" style="margin-bottom:12px"><h3 id="sectorHead">細分行業分佈</h3><div id="sectorBox" class="sector"></div><details class="gcritd"><summary>睇說明</summary><p class="sub" id="sectorStar" style="margin:6px 0 0" hidden></p><p class="sub" style="margin:6px 0 0">主要收資訊科技股（GICS）；其他行業要同一細分行業有 3 隻或以上先會出現。焦點板塊 = 同一細分行業夠 3 隻。「6/7 隻」= 符合基本條件嘅有 7 隻，其中 6 隻入到名單。Group move = 夠 3 隻，兼近 60 日股價一齊升跌（新股由上市起計）；唔係一齊郁就標「走勢不一致」，唔係警號。比例同第幾日只係講現況，分唔到板塊係啱啱開始定就快完：由 2018 年起試過 9 種切法，冇一種係「比例低、日數少」嗰批喺兩段時間都升得好過「比例高、日數多」嗰批；細板塊得三四隻，好易就去到全部入到名單。細分行業同業務由 Claude 判斷。</p></details></div>
     <!-- 2026-12-25 用戶要求：非 IT 合格，寫明細分行業同底層業務（screen.json "pass"，任務 1 第 7C 步寫） -->
@@ -1377,7 +1377,7 @@ function focusChips(box, cl0, ln, mk) {
 // 2026-12-22 用戶要求：廣度一律寫成「42% (昨42%，一週前 35%)」，防守板塊廣度都一樣
 const bTail = (y, wk) => { const p = [y != null ? "昨" + Math.round(y) + "%" : "", wk != null ? "一週前 " + Math.round(wk) + "%" : ""].filter(Boolean); return p.length ? " (" + p.join("，") + ")" : ""; };
 function stripRows() {
-  const rows = {}; /* 2026-12-23 用戶要求：大市同風險兩行都唔要，溫度計搬去取態標籤隔離，焦點板塊搬去強勢股名單最頂 */ [["breadth", "廣度"]].forEach(([k, t]) => { const r = el("div", "srow brrow"); r.box = el("div", "sbox"); const sl = el("span", "slab", t); r.def = el("span", "bdef", "（SMA50以上股票比率）"); sl.append(r.def); r.append(sl, r.box); rows[k] = r; }); // 2026-12-23 用戶要求：兩個廣度標題都寫返定義
+  const rows = {}; /* 2026-12-23 用戶要求：大市同風險兩行都唔要，溫度計搬去取態標籤隔離，焦點板塊搬去強勢股名單最頂（2026-12-29 再搬去「強勢股異動」） */ [["breadth", "廣度"]].forEach(([k, t]) => { const r = el("div", "srow brrow"); r.box = el("div", "sbox"); const sl = el("span", "slab", t); r.def = el("span", "bdef", "（SMA50以上股票比率）"); sl.append(r.def); r.append(sl, r.box); rows[k] = r; }); // 2026-12-23 用戶要求：兩個廣度標題都寫返定義
   rows.breadth.box.classList.add("brcol"); // 2026-12-22 用戶要求：廣度每個數字獨立一行（防守板塊廣度都係）
   const sc = (row, cls, k, v) => { const c = el("span", "chip " + cls, k); c.append(el("b", null, v)); rows[row].box.append(c); return c; };
   const g = D.gauge;
@@ -1632,13 +1632,14 @@ function foldNote(text) { const d = el("details", "gcritd"); d.append(el("summar
 const EXCH = { IGV: "CBOE", SMH: "NASDAQ", CIBR: "NASDAQ" }, etfItem = x => ({ s: (EXCH[x.s] || "AMEX") + ":" + x.s, label: x.s, name: x.name, chg: x.chg, etf: 1 });
 function etfFill(it, P) { const i = P.n - 1; if (i < 252) return; Object.assign(it, { close: P.c[i], chg: (P.c[i] / P.c[i - 1] - 1) * 100, d52h: (P.c[i] / Math.max(...P.h.slice(-252)) - 1) * 100, ema9: P.e9[i], ema21: P.e21[i], sma50: P.s50[i], sma200: P.s200[i], yav: P.yav[i], rsi: P.r[i], atrx: P.atrx[i], perf20: (P.c[i] / P.c[i - 20] - 1) * 100 }); if (P.dv[i] && P.dvAvg[i]) Object.assign(it, { dv: P.dv[i], dvAvg: P.dvAvg[i], vr: P.dv[i] / P.dvAvg[i] }); }
 let etfOpen = null;
-// 2026-12-29 用戶要求：張表收埋咗，面頭就要有返防守板塊比較。科技、防守各一格，由張表嘅數計出嚟（之前嗰句 etfStory 由任務 5 寫，成日淨係講科技，停用）
-// 用張表見到嘅數（一個小數位）；相差唔夠半日平時波幅 = 差唔多
+// 2026-12-29 用戶要求：張表收埋咗，面頭就要有返防守板塊比較。科技、防守各一行，由張表嘅數計出嚟（之前嗰句 etfStory 由任務 5 寫，成日淨係講科技，停用）
+// 同日用戶要求再簡化：每邊一行，淨係講近一個月（adj20），近兩星期睇張表。用張表見到嘅數（一個小數位）；相差唔夠半日平時波幅 = 差唔多
 function etfSum(rows) {
-  const st = v => v == null ? "" : (v = Math.round(v * 10) / 10) >= .5 ? "贏" : v <= -.5 ? "輸" : "差唔多", w = el("div", "etfsum chgln"), h = el("b", "dbh", "同 NDX 比"); h.append(el("span", "bdef", "（計埋每隻自己平時波幅）")); w.append(h);
+  const st = v => (v = Math.round(v * 10) / 10) >= .5 ? "贏" : v <= -.5 ? "輸" : "差唔多", w = el("div", "etfsum"), h = el("b", "dbh", "近一個月同 NDX 比"); h.append(el("span", "bdef", "（計埋平時波幅）")); w.append(h);
   ["科技", "防守"].forEach(side => {
-    const m = new Map(); rows.filter(r => r.side === side).forEach(r => { const a = st(r.adj10), b = st(r.adj20), t = a && a === b ? "近兩星期同一個月都" + a : [a && "近兩星期" + a, b && "一個月" + b].filter(Boolean).join("，"); if (t) { if (!m.has(t)) m.set(t, []); m.get(t).push(r.name); } });
-    if (!m.size) return; const r = el("div", "mvl" + (side === "科技" ? " now" : "")), u = el("ul"); m.forEach((n, t) => u.append(el("li", null, n.join("、") + "：" + t))); r.append(el("b", null, side), u); w.append(r);
+    const g = rows.filter(r => r.side === side && r.adj20 != null), t = el("span"); if (!g.length) return;
+    [["贏", "up"], ["差唔多", ""], ["輸", "down"]].forEach(([k, c]) => { const n = g.filter(r => st(r.adj20) === k).map(r => r.name); if (n.length) t.append((t.childNodes.length ? "，" : "") + n.join("、") + (n.length > 1 ? "都" : ""), el("b", c, k)); });
+    const r = el("div", "etl"); r.append(el("b", null, side), t); w.append(r);
   });
   return w.children.length > 1 ? w : null;
 }
@@ -1683,11 +1684,11 @@ function renderEtfRel() {
   });
   t.append(th, tb);
   // 2026-12-18 用戶要求：說明預設收埋
-  // 2026-12-29 用戶揀「做減重複」：板塊頁都有呢 6 隻，張表預設收埋，科技、防守嗰兩格同兩幅廣度留喺面；嗰兩格計唔到就打開住張表。開定閂跟用戶撳嘅，重畫唔會彈返
+  // 2026-12-29 用戶揀「做減重複」：板塊頁都有呢 6 隻，張表預設收埋，科技、防守嗰兩行同兩幅廣度留喺面；嗰兩行計唔到就打開住張表。開定閂跟用戶撳嘅，重畫唔會彈返
   const more = el("details", "gcritd"), ms = el("summary", null, "睇 " + E.rows.length + " 隻 ETF 嘅數字"); more.id = "etfMore"; more.open = etfOpen == null ? !sum : etfOpen; ms.addEventListener("click", () => { etfOpen = !more.open; }); t.style.marginTop = "8px";
   more.append(ms, t, foldNote((own
     ? "波幅調整 = 每隻自己 10 日／20 日升跌，除自己平時一日郁幾多（ATR%），再減 NDX 用同一計法嘅數；咁天生郁得少嘅防守股唔會因為大市跌就自動排前。0 以上即係以自己平時波幅計，抗跌過 NDX；+1 或以上用綠框標出。科技排先，每邊按 20 日排。NDX 10 日 " + sg(E.benchPerf10, 1) + "、20 日 " + sg(E.benchPerf20, 1) + vol(E.benchAtrp) + "。" + (E.rows.some(x => x.s === "CIBR") ? "風險溫度計嘅「科技 vs 防守」係另外計，科技嗰邊用 RSPT、SMH、IGV，冇計 CIBR：佢同 IGV 有重疊，試過加入去亦冇變準。" : "")
-    : "波幅調整 = 10 日／20 日跑贏 NDX 幾多個自己嘅日均波幅（ATR%）；+1 或以上用綠框標出。科技排先，每邊按 20 日排。NDX 10 日 " + sg(E.benchPerf10, 1) + "、20 日 " + sg(E.benchPerf20, 1) + "。") + "面頭寫嘅「贏」「輸」就係睇波幅調整：近兩星期 = 10 日，一個月 = 20 日，相差唔夠半日平時波幅就寫「差唔多」。計埋波幅，所以平時郁得少嘅 ETF，升幅細過 NDX 都可以算贏。「板塊vs大市」嗰頁係同 SPY 比，呢度係同 NDX 比，所以同一隻 ETF 可以一邊贏、另一邊輸。")); box.append(more);
+    : "波幅調整 = 10 日／20 日跑贏 NDX 幾多個自己嘅日均波幅（ATR%）；+1 或以上用綠框標出。科技排先，每邊按 20 日排。NDX 10 日 " + sg(E.benchPerf10, 1) + "、20 日 " + sg(E.benchPerf20, 1) + "。") + "面頭寫嘅「贏」「輸」就係睇 20 日嘅波幅調整，相差唔夠半日平時波幅就寫「差唔多」；近兩星期睇 10 日嗰欄。計埋波幅，所以平時郁得少嘅 ETF，升幅細過 NDX 都可以算贏。「板塊vs大市」嗰頁係同 SPY 比，呢度係同 NDX 比，所以同一隻 ETF 可以一邊贏、另一邊輸。")); box.append(more);
 }
 // 2026-12-22 用戶要求：防守板塊廣度走勢圖。XLP／XLU／XLV 各自有幾多成成份股企喺 EMA21 之上（tools/defbreadth.py → data.json defBreadth）
 // 轉紅門檻由回測揀（backtests/2026-12-22-def-breadth.md）：單睇一隻 ETF 冇一個數字前後兩段都啱用，三隻同時 80% 或以上企 EMA21 先啱
@@ -1719,7 +1720,7 @@ function techBreadth(box) {
 }
 // 2026-12-22 用戶要求：兩邊嘅連榜股生命週期拎走（回測：連榜第幾日分唔出之後好壞，backtests/2026-12-22-semi-leaders.md）
 // 2026-12-22 用戶要求：兩邊嘅前連榜股觀察區都拎走（舊日子都唔再顯示）
-// 2026-12-23 用戶要求：兩頁強勢股名單最頂都係兩句：有咩異動、焦點板塊
+// 2026-12-23 用戶要求：兩頁都有呢兩格：有咩異動、焦點板塊。主頁 2026-12-29 起放喺大市而家點下面，Semi-Liquid 一直喺最頂
 /* "RSI" 2026-12-26 起唔再係條件，留返俾舊紀錄用 */ const BROKE = { "年線": "跌穿年線", "52W高": "距 52W 高超過 20%", "52W高AVWAP": "跌穿 52W 高線", "52W低AVWAP": "跌穿 52W 低線", "EMA9": "跌穿 EMA9", "EMA21": "跌穿 EMA21", "RSI": "RSI 低過 40", "YO": "跌穿今年開市價", "Liquid": "唔再符合入名單條件", "組": "同組唔夠 3 隻或者唔再符合條件", "跌出 Semi-Liquid": "唔再符合入名單條件", "升上 Liquid": "市值同成交額夠主頁要求" };
 // 邊隻入、邊隻走（連原因）：2026-12-23 用戶話淨係 ticker 冇幫助；2026-12-29 用戶要求直接寫喺「今日」格，唔再收埋。焦點板塊嗰點已經寫咗嘅（said）唔寫第二次
 // 2026-12-26 用戶要求：一隻股只係因為市值或成交額喺主頁同 Semi-Liquid 之間轉名單，強勢條件照樣通過 → 唔好寫成跌出／新入／散組
@@ -1818,6 +1819,7 @@ function topTwo(box, line, cl, ln) {
 }
 function renderTop() {
   const box = $("filterTop"), its = (D.filter && D.filter.items) || [], f0 = (D.flows || [])[0], f = f0 && f0.date === D.tradingDate ? f0 : D.diff ? { prevDate: D.diff.prevDate, added: (D.diff.added || []).map(s => s.s ? s : { s }), removed: (D.diff.removed || []).map(s => s.s ? s : { s }) } : null;
+  $("chg").hidden = false; $("chgSub").textContent = D.tradingDate + " 收市";
   box.replaceChildren(); topTwo(box, chgBox(f, its.map(i => i.s), D.history, "未有上一份名單可以比較", false, its), TG && TG.sub ? clusters() : null, "強勢股名單");
 }
 // 2026-12-22 用戶再改：先睇 Liquid，樂觀先嚟呢頁搵資訊科技股，所以 Semi-Liquid 只收資訊科技（tools/semi.py、tools/it_names.json；backtests/2026-12-22-semi-tech.md）
@@ -2329,8 +2331,8 @@ function render() {
 function placeSections() {
   const wkend = !!(D && RV && ["weekly", "monthly"].some(k => RV[k] && RV[k].date === D.tradingDate));
   // 2026-12-19 用戶要求：板塊 ETF 一直排溫度計前面，只有週結會郁位
-  const order = wkend ? ["glance", "review", "market", "etfrel", "gauge", "filter", "exlead", "life", "mag7", "history"]
-    : ["glance", "market", "etfrel", "gauge", "filter", "exlead", "life", "mag7", "history", "review"];
+  const order = wkend ? ["glance", "chg", "review", "market", "etfrel", "gauge", "filter", "exlead", "life", "mag7", "history"]
+    : ["glance", "chg", "market", "etfrel", "gauge", "filter", "exlead", "life", "mag7", "history", "review"];
   const main = document.querySelector("main"), fine = main.querySelector("p.fine"), nav = document.querySelector("nav.jump");
   order.forEach((id, i) => { const s = $(id); if (s) { main.insertBefore(s, fine); s.style.paddingTop = i ? "" : "16px"; } const a = nav.querySelector('a[href="#' + id + '"]'); if (a) nav.append(a); });
 }
@@ -2551,7 +2553,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-29j";
+const PAGE_VER = "2026-12-29k";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
