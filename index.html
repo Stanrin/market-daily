@@ -365,7 +365,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 .cwrap{position:relative;margin-top:6px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#2a2e38}
 #cChart{display:block;width:100%;height:min(86vh,780px);min-height:600px;touch-action:pan-y}
 .cmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#2a2e38;color:#9aa1b0}
-.cinfo{font-size:12px;color:var(--muted);min-height:18px;margin-top:6px;white-space:normal;line-height:1.5;word-spacing:2px}.cinfo .fx+.fx{margin-top:4px}
+.cinfo{font-size:12px;color:var(--muted);min-height:18px;margin-top:6px;white-space:normal;line-height:1.5;word-spacing:2px}.cinfo .fx+.fx{margin-top:4px}@media(max-width:520px){.cinfo{font-size:11px;word-spacing:0}}
 @media (max-width:520px){header.top .jump{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}header.top .jump::-webkit-scrollbar{display:none}header.top .jump a{flex:none;padding:3px 10px!important}header.top .wrap{padding-block:6px;row-gap:4px}.tblbox th:first-child,.tblbox td:first-child{position:sticky;left:0;z-index:1;background:var(--surface)}.tblbox table{font-size:11.5px}}
 #dLegend span{cursor:pointer;user-select:none}#dLegend span.off{opacity:.35;text-decoration:line-through}
 /* 2026-12-18 用戶要求：執靚排版（重點內容不變）。只改外觀，唔改任何數據或文字 */
@@ -820,7 +820,7 @@ function drawChart(cv, P, hover) {
   const zb = $("cZoom"); zb.querySelector("[data-z=in]").disabled = n <= Math.min(ZMIN, P.n); zb.querySelector("[data-z=out]").disabled = n >= P.n; zb.querySelector("[data-z=reset]").hidden = !ZM.n && !end;
   $("cSpan").textContent = etDate(P.t[off]) + " 至 " + etDate(P.t[off + n - 1]);
   const i = k, G = off + i, lv = (key, d) => P[key][G] == null ? "—" : fmt(P[key][G], d);
-  $("cInfo").replaceChildren(); fxs($("cInfo"), [etDate(P.t[G]) + "  開 " + pd2(P.o[G]) + "  高 " + pd2(P.h[G]) + "  低 " + pd2(P.l[G]) + "  收 " + pd2(P.c[G]), "EMA9 " + lv("e9", pmx > 1000 ? 0 : 2) + "  EMA21 " + lv("e21", pmx > 1000 ? 0 : 2) + "  SMA50 " + lv("s50", pmx > 1000 ? 0 : 2) + "  SMA200 " + lv("s200", pmx > 1000 ? 0 : 2) + "", "MO " + lv("mo", pmx > 1000 ? 0 : 2) + "  QO " + lv("qo", pmx > 1000 ? 0 : 2) + "  YO " + lv("yo", pmx > 1000 ? 0 : 2) + (P.pw ? "  PWH " + pd2(P.pw.h) + "  PWL " + pd2(P.pw.l) : "")]);
+  $("cInfo").replaceChildren(); fxs($("cInfo"), [etDate(P.t[G]) + "  開 " + pd2(P.o[G]) + "  高 " + pd2(P.h[G]) + "  低 " + pd2(P.l[G]) + "  收 " + pd2(P.c[G]), "EMA9 " + lv("e9", pmx > 1000 ? 0 : 2) + "  EMA21 " + lv("e21", pmx > 1000 ? 0 : 2) + "  SMA50 " + lv("s50", pmx > 1000 ? 0 : 2) + "  SMA200 " + lv("s200", pmx > 1000 ? 0 : 2) + "", "MO " + lv("mo", pmx > 1000 ? 0 : 2) + "  QO " + lv("qo", pmx > 1000 ? 0 : 2) + "  YO " + lv("yo", pmx > 1000 ? 0 : 2) + (P.pw ? "  PWH " + pd2(P.pw.h) + "  PWL " + pd2(P.pw.l) : "")].map(x => x.replace(/ (?=[\d—])/g, "\u00a0"))); // 名同個價唔好斷開兩行
 }
 let chartSym = null;
 function showChart(sym) {
@@ -2605,7 +2605,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-29o";
+const PAGE_VER = "2026-12-29p";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
