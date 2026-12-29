@@ -20,7 +20,7 @@ chart = lambda s: J("charts/" + re.sub(r"[^A-Za-z0-9.]", "_", s) + ".json")
 def dates(D, T, S, td):
     g = lambda o, *k: (g((o or {}).get(k[0]), *k[1:]) if len(k) > 1 else (o or {}).get(k[0])) if isinstance(o or {}, dict) else None
     for name, v in (("強勢股名單（screen.json）", g(S, "date")), ("焦點板塊總數", g(D, "pool", "date")), ("廣度", g(D, "breadth", "date")), ("風險溫度計", g(D, "gauge", "asOf")), ("板塊頁", g(D, "sectorRel", "date")),
-                    ("Semi-Liquid", g(D, "smallCap", "asOf")), ("非 IT 合格", g(D, "others", "asOf")), ("細分行業標籤", g(T, "date")), ("Group move 標籤", g(T, "sync", "date")), ("延伸位", g(J("ext.json"), "date")), ("板塊 ETF 標題", g(D, "etfStory", "date"))):
+                    ("Semi-Liquid", g(D, "smallCap", "asOf")), ("非 IT 合格", g(D, "others", "asOf")), ("細分行業標籤", g(T, "date")), ("Group move 標籤", g(T, "sync", "date")), ("延伸位", g(J("ext.json"), "date"))):
         ok(v == td, f"{name}未更新（仲係 {v}）")
     u = g(J("gap.json"), "updated") or ""; ok(u[:16] >= td + "T21:00", f"跳空高走未更新（上次 {u[:10] or '冇記錄'}）")
 
