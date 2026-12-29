@@ -281,7 +281,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 .sptbl .sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
 @media (max-width:520px){table.sptbl{font-size:11.5px}.sptbl th,.sptbl td{padding:4px 2px}.sptbl td:first-child{white-space:normal}.sptbl .sw{margin-right:3px}}
 .stance{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin:0 0 10px;font-size:14px;line-height:1.55}
-.stance .stbox{flex-basis:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg)}.stance .stth{display:block;margin-bottom:2px;font-size:13px;font-weight:600;color:var(--muted)}.stance .sttrig{margin:0;padding-left:1.2em;line-height:1.6}.stance .chip{font-size:13px;font-weight:600;padding:2px 10px}.stance .gjump{color:var(--ink);text-decoration:none}.stance .gjump b{margin-left:5px}
+.stance .stbox{flex-basis:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg)}.stance .stth{display:block;margin-bottom:2px;font-size:13px;font-weight:600;color:var(--muted)}.stance .sttrig{margin:0;padding-left:1.2em;line-height:1.6}.stance .chip{font-size:13px;font-weight:600;padding:2px 10px}
 /* 2026-12-17 市場心電圖：每日一格，顏色 = Opus 取態 */
 .brief .strip .chip.tap{cursor:pointer} .brief .strip .chip.tap.on{border-color:var(--ink)}
 .brief .strip .gline{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px}
@@ -321,7 +321,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 .pie path{stroke:var(--surface);stroke-width:1.5}
 .pie text{fill:var(--ink);font-family:var(--f-num)}
 .pie .lbl{fill:var(--muted);font-family:var(--f-body)}
-.sector details.slegw{min-width:0}.sector details.slegw>summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--accent)}.sector details.slegw[open]>summary{margin-bottom:10px}
+
 .sleg{display:flex;flex-direction:column;gap:8px;min-width:0}
 .sleg .row{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:4px 8px;align-items:center}
 /* 2026-12-19 用戶要求：行業分佈每個行業之間隔多少少 */
@@ -397,7 +397,7 @@ details.ftblw .tblbox{margin-bottom:0!important;border:0;box-shadow:none}
 .mgrid .ps span,.mgrid .ftile .tgs span{font-size:11.5px;padding:1px 6px}
 .mgrid .ftile .pos,.mgrid .ftile .ps .pos span{font-size:12.5px;padding:0;line-height:1.6}
 #etfBox tr.etftech td{background:rgba(139,92,246,.08)}
-.etfcmp{margin-bottom:10px}.etfcmp b{font-size:14px}.defbr{margin-bottom:16px;padding:12px;border:1px solid var(--line);border-radius:10px}.defbr.hot{border-color:var(--down);box-shadow:inset 3px 0 0 var(--down)}.defbr .dbh{display:block;font-size:14px}.defbr.hot .dbh,.defbr.hot .dbst{color:var(--down)}.defbr .sptbl{margin:4px 0 6px}.defbr .dbst{font-size:12.5px;color:var(--muted);margin-bottom:8px}.defbr .mcwrap{max-width:560px}.dbpair{display:grid;grid-template-columns:minmax(0,1fr);column-gap:12px}@media(min-width:760px){.dbpair.two{grid-template-columns:repeat(2,minmax(0,1fr))}}.mchart .tc{stroke:#2fb8a6;fill:#2fb8a6}.mchart text.tc{stroke:none}:is(.mcleg,.mcread) .tc i{background:#2fb8a6}.mchart .tp{stroke:#a58bf5;fill:#a58bf5}.mchart text.tp{stroke:none}:is(.mcleg,.mcread) .tp i{background:#a58bf5}.mchart .to{stroke:#f08c4a;fill:#f08c4a}.mchart text.to{stroke:none}:is(.mcleg,.mcread) .to i{background:#f08c4a}.defbr .dbnum{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:8px 0}.defbr .dbnum .chip b{margin-left:4px}.dbsw{display:flex;gap:6px;margin-bottom:4px}.dbsw button{font:inherit;font-size:12px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}.dbsw button[aria-pressed=true]{color:var(--ink);border-color:var(--accent)}
+.defbr{margin-bottom:16px;padding:12px;border:1px solid var(--line);border-radius:10px}.defbr.hot{border-color:var(--down);box-shadow:inset 3px 0 0 var(--down)}.defbr .dbh{display:block;font-size:14px}.defbr.hot .dbh,.defbr.hot .dbst{color:var(--down)}.defbr .sptbl{margin:4px 0 6px}.defbr .dbst{font-size:12.5px;color:var(--muted);margin-bottom:8px}.defbr .mcwrap{max-width:560px}.dbpair{display:grid;grid-template-columns:minmax(0,1fr);column-gap:12px}@media(min-width:760px){.dbpair.two{grid-template-columns:repeat(2,minmax(0,1fr))}}.mchart .tc{stroke:#2fb8a6;fill:#2fb8a6}.mchart text.tc{stroke:none}:is(.mcleg,.mcread) .tc i{background:#2fb8a6}.mchart .tp{stroke:#a58bf5;fill:#a58bf5}.mchart text.tp{stroke:none}:is(.mcleg,.mcread) .tp i{background:#a58bf5}.mchart .to{stroke:#f08c4a;fill:#f08c4a}.mchart text.to{stroke:none}:is(.mcleg,.mcread) .to i{background:#f08c4a}.defbr .dbnum{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:8px 0}.defbr .dbnum .chip b{margin-left:4px}.dbsw{display:flex;gap:6px;margin-bottom:4px}.dbsw button{font:inherit;font-size:12px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}.dbsw button[aria-pressed=true]{color:var(--ink);border-color:var(--accent)}
 .riskr{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;line-height:1.65;scroll-margin-top:130px}.riskr .rkh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.riskr ul{margin:6px 0 0;padding-left:1.2em}.riskr .rkn{margin-top:4px;font-weight:600}
 details.gcritd>summary{cursor:pointer;color:var(--accent);font-size:12.5px;margin-top:6px}
 .sleg .tks .gmove{margin-left:6px;font-family:var(--f-body);font-size:11px;font-weight:600;padding:0 7px;border-radius:999px;background:var(--up-soft);color:var(--up)}
@@ -468,7 +468,7 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
     <!-- 2026-12-27 用戶揀「合併」：今日重點嗰句同標題拎走（大市而家點同名單異動已經有講），廣度、模式同升級條件、事件日曆搬入嚟；廣度一定要留喺面 -->
     <div class="strip" id="briefStrip" hidden></div>
     <details class="gcritd" id="glNote"><summary>睇說明</summary><div class="sub">大跌風險即係 Risk 標籤：On = 低、中性 = 中等、Off = 高。佢講之後大跌嘅機會高唔高，唔係講升定跌，亦都講唔到你入場會唔會贏。溫度計嗰行係風險溫度計嘅總分：正數偏進攻，負數偏防守，撳落去睇每一項；佢亦唔係講升定跌。NDX 嗰行講今日收市喺邊幾條均線上面或者下面。強勢股嗰行睇一週前（5 個交易日前）名單嗰批股，今日收市仲有幾多隻高過 EMA21；唔用今日名單，因為入名單本身就要高過 EMA21。四行都係講現況，試過嘅指標冇一個可以穩定預測之後升定跌。</div><div id="glBack"></div></details>
-    <details class="gcritd" id="stFold" hidden><summary>睇模式、溫度計、Risk 標籤同升級條件</summary><div class="stance" id="briefStance" style="margin-top:8px"></div></details>
+    <details class="gcritd" id="stFold" hidden><summary>睇模式同升級條件</summary><div class="stance" id="briefStance" style="margin-top:8px"></div></details>
     <details class="gcritd" id="glLog"><summary id="glLogH">先估後睇</summary><div id="glLogB"></div><details class="gcritd" style="margin-top:8px"><summary>睇說明</summary><div class="sub">每個交易日撳一次「維持睇法」或者「改變睇法」就得，某日冇撳就當維持。每段由你揀嗰日收市計到改變嗰日收市，並列同期 NDX 同強勢股升跌，唔判啱錯。強勢股 = 每日用前一日收市嘅強勢股名單，取嗰批股當日升跌嘅中位數，逐日連乘；名單換股佢就跟住換，唔等於真係揸住某一批股。下一個交易日開咗市就唔可以再揀。紀錄淨係存喺呢個瀏覽器，手機同電腦各有各存，想合埋或者備份就用下面兩個掣。</div></details><button type="button" class="gllnk" id="glCopy">複製紀錄</button><button type="button" class="gllnk" id="glPaste">貼上紀錄</button><span class="sub" id="glMsg"></span><textarea id="glIO" aria-label="先估後睇紀錄" hidden></textarea></details>
     <div id="evWrap" hidden><h3>事件日曆</h3><div class="evlist" id="evBody"></div></div>
   </div></section>
@@ -498,7 +498,7 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
     <div class="panel" id="othPanel" style="margin-bottom:12px" hidden><h3>非 IT 合格 <span class="sub" id="othN"></span></h3><div class="othw" id="othBox"></div><details class="gcritd"><summary>睇說明</summary><p class="sub" style="margin:6px 0 0">通過晒同一套條件，但唔係資訊科技股；按行業分開，高 beta 排到低 beta（beta = 2018 年起板塊跟 SPY 郁得幾大，唔係講強弱），撳任何一隻開大圖。夠 3 隻嘅細分行業會入強勢股名單。Group move 睇細分行業，唔係睇行業：夠 3 隻，兼近 60 日股價一齊升跌先會標；夠 3 隻但股價唔係一齊郁，就標「各有各郁」，唔係警號。細分行業同業務由 Claude 判斷。</p></details></div>
     <!-- 2026-12-22 用戶要求：細圖由今日重點下面搬返嚟圓形圖下面，預設打開 -->
     <details class="flist" id="fList" open style="margin-bottom:12px"><summary><span id="fListSum">強勢股名單細圖</span> <span class="sub">撳開／收起</span></summary>
-    <p class="sub" style="margin:6px 0 8px">撳任何一隻開大圖；開咗之後用「上一隻／下一隻」掣或者鍵盤 ← →，Esc 關圖。表格喺下面。</p>
+    <p class="sub" style="margin:6px 0 8px">撳任何一隻開大圖</p>
     <div class="fgrid" id="filterGrid"></div>
     </details>
     <!-- 2026-12-18 用戶要求：Filter 表格預設收埋 -->
@@ -1535,10 +1535,7 @@ function renderBrief() {
     const sl = String(stv.text || "").split("\n").filter(Boolean);
     if (sl.length > 1) { const u = el("ul", "sttrig"); sl.slice(1).forEach(x => u.append(el("li", null, x))); const bx = el("div", "stbox"); bx.append(el("b", "stth", sl[0]), u); stEl.append(bx); } else if (sl.length) stEl.append(el("span", null, sl[0])); }
   else stEl.append(el("span", "sub", "模式同升級條件未寫好，稍後更新")); // 2026-12-27：以前靠今日重點嗰句講文字未寫好
-  // 2026-12-23 用戶要求：風險溫度計放取態標籤隔離，唔寫總分，撳落去直接跳去風險溫度計
-  const gtS = gTrend(D.gauge); if (gtS) { const ga = el("a", "chip gjump " + gtS.cls, "溫度計"); ga.href = "#gauge"; ga.append(el("b", null, gtS.env + " ›")); const c0 = stEl.querySelector(":scope > .chip"); if (c0) c0.after(ga); else stEl.prepend(ga); }
-  // 2026-12-23 用戶要求：溫度計隔離再加固定規則嘅 Risk On／中性／Off（tools/gauge.py 計，backtests/2026-12-23-risk-on-off-rule.md），撳落去跳去說明
-  const rkS = riskLv(D.gauge); if (rkS) { const ra = el("a", "chip gjump " + rkS.cls, "Risk"); ra.href = "#riskr"; ra.append(el("b", null, rkS.t + " ›")); const cs = stEl.querySelectorAll(":scope > .chip"); if (cs.length) cs[cs.length - 1].after(ra); else stEl.prepend(ra); }
+  // 2026-12-29 用戶揀「做減重複」：溫度計同 Risk 兩粒標籤拎走，同一格上面「大跌風險」「溫度計」兩行已經有，撳落去去同一個位
   const ecgBox = el("div", "ecg"), scBox = el("div", "ecg score"); ecgBox.hidden = scBox.hidden = true; stEl.append(ecgBox, scBox); renderEcg(ecgBox, scBox);
   $("stFold").hidden = !stEl.querySelector(":scope > :not([hidden])");
   // 最頂一行狀態：溫度計、廣度、派發日、指數支持位（數據冇就唔顯示）
@@ -1622,19 +1619,19 @@ function renderMag() {
 // 2026-12-27 用戶要求：科技改做 SMH／IGV／CIBR，防守三隻照留；RSPT 只留喺溫度計，溫度計唔加 CIBR（backtests/2026-12-27-gauge-overlap.md）
 // 2026-12-18 用戶要求：長說明預設收埋，撳「睇說明」先開
 function foldNote(text) { const d = el("details", "gcritd"); d.append(el("summary", null, "睇說明"), el("div", "sub", text)); return d; }
-// ETF 嘅大圖：板塊頁同「ETF 比較」共用。etf = 冇名單嗰啲欄，開圖嗰陣由圖表數據計返
+// ETF 嘅大圖：板塊頁同主頁張 ETF 表共用。etf = 冇名單嗰啲欄，開圖嗰陣由圖表數據計返
 const EXCH = { IGV: "CBOE", SMH: "NASDAQ", CIBR: "NASDAQ" }, etfItem = x => ({ s: (EXCH[x.s] || "AMEX") + ":" + x.s, label: x.s, name: x.name, chg: x.chg, etf: 1 });
 function etfFill(it, P) { const i = P.n - 1; if (i < 252) return; Object.assign(it, { close: P.c[i], chg: (P.c[i] / P.c[i - 1] - 1) * 100, d52h: (P.c[i] / Math.max(...P.h.slice(-252)) - 1) * 100, ema9: P.e9[i], ema21: P.e21[i], sma50: P.s50[i], sma200: P.s200[i], yav: P.yav[i], rsi: P.r[i], atrx: P.atrx[i], perf20: (P.c[i] / P.c[i - 20] - 1) * 100 }); if (P.dv[i] && P.dvAvg[i]) Object.assign(it, { dv: P.dv[i], dvAvg: P.dvAvg[i], vr: P.dv[i] / P.dvAvg[i] }); }
+let etfOpen = null;
 function renderEtfRel() {
   const E = D.gauge && D.gauge.etfRel, sec = $("etfrel"), box = $("etfBox"), nav = $("navEtf");
   sec.hidden = nav.hidden = !(E && E.rows && E.rows.length); if (sec.hidden) return;
   box.replaceChildren();
-  // 2026-12-22 用戶要求：防守板塊廣度放最頂，之後先到 ETF 比較；2026-12-25 用戶要求：右手邊加 SMH／IGV 廣度並排比較（手機上下排）
+  // 2026-12-22 用戶要求：防守板塊廣度放最頂，之後先到 ETF 表；2026-12-25 用戶要求：右手邊加 SMH／IGV 廣度並排比較（手機上下排）
   { const pr = el("div", "dbpair"); defBreadth(pr); techBreadth(pr); if (pr.children.length > 1) pr.classList.add("two"); if (pr.children.length) box.append(pr); }
-  { const h = el("div", "etfcmp"); h.append(el("b", null, "ETF 比較"), el("div", "sub", "逐隻同 NDX 比；科技排先，每邊按 20 日波幅調整排")); box.append(h); }
   // 2026-12-14 用戶要求（第二次）：跟板塊表計法；只要今日、10 日同 20 日波幅調整；科技排先；+1 或以上（跑贏 NDX 一個日均波幅）加粗
   // 分析文字只要標題（etfStory.title，任務 5 寫），日期要係今日先顯示
-  const es = D.etfStory; if (es && es.title && es.date === D.tradingDate) { const s = el("div", "flowstory etfttl"); s.append(el("b", null, es.title)); box.append(s); }
+  const es = D.etfStory, told = !!(es && es.title && es.date === D.tradingDate); if (told) { const s = el("div", "flowstory etfttl"); s.append(el("b", null, es.title)); box.append(s); }
   const t = el("table", "sptbl"), th = el("thead"), hr = el("tr"), tb = el("tbody");
   ["ETF", "今日", "10 日", "20 日"].forEach((h, i) => { const c = el("th", null, h); if (i > 1) c.append(el("br"), document.createTextNode("波幅調整")); hr.append(c); });
   th.append(hr);
@@ -1668,9 +1665,11 @@ function renderEtfRel() {
   });
   t.append(th, tb);
   // 2026-12-18 用戶要求：說明預設收埋
-  box.append(t, foldNote(own
+  // 2026-12-29 用戶揀「做減重複」：板塊頁都有呢 6 隻，張表預設收埋，結論嗰句同兩幅廣度留喺面；結論未寫好就打開住張表。開定閂跟用戶撳嘅，重畫唔會彈返
+  const more = el("details", "gcritd"), ms = el("summary", null, "睇 " + E.rows.length + " 隻 ETF 同 NDX 比"); more.id = "etfMore"; more.open = etfOpen == null ? !told : etfOpen; ms.addEventListener("click", () => { etfOpen = !more.open; }); t.style.marginTop = "8px";
+  more.append(ms, t, foldNote((own
     ? "波幅調整 = 每隻自己 10 日／20 日升跌，除自己平時一日郁幾多（ATR%），再減 NDX 用同一計法嘅數；咁天生郁得少嘅防守股唔會因為大市跌就自動排前。0 以上即係以自己平時波幅計，抗跌過 NDX；+1 或以上用綠框標出。科技排先，每邊按 20 日排。NDX 10 日 " + sg(E.benchPerf10, 1) + "、20 日 " + sg(E.benchPerf20, 1) + vol(E.benchAtrp) + "。" + (E.rows.some(x => x.s === "CIBR") ? "風險溫度計嘅「科技 vs 防守」係另外計，科技嗰邊用 RSPT、SMH、IGV，冇計 CIBR：佢同 IGV 有重疊，試過加入去亦冇變準。" : "")
-    : "波幅調整 = 10 日／20 日跑贏 NDX 幾多個自己嘅日均波幅（ATR%）；+1 或以上用綠框標出。科技排先，每邊按 20 日排。NDX 10 日 " + sg(E.benchPerf10, 1) + "、20 日 " + sg(E.benchPerf20, 1) + "。"));
+    : "波幅調整 = 10 日／20 日跑贏 NDX 幾多個自己嘅日均波幅（ATR%）；+1 或以上用綠框標出。科技排先，每邊按 20 日排。NDX 10 日 " + sg(E.benchPerf10, 1) + "、20 日 " + sg(E.benchPerf20, 1) + "。") + "板塊頁係同 SPY 比，呢度係同 NDX 比，所以同一隻 ETF 可以一邊贏、另一邊輸。")); box.append(more);
 }
 // 2026-12-22 用戶要求：防守板塊廣度走勢圖。XLP／XLU／XLV 各自有幾多成成份股企喺 EMA21 之上（tools/defbreadth.py → data.json defBreadth）
 // 轉紅門檻由回測揀（backtests/2026-12-22-def-breadth.md）：單睇一隻 ETF 冇一個數字前後兩段都啱用，三隻同時 80% 或以上企 EMA21 先啱
@@ -2245,7 +2244,7 @@ function renderSectorPage() {
   // 2026-12-23 用戶要求排序，2026-12-26 改叫「高 beta 排到低 beta」= 2018 年起每日同 SPY 一齊郁嘅幅度（beta），大嘅排先
   const ORD = ["XLK", "XLY", "XLF", "XLC", "XLI", "XLB", "XLE", "XLRE", "XLV", "XLU", "XLP", "SMH", "IGV", "CIBR"], ob = l => l.slice().sort((a, b) => ORD.indexOf(a.s) - ORD.indexOf(b.s));
   [vsSpy, own].forEach(f => { f("11 個板塊（高 beta 排到低 beta）", ob(E.sec)); f("科技入面（高 beta 排到低 beta）", ob(E.tech)); });
-  box.append(tw, foldNote("撳任何一行開大圖。對 SPY 嗰個表 = 跑贏或跑輸 SPY 幾多個百分點。廣度嗰個表淨係講隻 ETF 自己，唔同 SPY 比：佢嘅成份股有幾多 % 收市高過自己條 EMA21，一隻股計一票，唔理大細。前三欄係嗰段時間每日廣度嘅平均，唔用單獨一日，因為一兩日可以差好遠；而家 = 最近收市嗰日。由左睇到右，數字愈嚟愈大，即係企得住嘅股愈嚟愈多。佢唔代表之後會升。2026 年 12 月 24 日之前嘅日子，大部分用同一張成份股名單計返。"));
+  box.append(tw, foldNote("撳任何一行開大圖。對 SPY 嗰個表 = 跑贏或跑輸 SPY 幾多個百分點；主頁張 ETF 表係同 NDX 比，所以同一隻 ETF 可以一邊贏、另一邊輸。廣度嗰個表淨係講隻 ETF 自己，唔同 SPY 比：佢嘅成份股有幾多 % 收市高過自己條 EMA21，一隻股計一票，唔理大細。前三欄係嗰段時間每日廣度嘅平均，唔用單獨一日，因為一兩日可以差好遠；而家 = 最近收市嗰日。由左睇到右，數字愈嚟愈大，即係企得住嘅股愈嚟愈多。佢唔代表之後會升。2026 年 12 月 24 日之前嘅日子，大部分用同一張成份股名單計返。"));
   const q = el("ol", "sq"), qa = (h, ...n) => { const l = el("li"); l.append(el("b", null, h), ...n.filter(Boolean).map(x => el("div", null, x))); q.append(l); };
   qa("跑贏定跑輸大市？", "唔好只睇升跌，要減返 SPY 嘅升跌。");
   qa("前兩個月、近一個月、近一星期，方向係咪一致？", "最重要呢步：前兩個月同近一個月都強，先算一直強；得近一個月強，就係近月轉強；前兩個月強但近一個月弱，就係近月轉弱。近一星期用嚟睇有冇開始變。");
@@ -2507,7 +2506,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-29e";
+const PAGE_VER = "2026-12-29f";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
