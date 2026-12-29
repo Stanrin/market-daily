@@ -272,7 +272,7 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .brief .evrow.evtoday{background:var(--warn-soft)}
 .brief .evrow .evt{min-width:9.5em;color:var(--muted)}
 .brief .evrow .chip{padding:1px 8px;font-size:11.5px}
-.fx{display:block}.fx+.fx,b+.fx{margin-top:6px}.gcritd>.sub>.fx+.fx,.gcritd>.crit>.fx+.fx,#jrBakT .fx+.fx{margin-top:10px}.gcritd>.sub:last-child{margin-bottom:8px}.gstory .gsp{display:block}.gstory .gsp+.gsp{margin-top:16px}.gstory .fx+.fx{margin-top:9px}.gstory .gsp>b{display:block;font-size:12.5px;color:var(--muted)}.gstory .gsp.sum{padding-top:12px;border-top:1px solid var(--line);font-weight:600}.gtop .gstory{flex-basis:100%;box-sizing:border-box}.gstory{margin:4px 0 0;padding:9px 14px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;line-height:1.65;font-size:14px;text-wrap:pretty}
+.fx{display:block}.fx+.fx,b+.fx{margin-top:6px}.gcritd>.sub>.fx+.fx,.gcritd>.crit>.fx+.fx,#jrBakT .fx+.fx{margin-top:10px}.gcritd>.sub:last-child{margin-bottom:8px}.gstory .gsp{display:block}.gstory .gsp+.gsp{margin-top:16px}.gstory .fx+.fx{margin-top:9px}.gstory .gsp>b{display:block;font-size:12.5px;color:var(--muted)}.gstory .gst{margin-left:10px;font-weight:600}.gstory .gsp>b:has(+.gst){display:inline}.gstory .wls{--lw:6.4em;margin-top:6px}.gstory .wls b{font-weight:400;color:var(--muted)}.gstory .wls .fx{margin-top:4px}.gstory .gsp.sum{padding-top:12px;border-top:1px solid var(--line);font-weight:600}.gtop .gstory{flex-basis:100%;box-sizing:border-box}.gstory{margin:4px 0 0;padding:9px 14px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;line-height:1.65;font-size:14px;text-wrap:pretty}
 table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 .sptbl .adj{font-weight:700;font-size:1.12em;background:rgba(124,92,255,.10)}.sptbl td.adjn{font-weight:400}.sptbl b.etfhot{font-weight:800;font-size:1.12em;padding:1px 6px;border-radius:6px;background:rgba(52,199,89,.18);box-shadow:inset 0 0 0 1.5px currentColor}.sptbl td.adjn b{font-weight:800}.sptbl th.adj{color:var(--ink)}
 .sptbl th,.sptbl td{padding:4px 4px;text-align:right;white-space:nowrap}
@@ -1535,7 +1535,7 @@ function renderGlance() {
 // 2026-12-29 用戶要求：NDX 嗰行細字由「SMA50 上面第 N 日」改做離 SMA50 仲有幾遠；第 3 日睇落好似企穩，其實一日平時波幅就可以反轉
 function gapTo(nx) {
   if (nx.sma50 == null || !nx.close) return ""; const p = (nx.sma50 / nx.close - 1) * 100, q = Math.abs(p);
-  return (p <= 0 ? "再跌 " + pcTxt(q) + "% 就穿 SMA50" : "升 " + pcTxt(q) + "% 先返到 SMA50 上面") + (nx.atrp != null && q < nx.atrp ? "，少過平時一日波幅（" + fmt(nx.atrp, 1) + "%）" : "");
+  return (p <= 0 ? "再跌 " + pcTxt(q) + "% 就穿 SMA50" : "升 " + pcTxt(q) + "% 先返到 SMA50 上面") + (nx.atrp != null && q < nx.atrp ? "（平時一日上落約 " + fmt(nx.atrp, 1) + "%）" : "");
 }
 // 複製：瀏覽器唔准直接寫剪貼簿，就揀咗格入面啲字再複製；兩樣都唔得先叫人自己複製
 function copyTx(x, box, m, ok) {
@@ -1618,11 +1618,11 @@ function renderMag() {
   l1.append(el("span", "mlab2", "綜合評分"), el("b", "num " + lv[0], String(avg)), el("span", "of", "/100"), el("span", "chip " + lv[0], lv[1]));
   const bar = el("div", "mbar " + lv[0]), fill = el("i"); fill.style.width = Math.max(0, Math.min(100, avg)) + "%"; bar.append(fill); tk2.forEach(v => { const u = el("u"); u.style.left = v + "%"; bar.append(u); });
   // 2026-12-29 用戶要求：每行條 1 個月色條冇數字又冇同大市比，改做面頭一行寫贏定輸 NDX（同板塊 ETF 同一個計法）；貼住 SMA50 嗰啲寫埋，因為「幾隻企 SMA50 上」一日就可以變
-  const q = benchItem(), nxg = q && q.perf20 != null && q.atrp > 0 ? items.filter(i => i.perf20 != null && i.atrp > 0).map(i => [tick(i.s), i.perf20 / i.atrp - q.perf20 / q.atrp]) : [], n50s = items.filter(i => i.sma50 != null && i.close > 0 && i.atrp > 0 && Math.abs(i.sma50 / i.close - 1) * 100 < i.atrp).map(i => tick(i.s)), wx = el("div", "etfsum");
+  const q = benchItem(), nxg = q && q.perf20 != null && q.atrp > 0 ? items.filter(i => i.perf20 != null && i.atrp > 0).map(i => [tick(i.s), i.perf20 / i.atrp - q.perf20 / q.atrp]) : [], n50s = items.filter(i => i.sma50 != null && i.close > 0 && i.atrp > 0 && Math.abs(i.sma50 / i.close - 1) * 100 < i.atrp), nrT = (l, a, b) => l.length ? l.map(i => tick(i.s)).join("、") + " 喺" + a + "面少少，一日正常上落就可能" + b + "穿" : "", wx = el("div", "etfsum");
   if (nxg.length) wx.append(nxHead(), nxLine(nxg));
   // 2026-12-29 用戶要求隔行：企均線上面嗰句拆做兩行，貼住 SMA50 同未有 SMA200 嗰啲寫喺自己嗰行下面
-  const mh = el("b", "dbh", "企喺均線上面"), ml = el("div", "wls"), mr = (k, n, t) => { const x = el("div"), v = el("span", null, n + " 隻"); if (t) v.append(el("span", "fx" + (k === "SMA50" ? " m50" : ""), t)); x.append(el("b", null, k), v); ml.append(x); }, nw = items.filter(i => i.sma200 == null).map(i => tick(i.s)).join("、"); mh.append(el("span", "bdef", "（" + items.length + " 隻入面）"));
-  mr("SMA50", n50, n50s.length ? n50s.join("、") + " 離 SMA50 少過平時一日波幅，一日就可以轉邊" : ""); mr("SMA200", n200, nw && nw + " 上市未夠 200 日，未有 SMA200"); wx.append(mh, ml);
+  const mh = el("b", "dbh", "企喺均線上面"), ml = el("div", "wls"), mr = (k, n, t) => { const x = el("div"), v = el("span", null, n + " 隻"); [].concat(t).filter(Boolean).forEach(z => v.append(el("span", "fx" + (k === "SMA50" ? " m50" : ""), z))); x.append(el("b", null, k), v); ml.append(x); }, nw = items.filter(i => i.sma200 == null).map(i => tick(i.s)).join("、"); mh.append(el("span", "bdef", "（" + items.length + " 隻入面）"));
+  mr("SMA50", n50, [nrT(n50s.filter(i => i.close > i.sma50), "上", "跌"), nrT(n50s.filter(i => i.close <= i.sma50), "下", "升")]); mr("SMA200", n200, nw && nw + " 上市未夠 200 日，未有 SMA200"); wx.append(mh, ml);
   sum.append(l1, bar, wx,
     foldNote("綜合評分 100 分 = 均線位置 40 + 距 52W 高 20 + 1 個月對 NDX 20 + RSI 20，取 8 隻平均。60 分或以上 = 健康，50–59 = 中性，低過 50 = 受壓。為免喺邊界跳嚟跳去，要過界 5 分先轉標籤：向上要 55 分先轉中性、65 分先轉健康；向下要跌穿 55 分先離開健康、跌穿 45 分先轉受壓。分數條上兩條刻度，就係而家要去到幾多分先轉。評分係平均數，講 8 隻加埋有幾強，唔係升跌方向；之後大跌嘅機會，淨係睇頁頂「大跌風險」。贏、輸 = 20 個交易日升跌除以自己平時一日波幅（ATR(14)），再同 NDX 一樣計嘅數比，相差唔夠半日波幅就寫「差唔多」。"));   // 2026-12-18 用戶要求收埋
   box.append(sum);
@@ -2587,7 +2587,12 @@ function renderGauge() {
     ? "每條指標要連續 " + G_DAYS + " 個交易日企喺 EMA21 同一邊先算趨勢：企進取嗰邊 = 進攻，企另一邊 = 防守，未夠 " + G_DAYS + " 日 = 震盪。底層結構每項 1.5 分、表層風險偏好每項 1 分，進攻加分、防守減分，總分 ≥ +" + gt.th + " = 進攻環境，≤ -" + gt.th + " = 防守環境，其餘 = 中性（滿分 ±" + gt.of + "）。標住「反向」嘅企 EMA21 下面先係進取"
     : "每條指標要連續 " + G_DAYS + " 個交易日企喺 EMA21 同一邊先算趨勢。進攻減防守 ≥ +4 = 進攻環境，≤ -4 = 防守環境，其餘 = 中性");
   const gs = $("gStory"); gs.replaceChildren(); // 2026-12-22 用戶要求：分底層、表層兩段，再加一句總結（gaugeStory 用換行分段）
-  String(typeof D.gaugeStory === "string" ? D.gaugeStory : "").split("\n").map(x => x.trim()).filter(Boolean).forEach(x => { const m = /^(底層|表層|總結)：(.*)$/.exec(x), p = el("span", "gsp" + (m && m[1] === "總結" ? " sum" : "")); if (m) p.append(el("b", null, m[1])); fxs(p, cutTx(m ? m[2] : x, "；。")); gs.append(p); }); gs.hidden = !gs.childNodes.length;
+  String(typeof D.gaugeStory === "string" ? D.gaugeStory : "").split("\n").map(x => x.trim()).filter(Boolean).forEach(x => { const m = /^(底層|表層|總結)：(.*)$/.exec(x), p = el("span", "gsp" + (m && m[1] === "總結" ? " sum" : "")); if (m) p.append(el("b", null, m[1]));
+    // 2026-12-29 用戶話怪：底層、表層嘅整體狀態跟標題同一行，之後每個讀數一行（左邊名，右邊發生咩事）；舊寫法冇「名：」就照舊逐句一行
+    const q = cutTx(m ? m[2] : x, "；。"), nv = y => /^([^，：]{1,8})：(.+)$/.exec(y); let t = null;
+    if (!m || m[1] === "總結" || !q.some(nv)) fxs(p, q);
+    else q.forEach((y, i) => { const r = nv(y); if (!r) { t = null; p.append(el("span", i ? "fx" : "gst", y)); return; } if (!t) p.append(t = el("div", "wls")); const d = el("div"), [v, ...more] = cutTx(r[2], "，"); d.append(el("b", null, r[1]), el("span", null, v)); more.forEach(z => d.lastChild.append(el("span", "fx", z))); t.append(d); });
+    gs.append(p); }); gs.hidden = !gs.childNodes.length;
   const box = $("gRatios"); box.replaceChildren();
   if (gt.layered) {
     // 2026-12-22 用戶要求：拎走 US10Y 異常警報（隨機對照後同隨機日子冇分別，backtests/2026-12-22-unverified-list.md）
@@ -2605,7 +2610,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-29p";
+const PAGE_VER = "2026-12-29q";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
