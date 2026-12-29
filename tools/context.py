@@ -288,8 +288,14 @@ except Exception as ex:
     print("sectorPerf error (left out):", ex)
 # 9b. the same by 細分行業 (tags.json sub), since Liquid takes 資訊科技 only (2026-12-22, the user)
 try:
-    _sub = json.load(open("tags.json", encoding="utf-8")).get("sub", {}); g2 = {}
-    for s in luni: g2.setdefault(_sub.get(s) or "未分類", []).append(s)
+    # 2026-12-29 (the user found AVGO in 未分類): tags.json gets today's new names only later, in the text routine, so a new name takes the label that
+    # routine will give it: screen.json (other industries), then tools/it_names.json. Same order as tools/pool.py.
+    def _lab(p, k):
+        try: return json.load(open(p, encoding="utf-8")).get(k) or {}
+        except (OSError, ValueError): return {}
+    _sub, _scr, _nam, g2 = _lab("tags.json", "sub"), _lab("screen.json", "pass"), _lab("tools/it_names.json", "sub"), {}
+    for s in luni: g2.setdefault(_sub.get(s) or (_scr.get(s) or {}).get("sub") or _nam.get(s) or "未分類", []).append(s)
+    if g2.get("未分類"): print("subPerf no label yet:", g2["未分類"])
     sp = []
     for k, ss in g2.items():
         e = [s for s in ss if liq[s].get("close") is not None and liq[s].get("ema21") is not None]
