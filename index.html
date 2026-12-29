@@ -249,7 +249,7 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .bar i{position:absolute;top:0;bottom:0;border-radius:4px}
 .hist{display:flex;flex-direction:column;gap:8px}
 .hist details{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
-.hist summary{cursor:pointer;font-family:var(--f-num)}.hist .hm{display:inline-block;font-size:13px;color:var(--muted);margin-left:10px}.hist .hn{display:inline-block;min-width:3.4em}.hist .hd{min-width:4.4em}.hist details.gcritd{background:none;border:0;padding:0}#secBox th .sub{font-size:11px;font-weight:400;white-space:nowrap;margin:0}/* 2026-12-29 用戶：手機上兩個表嘅分隔唔夠明顯，所以每個表上面有標題，上下疊嗰陣拉開距離 */.sec2{display:grid;gap:36px;margin-top:28px}#sectors .s2h{margin:0 0 10px;padding-left:10px;border-left:4px solid var(--accent);font-size:17px;line-height:1.4}#sectors .s2h .sub{font-size:13px;font-weight:400;margin:0 0 0 6px}@media (min-width:1000px){#secBox th{height:54px;box-sizing:border-box;vertical-align:bottom}.sec2{gap:20px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.sec2 table{width:100%}}@media (max-width:520px){.hist details{padding:8px 10px}.hist summary{font-size:14px;white-space:nowrap}.hist .hm{font-size:12px;margin-left:6px}.hist .hd{min-width:4em}#secBox table{width:100%;min-width:0}#secBox th,#secBox td{position:static}#secBox th{white-space:normal;min-width:2.1em;vertical-align:bottom}#secBox th:first-child{white-space:nowrap}#secBox .h4{display:inline-block;width:2.1em}#secBox th,#secBox td{padding-left:5px;padding-right:5px}}
+.hist summary{cursor:pointer;font-family:var(--f-num)}.hist .hm{display:inline-block;font-size:13px;color:var(--muted);margin-left:10px}.hist .hn{display:inline-block;min-width:3.4em}.hist .hd{min-width:4.4em}.hist details.gcritd{background:none;border:0;padding:0}#secBox th .sub{font-size:11px;font-weight:400;white-space:nowrap;margin:0}/* 2026-12-29 用戶：手機上兩個表嘅分隔唔夠明顯，所以每個表上面有標題，上下疊嗰陣拉開距離 */.sec2{display:grid;gap:36px;margin-top:28px}#sectors .s2h{margin:0 0 10px;padding-left:10px;border-left:4px solid var(--accent);font-size:17px;line-height:1.4}#sectors .s2h .sub{font-size:13px;font-weight:400;margin:0 0 0 6px}@media (min-width:1000px){#secBox th{height:54px;box-sizing:border-box;vertical-align:bottom}.sec2{gap:20px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.sec2 table{width:100%}}@media (max-width:520px){.hist details{padding:8px 10px}.hist summary{font-size:14px;white-space:nowrap}.hist .hm{font-size:12px;margin-left:6px}.hist .hd{min-width:4em}#secBox table{width:100%;min-width:0}#secBox th,#secBox td{position:static}#secBox th{white-space:normal;min-width:2.1em;vertical-align:bottom}#secBox th:first-child{white-space:nowrap}#secBox .h4{display:inline-block;width:2.1em}#secBox th,#secBox td{padding-left:5px;padding-right:5px}}@media (max-width:345px){.hist summary{white-space:normal}}
 .drawer{position:fixed;inset:0;z-index:20;background:rgba(10,12,16,.45);display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;padding:max(16px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
 .sheet{background:var(--surface);border-radius:12px;width:100%;max-width:820px;padding:14px 16px;border:1px solid var(--line)}
 .sheet canvas{width:100%;height:240px;display:block;margin-top:8px}
@@ -432,7 +432,9 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
 .brief .strip .chip{border-radius:12px}/* 2026-12-27 用戶要求：焦點板塊個名同隻數之間用直線隔開；太長就喺掣入面轉行 */.brief .strip .chip.tap{display:inline-flex;align-items:center;max-width:100%;box-sizing:border-box;padding:0 10px;white-space:normal}.brief .strip .chip.tap b{align-self:stretch;display:flex;align-items:center;margin-left:9px;padding:2px 0 2px 9px;border-left:1px solid #5a6072}.brief .strip .chip.tap::before{flex:none}
 .jwarn{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
 @media (max-width:520px){
-  header.top .pages{flex:1 1 100%}header.top .pages .swap{flex:1;padding:6px 4px;font-size:14px}
+  header.top .pages{flex:1 1 100%;min-width:0;overflow-x:auto;scrollbar-width:none}header.top .pages .swap{flex:1 0 auto;padding:6px 2px;font-size:min(14px,3.9vw)}
+  /* 2026-12-29：板塊改名做「板塊vs大市」之後，有交易日誌掣嗰陣（五個掣）會闊過手機，所以字細少少 */
+  header.top .pages:has(#navJr:not([hidden])) .swap{padding:6px 1px;font-size:min(14px,3.3vw)}
   header.top .stamp{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}header.top .spacer{display:none}
   header.top .jump a{padding:5px 11px!important}
 }
@@ -450,7 +452,7 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
 
 <header class="top"><div class="wrap">
   <h1 class="vh">收市日報</h1>
-  <nav class="pages" aria-label="揀頁"><a class="swap" href="#main" id="navMain" aria-current="page">收市日報</a><a class="swap" href="#semi" id="navSemi" hidden>Semi-Liquid</a><a class="swap" href="#sectors" id="navSec" hidden>板塊</a><a class="swap" href="#gap" id="navGap">跳空高走</a><a class="swap" href="#journal" id="navJr" hidden>交易日誌</a></nav>
+  <nav class="pages" aria-label="揀頁"><a class="swap" href="#main" id="navMain" aria-current="page">收市日報</a><a class="swap" href="#semi" id="navSemi" hidden>Semi-Liquid</a><a class="swap" href="#sectors" id="navSec" hidden>板塊vs大市</a><a class="swap" href="#gap" id="navGap">跳空高走</a><a class="swap" href="#journal" id="navJr" hidden>交易日誌</a></nav>
   <span class="stamp" id="stamp">載入緊…</span>
   <span class="spacer"></span>
   <nav class="jump" aria-label="跳去">
@@ -511,7 +513,7 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
     <a class="panel semilink" id="semiLink" href="#semi" hidden><span id="semiLinkTxt"></span><b>睇獨立頁 →</b></a>
   </section>
   <section id="sectors" style="padding-top:16px">
-    <div class="sec-head"><h2>板塊</h2><span class="sub" id="secSub"></span></div>
+    <div class="sec-head"><h2>板塊vs大市</h2><span class="sub" id="secSub"></span></div>
     <div id="secBox"></div>
   </section>
   <section id="gap" style="padding-top:16px">
@@ -1669,7 +1671,7 @@ function renderEtfRel() {
   const more = el("details", "gcritd"), ms = el("summary", null, "睇 " + E.rows.length + " 隻 ETF 同 NDX 比"); more.id = "etfMore"; more.open = etfOpen == null ? !told : etfOpen; ms.addEventListener("click", () => { etfOpen = !more.open; }); t.style.marginTop = "8px";
   more.append(ms, t, foldNote((own
     ? "波幅調整 = 每隻自己 10 日／20 日升跌，除自己平時一日郁幾多（ATR%），再減 NDX 用同一計法嘅數；咁天生郁得少嘅防守股唔會因為大市跌就自動排前。0 以上即係以自己平時波幅計，抗跌過 NDX；+1 或以上用綠框標出。科技排先，每邊按 20 日排。NDX 10 日 " + sg(E.benchPerf10, 1) + "、20 日 " + sg(E.benchPerf20, 1) + vol(E.benchAtrp) + "。" + (E.rows.some(x => x.s === "CIBR") ? "風險溫度計嘅「科技 vs 防守」係另外計，科技嗰邊用 RSPT、SMH、IGV，冇計 CIBR：佢同 IGV 有重疊，試過加入去亦冇變準。" : "")
-    : "波幅調整 = 10 日／20 日跑贏 NDX 幾多個自己嘅日均波幅（ATR%）；+1 或以上用綠框標出。科技排先，每邊按 20 日排。NDX 10 日 " + sg(E.benchPerf10, 1) + "、20 日 " + sg(E.benchPerf20, 1) + "。") + "板塊頁係同 SPY 比，呢度係同 NDX 比，所以同一隻 ETF 可以一邊贏、另一邊輸。")); box.append(more);
+    : "波幅調整 = 10 日／20 日跑贏 NDX 幾多個自己嘅日均波幅（ATR%）；+1 或以上用綠框標出。科技排先，每邊按 20 日排。NDX 10 日 " + sg(E.benchPerf10, 1) + "、20 日 " + sg(E.benchPerf20, 1) + "。") + "「板塊vs大市」嗰頁係同 SPY 比，呢度係同 NDX 比，所以同一隻 ETF 可以一邊贏、另一邊輸。")); box.append(more);
 }
 // 2026-12-22 用戶要求：防守板塊廣度走勢圖。XLP／XLU／XLV 各自有幾多成成份股企喺 EMA21 之上（tools/defbreadth.py → data.json defBreadth）
 // 轉紅門檻由回測揀（backtests/2026-12-22-def-breadth.md）：單睇一隻 ETF 冇一個數字前後兩段都啱用，三隻同時 80% 或以上企 EMA21 先啱
@@ -2209,7 +2211,7 @@ function gapShow() { if (!gpRaw || Date.now() - gpAt > 6e4) gapLoad(); setTimeou
 function setView(jump) {
   jrNav(); const h = location.hash, jr = /^#journal/.test(h) && (!!ghCfg() || !!jrLink() || jrHas() || h === "#journal-setup"), on = !jr && /^#(semi|smallPanel)/.test(h) && !!(D && D.smallCap), wasS = semiOn(), wasJ = jrOn(), wasG = gapOn(), was = !mainOn(), gp = /^#gap/.test(h), sc = !jr && !on && /^#sectors/.test(h) && !!(D && D.sectorRel);
   document.body.classList.toggle("semi-on", on); document.body.classList.toggle("jr-on", jr); document.body.classList.toggle("sec-on", sc); document.body.classList.toggle("gap-on", gp);
-  const nm = jr ? "交易日誌" : gp ? "跳空高走" : sc ? "板塊" : on ? "Semi-Liquid" : "收市日報";
+  const nm = jr ? "交易日誌" : gp ? "跳空高走" : sc ? "板塊vs大市" : on ? "Semi-Liquid" : "收市日報";
   document.title = nm === "收市日報" ? nm : nm + " · 收市日報"; document.querySelector("header.top h1").textContent = nm;
   $("navSemi").hidden = !(D && D.smallCap); $("navSec").hidden = !(D && D.sectorRel); [["navMain", !on && !jr && !sc && !gp], ["navSec", sc], ["navSemi", on], ["navJr", jr], ["navGap", gp]].forEach(([k, z]) => { if (z) $(k).setAttribute("aria-current", "page"); else $(k).removeAttribute("aria-current"); }); spy();
   if (jr && !wasJ) jrShow();
@@ -2506,7 +2508,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-29f";
+const PAGE_VER = "2026-12-29g";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
