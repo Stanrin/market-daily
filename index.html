@@ -1854,7 +1854,7 @@ function jrNav() {
   const key = [c && c.repo, k, n, jrCan(), jrVia()].join("|"); if (s.dataset.k !== key) { s.dataset.k = key; jrSetUi(); }
 }
 // ---------- 日誌同步（2026-12-27 用戶要求：喺日報入面直接記，手機同電腦同步，朋友唔可以見到）----------
-// 紀錄 = 用戶自己嘅 GitHub 私人倉：trades.json {journal,trades:[…]}，reviews.json {單號:{id,d,k,mk,in,xk,out},_run:{on,n}}（淨係每週分析寫）。
+// 紀錄 = 用戶自己嘅 GitHub 私人倉：trades.json {journal,trades:[…]}，reviews.json {單號:{id,d,k,mk,in,xk,out},_run:{on,n}}（淨係自動分析寫）。
 // 倉名同鎖匙淨係存喺呢部機（jrKey），唔會寫入網頁或者網址。呢部機照舊存一份（JK），斷線都記到；每單用 u 最新嗰個版本。倉唔係私人就唔會放紀錄入去。
 const GK = "jrKey", GU = "jrUp", GR = "jrReviews", JD = "jrDraft", jrGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v && typeof v === "object" ? v : d; } catch (e) { return d; } };
 const jrSet_ = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
@@ -2042,6 +2042,7 @@ function jrCard(x) {
   c.append(h, el("div", "sub num", jrAct(x) + " " + fmt(x.px) + (x.stop ? " · 止蝕 " + fmt(x.stop) + "（" + pct((x.stop / x.px - 1) * 100) + "）" : "") + (x.rk ? " · 風險佔總資金 " + x.rk + "%" : "") + (x.xd ? " · 離場 " + fmt(x.xp) : "")));
   const mm = jrMkOf(x); if (mm) c.append(el("div", "sub", jrAct(x) + "前（" + jrMd(mm.d) + " 收市）：" + jrMkT(mm)));
   if (x.why) c.append(el("p", null, x.why)); if (x.note) c.append(el("p", "sub", "檢討：" + x.note)); const ra = jrRvBox(x); if (ra) c.append(ra);
+  if (ghCfg()) { const r = jrRvw(x) || {}, no = (k, n) => r[k] && Array.isArray(r[k].p) ? "" : n, z = [no("in", "入場"), x.xd && no("out", "離場")].filter(Boolean).join("、"); if (z) c.append(el("div", "sub", z + "分析未做，等下次朝早自動做")); } // 2026-12-29：用戶見到冇離場分析，唔知係未做定係壞咗
   const b = el("div", "jbtns"), mk = (n, fn) => { const k = el("button", null, n); k.type = "button"; k.addEventListener("click", fn); b.append(k); return k; };
   if (!x.xd) mk("記離場", e => {
     if (c.querySelector("form")) { c.querySelector("form").remove(); return; }
@@ -2063,7 +2064,7 @@ function jrRvBox(x) {
   if (r.in && Array.isArray(r.in.p)) P.push(["入場", r.in, r.k === jrHash([x.s, x.dir, x.d, x.px, x.stop, x.why])]); if (x.xd && r.out && Array.isArray(r.out.p)) P.push(["離場", r.out, r.xk === jrHash([x.xd, x.xp, x.xr, x.note])]); if (!P.length) return null;
   const d = el("details", "jrv"); d.open = jrSeen.has(x.id); d.addEventListener("toggle", () => { if (d.open) jrSeen.add(x.id); else jrSeen.delete(x.id); });
   d.append(el("summary", "sub", "睇" + P.map(q => q[0]).join("、") + "分析（" + [...new Set(P.map(q => jrMd(String(q[1].on))))].join("、") + " 做）"));
-  P.forEach(([n, o, same]) => { d.append(el("p", null, n + "：" + (o.sum || ""))); if (!same) d.append(el("p", "old", "呢段之後張單改過，下個星期六會再對。")); o.p.forEach(q => { const e = el("p", "sub"); e.append(el("span", "chip " + (JV[q.v] || ""), q.v), q.t); d.append(e); }); });
+  P.forEach(([n, o, same]) => { d.append(el("p", null, n + "：" + (o.sum || ""))); if (!same) d.append(el("p", "old", "呢段之後張單改過，下次自動分析會再對。")); o.p.forEach(q => { const e = el("p", "sub"); e.append(el("span", "chip " + (JV[q.v] || ""), q.v), q.t); d.append(e); }); });
   return d;
 }
 function jrTable(name, rows, key) {
@@ -2077,7 +2078,7 @@ function jrTable(name, rows, key) {
 }
 function jrDraw() {
   const a = jrList(), op = a.filter(x => !x.xd).sort((x, y) => y.d.localeCompare(x.d)), dn = a.filter(x => x.xd).sort((x, y) => y.xd.localeCompare(x.xd)), gh = !!ghCfg(), rn = gh ? jrGet(GR, {})._run : null; ghSay(!!ghRun);
-  const ro = rn && Date.parse(jrToday()) - Date.parse(rn.on) > 8 * 864e5; $("jrRun").hidden = !rn; $("jrRun").className = ro ? "warn" : "sub"; if (rn) $("jrRun").textContent = ro ? "上次分析係 " + jrMd(String(rn.on)) + "，之後冇再做到。可以喺對話叫 Claude 補做" : "逢星期六朝早自動分析，上次 " + jrMd(String(rn.on));
+  const ro = rn && Date.parse(jrToday()) - Date.parse(rn.on) > 3 * 864e5; $("jrRun").hidden = !rn; $("jrRun").className = ro ? "warn" : "sub"; if (rn) $("jrRun").textContent = ro ? "上次分析係 " + jrMd(String(rn.on)) + "，之後冇再做到。可以喺對話叫 Claude 補做" : "星期二至六朝早自動分析，上次 " + jrMd(String(rn.on));
   $("jrAskW").hidden = gh; $("jrBak").querySelector("summary b").textContent = gh ? "搬舊紀錄同備份" : "備份同搬機"; $("jrBakT").hidden = gh;
   $("jrOpenHead").textContent = "揸緊（" + op.length + "）"; $("jrDoneSum").textContent = "已完成（" + dn.length + "）";
   $("jrOpen").replaceChildren(...(op.length ? op.map(jrCard) : [el("div", "empty", "未有紀錄。")])); $("jrDone").replaceChildren(...(dn.length ? dn.map(jrCard) : [el("div", "empty", "未有紀錄。")]));
@@ -2533,7 +2534,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-29h";
+const PAGE_VER = "2026-12-29i";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
