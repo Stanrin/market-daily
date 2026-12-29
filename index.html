@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-HK" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#171a21"><link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="收市日報"><meta name="application-name" content="收市日報"><style>:root{color-scheme:dark;background:#0f1115;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}/* 2026-12-23 用戶要求：警號標籤要顯眼 → 實色底、粗體；警號嗰行前面加一個 ⚠ */
 .tag-earn,.sigw .chip.warn{background:#f5b13d!important;color:#1c1300!important;font-weight:700}
 .tag-grace,.sigw .chip.down{background:#d3353a!important;color:#fff!important;font-weight:700}
-#dStats .sigrow{justify-content:flex-start;gap:4px;border:0;padding:0}
+#dStats>div>span:first-child{white-space:nowrap}#dStats .sigrow{justify-content:flex-start;gap:4px;border:0;padding:0}
 .tag-low1,.tag-low2{font-size:10.5px;border-radius:4px;padding:0 5px;font-family:var(--f-body);white-space:nowrap;font-weight:700}.tag-low1,.sigw .chip.low1{background:#a9d36b!important;color:#16230a!important;font-weight:700}.tag-low2,.sigw .chip.low2{background:#1f8f55!important;color:#fff!important;font-weight:700}
 .tgw,.sigw{align-items:center}.tgw:not(:empty)::before,.sigw:not(:empty)::before{content:"\26A0\FE0E";color:var(--warn);font-size:13px;line-height:1;margin-right:1px}
 </style></head><body>
@@ -71,7 +71,7 @@ body:not(.jr-on) #journal,body.jr-on main>section:not(#journal),body.jr-on nav.j
 .jform input,.jform select,.jform textarea,#jrIO{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-width:0;box-sizing:border-box}.jform textarea,#jrIO{min-height:68px;resize:vertical}#jrAskT{width:100%;min-height:120px;margin-top:8px;box-sizing:border-box;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}.jform [hidden],#jrAskW [hidden]{display:none!important}.jform .jchk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px;cursor:pointer}.jform .jchk input{width:18px;height:18px;flex:none;accent-color:var(--accent)}#jrStatBox table{min-width:0;width:100%}#jrStatBox th,#jrStatBox td{padding:7px 6px;min-width:0;width:auto;position:static}#jrStatBox th:first-child,#jrStatBox td:first-child{width:30%}@media (max-width:480px){#jrStatBox th,#jrStatBox td{font-size:12px;padding:7px 3px}#jrStatBox th{white-space:normal;vertical-align:bottom}#jrStatBox th,#jrStatBox td:first-child{word-break:keep-all}#jrStatBox th:first-child,#jrStatBox td:first-child{width:auto}}.jform .jxt{display:grid;grid-template-columns:subgrid;gap:10px 12px;border-left:3px solid var(--accent);padding-left:10px}
 .jsure{border:1px solid var(--warn);border-radius:10px;padding:12px;font-size:15px}.jsure>div:not(.jbtns){display:grid;grid-template-columns:7.5em 1fr;gap:8px;margin-top:6px}.jsure>div>span:last-child{overflow-wrap:anywhere;white-space:pre-wrap}.jform.sure>.jbtns{display:none}
 .jbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.jbtns .pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}.jerr{color:var(--down,#e5484d);font-size:13px}
-body.jr-own #journal>:not(#jrSet):not(.sec-head){display:none!important}#jrSt.ok{color:var(--up)}#jrSt.bad,#jrRun.warn,.jrv .old{color:var(--warn)}.jrv{margin-top:8px}.jrv>summary{cursor:pointer;padding:4px 0}.jcard>.jbtns{margin-top:14px}.jcard>.jrv+.jbtns{margin-top:18px}.jrv p .chip{margin-right:6px}#jrSet>summary{cursor:pointer}#jrSet .gcritd{margin-top:10px}#jrSet .gcritd li{margin:4px 0}#jrSet .gcritd a{color:var(--accent)}.jcard .jh+.sub{margin-top:5px}#jrSet .jbtns a.alt{background:transparent;color:var(--accent)}#jrSet .jbtns a{display:inline-block;text-decoration:none;border:1px solid var(--accent);border-radius:8px;padding:6px 12px;background:var(--accent);color:#fff;font-weight:600}.jcard{border-top:1px solid var(--line);padding:10px 0}.jcard:first-child{border-top:0;padding-top:0}.jcard .jh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.jcard .jh b{font-size:16px}.jcard p{margin:6px 0 0;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+body.jr-own #journal>:not(#jrSet):not(.sec-head){display:none!important}#jrSt.ok{color:var(--up)}#jrSt.bad,#jrRun.warn,.jrv .old{color:var(--warn)}.jrv{margin-top:8px}.jrv>summary{cursor:pointer;padding:4px 0}.jcard>.jbtns{margin-top:14px}.jcard>.jrv+.jbtns{margin-top:18px}.jrv p .chip{margin-right:6px}#jrSet>summary{cursor:pointer}#jrSet .gcritd{margin-top:10px}#jrSet .gcritd li{margin:4px 0}#jrSet .gcritd a{color:var(--accent)}.jcard .jh+.sub{margin-top:8px}.jcard>.sub+.sub{margin-top:12px}.jcard .fx+.fx{margin-top:4px}.jheat .sub{margin-top:6px}#jrAcc{margin-top:10px}#jrStatBox>.gcritd{margin-bottom:4px}#jrSet .jbtns a.alt{background:transparent;color:var(--accent)}#jrSet .jbtns a{display:inline-block;text-decoration:none;border:1px solid var(--accent);border-radius:8px;padding:6px 12px;background:var(--accent);color:#fff;font-weight:600}.jcard{border-top:1px solid var(--line);padding:10px 0}.jcard:first-child{border-top:0;padding-top:0}.jcard .jh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.jcard .jh b{font-size:16px}.jcard p{margin:6px 0 0;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
 .jheat{margin:0 0 10px;font-size:14px;line-height:1.6}.jheat b{font-size:18px}#jrStat td .jn{display:block;font-size:11px;color:var(--muted);white-space:nowrap}#jrStat .tblbox{margin-top:10px}#jrStat td:first-child{white-space:normal}
 @media (max-width:720px){.jform{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){header.top .swap{padding:3px 9px;font-size:13px}}
@@ -84,12 +84,12 @@ body:not(.gap-on) #gap,body.gap-on main>section:not(#gap),body.gap-on nav.jump,b
 .gp-top{display:flex;align-items:baseline;gap:8px}.gp-top b{font:700 18px/1.2 var(--f-num)}.gp-nm{color:var(--muted);font-size:13px;flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gp-big{color:var(--accent);font-size:12.5px;white-space:nowrap}
 .gp-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.gp-chips span{font-size:12px;border-radius:999px;padding:1px 9px;background:var(--accent-soft);color:var(--ink)}.gp-chips .s{background:var(--bg);color:var(--muted)}.gp-chips .d{background:var(--warn-soft);color:var(--warn);font-weight:600}.gp-chips.brk{margin:0 0 6px}.gp-chips .x{background:var(--down-soft);color:var(--down);font-weight:600;font-size:13px;padding:2px 10px}
 .gp-nums{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}.gp-nums>div{grid-column:span 2}.gp-nums>div:nth-child(4),.gp-nums>div:nth-child(5){grid-column:span 3}.gp-nums div{background:var(--bg);border-radius:10px;padding:6px 8px;min-width:0}.gp-nums b{display:block;font:600 15px/1.3 var(--f-num)}.gp-nums span{color:var(--muted);font-size:11.5px}.gp-nums .up{color:var(--up)}.gp-nums>.full{grid-column:1/-1}.gp-nums .lv{margin:0;font-size:14px;line-height:1.75}.gp-nums .lv:nth-child(-n+2){margin-left:-.45em}.gp-nums .lv+.lv{margin-top:9px}.gp-nums .lv b{display:inline;font-size:15px}.gp-nums .lv span{font-size:12px}.gp-nums .off b{color:var(--muted)}@media (max-width:420px){.gp-nums>div,.gp-nums>div:nth-child(4){grid-column:span 3}.gp-nums>div:nth-child(5){grid-column:1/-1}}
-.gp-why{margin-top:10px;font-size:14.5px;line-height:1.6}.gp-why span{color:var(--muted);font-size:12px;margin-right:6px}.gp-src{margin-top:6px;display:flex;flex-direction:column;gap:2px}.gp-src a{color:var(--muted);font-size:12.5px;line-height:1.7;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gp-src a:hover{color:var(--ink);text-decoration:underline}
+.gp-why{margin-top:10px;font-size:14.5px;line-height:1.6}.gp-why>span{color:var(--muted);font-size:12px}.gp-src{margin-top:6px;display:flex;flex-direction:column;gap:2px}.gp-src a{color:var(--muted);font-size:12.5px;line-height:1.7;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gp-src a:hover{color:var(--ink);text-decoration:underline}
 .gp-none{color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:10px;padding:14px;margin-top:12px}.gp-day .gp-none{margin-top:0}.gp-mini{display:block;width:100%;height:150px;margin-top:10px;border-radius:6px}
 /* 2026-12-27 用戶要求：最頂三行講大市；每日先估後睇（未撳之前主頁其他內容收埋） */
 body.ask-on:not(.semi-on):not(.sec-on):not(.jr-on):not(.gap-on) main>section:not(#glance),body.ask-on:not(.semi-on):not(.sec-on):not(.jr-on):not(.gap-on) nav.jump,body.ask-on:not(.semi-on):not(.sec-on):not(.jr-on):not(.gap-on) main>.fine,body.ask-on:not(.semi-on):not(.sec-on):not(.jr-on):not(.gap-on) main>details,body.ask-on #glRows,body.ask-on #glNote,body.ask-on #glLog,body.ask-on #briefStrip,body.ask-on #stFold,body.ask-on #evWrap{display:none!important}
 #glance #briefStrip{border-top:1px solid var(--line);padding-top:10px;margin-bottom:4px}
-.glrow{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:0 10px;padding:9px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;cursor:pointer}.glrow:first-child{border-top:0;padding-top:2px}.glrow .k{color:var(--muted);font-size:14px;line-height:1.6}.glrow .v{font-size:16px;font-weight:600;line-height:1.45}.glrow .v .ln{display:block}.glrow .v .up{color:var(--up)}.glrow .v .down{color:var(--down)}.glrow .d{grid-column:2;color:var(--muted);font-size:12.5px;line-height:1.5}
+.glrow{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:4px 10px;padding:12px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;cursor:pointer}.glrow:first-child{border-top:0;padding-top:2px}.glrow .k{color:var(--muted);font-size:14px;line-height:1.6}.glrow .v{font-size:16px;font-weight:600;line-height:1.45}.glrow .v .ln{display:block}.glrow .v .ln+.ln{margin-top:2px}.glrow .d .fx+.fx{margin-top:4px}.glrow .v .up{color:var(--up)}.glrow .v .down{color:var(--down)}.glrow .d{grid-column:2;color:var(--muted);font-size:12.5px;line-height:1.5}
 .glask p{margin:0 0 10px;font-size:16px;font-weight:600}.glask .bt{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}.glask .now{font-size:14.5px;margin-bottom:4px}.glask .bt button{font:600 17px/1.2 var(--f-body);padding:14px 4px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.glask .bt button:hover,.glask .bt button:focus-visible{border-color:var(--accent)}
 .glsee{margin:0 0 14px}.glsee .glb+.glb{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.glsee .glq{font-size:14.5px;font-weight:600;margin-bottom:6px}.glsee .ftile{padding:7px 8px 6px}.glsee .ftile .th{font-size:14px}.glsee .ftile canvas{aspect-ratio:2/1}.glsee .strip{margin:0}.glleg{display:flex;flex-wrap:wrap;gap:0 12px;font-size:12px;color:var(--muted);margin-top:4px}.glleg i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:4px;vertical-align:3px}.glchips{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:6px}.glsb{flex:0 1 calc(var(--n)*152px);min-width:0}.glsb>.sub{font-size:12.5px;font-weight:600;margin-bottom:4px}.glsb>div:last-child{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}.glchips .chip{cursor:pointer;font-size:12.5px;display:flex;flex-direction:column;border-radius:8px;padding:4px 9px;line-height:1.5;white-space:normal}.glchips .tsub{margin:0;font-size:11.5px;white-space:normal}.glpile{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}.glgrp{--c:#4a4f5e;flex:var(--n) 1 calc(var(--n)*165px);min-width:min(190px,100%);box-sizing:border-box;border:1px solid var(--c);border-radius:9px;overflow:hidden}.glgrp.up{--c:#1b7f4f}.glgrp.down{--c:#b9373c}.glgrp>b{display:block;padding:5px 11px;font-size:14px;font-weight:700;background:var(--c);color:#fff}.glgrp .glchips{margin:0;padding:9px 11px 11px}@media (max-width:520px){.glgrp{flex-basis:100%}.glsb{flex-basis:100%}}@media (min-width:760px){.glsee{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.glsee .glb+.glb{margin-top:0;padding-top:0;border-top:0}.glsee .glb:nth-child(3){grid-column:1/-1}}
 .gllnk{border:0;background:none;color:var(--accent);font:500 13px/1.6 var(--f-body);padding:4px 0;margin:6px 14px 0 0;cursor:pointer}.gllog{margin:8px 0 0;padding-left:1.2em;font-size:13.5px;line-height:1.7}.gllog .glh{list-style:none;margin:6px 0 0 -1.2em;font-weight:700}#glIO{width:100%;height:64px;margin-top:6px;font-size:12px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
@@ -207,12 +207,12 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .tag-sub{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}
 .tag-lead{font-size:10.5px;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}
 .tag-rs{font-size:10.5px;color:var(--up);background:var(--up-soft);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}
-.tag-vol{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}.othw{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}.othw>div{flex:0 1 calc(var(--n)*200px);min-width:0;border:1px solid #4a4f5e;border-radius:9px;overflow:hidden}.othw .osh{padding:5px 10px;font-size:14px;font-weight:700;background:#d9dce6;color:#14161c}.othw .osh .num{margin-left:7px;font-size:12.5px;font-weight:600;color:#4a4f5e;font-family:var(--f-body)}.othg{display:flex;flex-wrap:wrap;gap:1px;background:var(--line)}.oth{flex:1 1 170px;min-width:0;padding:7px 10px;background:var(--surface)}@media(max-width:640px){.othw{gap:12px 8px}.othw>div{flex-basis:100%}.othw>.one{flex:1 1 calc(50% - 4px)}.oth{flex-basis:calc(50% - 1px)}}.oth .r1{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}.oth .tag-sub{margin-left:0}.oth .gmove{font-size:11px;font-weight:600;padding:0 7px;border-radius:999px;background:var(--up-soft);color:var(--up)}.fgrid .gsub .gmove.odd{margin-left:0}.fgrid .gsub .gmove.off{background:none;border:1px solid #8b90a0;color:#4a4f5e}.sleg .tks .gmove.off,.oth .gmove.off{background:none;border:1px solid var(--line);color:var(--muted)}.fgrid .gsub .gmove.solo{background:#2b5c9e;border-color:#2b5c9e;color:#fff}.sleg .tks .gmove.solo,.oth .gmove.solo{background:rgba(91,157,255,.17);border-color:transparent;color:var(--ema)}.oth .bz{font-size:12.5px;margin-top:2px}.oth{cursor:pointer}.oth:hover,.oth:focus-visible{box-shadow:inset 0 0 0 2px var(--accent);outline:none}.oth .ts{display:flex;gap:10px;margin-top:3px;font-size:12px;color:var(--muted)}.oth .ts b{color:var(--ink)}.tkl{cursor:pointer}.tkt{text-decoration:underline dotted;text-underline-offset:3px}.tkl:hover,.tkl:focus-visible{color:var(--accent);outline:none}
+.tag-vol{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:6px;font-family:var(--f-body);white-space:nowrap}.othw{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}.othw>div{flex:0 1 calc(var(--n)*200px);min-width:0;border:1px solid #4a4f5e;border-radius:9px;overflow:hidden}.othw .osh{padding:5px 10px;font-size:14px;font-weight:700;background:#d9dce6;color:#14161c}.othw .osh .num{margin-left:7px;font-size:12.5px;font-weight:600;color:#4a4f5e;font-family:var(--f-body)}.othg{display:flex;flex-wrap:wrap;gap:1px;background:var(--line)}.oth{flex:1 1 170px;min-width:0;padding:7px 10px;background:var(--surface)}@media(max-width:640px){.othw{gap:12px 8px}.othw>div{flex-basis:100%}.othw>.one{flex:1 1 calc(50% - 4px)}.oth{flex-basis:calc(50% - 1px)}}.oth .r1{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}.oth .tag-sub{margin-left:0}.oth .gmove{font-size:11px;font-weight:600;padding:0 7px;border-radius:999px;background:var(--up-soft);color:var(--up)}.fgrid .gsub .gmove.odd{margin-left:0}.fgrid .gsub .gmove.off{background:none;border:1px solid #8b90a0;color:#4a4f5e}.sleg .tks .gmove.off,.oth .gmove.off{background:none;border:1px solid var(--line);color:var(--muted)}.fgrid .gsub .gmove.solo{background:#2b5c9e;border-color:#2b5c9e;color:#fff}.sleg .tks .gmove.solo,.oth .gmove.solo{background:rgba(91,157,255,.17);border-color:transparent;color:var(--ema)}.oth .bz{font-size:12.5px;margin-top:2px}.oth{cursor:pointer}.oth:hover,.oth:focus-visible{box-shadow:inset 0 0 0 2px var(--accent);outline:none}.oth .ts{display:flex;gap:10px;margin-top:3px;font-size:12px;color:var(--muted)}.oth .ts b{color:var(--ink)}.oth .ts+.ts{margin-top:2px}.tkl{cursor:pointer}.tkt{text-decoration:underline dotted;text-underline-offset:3px}.tkl:hover,.tkl:focus-visible{color:var(--accent);outline:none}
 .sleg .tks .subn{color:var(--ink);font-family:var(--f-body);font-weight:500;margin-right:6px}
 .sleg .tks{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
 .tkb{cursor:pointer;padding:2px 6px;border:1px solid var(--line);border-radius:6px;color:var(--ink);line-height:1.5}
 .tkb:hover,.tkb:focus-visible{border-color:var(--accent,#4f6bed);outline:none}
-.magsum{padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}.magsum .magscore{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:2px}.magsum .magscore b{color:var(--ink);font-family:var(--f-num);font-size:22px}.magsum .etfsum .dbh{color:var(--ink)}.magsum .m50{margin-top:3px}.magsum .magscore .chip{margin-left:8px;vertical-align:4px}.magsum .maghint{font-size:11.5px;margin-top:3px}
+.magsum{padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}.magsum .magscore{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:2px}.magsum .magscore b{color:var(--ink);font-family:var(--f-num);font-size:22px}.magsum .etfsum{margin-top:12px;color:var(--ink)}.magsum .etfsum .wls{--lw:4.2em}.magsum .m50{margin-top:2px}.magsum .magscore .chip{margin-left:8px;vertical-align:4px}.magsum .maghint{font-size:11.5px;margin-top:3px}
 :is(#filterBody,#semiBody) td:first-child{white-space:normal;min-width:8.5em;max-width:15em}
 .tgs{display:flex;flex-wrap:wrap;gap:3px 4px;margin-top:3px}
 .tgs>span{margin-left:0}
@@ -224,7 +224,7 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
 @media (max-width:760px){.split{grid-template-columns:1fr}}
 .ps>.pos{flex-basis:100%}.lnw{display:block;line-height:1.6}.lnw.up{color:var(--up)}.lnw.down{color:var(--down)}.lnw b{font-weight:700}.lnw span{white-space:nowrap;color:inherit}.sigrow{display:flex;flex-wrap:wrap;gap:3px;flex-basis:100%;width:100%;margin-top:3px}.sigrow:empty{display:none}.volrow{display:block;flex-basis:100%;width:100%;margin-top:3px}
-#semiText .toptwo{margin-bottom:12px}.brief.toptwo .strip{margin:0}.strip .chgln{font-size:13.5px;line-height:1.6;padding-top:1px}.mvl{display:grid;grid-template-columns:3.4em 1fr;gap:10px;padding:8px 10px;border:1px solid var(--line);border-left:3px solid var(--muted);border-radius:8px;background:var(--bg)}.mvl+.mvl{margin-top:8px}.mvl b{color:var(--ink);font-weight:700}.mvl.now{border-left-color:var(--accent)}.mvl.now b{color:var(--accent)}.mvl.near{border-left-color:var(--warn)}.mvl.near b{color:var(--warn)}.mvl li ul{margin-top:3px}.chgln .gcritd{margin-top:6px}.chgln ul{margin:0;padding-left:1.15em}.chgln li+li{margin-top:3px}.chgln li::marker{color:var(--muted)}.brief .strip a.chip{text-decoration:none;cursor:pointer}
+#semiText .toptwo{margin-bottom:12px}.brief.toptwo .strip{margin:0}.strip .chgln{font-size:13.5px;line-height:1.6;padding-top:1px}.mvl{display:grid;grid-template-columns:3.4em 1fr;gap:10px;padding:8px 10px;border:1px solid var(--line);border-left:3px solid var(--muted);border-radius:8px;background:var(--bg)}.mvl+.mvl{margin-top:10px}.mvl b{color:var(--ink);font-weight:700}.mvl.now{border-left-color:var(--accent)}.mvl.now b{color:var(--accent)}.mvl.near{border-left-color:var(--warn)}.mvl.near b{color:var(--warn)}.mvl li ul{margin-top:6px}.chgln .gcritd{margin-top:10px}.chgln ul{margin:0;padding-left:1.15em}.chgln li+li{margin-top:9px}.chgln li li+li{margin-top:7px}.chgln li>.fx{color:var(--muted)}.chgln li>.fx+.fx{margin-top:4px}.chgln li::marker{color:var(--muted)}@media(max-width:520px){.mvl{grid-template-columns:1fr;gap:6px}.brief .evrow{gap:1px 8px}.brief .evlist{gap:12px}.brief .evrow .evname{flex-basis:100%}}.brief .strip a.chip{text-decoration:none;cursor:pointer}
 /* 手機：頂部跳去一行打橫掃（唔再兩行食位）；Mag 7 每行改做上下兩層，詳情用返全寬 */
 @media (max-width:600px){
   /* 2026-12-12 用戶話「歷史」突出畫面、Filter 後半被遮：改做兩行格仔，全部睇得晒 */
@@ -234,12 +234,12 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
 .taglist{display:flex;flex-wrap:wrap;gap:6px}
 .summary{white-space:pre-wrap;line-height:1.75;max-width:72ch}
-.summary .sumsec{white-space:normal;margin-top:14px}
+.summary .sumsec{white-space:normal;margin-top:20px}
 .summary .sumsec:first-child{margin-top:0}
-.summary .sumsec h4{margin:0 0 4px;font-size:14px;color:var(--accent)}
+.summary .sumsec h4{margin:0 0 8px;font-size:14px;color:var(--accent)}
 .summary .sumsec p{margin:0}
 .summary .sumsec ul{margin:0;padding-left:18px}
-.summary .sumsec li{margin:3px 0}
+.summary .sumsec li{margin:10px 0}.summary .sumsec li .fx{margin-top:4px}
 .summary .sumsec li b{font-weight:600}
 .rank{display:grid;grid-template-columns:24px 64px minmax(0,1fr) 68px;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line)}
 .rank:last-child{border-bottom:0}
@@ -267,12 +267,12 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .brief{padding:14px 16px}
 .brief h3{margin:14px 0 6px}
 .brief #evWrap h3 .sub{font-weight:400;font-size:12px}
-.brief .evlist{display:flex;flex-direction:column;gap:2px;font-size:13.5px}
+.brief .evlist{display:flex;flex-direction:column;gap:8px;font-size:13.5px}
 .brief .evrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:4px 8px;border-radius:6px}
 .brief .evrow.evtoday{background:var(--warn-soft)}
 .brief .evrow .evt{min-width:9.5em;color:var(--muted)}
 .brief .evrow .chip{padding:1px 8px;font-size:11.5px}
-.gstory .gsp{display:block}.gstory .gsp+.gsp{margin-top:8px}.gstory .gsp>b{display:block;font-size:12.5px;color:var(--muted)}.gstory .gsp.sum{padding-top:8px;border-top:1px solid var(--line);font-weight:600}.gtop .gstory{flex-basis:100%;box-sizing:border-box}.gstory{margin:4px 0 0;padding:9px 14px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;line-height:1.65;font-size:14px;text-wrap:pretty}
+.fx{display:block}.fx+.fx,b+.fx{margin-top:6px}.gcritd>.sub>.fx+.fx,.gcritd>.crit>.fx+.fx,#jrBakT .fx+.fx{margin-top:10px}.gcritd>.sub:last-child{margin-bottom:8px}.gstory .gsp{display:block}.gstory .gsp+.gsp{margin-top:16px}.gstory .fx+.fx{margin-top:9px}.gstory .gsp>b{display:block;font-size:12.5px;color:var(--muted)}.gstory .gsp.sum{padding-top:12px;border-top:1px solid var(--line);font-weight:600}.gtop .gstory{flex-basis:100%;box-sizing:border-box}.gstory{margin:4px 0 0;padding:9px 14px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;line-height:1.65;font-size:14px;text-wrap:pretty}
 table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 .sptbl .adj{font-weight:700;font-size:1.12em;background:rgba(124,92,255,.10)}.sptbl td.adjn{font-weight:400}.sptbl b.etfhot{font-weight:800;font-size:1.12em;padding:1px 6px;border-radius:6px;background:rgba(52,199,89,.18);box-shadow:inset 0 0 0 1.5px currentColor}.sptbl td.adjn b{font-weight:800}.sptbl th.adj{color:var(--ink)}
 .sptbl th,.sptbl td{padding:4px 4px;text-align:right;white-space:nowrap}
@@ -328,7 +328,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 .sleg .row+.row{margin-top:12px}
 .sleg .sw{width:12px;height:12px;border-radius:3px}
 .sleg .tks{grid-column:2/-1;color:var(--muted);font-size:12px;font-family:var(--f-num);overflow-wrap:anywhere}
-.etfsum{font-size:14px;line-height:1.6;margin-bottom:4px}.etfsum .dbh{display:block;margin-bottom:4px}.etfsum .etl{display:grid;grid-template-columns:2.4em 1fr;gap:8px;margin-top:2px}.etfsum .etl>b{color:var(--muted)}
+.etfsum{font-size:14px;line-height:1.6;margin-bottom:4px}.etfsum .dbh{display:block;margin-bottom:6px}.etfsum .wls+.dbh{margin-top:16px}.etfsum .etl{display:grid;grid-template-columns:2.4em 1fr;gap:8px}.etfsum .etl+.etl{margin-top:12px}.etfsum .etl>b{color:var(--muted)}.wls{--lw:3.4em;display:grid;gap:6px}.wls>div{display:grid;grid-template-columns:var(--lw) minmax(0,1fr);gap:8px}.wls .tkl{justify-self:start;text-decoration:underline dotted;text-underline-offset:3px}.wls b.up{color:var(--up)}.wls b.down{color:var(--down)}.wls .fx{color:var(--muted);font-size:12.5px}
 
 .gtop{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;cursor:pointer;list-style:none}
 .gtop::-webkit-details-marker{display:none}
@@ -365,7 +365,7 @@ table.sptbl{min-width:0;width:100%;font-size:12.5px;margin:4px 0 14px}
 .cwrap{position:relative;margin-top:6px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#2a2e38}
 #cChart{display:block;width:100%;height:min(86vh,780px);min-height:600px;touch-action:pan-y}
 .cmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#2a2e38;color:#9aa1b0}
-.cinfo{font-size:12px;color:var(--muted);min-height:18px;margin-top:6px;white-space:normal;line-height:1.5;word-spacing:2px}
+.cinfo{font-size:12px;color:var(--muted);min-height:18px;margin-top:6px;white-space:normal;line-height:1.5;word-spacing:2px}.cinfo .fx+.fx{margin-top:4px}
 @media (max-width:520px){header.top .jump{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}header.top .jump::-webkit-scrollbar{display:none}header.top .jump a{flex:none;padding:3px 10px!important}header.top .wrap{padding-block:6px;row-gap:4px}.tblbox th:first-child,.tblbox td:first-child{position:sticky;left:0;z-index:1;background:var(--surface)}.tblbox table{font-size:11.5px}}
 #dLegend span{cursor:pointer;user-select:none}#dLegend span.off{opacity:.35;text-decoration:line-through}
 /* 2026-12-18 用戶要求：執靚排版（重點內容不變）。只改外觀，唔改任何數據或文字 */
@@ -397,7 +397,7 @@ details.ftblw .tblbox{margin-bottom:0!important;border:0;box-shadow:none}
 .mgrid .ftile .pos,.mgrid .ftile .ps .pos span{font-size:12.5px;padding:0;line-height:1.6}
 #etfBox tr.etftech td{background:rgba(139,92,246,.08)}
 .defbr{margin-bottom:16px;padding:12px;border:1px solid var(--line);border-radius:10px}.defbr.hot{border-color:var(--down);box-shadow:inset 3px 0 0 var(--down)}.defbr .dbh{display:block;font-size:14px}.defbr.hot .dbh,.defbr.hot .dbst{color:var(--down)}.defbr .sptbl{margin:4px 0 6px}.defbr .dbst{font-size:12.5px;color:var(--muted);margin-bottom:8px}.defbr .mcwrap{max-width:560px}.dbpair{display:grid;grid-template-columns:minmax(0,1fr);column-gap:12px}@media(min-width:760px){.dbpair.two{grid-template-columns:repeat(2,minmax(0,1fr))}}.mchart .tc{stroke:#2fb8a6;fill:#2fb8a6}.mchart text.tc{stroke:none}:is(.mcleg,.mcread) .tc i{background:#2fb8a6}.mchart .tp{stroke:#a58bf5;fill:#a58bf5}.mchart text.tp{stroke:none}:is(.mcleg,.mcread) .tp i{background:#a58bf5}.mchart .to{stroke:#f08c4a;fill:#f08c4a}.mchart text.to{stroke:none}:is(.mcleg,.mcread) .to i{background:#f08c4a}.defbr .dbnum{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:8px 0}.defbr .dbnum .chip b{margin-left:4px}.dbsw{display:flex;gap:6px;margin-bottom:4px}.dbsw button{font:inherit;font-size:12px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}.dbsw button[aria-pressed=true]{color:var(--ink);border-color:var(--accent)}
-.riskr{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;line-height:1.65;scroll-margin-top:130px}.riskr .rkh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.riskr ul{margin:6px 0 0;padding-left:1.2em}.riskr .rkn{margin-top:4px;font-weight:600}
+.riskr{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;line-height:1.65;scroll-margin-top:130px}.riskr .rkh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.riskr ul{margin:8px 0 0;padding-left:1.2em}.riskr li+li{margin-top:6px}.riskr .rkn{margin-top:4px;font-weight:600}
 details.gcritd>summary{cursor:pointer;color:var(--accent);font-size:12.5px;margin-top:6px}
 .sleg .tks .gmove{margin-left:6px;font-family:var(--f-body);font-size:11px;font-weight:600;padding:0 7px;border-radius:999px;background:var(--up-soft);color:var(--up)}
 /* 2026-12-18 用戶要求：Mag 7 綜合評分顯眼啲 */
@@ -581,6 +581,12 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 // 2026-12-27：跳空高走變返做 tab（#gap）。舊網址 ./?gap=日子&s=代號 直接轉去嗰個 tab
 if (new URLSearchParams(location.search).has("gap")) history.replaceState(null, "", location.pathname + "#gap");
 function el(t, c, x) { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+// 2026-12-29 用戶要求「隔行，成個日報都用呢套原則」：一件事一行，唔同嘅事之間隔得開過同一句轉行
+// cutTx = 用標點拆開一段字（括號同「」入面唔拆）；fxs = 每件事一行；noteTx = 長說明逐句一行，有（1）（2）或者三個以上分號就再拆
+function cutTx(t, ch) { const o = []; let s = "", n = 0; for (const c of String(t || "")) { if ("（「".includes(c)) n++; if ("）」".includes(c)) n--; if (n <= 0 && ch.includes(c)) { o.push(s); s = ""; } else s += c; } o.push(s); return o.map(x => x.trim()).filter(Boolean); }
+function fxs(e, l) { l = l.filter(Boolean); e.append(...(l.length > 1 ? l.map(x => el("span", "fx", x)) : l)); return e; }
+function noteTx(e, t) { e.replaceChildren(); return fxs(e, cutTx(t, "。").flatMap(x => x.split(/[；，]?(?=（[1-9]）)/)).flatMap(x => { const q = cutTx(x, "；"); return q.length > 2 ? q : [x]; })); }
+document.querySelectorAll("details.gcritd>.sub,details.crit .cl-note,p.fine,#jrBakT").forEach(e => { if (!e.children.length && e.textContent.trim()) noteTx(e, e.textContent.trim()); });
 let D = null;
 
 // 業績：只喺 10 個交易日或以內先顯示
@@ -814,7 +820,7 @@ function drawChart(cv, P, hover) {
   const zb = $("cZoom"); zb.querySelector("[data-z=in]").disabled = n <= Math.min(ZMIN, P.n); zb.querySelector("[data-z=out]").disabled = n >= P.n; zb.querySelector("[data-z=reset]").hidden = !ZM.n && !end;
   $("cSpan").textContent = etDate(P.t[off]) + " 至 " + etDate(P.t[off + n - 1]);
   const i = k, G = off + i, lv = (key, d) => P[key][G] == null ? "—" : fmt(P[key][G], d);
-  $("cInfo").textContent = etDate(P.t[G]) + "  開 " + pd2(P.o[G]) + "  高 " + pd2(P.h[G]) + "  低 " + pd2(P.l[G]) + "  收 " + pd2(P.c[G]) + "  ·  EMA9 " + lv("e9", pmx > 1000 ? 0 : 2) + "  EMA21 " + lv("e21", pmx > 1000 ? 0 : 2) + "  SMA50 " + lv("s50", pmx > 1000 ? 0 : 2) + "  SMA200 " + lv("s200", pmx > 1000 ? 0 : 2) + "  MO " + lv("mo", pmx > 1000 ? 0 : 2) + "  QO " + lv("qo", pmx > 1000 ? 0 : 2) + "  YO " + lv("yo", pmx > 1000 ? 0 : 2) + (P.pw ? "  PWH " + pd2(P.pw.h) + "  PWL " + pd2(P.pw.l) : "");
+  $("cInfo").replaceChildren(); fxs($("cInfo"), [etDate(P.t[G]) + "  開 " + pd2(P.o[G]) + "  高 " + pd2(P.h[G]) + "  低 " + pd2(P.l[G]) + "  收 " + pd2(P.c[G]), "EMA9 " + lv("e9", pmx > 1000 ? 0 : 2) + "  EMA21 " + lv("e21", pmx > 1000 ? 0 : 2) + "  SMA50 " + lv("s50", pmx > 1000 ? 0 : 2) + "  SMA200 " + lv("s200", pmx > 1000 ? 0 : 2) + "", "MO " + lv("mo", pmx > 1000 ? 0 : 2) + "  QO " + lv("qo", pmx > 1000 ? 0 : 2) + "  YO " + lv("yo", pmx > 1000 ? 0 : 2) + (P.pw ? "  PWH " + pd2(P.pw.h) + "  PWL " + pd2(P.pw.l) : "")]);
 }
 let chartSym = null;
 function showChart(sym) {
@@ -904,7 +910,7 @@ function gapStats(it) { // 跳空頁嘅數字（gap.json），唔係收市日報
   const st = $("dStats"); st.replaceChildren(...rows.map(([k, v, c]) => { const d = el("div"); d.append(el("span", null, k), el("span", "num" + (c ? " " + c : ""), v)); return d; }));
   const lv = (k, v, c) => { const d = el("div"); d.style.gridColumn = "1/-1"; d.append(el("span", null, k), el("span", c, v)); st.append(d); }; gpLv(it).forEach(([k, v, t]) => lv(k, v + t, "num")); // 同卡片一樣：兩種 setup 同止損
   if (it.brk) { lv("狀態", "已失效（" + rvDate(it.brk) + " 跌穿止損）", "down"); st.prepend(st.lastChild); }
-  const nw = el("div"); nw.style.gridColumn = "1/-1"; nw.append(el("span", null, "新聞"), el("span", null, it.why || "—")); st.append(nw);
+  const nw = el("div"); nw.style.gridColumn = "1/-1"; nw.append(el("span", null, "新聞"), fxs(el("span"), cutTx(it.why || "—", "；。"))); st.append(nw);
   (it.src || []).filter(x => x && /^https:\/\//.test(x.u)).forEach(x => { const d = el("div"); d.style.gridColumn = "1/-1"; const a = el("a", null, (x.p ? x.p + "：" : "") + (x.t || "")); a.href = x.u; a.target = "_blank"; a.rel = "noopener"; d.append(a); st.append(d); });
 }
 function closeDetail() {
@@ -1113,8 +1119,8 @@ function renderOther() {
   const card = i => {
     const o = el("div", "oth"), r = el("div", "r1"), z = el("div", "ts num"); o.setAttribute("role", "button"); o.dataset.s = i.s; clickable(o, i, list);
     r.append(el("b", "tk", tick(i.s)), el("span", "tag-sub", i.sub)); if (g.get(i.sub).length >= 3) r.append(gmTag("oth", i.sub, "非 IT 合格"));
-    z.append(el("span", (i.chg || 0) >= 0 ? "up" : "down", pct(i.chg, 1)), el(i.d52h != null && Math.abs(i.d52h) <= 10 ? "b" : "span", null, "距高 " + pct(i.d52h))); { const x = (i.tight ? " · 收窄波幅" : "") + (i.grace ? " · 回調中" : ""); if (x) z.lastChild.append(document.createTextNode(x)); } // 2026-12-27 用戶要求：同其他細圖一樣寫收窄波幅、回調中
-    o.append(r, addTags(el("div", "bz", i.biz), i.s), z); return o; };
+    z.append(el("span", (i.chg || 0) >= 0 ? "up" : "down", pct(i.chg, 1)), el(i.d52h != null && Math.abs(i.d52h) <= 10 ? "b" : "span", null, "距高 " + pct(i.d52h))); const zs = [i.tight && "收窄波幅", i.grace && "回調中"].filter(Boolean).join(" · "); // 2026-12-27 用戶要求：同其他細圖一樣寫收窄波幅、回調中
+    o.append(r, addTags(el("div", "bz", i.biz), i.s), z); if (zs) o.append(el("div", "ts", zs)); return o; };
   $("othBox").replaceChildren(...[...bs].map(([sec, v]) => { const w = el("div", v.length === 1 ? "one" : null), h = el("div", "osh", sec || "其他"), c = el("div", "othg"); w.style.setProperty("--n", v.length); h.append(el("span", "num", v.length + " 隻")); c.append(...v.map(card)); w.append(h, c); return w; }));
 }
 // 2026-12-25 用戶要求：文字入面嘅代號（歷史名單、異動、週結等）都撳得入大圖。內容一變就再掃一次，冇圖嘅代號唔郁
@@ -1251,7 +1257,7 @@ function drawSectors(boxId, items) {
     leg.append(row);
   });
   if (strong.size) { const st = $("sectorStar"); st.hidden = false;   // 2026-12-26 用戶要求：⭐ 同名單說明一齊收埋喺「睇說明」
-    st.textContent = "⭐ 強勢細分行業：" + [...strong.entries()].sort((a, b) => b[1] - a[1]).map(([u, v]) => u + " " + pct(v)).join("、") + "（2 隻或以上成員，20 日升幅中位數跑贏 NDX 10% 以上；NDX " + pct(qP) + "）。只計名單入面嘅股，唔代表成個行業"; }
+    noteTx(st, "⭐ 強勢細分行業：" + [...strong.entries()].sort((a, b) => b[1] - a[1]).map(([u, v]) => u + " " + pct(v)).join("、") + "（2 隻或以上成員，20 日升幅中位數跑贏 NDX 10% 以上；NDX " + pct(qP) + "）。只計名單入面嘅股，唔代表成個行業"); }
   // 2026-12-18 用戶先要求收埋，同日再改返：行業名單直接顯示
   box.append(svg, leg);
 }
@@ -1456,7 +1462,7 @@ function renderGlance() {
       Promise.all([mv(nx.s)].concat(h5.symbols.map(mv))).then(([nv, ...vs]) => {
         if (gen !== glGen) return; const r = h5.symbols.map((s, i) => ({ s, v: vs[i], it: pool.find(x => x.s === s) || { s } })).filter(x => x.v != null).sort((a, b) => b.v - a.v), n = r.length; if (!n || nv == null) { ln.textContent = "未有數據"; return; }
         const m = n % 2 ? r[n >> 1].v : (r[n / 2 - 1].v + r[n / 2].v) / 2, its = r.map(x => x.it).filter(Boolean);
-        ln.textContent = "一週前（" + md(h5.date) + "）名單嗰批，之後到 " + md(td) + "：NDX " + pct(nv) + "，佢哋中位數 " + pct(m) + (n < h5.symbols.length ? "；" + (h5.symbols.length - n) + " 隻冇數據未計" : "");
+        ln.replaceChildren(); fxs(ln, ["一週前（" + md(h5.date) + "）名單嗰批，之後到 " + md(td) + "：", "佢哋中位數 " + pct(m) + "，NDX " + pct(nv), n < h5.symbols.length && h5.symbols.length - n + " 隻冇數據未計"]);
         // 2026-12-27 用戶指出：綠色以前代表升咗，TXN 升少過 NDX 都係綠。改做同 NDX 比，用畫面見到嗰個小數位比，一樣就當打和
         const r1 = v => Number(v.toFixed(1)), nr = r1(nv);
         const px = el("div", "glpile"); b.append(px);
@@ -1483,20 +1489,20 @@ function renderGlance() {
       bt.replaceChildren(); bk0.hidden = !chg; sk.hidden = !!cur; now.hidden = !cur; ask1.textContent = !cur ? "睇完上面三樣，你而家點睇大市？" : chg ? "改成點？" : "睇完上面三樣，今日維持定改變睇法？";
       if (cur && !chg) { btn("維持睇法", () => put(cur.g)); btn("改變睇法", () => { step(true); bt.firstChild.focus(); }); } else GL.filter(g => !cur || g !== cur.g).forEach(g => btn(GV[g], () => put(g)));
     };
-    step(false); if (cur) { now.textContent = "你由 " + md(cur.from) + " 起" + GV[cur.g]; glBoth().then(([P, L]) => { const v = glRet(P, cur, td), s = glStr(L, cur, td); if (v != null) now.append("，NDX 至今 " + pct(v) + (s != null ? "，強勢股中位數 " + pct(s) : "")); }); }
+    step(false); if (cur) { now.textContent = "你由 " + md(cur.from) + " 起" + GV[cur.g]; glBoth().then(([P, L]) => { const v = glRet(P, cur, td), s = glStr(L, cur, td); if (v != null) now.append(el("span", "fx", "NDX 至今 " + pct(v) + (s != null ? "，強勢股中位數 " + pct(s) : ""))); }); }
     const s1 = el("div", "sub", "撳咗先見到解讀同其他內容。" + (cur ? "" : "下個交易日開始，只係問你維持定改變睇法。")), nt = el("details", "gcritd"); s1.style.marginTop = "8px";
-    nt.append(el("summary", null, "睇說明"), el("div", "sub", "睇法會一直計落去，直到你改變為止；某日冇撳就當維持。每段由你揀嗰日收市計到改變嗰日收市，並列同期 NDX 同強勢股升跌，唔判啱錯。點解睇呢三樣：1 係指數自己企喺邊，2 係跟住升嘅股票多定少，3 係之前最強嗰批仲撐唔撐得住，三樣答唔同問題。跑贏、跑輸係同 NDX 同期升跌比，唔係睇自己升定跌；之後跌咗出名單嘅股都照計。三樣都係講而家，回測過冇一樣可以穩定預測之後升定跌；如果三樣都變咗而你冇改變睇法，就問下自己憑咩。撳咗「呢部機以後都唔問」而想開返，去頁頂「睇說明」撳「喺呢部機重新問我」。"));
+    nt.append(el("summary", null, "睇說明"), noteTx(el("div", "sub"), "睇法會一直計落去，直到你改變為止；某日冇撳就當維持。每段由你揀嗰日收市計到改變嗰日收市，並列同期 NDX 同強勢股升跌，唔判啱錯。點解睇呢三樣：1 係指數自己企喺邊，2 係跟住升嘅股票多定少，3 係之前最強嗰批仲撐唔撐得住，三樣答唔同問題。跑贏、跑輸係同 NDX 同期升跌比，唔係睇自己升定跌；之後跌咗出名單嘅股都照計。三樣都係講而家，回測過冇一樣可以穩定預測之後升定跌；如果三樣都變咗而你冇改變睇法，就問下自己憑咩。撳咗「呢部機以後都唔問」而想開返，去頁頂「睇說明」撳「喺呢部機重新問我」。"));
     q.append(now, ask1, bt, bk0, s1, nt, sk, so); return;
   }
-  const box = $("glRows"), row = (k, v, d, go) => { const r = el("a", "glrow"), b = el("span", "v"); b.append(...v); r.append(el("span", "k", k), b); if (d) r.append(el("span", "d", d)); if (typeof go === "string") r.href = go; else { r.setAttribute("role", "button"); r.tabIndex = 0; go(r); } box.append(r); return r; }; box.replaceChildren();
+  const box = $("glRows"), row = (k, v, d, go) => { const r = el("a", "glrow"), b = el("span", "v"); b.append(...v); r.append(el("span", "k", k), b); if (d) r.append(fxs(el("span", "d"), [].concat(d))); if (typeof go === "string") r.href = go; else { r.setAttribute("role", "button"); r.tabIndex = 0; go(r); } box.append(r); return r; }; box.replaceChildren();
   const rk = riskLv(D.gauge), RT = { on: ["低", "up", "2 成"], mid: ["中等", "", "3 成"], off: ["高", "down", "4 成半"] };
-  if (rk) { const r = rk.r, t = RT[r.level]; row("大跌風險", [el("span", t[1], t[0])], "2022 年起，呢個讀數之後 20 日，NDX 跌超過 5% 嘅機會約 " + t[2] + (r.raw !== r.level && RT[r.raw] ? "。最新讀數係「" + RT[r.raw][0] + "」，第 " + r.run + " 日，連續 3 日先轉" : ""), "#riskr"); }
+  if (rk) { const r = rk.r, t = RT[r.level]; row("大跌風險", [el("span", t[1], t[0])], ["2022 年起，呢個讀數之後 20 日，NDX 跌超過 5% 嘅機會約 " + t[2], r.raw !== r.level && RT[r.raw] && "最新讀數係「" + RT[r.raw][0] + "」，第 " + r.run + " 日，連續 3 日先轉"], "#riskr"); }
   // 2026-12-29 用戶要求：加溫度計分數（之前 2026-12-23 係唔寫總分）。寫埋上一日同一週前，睇到佢轉緊好定轉緊差
   const gt = gTrend(D.gauge); if (gt && gt.layered) { const ga = D.gauge.asOf || td, gh = (D.gauge.netHist || []).filter(x => Array.isArray(x) && typeof x[1] === "number" && x[0] < ga), n = gh.length; row("溫度計", [el("span", gt.cls, gt.env), document.createTextNode("，總分 " + gSign(gt.net))], [ga !== td ? "截至 " + md(ga) : "", n ? "上一個交易日 " + gSign(gh[n - 1][1]) : "", n > 4 ? "一週前 " + gSign(gh[n - 5][1]) : ""].filter(Boolean).join("，"), "#gauge"); }
   if (nx) {
     const ls = [["EMA21", nx.ema21], ["SMA50", nx.sma50], ["SMA200", nx.sma200]].filter(x => x[1] != null), up = ls.filter(x => nx.close >= x[1]).map(x => x[0]).join("、"), dn = ls.filter(x => nx.close < x[1]).map(x => x[0]).join("、"), v = [];
     if (up) v.push(el("span", "up ln", up + " 上面")); if (dn) v.push(el("span", "down ln", dn + " 下面")); // 2026-12-29 用戶要求：上面同下面分行
-    row(nx.label || "NDX", v, gapTo(nx) + "距 52 週高 " + pct(nx.d52h), r => clickable(r, nx, D.market));
+    row(nx.label || "NDX", v, [gapTo(nx), "距 52 週高 " + pct(nx.d52h)], r => clickable(r, nx, D.market));
   }
   // 2026-12-29 用戶要求：大字改做一週前名單嗰批嘅升跌中位數對 NDX，EMA21 隻數縮做細字。之前大字係 EMA21 隻數，九成以上嘅日子太多，跌緊都可以睇落冇事（backtests/2026-12-29-strong-row.md）
   // 2026-12-27：跌出晒所有名單嘅股都要計，唔係就淨係計到仲企得住嗰啲，會睇好過實際。佢哋冇名單數，用自己個圖計 EMA21
@@ -1508,8 +1514,8 @@ function renderGlance() {
     Promise.all([nx ? one(nx.s) : { v: null }].concat(h5.symbols.map(one))).then(([n, ...l]) => {
       if (box._k !== key) return; const v = l.map(x => x.v).filter(x => x != null).sort((a, b) => a - b), e = l.filter(x => x.up != null), k = e.filter(x => x.up).length, h = v.length >> 1, m = v.length ? (v.length % 2 ? v[h] : (v[h - 1] + v[h]) / 2) : null, b = r.querySelector(".v"), d = r.querySelector(".d"), r1 = x => Number(x.toFixed(1));
       if (m == null && !e.length) { r.remove(); return; } b.replaceChildren();
-      if (m != null) { const nv = n.v; b.append(el("span", nv == null || r1(m) === r1(nv) ? "" : r1(m) > r1(nv) ? "up" : "down", "一週中位數 " + pct(m)), document.createTextNode(nv != null ? "，NDX " + pct(nv) : "")); } else b.append(document.createTextNode(k + " 隻仲喺 EMA21 上面"));
-      const ms = l.length - (m != null ? v.length : e.length); d.textContent = "一週前（" + md(h5.date) + "）名單 " + l.length + " 隻" + (m != null && e.length ? "，" + k + " 隻仲喺 EMA21 上面" : "") + (ms ? "，" + ms + " 隻冇數據未計" : "");
+      if (m != null) { const nv = n.v; b.append(el("span", (nv == null || r1(m) === r1(nv) ? "" : r1(m) > r1(nv) ? "up " : "down ") + "ln", "一週中位數 " + pct(m)), nv != null ? el("span", "ln", "NDX " + pct(nv)) : ""); } else b.append(document.createTextNode(k + " 隻仲喺 EMA21 上面"));
+      const ms = l.length - (m != null ? v.length : e.length); d.replaceChildren(); fxs(d, ["一週前（" + md(h5.date) + "）名單 " + l.length + " 隻", m != null && e.length && k + " 隻仲喺 EMA21 上面", ms && ms + " 隻冇數據未計"]);
     });
   }
   // 2026-12-27 用戶指出：閂咗之後「先估後睇」嗰行仲喺度。閂咗就成行收埋，開返嘅掣放喺「睇說明」；開返嗰日已經睇晒內容，所以當日唔計
@@ -1517,11 +1523,11 @@ function renderGlance() {
   if (off) { const b = el("button", "gllnk", "喺呢部機重新問我"); b.type = "button"; b.addEventListener("click", () => { glSetOff(false); if (!(td in glAll())) glPut({ [td]: "" }); renderGlance(); bk.append(el("div", "sub", "已經開返，下個交易日開始問你")); }); bk.append(b); }
   const gen = ++glGen, body = $("glLogB"), segs = glSegs(all, td), cur = segs[segs.length - 1], hd = $("glLogH"); hd.textContent = "先估後睇：" + (cur ? "你由 " + md(cur.from) + " 起" + GV[cur.g] : "未揀睇法");
   (segs.length ? glBoth() : Promise.resolve([null, null])).then(([P, L]) => {
-    if (gen !== glGen) return; body.replaceChildren(); const v = cur && glRet(P, cur, td), s = cur && glStr(L, cur, td); if (v != null) hd.append("，NDX 至今 " + pct(v) + (s != null ? "，強勢股中位數 " + pct(s) : ""));
+    if (gen !== glGen) return; body.replaceChildren(); const v = cur && glRet(P, cur, td), s = cur && glStr(L, cur, td); if (v != null) hd.append(el("span", "fx", "NDX 至今 " + pct(v) + (s != null ? "，強勢股中位數 " + pct(s) : "")));
     const old = segs.slice(0, -1).reverse().map(x => ({ ...x, r: glRet(P, x, td), s: glStr(L, x, td) }));
     if (!old.length) body.append(el("div", "sub", cur ? "改變睇法之後，上一段會連結果列喺度" : late ? "今日開咗市，下個交易日再問你" : "揀咗先有紀錄")); else {
       const u = el("ul", "gllog"); u.append(el("li", "glh", "之前嘅睇法"));
-      old.slice(0, 5).forEach(x => u.append(el("li", null, md(x.from) + " 至 " + md(x.to) + " " + GV[x.g] + (x.r != null ? "，NDX " + pct(x.r) : "，未有 NDX 數據") + (x.s != null ? "，強勢股中位數 " + pct(x.s) : "，未有強勢股數據")))); if (old.length > 5) u.append(el("li", null, "再之前仲有 " + (old.length - 5) + " 段")); body.append(u);
+      old.slice(0, 5).forEach(x => u.append(li2(md(x.from) + " 至 " + md(x.to) + " " + GV[x.g], (x.r != null ? "NDX " + pct(x.r) : "未有 NDX 數據") + (x.s != null ? "，強勢股中位數 " + pct(x.s) : "，未有強勢股數據")))); if (old.length > 5) u.append(el("li", null, "再之前仲有 " + (old.length - 5) + " 段")); body.append(u);
     }
     if (td in all && !late) { const b = el("button", "gllnk", "撳錯咗？再揀過"); b.type = "button"; b.addEventListener("click", () => { glRedo = td; render(); window.scrollTo({ top: 0, behavior: "instant" }); }); body.append(b); }
   });
@@ -1529,7 +1535,7 @@ function renderGlance() {
 // 2026-12-29 用戶要求：NDX 嗰行細字由「SMA50 上面第 N 日」改做離 SMA50 仲有幾遠；第 3 日睇落好似企穩，其實一日平時波幅就可以反轉
 function gapTo(nx) {
   if (nx.sma50 == null || !nx.close) return ""; const p = (nx.sma50 / nx.close - 1) * 100, q = Math.abs(p);
-  return (p <= 0 ? "再跌 " + pcTxt(q) + "% 就穿 SMA50" : "升 " + pcTxt(q) + "% 先返到 SMA50 上面") + (nx.atrp != null && q < nx.atrp ? "，少過平時一日波幅（" + fmt(nx.atrp, 1) + "%）" : "") + "，";
+  return (p <= 0 ? "再跌 " + pcTxt(q) + "% 就穿 SMA50" : "升 " + pcTxt(q) + "% 先返到 SMA50 上面") + (nx.atrp != null && q < nx.atrp ? "，少過平時一日波幅（" + fmt(nx.atrp, 1) + "%）" : "");
 }
 // 複製：瀏覽器唔准直接寫剪貼簿，就揀咗格入面啲字再複製；兩樣都唔得先叫人自己複製
 function copyTx(x, box, m, ok) {
@@ -1614,7 +1620,10 @@ function renderMag() {
   // 2026-12-29 用戶要求：每行條 1 個月色條冇數字又冇同大市比，改做面頭一行寫贏定輸 NDX（同板塊 ETF 同一個計法）；貼住 SMA50 嗰啲寫埋，因為「幾隻企 SMA50 上」一日就可以變
   const q = benchItem(), nxg = q && q.perf20 != null && q.atrp > 0 ? items.filter(i => i.perf20 != null && i.atrp > 0).map(i => [tick(i.s), i.perf20 / i.atrp - q.perf20 / q.atrp]) : [], n50s = items.filter(i => i.sma50 != null && i.close > 0 && i.atrp > 0 && Math.abs(i.sma50 / i.close - 1) * 100 < i.atrp).map(i => tick(i.s)), wx = el("div", "etfsum");
   if (nxg.length) wx.append(nxHead(), nxLine(nxg));
-  sum.append(l1, bar, wx, el("div", null, items.length + " 隻入面 " + n50 + " 隻企 SMA50 上、" + n200 + " 隻企 SMA200 上" + (z => z.length ? "（" + z.map(i => tick(i.s)).join("、") + " 上市未夠 200 日，未有 SMA200）" : "")(items.filter(i => i.sma200 == null))), n50s.length ? el("div", "m50", n50s.join("、") + " 離 SMA50 少過平時一日波幅，一日就可以轉邊") : "",
+  // 2026-12-29 用戶要求隔行：企均線上面嗰句拆做兩行，貼住 SMA50 同未有 SMA200 嗰啲寫喺自己嗰行下面
+  const mh = el("b", "dbh", "企喺均線上面"), ml = el("div", "wls"), mr = (k, n, t) => { const x = el("div"), v = el("span", null, n + " 隻"); if (t) v.append(el("span", "fx" + (k === "SMA50" ? " m50" : ""), t)); x.append(el("b", null, k), v); ml.append(x); }, nw = items.filter(i => i.sma200 == null).map(i => tick(i.s)).join("、"); mh.append(el("span", "bdef", "（" + items.length + " 隻入面）"));
+  mr("SMA50", n50, n50s.length ? n50s.join("、") + " 離 SMA50 少過平時一日波幅，一日就可以轉邊" : ""); mr("SMA200", n200, nw && nw + " 上市未夠 200 日，未有 SMA200"); wx.append(mh, ml);
+  sum.append(l1, bar, wx,
     foldNote("綜合評分 100 分 = 均線位置 40 + 距 52W 高 20 + 1 個月對 NDX 20 + RSI 20，取 8 隻平均。60 分或以上 = 健康，50–59 = 中性，低過 50 = 受壓。為免喺邊界跳嚟跳去，要過界 5 分先轉標籤：向上要 55 分先轉中性、65 分先轉健康；向下要跌穿 55 分先離開健康、跌穿 45 分先轉受壓。分數條上兩條刻度，就係而家要去到幾多分先轉。評分係平均數，講 8 隻加埋有幾強，唔係升跌方向；之後大跌嘅機會，淨係睇頁頂「大跌風險」。贏、輸 = 20 個交易日升跌除以自己平時一日波幅（ATR(14)），再同 NDX 一樣計嘅數比，相差唔夠半日波幅就寫「差唔多」。"));   // 2026-12-18 用戶要求收埋
   box.append(sum);
   items.forEach((it, i) => {
@@ -1631,7 +1640,7 @@ function renderMag() {
 // 最強排最頂，格式跟「名單變化背後嘅故事」板塊表（tools/gauge.py → D.gauge.etfRel）
 // 2026-12-27 用戶要求：科技改做 SMH／IGV／CIBR，防守三隻照留；RSPT 只留喺溫度計，溫度計唔加 CIBR（backtests/2026-12-27-gauge-overlap.md）
 // 2026-12-18 用戶要求：長說明預設收埋，撳「睇說明」先開
-function foldNote(text) { const d = el("details", "gcritd"); d.append(el("summary", null, "睇說明"), el("div", "sub", text)); return d; }
+function foldNote(text) { const d = el("details", "gcritd"); d.append(el("summary", null, "睇說明"), noteTx(el("div", "sub"), text)); return d; }
 // ETF 嘅大圖：板塊頁同主頁張 ETF 表共用。etf = 冇名單嗰啲欄，開圖嗰陣由圖表數據計返
 const EXCH = { IGV: "CBOE", SMH: "NASDAQ", CIBR: "NASDAQ" }, etfItem = x => ({ s: (EXCH[x.s] || "AMEX") + ":" + x.s, label: x.s, name: x.name, chg: x.chg, etf: 1 });
 function etfFill(it, P) { const i = P.n - 1; if (i < 252) return; Object.assign(it, { close: P.c[i], chg: (P.c[i] / P.c[i - 1] - 1) * 100, d52h: (P.c[i] / Math.max(...P.h.slice(-252)) - 1) * 100, ema9: P.e9[i], ema21: P.e21[i], sma50: P.s50[i], sma200: P.s200[i], yav: P.yav[i], rsi: P.r[i], atrx: P.atrx[i], perf20: (P.c[i] / P.c[i - 20] - 1) * 100 }); if (P.dv[i] && P.dvAvg[i]) Object.assign(it, { dv: P.dv[i], dvAvg: P.dvAvg[i], vr: P.dv[i] / P.dvAvg[i] }); }
@@ -1641,8 +1650,8 @@ let etfOpen = null;
 // g = [名, 波幅調整差距]；板塊 ETF 同 Mega 8 共用
 const nxHead = () => { const h = el("b", "dbh", "近一個月同 NDX 比"); h.append(el("span", "bdef", "（計埋平時波幅）")); return h; };
 function nxLine(g) {
-  const st = v => (v = Math.round(v * 10) / 10) >= .5 ? "贏" : v <= -.5 ? "輸" : "差唔多", t = el("span");
-  [["贏", "up"], ["差唔多", ""], ["輸", "down"]].forEach(([k, c]) => { const n = g.filter(x => st(x[1]) === k).map(x => x[0]); if (n.length) t.append((t.childNodes.length ? "，" : "") + n.join("、") + (/[A-Z]$/.test(n[n.length - 1]) ? " " : "") + (n.length > 1 ? "都" : ""), el("b", c, k)); }); return t;
+  const st = v => (v = Math.round(v * 10) / 10) >= .5 ? "贏" : v <= -.5 ? "輸" : "差唔多", t = el("div", "wls"); // 2026-12-29 用戶要求隔行：贏、差唔多、輸各自一行
+  [["贏", "up"], ["差唔多", ""], ["輸", "down"]].forEach(([k, c]) => { const n = g.filter(x => st(x[1]) === k).map(x => x[0]), r = el("div"); if (!n.length) return; r.append(el("b", c, k), el("span", null, n.join("、"))); t.append(r); }); return t;
 }
 function etfSum(rows) {
   const w = el("div", "etfsum"); w.append(nxHead());
@@ -1748,18 +1757,19 @@ const pcTxt = p => p < 0.05 ? "唔使 0.1" : fmt(p, 1);
 function nearNew(f, semi, its) {
   const m = new Map(), n = realNew(f, semi); (its || []).filter(i => n.has(i.s)).forEach(i => { const r = dropRisk(i); if (!r || /EMA21/.test(r.k)) return; m.set(i.s, r.p != null ? "再跌 " + pcTxt(r.p) + "% 就跌出（" + r.k.slice(1) + "）" : "ADR 或 ATR 就嚟低過 2%，可能跌出"); }); return m;
 }
-const addTxt = (l, nm, near) => l.some(o => near.has(o.s)) ? l.map(o => "新入 " + nm(o) + (near.has(o.s) ? "，" + near.get(o.s) : "")).join("；") : "新入 " + l.map(nm).join("、");
+// 2026-12-29 用戶要求隔行：一隻股一點，原因或者仲有幾遠寫喺下一行。li2 = 一點加一行細字；liU = 一點入面再逐點列
+const li2 = (t, s) => { const x = el("li", null, t); if (s) x.append(el("span", "fx", s)); return x; }, liU = (t, l) => { const x = el("li", null, t); if (l.length) { const u = el("ul"); u.append(...l); x.append(u); } return x; };
 function chgLine(f0, O, said, near) {
   const f = { ...f0, added: (f0.added || []).filter(o => !said.has(o.s)), removed: (f0.removed || []).filter(o => !said.has(o.s)) }, u = o => subFull(o.s, true) || (o.sector && o.sector !== "資訊科技" ? o.sector : ""), w0 = f.prevDate ? O.was(f.prevDate) : new Set(), add = (f.added || []).filter(o => !w0.has(o.s)), inn = (f.added || []).filter(o => w0.has(o.s)), gone = (f.removed || []).filter(o => O.now.has(o.s)), out = (f.removed || []).filter(o => !O.now.has(o.s));
   const grp = (l, key) => { const m = new Map(); l.forEach(o => { const k = key(o); if (!m.has(k)) m.set(k, []); m.get(k).push(tick(o.s)); }); return [...m].sort((a, b) => b[1].length - a[1].length).map(([k, t]) => t.join("、") + (k ? "（" + k + "）" : "")); };
-  const why = o => [subFull(o.s, true), whyOut(o)].filter(Boolean).join("，"), up = out.filter(isUp), dn = out.filter(o => !isUp(o)), p = [];
-  add.filter(o => near.has(o.s)).forEach(o => p.push(addTxt([o], x => tick(x.s) + (u(x) ? "（" + u(x) + "）" : ""), near)));
+  const up = out.filter(isUp), dn = out.filter(o => !isUp(o)), p = [];
+  add.filter(o => near.has(o.s)).forEach(o => p.push(li2("新入 " + tick(o.s) + (u(o) ? "（" + u(o) + "）" : ""), near.get(o.s))));
   grp(add.filter(o => !near.has(o.s)), u).forEach(x => p.push("新入 " + x));
-  grp(dn, why).forEach(x => p.push("跌出 " + x));
+  [...new Set(dn.map(whyOut))].forEach(w => grp(dn.filter(o => whyOut(o) === w), o => subFull(o.s, true)).forEach(x => p.push(li2("跌出 " + x, w))));
   const nf = l => l.map(o => tick(o.s) + (subFull(o.s, true) ? "（" + subFull(o.s, true) + "）" : "")).join("、"), jn = (a, b) => a + (/）$/.test(a) ? b.trim() : b);
   if (up.length) p.push(jn(nf(up), " 轉去主頁範圍"));
-  if (gone.length) p.push(jn(nf(gone), O.to) + "：" + (O.to === " 轉咗去主頁" ? "市值同成交額夠主頁要求" : "市值或成交額未夠主頁要求") + "，強勢條件照樣通過");
-  if (inn.length) p.push(jn(nf(inn), O.fr) + "，唔係新轉強");
+  if (gone.length) p.push(li2(jn(nf(gone), O.to), (O.to === " 轉咗去主頁" ? "市值同成交額夠主頁要求" : "市值或成交額未夠主頁要求") + "，強勢條件照樣通過"));
+  if (inn.length) p.push(li2(jn(nf(inn), O.fr), "唔係新轉強"));
   return p; // 2026-12-27 用戶要求：異動改做逐點列，一點一件事
 }
 // 2026-12-23 用戶要求：異動要講到邊個板塊轉強、邊個轉弱，唔係列 ticker。全部由名單隻數計，冇預測成份
@@ -1784,17 +1794,17 @@ function moveLine(syms, hist, O, f, mv, near) {
     else if (n < n0) main.push(["一星期", [fr + n0 + " → " + n + " 隻", dn && "減得最多係" + dn]]);
     else main.push(["一星期", [fr.trim() + "隻數冇變，都係 " + n + " 隻", up && "加咗嘅係" + up, dn && "減咗嘅係" + dn]]);
   }
-  const nmB = (o, y) => { const t = [bizOf(o.s), y].filter(Boolean).join("，"); return tick(o.s) + (t ? "（" + t + "）" : ""); }, said = new Set(), w0 = f.prevDate ? O.was(f.prevDate) : new Set();
+  const nmB = o => tick(o.s) + (bizOf(o.s) ? "（" + bizOf(o.s) + "）" : ""), said = new Set(), w0 = f.prevDate ? O.was(f.prevDate) : new Set();
   // 呢個板塊今日邊隻新入、邊隻跌出（轉名單嗰啲由 chgLine 講）
-  const who = u => { const a = (f.added || []).filter(o => subOf(o.s) === u && !w0.has(o.s)), r = (f.removed || []).filter(o => subOf(o.s) === u && !O.now.has(o.s) && !isUp(o)); a.concat(r).forEach(o => said.add(o.s)); const t = [a.length && addTxt(a, o => nmB(o), near), r.length && "跌出 " + r.map(o => nmB(o, whyOut(o))).join("、")].filter(Boolean).join("；"); return t ? "：" + t : ""; };
+  const who = u => { const a = (f.added || []).filter(o => subOf(o.s) === u && !w0.has(o.s)), r = (f.removed || []).filter(o => subOf(o.s) === u && !O.now.has(o.s) && !isUp(o)); a.concat(r).forEach(o => said.add(o.s)); return a.map(o => li2("新入 " + nmB(o), near.get(o.s))).concat(r.map(o => li2("跌出 " + nmB(o), whyOut(o)))); };
   const m0 = moved(hs[0].symbols, hs[0].date), p = by(hs[0].symbols), e = [], net = n - len(hs[0]) + m0.mo.length - m0.mi.length; let same = 0;
   diff(p).forEach(({ u, a, b }) => {
     const sw = b === a && b >= 3 ? [...now.get(u)].filter(s => !p.get(u).has(s)).length : 0;
     const mo = inU(m0.mo, u), mi = inU(m0.mi, u);
     if ((mo.length || mi.length) && b - a + mo.length - mi.length === 0) { if (a >= 3 || b >= 3) e.push(u + ar(a, b) + "只係有股轉咗名單" + (b === a ? "" : "，唔係" + (b < a ? "轉弱" : "轉強"))); return; }
-    if (a < 3 && b >= 3) e.push(u + "新入焦點板塊" + ar(a, b) + who(u)); else if (a >= 3 && b < 3) e.push(u + "跌出焦點板塊" + ar(a, b) + who(u));
-    else if (b >= 3 && b > a) e.push(u + "多咗 " + (b - a) + " 隻" + ar(a, b) + who(u)); else if (b >= 3 && b < a) e.push(u + "少咗 " + (a - b) + " 隻" + ar(a, b) + who(u));
-    else if (sw) e.push(u + "換咗 " + sw + " 隻，仍然 " + b + " 隻" + who(u)); else if (b >= 3) same++;
+    if (a < 3 && b >= 3) e.push(liU(u + "新入焦點板塊" + ar(a, b), who(u))); else if (a >= 3 && b < 3) e.push(liU(u + "跌出焦點板塊" + ar(a, b), who(u)));
+    else if (b >= 3 && b > a) e.push(liU(u + "多咗 " + (b - a) + " 隻" + ar(a, b), who(u))); else if (b >= 3 && b < a) e.push(liU(u + "少咗 " + (a - b) + " 隻" + ar(a, b), who(u)));
+    else if (sw) e.push(liU(u + "換咗 " + sw + " 隻，仍然 " + b + " 隻", who(u))); else if (b >= 3) same++;
   });
   const run = k => { let r = 0; while (hs[r + 1] && (len(hs[r]) - len(hs[r + 1])) * k > 0) r++; return r; }, ru = run(1), rd = run(-1);
   const pace = ru >= 3 && net <= 0 ? "連增 " + ru + " 日之後冇再增加" : rd >= 3 && net >= 0 ? "連減 " + rd + " 日之後冇再減少" : ru >= 2 && net > 0 ? "連續第 " + (ru + 1) + " 日增加" : rd >= 2 && net < 0 ? "連續第 " + (rd + 1) + " 日減少" : "";
@@ -1823,9 +1833,10 @@ function dropRisk(it) {
 }
 function watchRow(its, told) {
   const nm = i => tick(i.s) + (subOf(i.s) ? "（" + subFull(i.s, true) + "）" : ""), G = l => { const m = new Map(); l.forEach(([k, x]) => { if (!m.has(k)) m.set(k, []); m.get(k).push(x); }); return [...m]; }, bySub = (a, b) => subOf(a.s).localeCompare(subOf(b.s)) || (tick(a.s) < tick(b.s) ? -1 : 1), l = its.slice().sort(bySub), out = [];
-  const dr = G(l.filter(i => !told.has(i.s)).map(i => [dropRisk(i), i]).filter(x => x[0]).map(([r, i]) => [r.k, { i, p: r.p, u: r.u }])).map(([k, x]) => x.map(z => nm(z.i) + (z.p != null ? "再跌 " + pcTxt(z.p) + "%" : z.u != null ? "要升返 " + pcTxt(z.u) + "%" : "")).join("、") + "，" + k);
-  const ex = l.filter(i => { const x = extState(i); return x && x.c === "down"; }).map(nm), er = G(l.filter(i => i.earnTD != null && i.earnTD <= 5 && earnTxt(i)).sort((a, b) => a.earnTD - b.earnTD || bySub(a, b)).map(i => [earnTxt(i).slice(3), nm(i)])).map(([k, x]) => k + "：" + x.join("、"));
-  [["可能跌出", dr], ["極端位", ex.length ? [ex.join("、")] : []], ["就到業績", er]].forEach(([t, x]) => { if (!x.length) return; const li = el("li", null, t + "：" + (x.length === 1 ? x[0] : "")); if (x.length > 1) { const u = el("ul"); x.forEach(y => u.append(el("li", null, y))); li.append(u); } out.push(li); });
+  const dr = G(l.filter(i => !told.has(i.s)).map(i => [dropRisk(i), i]).filter(x => x[0]).map(([r, i]) => [r.k, { i, p: r.p, u: r.u }])).flatMap(([k, x]) => x.map(z => [nm(z.i), (z.p != null ? "再跌 " + pcTxt(z.p) + "%，" : z.u != null ? "要升返 " + pcTxt(z.u) + "%，" : "") + k]).map(([a, b]) => [a, ...cutTx(b, "；")]));
+  const ex = l.filter(i => { const x = extState(i); return x && x.c === "down"; }).map(nm), er = G(l.filter(i => i.earnTD != null && i.earnTD <= 5 && earnTxt(i)).sort((a, b) => a.earnTD - b.earnTD || bySub(a, b)).map(i => [earnTxt(i).slice(3), nm(i)])).map(([k, x]) => [k + "：", ...x]);
+  const one = y => { const li = el("li", null, y[0]); y.slice(1).forEach(z => li.append(el("span", "fx", z))); return li; };
+  [["可能跌出", dr], ["極端位", ex.map(x => [x])], ["就到業績", er]].forEach(([t, x]) => { if (x.length) out.push(liU(t + "：", x.map(one))); });
   if (!out.length) return null; const r = el("div", "mvl near"), u = el("ul"); u.append(...out); r.append(el("b", null, "留意"), u); return r;
 }
 const WATCHTX = "留意：可能跌出有三種：（1）已經跌穿 EMA21，暫時留喺名單：連續 2 日收市低過兼當日低超過 2%，或者連續 3 日低過，就跌出；寬限淨係 EMA21 有，其他條件一穿即刻跌出，所以會寫最近嗰條線；（2）再跌唔使半日波幅（ATR 一半），就會穿其他入名單條件嘅價位；（3）ADR 或 ATR 貼近 2%。由 2018 年起計，呢類股 5 個交易日內約 7 成跌出名單，全部股平均約 3 成。不過跌出之前嗰幾日，得約 4 成會喺度見到，冇寫唔等於穩陣；市值、成交額同基本面變咗都會跌出，呢度計唔到。跌出亦唔等於轉差：之前測試，約 7 成喺 10 個交易日左右返返名單。極端位 = 當日最高價去到呢隻股過去升浪頂嘅極端位，淨係講現況：由 2018 年起計，之後 20 個交易日跌超過 1 成嘅機會，同名單其他股差唔多。就到業績 = 5 個交易日或以內。";
@@ -2011,6 +2022,7 @@ function jrMk(d) {
   return ls.length ? { d: T[i], r, up: nm(x => P.c[i] >= x[1]), dn: nm(x => P.c[i] < x[1]) } : null;
 }
 const jrMd = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10));
+const jrMkL = m => [m.r && "大跌風險" + m.r, m.up && "NDX " + m.up + " 上面", m.dn && "NDX " + m.dn + " 下面"]; // 網頁顯示用，一樣嘢一行；下面嗰句係複製俾 Claude 用
 const jrMkT = m => (m.r ? "大跌風險" + m.r + "，" : "") + "NDX " + [m.up && m.up + " 上面", m.dn && m.dn + " 下面"].filter(Boolean).join("，");
 const jrShut = d => !!d && (new Date(d + "T12:00:00Z").getUTCDay() % 6 === 0 || NYHOL.has(d));
 // 買入日期預設 = 美國最近一個交易日（香港過咗半夜買，美國仲係前一日）
@@ -2044,8 +2056,8 @@ function jrFormFill() {
   const auto = () => {
     const w = dr.value === "S" ? "沽空" : "買入"; [[d, w + "日期（美國）"], [px, w + "價"], [sp, "止蝕價（" + w + "嗰時）"], [wy, w + "原因"]].forEach(([z, t]) => { z.parentElement.firstChild.nodeValue = t; });
     ex.hidden = !ot.checked; const k = tk.value.trim().toUpperCase(), s = jrFind(k), m = jrMk(d.value), p = []; fb.hidden = !k || !!(s && s.sec);
-    p.push(m ? "大市（" + jrMd(m.d) + " 收市）：" + jrMkT(m) : "大市：呢個日期未有數據"); if (s && (s.sec || s.sub)) p.push("板塊：" + [s.sec, s.sub].filter(Boolean).join("・"));
-    at.textContent = "自動記低　" + p.join("　") + (jrShut(d.value) ? "　⚠️ 入場嗰日美股冇開市，睇下日期有冇揀錯" : "");
+    p.push(...(m ? ["大市（" + jrMd(m.d) + " 收市）：", ...jrMkL(m)] : ["大市：呢個日期未有數據"])); if (s && (s.sec || s.sub)) p.push("板塊：" + [s.sec, s.sub].filter(Boolean).join("・"));
+    at.replaceChildren(); fxs(at, ["自動記低", ...p, jrShut(d.value) && "⚠️ 入場嗰日美股冇開市，睇下日期有冇揀錯"]);
   };
   [tk, d, ot, dr].forEach(z => { z.addEventListener("input", auto); z.addEventListener("change", auto); }); auto(); f.jrAuto = auto;
   const b = el("div", "jbtns wide"), ok = el("button", "pri", "提交"), er = el("span", "jerr"); ok.type = "submit"; er.id = "jrErr"; er.setAttribute("role", "alert"); b.append(ok);
@@ -2083,8 +2095,8 @@ function jrCard(x) {
   h.append(nm); if (jrS(x)) h.append(el("span", "chip warn", "沽空")); h.append(el("span", "sub", x.d + (x.xd ? " 至 " + x.xd : "")));
   if (x.xd) { const r = jrRes(x); h.append(el("span", "chip " + (r.g >= 0 ? "up" : "down"), pct(r.g) + (r.r != null ? " · " + (r.r > 0 ? "+" : "") + fmt(r.r, 1) + "R" : "") + (r.a != null ? " · 總資金 " + pct(r.a, 2) : ""))); h.append(el("span", "chip", x.xr || "其他")); }
   [x.setup, [x.sub || x.sec, it && bizOf(it.s)].filter(Boolean).join("・"), x.bk && "事後補記"].filter(Boolean).forEach(z => h.append(el("span", "chip", z)));
-  c.append(h, el("div", "sub num", jrAct(x) + " " + fmt(x.px) + (x.stop ? " · 止蝕 " + fmt(x.stop) + "（" + pct((x.stop / x.px - 1) * 100) + "）" : "") + (x.rk ? " · 風險佔總資金 " + x.rk + "%" : "") + (x.xd ? " · 離場 " + fmt(x.xp) : "")));
-  const mm = jrMkOf(x); if (mm) c.append(el("div", "sub", jrAct(x) + "前（" + jrMd(mm.d) + " 收市）：" + jrMkT(mm)));
+  c.append(h, fxs(el("div", "sub num"), [jrAct(x) + " " + fmt(x.px), x.stop && "止蝕 " + fmt(x.stop) + "（" + pct((x.stop / x.px - 1) * 100) + "）", x.rk && "風險佔總資金 " + x.rk + "%", x.xd && "離場 " + fmt(x.xp)]));
+  const mm = jrMkOf(x); if (mm) c.append(fxs(el("div", "sub"), [jrAct(x) + "前（" + jrMd(mm.d) + " 收市）：", ...jrMkL(mm)]));
   if (x.why) c.append(el("p", null, x.why)); if (x.note) c.append(el("p", "sub", "檢討：" + x.note)); const ra = jrRvBox(x); if (ra) c.append(ra);
   if (ghCfg()) { const r = jrRvw(x) || {}, no = (k, n) => r[k] && Array.isArray(r[k].p) ? "" : n, z = [no("in", "入場"), x.xd && no("out", "離場")].filter(Boolean).join("、"); if (z) c.append(el("div", "sub", z + "分析未做，等下次朝早自動做")); } // 2026-12-29：用戶見到冇離場分析，唔知係未做定係壞咗
   const b = el("div", "jbtns"), mk = (n, fn) => { const k = el("button", null, n); k.type = "button"; k.addEventListener("click", fn); b.append(k); return k; };
@@ -2137,7 +2149,7 @@ function jrHeatRow(v) {
 }
 function jrDraw() {
   const a = jrList(), op = a.filter(x => !x.xd).sort((x, y) => y.d.localeCompare(x.d)), dn = a.filter(x => x.xd).sort((x, y) => y.xd.localeCompare(x.xd)), gh = !!ghCfg(), rn = gh ? jrGet(GR, {})._run : null; ghSay(!!ghRun);
-  const ro = rn && Date.parse(jrToday()) - Date.parse(rn.on) > 3 * 864e5; $("jrRun").hidden = !rn; $("jrRun").className = ro ? "warn" : "sub"; if (rn) $("jrRun").textContent = ro ? "上次分析係 " + jrMd(String(rn.on)) + "，之後冇再做到。可以喺對話叫 Claude 補做" : "星期二至六朝早自動分析，上次 " + jrMd(String(rn.on));
+  const ro = rn && Date.parse(jrToday()) - Date.parse(rn.on) > 3 * 864e5; $("jrRun").hidden = !rn; $("jrRun").className = ro ? "warn" : "sub"; if (rn) noteTx($("jrRun"), ro ? "上次分析係 " + jrMd(String(rn.on)) + "，之後冇再做到。可以喺對話叫 Claude 補做" : "星期二至六朝早自動分析，上次 " + jrMd(String(rn.on)));
   $("jrAskW").hidden = gh; $("jrBak").querySelector("summary b").textContent = gh ? "搬舊紀錄同備份" : "備份同搬機"; $("jrBakT").hidden = gh;
   $("jrOpenHead").textContent = "揸緊（" + op.length + "）"; $("jrDoneSum").textContent = "已完成（" + dn.length + "）";
   jrHeat(op); $("jrOpen").replaceChildren(...(op.length ? op.map(jrCard) : [el("div", "empty", "未有紀錄。")])); $("jrDone").replaceChildren(...(dn.length ? dn.map(jrCard) : [el("div", "empty", "未有紀錄。")]));
@@ -2146,8 +2158,8 @@ function jrDraw() {
   $("jrAskB").hidden = !a.length;
   const s = $("jrStatBox"); s.replaceChildren();
   if (!dn.length) { s.append(el("div", "empty", "有咗離場紀錄先會計。")); return; }
-  s.append(el("div", "sub", (dn.length < 30 ? "而家得 " + dn.length + " 單，未夠 30 單，數字好易俾一兩單拉歪。" : "共 " + dn.length + " 單。") + "1 R = 入場價同止蝕價嘅距離。"));
-  const PN = "表入面細字寫「1/11 單」，即係嗰組 11 單入面，淨係 1 單計到嗰個數，唔好同隔籬欄直接比。", ac = dn.map(x => jrRes(x).a).filter(v => v != null); if (!ac.length && dn.some(x => jrRes(x).r == null) && dn.some(x => jrRes(x).r != null)) s.append(foldNote(PN)); if (ac.length) { const sm = ac.reduce((p, v) => p + v, 0), q = el("div", "sub", "有填風險 % 嘅 " + ac.length + " 單："); q.id = "jrAcc"; q.append(el("b", "num " + (sm >= 0 ? "up" : "down"), "總資金合計 " + pct(sm, 2)), "，平均每單 " + pct(sm / ac.length, 2)); s.append(q, foldNote("每單對總資金嘅影響 = 幾多 R × 單筆風險 %。例如風險 0.5%，賺 2R，即係總資金 +1.00%。合計係逐單加埋，冇計複利，亦未扣佣金同利息。冇填風險 % 或者冇止蝕價嘅單，唔計入呢兩個數同下面嘅「平均總資金」，所以單數可以少過上面。" + PN)); }
+  s.append(noteTx(el("div", "sub"), (dn.length < 30 ? "而家得 " + dn.length + " 單，未夠 30 單，數字好易俾一兩單拉歪。" : "共 " + dn.length + " 單。") + "1 R = 入場價同止蝕價嘅距離。"));
+  const PN = "表入面細字寫「1/11 單」，即係嗰組 11 單入面，淨係 1 單計到嗰個數，唔好同隔籬欄直接比。", ac = dn.map(x => jrRes(x).a).filter(v => v != null); if (!ac.length && dn.some(x => jrRes(x).r == null) && dn.some(x => jrRes(x).r != null)) s.append(foldNote(PN)); if (ac.length) { const sm = ac.reduce((p, v) => p + v, 0), q = el("div", "sub", "有填風險 % 嘅 " + ac.length + " 單："); q.id = "jrAcc"; q.append(el("b", "num " + (sm >= 0 ? "up" : "down"), "總資金合計 " + pct(sm, 2)), el("span", "fx", "平均每單 " + pct(sm / ac.length, 2))); s.append(q, foldNote("每單對總資金嘅影響 = 幾多 R × 單筆風險 %。例如風險 0.5%，賺 2R，即係總資金 +1.00%。合計係逐單加埋，冇計複利，亦未扣佣金同利息。冇填風險 % 或者冇止蝕價嘅單，唔計入呢兩個數同下面嘅「平均總資金」，所以單數可以少過上面。" + PN)); }
   const W = x => jrS(x) ? "沽空・" : ""; if (dn.some(jrS)) s.append(jrTable("方向", dn, jrAct));
   s.append(jrTable("大跌\u200b風險", dn, x => W(x) + ((jrMkOf(x) || {}).r || "未知")), jrTable("NDX", dn, x => { const m = jrMkOf(x) || {}; return W(x) + (/SMA50/.test(m.up) ? "SMA50 上面" : /SMA50/.test(m.dn) ? "SMA50 下面" : "未知"); }), jrTable("板塊", dn, x => W(x) + (x.sub || x.sec || "未知")));
 }
@@ -2233,7 +2245,7 @@ function gapCard(r, list) {
   cell(r.cap == null ? "—" : r.cap >= 100 ? Math.round(r.cap).toLocaleString("en-US") + "B" : r.cap.toFixed(1) + "B", "市值（美元）");
   const sb = el("div", "full" + (r.brk ? " off" : "")); gpLv(r).forEach(([k, v, t]) => { const p = el("p", "lv", k + "："); p.append(el("b", null, v)); if (t) p.append(el("span", null, t)); sb.append(p); }); n.append(sb);
   c.append(n);
-  const w = el("div", "gp-why"); w.append(el("span", null, "新聞"), document.createTextNode(r.why || "未有")); c.append(w);
+  const w = el("div", "gp-why"); w.append(el("span", null, "新聞"), fxs(el("div"), cutTx(r.why || "未有", "；。"))); c.append(w);
   const s = (r.src || []).filter(x => x && /^https:\/\//.test(x.u)); if (s.length) { const b = el("div", "gp-src"); s.forEach(x => { const l = el("a", null, (x.p ? x.p + "：" : "") + (x.t || "")); l.href = x.u; l.target = "_blank"; l.rel = "noopener"; b.append(l); }); c.append(b); }
   const cv = el("canvas", "gp-mini"); cv.dataset.s = r.s; cv.setAttribute("role", "img"); cv.setAttribute("aria-label", tick(r.s) + " 最近 1 個月 K 線同成交額"); c.append(cv);
   cv._load = () => getChart("gap|" + r.s).then(P => { if (!cv.isConnected) return; if (!cv.clientWidth) { gpObs.observe(cv); return; } cv._p = P; cv._d = r.gapD; if (gapMini(cv, P, r.gapD)) gpDrawn.add(cv); else cv.remove(); }, () => cv.remove());
@@ -2316,7 +2328,7 @@ const SEC_READ = { "強": ["一直強", "up"], "轉強": ["近月轉強", "up"],
 function renderSectorPage() {
   const E = D.sectorRel, box = $("secBox"); box.replaceChildren(); if (!E) return;
   const md = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)), sg = (v, d) => (v > 0 && Number(v.toFixed(d || 0)) ? "+" : "") + v.toFixed(d || 0).replace(/^-0(\.0)?$/, "0$1"), all = E.sec.concat(E.tech).map(r => { if (r.p == null) r.p = ((1 + r.q / 100) / (1 + r.m / 100) - 1) * 100; return r; }).sort((a, b) => b.m - a.m), nmv = (l, k, d) => l.map(r => r.name + " " + sg(r[k], d)).join("、");
-  const pn = (h, ...n) => { const x = el("div", "panel"); x.append(el("h3", null, h), ...n); box.append(x); return x; }, ul = l => { const u = el("ul", "sq"); l.forEach(x => u.append(el("li", null, x))); return u; };
+  const pn = (h, ...n) => { const x = el("div", "panel"); x.append(el("h3", null, h), ...n); box.append(x); return x; }, ul = l => { const u = el("ul", "sq"); l.forEach(x => u.append(fxs(el("li"), cutTx(x, "。；")))); return u; };
   $("secSub").textContent = E.date + " 收市";
   const by = k => all.filter(r => r.read === k).map(r => r.name).join("、"), top = all.filter(r => r.m > 1).slice(0, 3), bot = all.filter(r => r.m < -1).slice(-3).reverse(), ans = [];
   if (top.length) ans.push("近一個月最強：" + nmv(top, "m")); if (bot.length) ans.push("近一個月最弱：" + nmv(bot, "m"));
@@ -2332,7 +2344,7 @@ function renderSectorPage() {
   const ORD = ["XLK", "XLY", "XLF", "XLC", "XLI", "XLB", "XLE", "XLRE", "XLV", "XLU", "XLP", "SMH", "IGV", "CIBR"], ob = l => l.slice().sort((a, b) => ORD.indexOf(a.s) - ORD.indexOf(b.s));
   [vsSpy, own].forEach(f => { f("11 個板塊（高 beta 排到低 beta）", ob(E.sec)); f("科技入面（高 beta 排到低 beta）", ob(E.tech)); });
   box.append(tw, foldNote("撳任何一行開大圖。對 SPY 嗰個表 = 跑贏或跑輸 SPY 幾多個百分點；主頁張 ETF 表係同 NDX 比，所以同一隻 ETF 可以一邊贏、另一邊輸。廣度嗰個表淨係講隻 ETF 自己，唔同 SPY 比：佢嘅成份股有幾多 % 收市高過自己條 EMA21，一隻股計一票，唔理大細。前三欄係嗰段時間每日廣度嘅平均，唔用單獨一日，因為一兩日可以差好遠；而家 = 最近收市嗰日。由左睇到右，數字愈嚟愈大，即係企得住嘅股愈嚟愈多。佢唔代表之後會升。2026 年 12 月 24 日之前嘅日子，大部分用同一張成份股名單計返。"));
-  const q = el("ol", "sq"), qa = (h, ...n) => { const l = el("li"); l.append(el("b", null, h), ...n.filter(Boolean).map(x => el("div", null, x))); q.append(l); };
+  const q = el("ol", "sq"), qa = (h, ...n) => { const l = el("li"); l.append(el("b", null, h), ...n.filter(Boolean).map(x => fxs(el("div"), cutTx(x, "。；")))); q.append(l); };
   qa("跑贏定跑輸大市？", "唔好只睇升跌，要減返 SPY 嘅升跌。");
   qa("前兩個月、近一個月、近一星期，方向係咪一致？", "最重要呢步：前兩個月同近一個月都強，先算一直強；得近一個月強，就係近月轉強；前兩個月強但近一個月弱，就係近月轉弱。近一星期用嚟睇有冇開始變。");
   const dn = E.down && all.filter(r => r.dn != null).sort((a, b) => b.dn - a.dn); const upd = dn && dn.filter(r => r.dn > 0);
@@ -2388,14 +2400,14 @@ function renderReview() {
     const r = RV[k], fresh = !!D && r.date === D.tradingDate;
     box.querySelector(".rvh").textContent = fresh ? freshName : oldName;
     $(id + "Sub").textContent = rvDate(r.from) + " – " + rvDate(r.to);
-    $(id + "Title").textContent = r.title || "";
+    $(id + "Title").replaceChildren(); fxs($(id + "Title"), cutTx(r.title, "；"));
     const body = $(id + "Body"); body.replaceChildren();
     r.sections.forEach(s => {
       const sec = el("div", "sumsec"), items = (s.items || []).filter(Boolean); sec.append(el("h4", null, s.h || ""));
-      if (items.length === 1 && !/^[^，。：；\s]{1,10}：/.test(items[0])) sec.append(el("p", null, items[0]));
+      if (items.length === 1 && !/^[^，。：；\s]{1,10}：/.test(items[0])) sec.append(fxs(el("p"), cutTx(items[0], "；。")));
       else {
         const ul = el("ul");
-        items.forEach(t => { const li = el("li"), m = String(t).match(/^([^，。：；\s]{1,10}：)([\s\S]*)$/); if (m) li.append(el("b", null, m[1]), document.createTextNode(m[2])); else li.textContent = t; ul.append(li); });
+        items.forEach(t => { const li = el("li"), m = String(t).match(/^([^，。：；\s]{1,10}：)([\s\S]*)$/); if (m) li.append(el("b", null, m[1])); fxs(li, cutTx(m ? m[2] : t, "；。")); ul.append(li); });
         sec.append(ul);
       }
       body.append(sec);
@@ -2519,7 +2531,7 @@ function renderRisk(g) {
   ul.append(el("li", null, "溫度計：" + r.gauge), el("li", null, "VIX " + fmt(r.vix, 1) + "：高過過去一年 " + r.vixPct + "% 嘅日子"));
   if (r.r2fi != null) ul.append(el("li", null, "IWM 廣度：" + fmt(r.r2fi, 0) + "%" + (r.r2d && r.r2d !== g.asOf ? "（截至 " + md(r.r2d) + "）" : "")));
   box.append(h, ul);
-  if (r.raw !== r.level && RISK_LV[r.raw]) box.append(el("div", "rkn", "最新讀數已經去到" + (r.raw === "mid" ? "" : " Risk ") + RISK_LV[r.raw][0] + "，連續 " + r.run + " 日；連續 3 日收市先會轉"));
+  if (r.raw !== r.level && RISK_LV[r.raw]) box.append(fxs(el("div", "rkn"), ["最新讀數已經去到" + (r.raw === "mid" ? "" : " Risk ") + RISK_LV[r.raw][0] + "，連續 " + r.run + " 日", "連續 3 日收市先會轉"]));
   box.append(foldNote("將溫度計總分、VIX 喺過去一年嘅高低、IWM 廣度三樣平均，愈向好愈近 Risk On；連續 3 日收市企喺新一級先轉。2008 年起分四段回測，Risk Off 之後 20 個交易日，NDX 跌超過 5% 嘅機會係 20% 至 50%，Risk On 係 7% 至 21%。佢講大跌風險高唔高，唔係講升定跌。同進取／試探／防守分開計，兩個可以唔同。"));
 }
 function gTrend(g) {
@@ -2567,15 +2579,15 @@ function renderGauge() {
   if (gt.layered) G_LAYERS.forEach(([k], i) => { if (i) dots.append(el("span", "sep")); gLayerRows(g, k).forEach(r => dots.append(dot(r))); });
   else g.ratios.forEach(r => dots.append(dot(r)));
   const hy = g.rule === "hyst5";
-  $("gCrit").textContent = g.rule === "avg18"
+  noteTx($("gCrit"), g.rule === "avg18"
     ? "每條指標用 6 條長短唔同嘅均線（10 至 50 日）配 3 種確認日數（3、5、8 日），一共 18 組一齊睇：大部分企進取嗰邊 = 進攻，大部分企另一邊 = 防守，意見分歧 = 中性。計分用 18 組嘅平均：底層結構每項最多 1.5 分、表層風險偏好每項最多 1 分，進攻加分、防守減分。總分 ≥ +" + gt.th + " = 進攻環境，≤ -" + gt.th + " = 防守環境，其餘 = 中性（滿分 ±" + gt.of + "）。標住「反向」嘅跌先係進取。圖入面嗰條均線係 EMA21"
     : hy
     ? "每條指標連續 " + G_DAYS + " 個交易日企喺 EMA21 進取嗰邊就轉做進攻，連續 " + G_DAYS + " 日企另一邊先轉做防守；中間短暫跌穿唔會改變趨勢。底層結構每項 1.5 分、表層風險偏好每項 1 分，進攻加分、防守減分，總分 ≥ +" + gt.th + " = 進攻環境，≤ -" + gt.th + " = 防守環境，其餘 = 中性（滿分 ±" + gt.of + "）。標住「反向」嘅企 EMA21 下面先係進取"
     : gt.layered
     ? "每條指標要連續 " + G_DAYS + " 個交易日企喺 EMA21 同一邊先算趨勢：企進取嗰邊 = 進攻，企另一邊 = 防守，未夠 " + G_DAYS + " 日 = 震盪。底層結構每項 1.5 分、表層風險偏好每項 1 分，進攻加分、防守減分，總分 ≥ +" + gt.th + " = 進攻環境，≤ -" + gt.th + " = 防守環境，其餘 = 中性（滿分 ±" + gt.of + "）。標住「反向」嘅企 EMA21 下面先係進取"
-    : "每條指標要連續 " + G_DAYS + " 個交易日企喺 EMA21 同一邊先算趨勢。進攻減防守 ≥ +4 = 進攻環境，≤ -4 = 防守環境，其餘 = 中性";
+    : "每條指標要連續 " + G_DAYS + " 個交易日企喺 EMA21 同一邊先算趨勢。進攻減防守 ≥ +4 = 進攻環境，≤ -4 = 防守環境，其餘 = 中性");
   const gs = $("gStory"); gs.replaceChildren(); // 2026-12-22 用戶要求：分底層、表層兩段，再加一句總結（gaugeStory 用換行分段）
-  String(typeof D.gaugeStory === "string" ? D.gaugeStory : "").split("\n").map(x => x.trim()).filter(Boolean).forEach(x => { const m = /^(底層|表層|總結)：(.*)$/.exec(x), p = el("span", "gsp" + (m && m[1] === "總結" ? " sum" : "")); if (m) p.append(el("b", null, m[1]), document.createTextNode(m[2])); else p.textContent = x; gs.append(p); }); gs.hidden = !gs.childNodes.length;
+  String(typeof D.gaugeStory === "string" ? D.gaugeStory : "").split("\n").map(x => x.trim()).filter(Boolean).forEach(x => { const m = /^(底層|表層|總結)：(.*)$/.exec(x), p = el("span", "gsp" + (m && m[1] === "總結" ? " sum" : "")); if (m) p.append(el("b", null, m[1])); fxs(p, cutTx(m ? m[2] : x, "；。")); gs.append(p); }); gs.hidden = !gs.childNodes.length;
   const box = $("gRatios"); box.replaceChildren();
   if (gt.layered) {
     // 2026-12-22 用戶要求：拎走 US10Y 異常警報（隨機對照後同隨機日子冇分別，backtests/2026-12-22-unverified-list.md）
@@ -2593,7 +2605,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-29n";
+const PAGE_VER = "2026-12-29o";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
