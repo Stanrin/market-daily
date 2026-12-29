@@ -4,6 +4,8 @@
 # new bars of charts/<SAFE>.json. Only a symbol without a usable state (new name, split, long gap) needs its full history:
 # /tmp/tv/ohlcv/<SAFE>__8000.json (or __3000.json, which charts.py has just used), else it is printed on the NEED_HIST line.
 # Writes ext.json (read by the page): {"date", "x": {symbol: [common high, extreme high, common low, extreme low, day-high multiple, day-low multiple, bar day]}}
+# plus "lv" (2026-12-29, the 留意 box: how far a listed stock is from dropping out): {symbol: [this year's opening price, EMA200, 30-week average,
+# closes in a row at or below EMA21, 1 = the opening price is last year's]}, from charts/<SAFE>.json alone; null = not enough history,
 # and history/ext_state.json (only for this script). Levels: 50th and 90th percentile of the multiples at past swing highs,
 # 50th and 20th percentile at past swing lows, learned separately above and below the 200-day line. null = not enough history.
 import datetime, json, os, re, sys
@@ -100,6 +102,24 @@ def bars(p):
     if isinstance(b, list): b = {k: [x.get(k) for x in b] for k in ("t", "h", "l", "c")}
     return b if b.get("t") else None
 
+def hard(b, last_t):
+    """prices a listed stock must close above (screening conditions 6 and 8) that data.json does not carry; conditions 1, 2, 4 and SMA200 are in data.json"""
+    n = sum(day(t) <= day(last_t) for t in b["t"]); d = [day(t) for t in b["t"][:n]]; c = b["c"][:n]
+    if not n or not b.get("o"): return None
+    this = [i for i in range(n) if d[i].year == d[-1].year]; prev = [i for i in range(n) if d[i].year == d[-1].year - 1]
+    old = len(this) <= 20 and bool(prev)   # the first 20 trading days of a year use last year's opening price
+    e = None
+    if n >= 200:
+        e = sum(c[:200]) / 200
+        for x in c[200:]: e += (x - e) * 2 / 201
+    w = {}
+    for x, y in zip(d, c): w[x.isocalendar()[:2]] = y
+    w = list(w.values()); k, f = 0, c[0]
+    for x in c:
+        f += (x - f) * 2 / 22; k = k + 1 if x <= f else 0
+    r = lambda x: None if x is None else round(x, 4)
+    return [r(b["o"][(prev if old else this)[0]]), r(e), r(sum(w[-30:]) / 30) if len(w) >= 30 else None, k, int(old)]
+
 def run(sym, b, last_t, s=None):
     we = 6 if sym.startswith(("COINBASE:", "BINANCE:", "BITSTAMP:")) else 4
     s = s or new()
@@ -115,11 +135,13 @@ if __name__ == "__main__":
     SP = "history/ext_state.json"
     try: old = json.load(open(SP, encoding="utf-8"))
     except Exception: old = {}
-    st, x, need, date = {}, {}, [], str(day(last_t))
+    st, x, lv, need, date = {}, {}, {}, [], str(day(last_t))
     if merge:
-        j = json.load(open("ext.json", encoding="utf-8")); st, x, date = dict(old), j["x"], j["date"]
+        j = json.load(open("ext.json", encoding="utf-8")); st, x, lv, date = dict(old), j["x"], j.get("lv") or {}, j["date"]
     for sym in syms:
         c, s = bars(f"{ch}/{safe(sym)}.json"), old.get(sym)
+        h = hard(c, last_t) if c else None
+        if h: lv[sym] = h
         # a state is usable when its last bar is in the chart file with the same close, and enough bars stand before it
         if c and s and s["t"] in c["t"] and s.get("c") == c["c"][c["t"].index(s["t"])] and (c["t"].index(s["t"]) >= REG or s["n"] <= len(c["t"])):
             s = run(sym, c, last_t, s)
@@ -133,6 +155,6 @@ if __name__ == "__main__":
         st[sym] = s; x[sym] = levels(s) + [str(day(s["t"]))]
     os.makedirs("history", exist_ok=True)
     json.dump(st, open(SP, "w", encoding="utf-8"), separators=(",", ":"))
-    json.dump({"date": date, "x": x}, open("ext.json", "w", encoding="utf-8"), separators=(",", ":"))
-    print(f"EXT {sum(s in x for s in syms)} of {len(syms)}")
+    json.dump({"date": date, "x": x, "lv": lv}, open("ext.json", "w", encoding="utf-8"), separators=(",", ":"))
+    print(f"EXT {sum(s in x for s in syms)} of {len(syms)}, LV {sum(s in lv for s in syms)}")
     print("NEED_HIST", json.dumps(need))

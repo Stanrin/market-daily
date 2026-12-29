@@ -69,6 +69,16 @@ def prices(D, T, S, td):
     ok(not miss, "冇圖：" + names(miss)); ok(not old, "圖或者數據唔係今日：" + names(old))
     for w in ("收市價", "今日升跌", "20 日升跌", "SMA50", "SMA200"): ok(w not in diff, f"{w}同圖對唔上：" + names(diff.get(w, [])))
 
+def near_out(D, T, S, td):
+    """「留意」格「可能跌出名單」用嘅價位：每隻名單股都要有，而且名單股收市應該高過晒（低過就即係佢唔應該仲喺名單，或者價位計錯）"""
+    lv = (J("ext.json") or {}).get("lv") or {}; I = D["filter"]["items"] + D["smallCap"]["items"]
+    m = [x["s"] for x in I if not (isinstance(lv.get(x["s"]), list) and len(lv[x["s"]]) == 5)]; ok(not m, "「可能跌出名單」冇價位可以比：" + names(m)); lo = []
+    for x in I:
+        v = lv.get(x["s"]); c = x.get("close")
+        if x["s"] in m or c is None: continue
+        if any(p is not None and c < p * t for p, t in ([(v[0], .995), (v[1], .985), (v[2], .995)] if x.get("sma200") is not None else [(v[0], .995)])) or (v[3] > 0) != (x.get("ema21") is not None and c <= x["ema21"]): lo.append(x["s"])
+    ok(not lo, "「可能跌出名單」用嘅價位同名單對唔上：" + names(lo))
+
 def market(D, T, S, td):
     g, b = D["gauge"], D["breadth"]; h = g.get("netHist") or []; ok(h and h[-1][0] == g["asOf"] and near(h[-1][1], g["net"], .051), "溫度計總分同每日紀錄唔同")
     ok(near(sum(r["s"] * r["w"] for r in g["ratios"]), g["net"], .11), f"溫度計逐項加埋唔等於總分 {g['net']}")
@@ -89,7 +99,7 @@ def main():
     D, T, S = J("data.json"), J("tags.json") or {}, J("screen.json") or {}
     if not D or not D.get("tradingDate"): print("PROBLEM 讀唔到 data.json"); print("CHECK done 1 problems"); return
     td = D["tradingDate"]
-    for name, f in (("日期", dates), ("名單", lists), ("標籤", labels), ("隻數", counts), ("股價", prices), ("大市", market), ("強勢股中位數", strong)):
+    for name, f in (("日期", dates), ("名單", lists), ("標籤", labels), ("隻數", counts), ("股價", prices), ("可能跌出名單", near_out), ("大市", market), ("強勢股中位數", strong)):
         try: f(D, T, S, td)
         except (KeyError, TypeError, IndexError, AttributeError, ValueError, ZeroDivisionError) as e: bad.append(f"{name}有一格數據唔見咗，對唔到（{type(e).__name__} {e}）")
     for x in bad: print("PROBLEM 對數：" + x)
