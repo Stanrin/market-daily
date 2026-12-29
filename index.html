@@ -468,7 +468,7 @@ nav.jump a{transition:background .15s,border-color .15s}nav.jump a[aria-current]
     <div id="glRows"></div>
     <!-- 2026-12-27 用戶揀「合併」：今日重點嗰句同標題拎走（大市而家點同名單異動已經有講），廣度、模式同升級條件、事件日曆搬入嚟；廣度一定要留喺面 -->
     <div class="strip" id="briefStrip" hidden></div>
-    <details class="gcritd" id="glNote"><summary>睇說明</summary><div class="sub">大跌風險即係 Risk 標籤：On = 低、中性 = 中等、Off = 高。佢講之後大跌嘅機會高唔高，唔係講升定跌，亦都講唔到你入場會唔會贏。溫度計嗰行係風險溫度計嘅總分：正數偏進攻，負數偏防守，撳落去睇每一項；佢亦唔係講升定跌。NDX 嗰行講今日收市喺邊幾條均線上面或者下面。強勢股嗰行睇一週前（5 個交易日前）名單嗰批股，到今日收市嘅升跌中位數，同 NDX 同期比：綠色係跑贏，紅色係跑輸，唔係講升定跌。細字係嗰批仲有幾多隻高過 EMA21。之後跌出咗名單嘅股都照計；唔用今日名單，因為入到名單嘅股本身已經企得高，會睇好過實際。「先估後睇」嗰個強勢股中位數係每日跟名單換股，所以兩個數會唔同。四行都係講現況，試過嘅指標冇一個可以穩定預測之後升定跌。</div><div id="glBack"></div></details>
+    <details class="gcritd" id="glNote"><summary>睇說明</summary><div class="sub">大跌風險即係 Risk 標籤：On = 低、中性 = 中等、Off = 高。佢講之後大跌嘅機會高唔高，唔係講升定跌，亦都講唔到你入場會唔會贏。溫度計嗰行係風險溫度計嘅總分：正數偏進攻，負數偏防守，撳落去睇每一項；佢亦唔係講升定跌。NDX 嗰行講今日收市喺邊幾條均線上面或者下面；細字講離 SMA50 仲有幾遠，平時一日波幅即係 ATR(14)。NDX 成日喺 SMA50 上上落落（2026 年穿過廿幾次），所以淨係講位置，唔係訊號。強勢股嗰行睇一週前（5 個交易日前）名單嗰批股，到今日收市嘅升跌中位數，同 NDX 同期比：綠色係跑贏，紅色係跑輸，唔係講升定跌。細字係嗰批仲有幾多隻高過 EMA21。之後跌出咗名單嘅股都照計；唔用今日名單，因為入到名單嘅股本身已經企得高，會睇好過實際。「先估後睇」嗰個強勢股中位數係每日跟名單換股，所以兩個數會唔同。四行都係講現況，試過嘅指標冇一個可以穩定預測之後升定跌。</div><div id="glBack"></div></details>
     <details class="gcritd" id="stFold" hidden><summary>睇模式同升級條件</summary><div class="stance" id="briefStance" style="margin-top:8px"></div></details>
     <details class="gcritd" id="glLog"><summary id="glLogH">先估後睇</summary><div id="glLogB"></div><details class="gcritd" style="margin-top:8px"><summary>睇說明</summary><div class="sub">每個交易日撳一次「維持睇法」或者「改變睇法」就得，某日冇撳就當維持。每段由你揀嗰日收市計到改變嗰日收市，並列同期 NDX 同強勢股升跌，唔判啱錯。強勢股 = 每日用前一日收市嘅強勢股名單，取嗰批股當日升跌嘅中位數，逐日連乘；名單換股佢就跟住換，唔等於真係揸住某一批股。下一個交易日開咗市就唔可以再揀。紀錄淨係存喺呢個瀏覽器，手機同電腦各有各存，想合埋或者備份就用下面兩個掣。</div></details><button type="button" class="gllnk" id="glCopy">複製紀錄</button><button type="button" class="gllnk" id="glPaste">貼上紀錄</button><span class="sub" id="glMsg"></span><textarea id="glIO" aria-label="先估後睇紀錄" hidden></textarea></details>
     <div id="evWrap" hidden><h3>事件日曆</h3><div class="evlist" id="evBody"></div></div>
@@ -1494,9 +1494,9 @@ function renderGlance() {
   // 2026-12-29 用戶要求：加溫度計分數（之前 2026-12-23 係唔寫總分）。寫埋上一日同一週前，睇到佢轉緊好定轉緊差
   const gt = gTrend(D.gauge); if (gt && gt.layered) { const ga = D.gauge.asOf || td, gh = (D.gauge.netHist || []).filter(x => Array.isArray(x) && typeof x[1] === "number" && x[0] < ga), n = gh.length; row("溫度計", [el("span", gt.cls, gt.env), document.createTextNode("，總分 " + gSign(gt.net))], [ga !== td ? "截至 " + md(ga) : "", n ? "上一個交易日 " + gSign(gh[n - 1][1]) : "", n > 4 ? "一週前 " + gSign(gh[n - 5][1]) : ""].filter(Boolean).join("，"), "#gauge"); }
   if (nx) {
-    const ls = [["EMA21", nx.ema21], ["SMA50", nx.sma50], ["SMA200", nx.sma200]].filter(x => x[1] != null), up = ls.filter(x => nx.close >= x[1]).map(x => x[0]).join("、"), dn = ls.filter(x => nx.close < x[1]).map(x => x[0]).join("、"), ms = (D.marketState || []).find(x => x.label === nx.label), v = [];
+    const ls = [["EMA21", nx.ema21], ["SMA50", nx.sma50], ["SMA200", nx.sma200]].filter(x => x[1] != null), up = ls.filter(x => nx.close >= x[1]).map(x => x[0]).join("、"), dn = ls.filter(x => nx.close < x[1]).map(x => x[0]).join("、"), v = [];
     if (up) v.push(el("span", "up", up + " 上面")); if (up && dn) v.push(document.createTextNode("，")); if (dn) v.push(el("span", "down", dn + " 下面"));
-    row(nx.label || "NDX", v, (ms && ms.sideDays && ms.vsSma50 != null ? "SMA50 " + (ms.vsSma50 >= 0 ? "上面" : "下面") + "第 " + ms.sideDays + " 日，" : "") + "距 52 週高 " + pct(nx.d52h), r => clickable(r, nx, D.market));
+    row(nx.label || "NDX", v, gapTo(nx) + "距 52 週高 " + pct(nx.d52h), r => clickable(r, nx, D.market));
   }
   // 2026-12-29 用戶要求：大字改做一週前名單嗰批嘅升跌中位數對 NDX，EMA21 隻數縮做細字。之前大字係 EMA21 隻數，九成以上嘅日子太多，跌緊都可以睇落冇事（backtests/2026-12-29-strong-row.md）
   // 2026-12-27：跌出晒所有名單嘅股都要計，唔係就淨係計到仲企得住嗰啲，會睇好過實際。佢哋冇名單數，用自己個圖計 EMA21
@@ -1525,6 +1525,11 @@ function renderGlance() {
     }
     if (td in all && !late) { const b = el("button", "gllnk", "撳錯咗？再揀過"); b.type = "button"; b.addEventListener("click", () => { glRedo = td; render(); window.scrollTo({ top: 0, behavior: "instant" }); }); body.append(b); }
   });
+}
+// 2026-12-29 用戶要求：NDX 嗰行細字由「SMA50 上面第 N 日」改做離 SMA50 仲有幾遠；第 3 日睇落好似企穩，其實一日平時波幅就可以反轉
+function gapTo(nx) {
+  if (nx.sma50 == null || !nx.close) return ""; const p = (nx.sma50 / nx.close - 1) * 100, q = Math.abs(p);
+  return (p <= 0 ? "再跌 " + pcTxt(q) + "% 就穿 SMA50" : "升 " + pcTxt(q) + "% 先返到 SMA50 上面") + (nx.atrp != null && q < nx.atrp ? "，少過平時一日波幅（" + fmt(nx.atrp, 1) + "%）" : "") + "，";
 }
 // 複製：瀏覽器唔准直接寫剪貼簿，就揀咗格入面啲字再複製；兩樣都唔得先叫人自己複製
 function copyTx(x, box, m, ok) {
@@ -1734,11 +1739,18 @@ const realNew = (f, semi) => { if (!f) return new Set(); const w = f.prevDate ? 
 // 2026-12-23 用戶要求：⑦ ADR/ATR、⑧ SMA200/EMA200/30 週線、⑨ 週線 MACD 搬咗去強勢條件（2026-12-26 拎走 RSI ≥ 40，編號順移） → 只係呢幾樣唔過，就講返係邊樣
 const LIQS = x => /^(ADR|ATR) /.test(x) ? "ADR 或 ATR 低過 2%" : /^低過 /.test(x) ? "跌穿" + x.slice(2) : /^週線 MACD /.test(x) ? "週線 MACD 轉負" : null;
 const whyOut = o => (o.broke || []).slice(0, 1).map(k => k === "Liquid" && (o.liq || []).length && o.liq.every(LIQS) ? LIQS(o.liq[0]) : BROKE[k] || k)[0] || "", isUp = o => /^升上/.test((o.broke || [])[0] || "");
-function chgLine(f0, O, said) {
+// 2026-12-29 用戶要求：新入股貼近跌出線，就喺「今日」同一句講，唔使人自己拼兩格；near = 代號 → 嗰句字（準則同「可能跌出」一樣）
+const pcTxt = p => p < 0.05 ? "唔使 0.1" : fmt(p, 1);
+function nearNew(f, semi, its) {
+  const m = new Map(), n = realNew(f, semi); (its || []).filter(i => n.has(i.s)).forEach(i => { const r = dropRisk(i); if (!r || /EMA21/.test(r.k)) return; m.set(i.s, r.p != null ? "再跌 " + pcTxt(r.p) + "% 就跌出（" + r.k.slice(1) + "）" : "ADR 或 ATR 就嚟低過 2%，可能跌出"); }); return m;
+}
+const addTxt = (l, nm, near) => l.some(o => near.has(o.s)) ? l.map(o => "新入 " + nm(o) + (near.has(o.s) ? "，" + near.get(o.s) : "")).join("；") : "新入 " + l.map(nm).join("、");
+function chgLine(f0, O, said, near) {
   const f = { ...f0, added: (f0.added || []).filter(o => !said.has(o.s)), removed: (f0.removed || []).filter(o => !said.has(o.s)) }, u = o => subFull(o.s, true) || (o.sector && o.sector !== "資訊科技" ? o.sector : ""), w0 = f.prevDate ? O.was(f.prevDate) : new Set(), add = (f.added || []).filter(o => !w0.has(o.s)), inn = (f.added || []).filter(o => w0.has(o.s)), gone = (f.removed || []).filter(o => O.now.has(o.s)), out = (f.removed || []).filter(o => !O.now.has(o.s));
   const grp = (l, key) => { const m = new Map(); l.forEach(o => { const k = key(o); if (!m.has(k)) m.set(k, []); m.get(k).push(tick(o.s)); }); return [...m].sort((a, b) => b[1].length - a[1].length).map(([k, t]) => t.join("、") + (k ? "（" + k + "）" : "")); };
   const why = o => [subFull(o.s, true), whyOut(o)].filter(Boolean).join("，"), up = out.filter(isUp), dn = out.filter(o => !isUp(o)), p = [];
-  grp(add, u).forEach(x => p.push("新入 " + x));
+  add.filter(o => near.has(o.s)).forEach(o => p.push(addTxt([o], x => tick(x.s) + (u(x) ? "（" + u(x) + "）" : ""), near)));
+  grp(add.filter(o => !near.has(o.s)), u).forEach(x => p.push("新入 " + x));
   grp(dn, why).forEach(x => p.push("跌出 " + x));
   const nf = l => l.map(o => tick(o.s) + (subFull(o.s, true) ? "（" + subFull(o.s, true) + "）" : "")).join("、"), jn = (a, b) => a + (/）$/.test(a) ? b.trim() : b);
   if (up.length) p.push(jn(nf(up), " 轉去主頁範圍"));
@@ -1748,12 +1760,13 @@ function chgLine(f0, O, said) {
 }
 // 2026-12-23 用戶要求：異動要講到邊個板塊轉強、邊個轉弱，唔係列 ticker。全部由名單隻數計，冇預測成份
 // main = 一星期（5 個交易日）加減 + 今日加減。焦點板塊 = 同一細分行業 3 隻或以上（只計隻數；Group move 仲要股價同步，2026-12-26）
-// 升最多、跌最多：今日名單入面當日升跌幅（同細圖寫嗰個數一樣）
+// 升最多、跌最多：今日名單入面當日升跌幅（同細圖寫嗰個數一樣）。2026-12-29 用戶要求：要大過嗰隻股自己平時一日波幅（ATR%）先寫，費事平常日子都列兩個代號
 function dayMove(its) {
-  const l = (its || []).filter(i => i.chg != null && isFinite(i.chg)).sort((a, b) => b.chg - a.chg), li = (t, i, c) => { const x = el("li", null, t + "：" + tick(i.s) + " "), b = subFull(i.s, true); x.append(el("span", "num " + c, pct(i.chg)), b ? "（" + b + "）" : ""); return x; }; if (!l.length) return [];
-  const a = l[0], z = l[l.length - 1]; return [a.chg > 0 ? li("升最多", a, "up") : "名單冇一隻升", z.chg < 0 ? li("跌最多", z, "down") : "名單冇一隻跌"];
+  const l = (its || []).filter(i => i.chg != null && isFinite(i.chg) && i.atrp > 0), h = l.filter(i => Math.abs(i.chg) >= i.atrp).sort((a, b) => b.chg - a.chg), n = h.length, W = "郁得大過平時波幅", li = (t, i) => { const x = el("li", null, t + tick(i.s) + " "), b = subFull(i.s, true); x.append(el("span", "num " + (i.chg > 0 ? "up" : "down"), pct(i.chg)), b ? "（" + b + "）" : ""); return x; }; if (!l.length) return [];
+  if (!n) return ["冇一隻" + W]; if (n === 1) return [li(W + "嘅得 ", h[0])];
+  const a = h[0], z = h[n - 1], r = el("li", null, W + "嘅有 " + n + " 隻"), s = el("ul"); if (a.chg > 0) s.append(li("升最多：", a)); if (z.chg < 0) s.append(li("跌最多：", z)); r.append(s); return [r];
 }
-function moveLine(syms, hist, O, f, mv) {
+function moveLine(syms, hist, O, f, mv, near) {
   const hs = (hist || []).filter(h => h.date < D.tradingDate).sort((a, b) => a.date < b.date ? 1 : -1); if (!TG || !TG.sub || !hs.length) return null;
   const by = l => { const m = new Map(); (l || []).forEach(s => { const u = subOf(s); if (u) { if (!m.has(u)) m.set(u, new Set()); m.get(u).add(s); } }); return m; };
   const now = by(syms), n = syms.length, sz = (m, u) => m.has(u) ? m.get(u).size : 0, len = h => (h.symbols || []).length, ar = (a, b) => "（" + a + "\u00a0→\u00a0" + b + "）", diff = m => [...new Set([...now.keys(), ...m.keys()])].map(u => ({ u, a: sz(m, u), b: sz(now, u) })).sort((x, y) => y.b - x.b);
@@ -1769,7 +1782,7 @@ function moveLine(syms, hist, O, f, mv) {
   }
   const nmB = (o, y) => { const t = [bizOf(o.s), y].filter(Boolean).join("，"); return tick(o.s) + (t ? "（" + t + "）" : ""); }, said = new Set(), w0 = f.prevDate ? O.was(f.prevDate) : new Set();
   // 呢個板塊今日邊隻新入、邊隻跌出（轉名單嗰啲由 chgLine 講）
-  const who = u => { const a = (f.added || []).filter(o => subOf(o.s) === u && !w0.has(o.s)), r = (f.removed || []).filter(o => subOf(o.s) === u && !O.now.has(o.s) && !isUp(o)); a.concat(r).forEach(o => said.add(o.s)); const t = [a.length && "新入 " + a.map(o => nmB(o)).join("、"), r.length && "跌出 " + r.map(o => nmB(o, whyOut(o))).join("、")].filter(Boolean).join("；"); return t ? "：" + t : ""; };
+  const who = u => { const a = (f.added || []).filter(o => subOf(o.s) === u && !w0.has(o.s)), r = (f.removed || []).filter(o => subOf(o.s) === u && !O.now.has(o.s) && !isUp(o)); a.concat(r).forEach(o => said.add(o.s)); const t = [a.length && addTxt(a, o => nmB(o), near), r.length && "跌出 " + r.map(o => nmB(o, whyOut(o))).join("、")].filter(Boolean).join("；"); return t ? "：" + t : ""; };
   const m0 = moved(hs[0].symbols, hs[0].date), p = by(hs[0].symbols), e = [], net = n - len(hs[0]) + m0.mo.length - m0.mi.length; let same = 0;
   diff(p).forEach(({ u, a, b }) => {
     const sw = b === a && b >= 3 ? [...now.get(u)].filter(s => !p.get(u).has(s)).length : 0;
@@ -1781,7 +1794,7 @@ function moveLine(syms, hist, O, f, mv) {
   });
   const run = k => { let r = 0; while (hs[r + 1] && (len(hs[r]) - len(hs[r + 1])) * k > 0) r++; return r; }, ru = run(1), rd = run(-1);
   const pace = ru >= 3 && net <= 0 ? "連增 " + ru + " 日之後冇再增加" : rd >= 3 && net >= 0 ? "連減 " + rd + " 日之後冇再減少" : ru >= 2 && net > 0 ? "連續第 " + (ru + 1) + " 日增加" : rd >= 2 && net < 0 ? "連續第 " + (rd + 1) + " 日減少" : "";
-  const any = [...now.values()].some(x => x.size >= 3), l = chgLine(f, O, said), chg = (f.added || []).length + (f.removed || []).length;
+  const any = [...now.values()].some(x => x.size >= 3), l = chgLine(f, O, said, near), chg = (f.added || []).length + (f.removed || []).length;
   const ev = e.concat(l, chg ? [] : "名單冇變", !any ? "未有焦點板塊" : !e.length ? "焦點板塊冇變" : same ? "其他焦點板塊冇變" : [], chg && f.est ? "上一份名單係用舊數據補計" : []);
   main.push(["今日", [pace].concat(ev, mv)]);
   return main;
@@ -1796,19 +1809,19 @@ function dropRisk(it) {
   if (p != null && a != null && p <= a / 2) return { p, k: "就" + lv[1] };
   return [it.adrp, a].some(x => x != null && x <= 2.1) ? { k: "ADR 或 ATR 就嚟低過 2%" } : null;
 }
-function watchRow(its) {
+function watchRow(its, told) {
   const nm = i => tick(i.s) + (subOf(i.s) ? "（" + subFull(i.s, true) + "）" : ""), G = l => { const m = new Map(); l.forEach(([k, x]) => { if (!m.has(k)) m.set(k, []); m.get(k).push(x); }); return [...m]; }, bySub = (a, b) => subOf(a.s).localeCompare(subOf(b.s)) || (tick(a.s) < tick(b.s) ? -1 : 1), l = its.slice().sort(bySub), out = [];
-  const dr = G(l.map(i => [dropRisk(i), i]).filter(x => x[0]).map(([r, i]) => [r.k, { i, p: r.p }])).map(([k, x]) => x.map(z => nm(z.i) + (z.p != null ? "再跌 " + (z.p < 0.05 ? "唔使 0.1" : fmt(z.p, 1)) + "%" : "")).join("、") + "，" + k);
+  const dr = G(l.filter(i => !told.has(i.s)).map(i => [dropRisk(i), i]).filter(x => x[0]).map(([r, i]) => [r.k, { i, p: r.p }])).map(([k, x]) => x.map(z => nm(z.i) + (z.p != null ? "再跌 " + pcTxt(z.p) + "%" : "")).join("、") + "，" + k);
   const ex = l.filter(i => { const x = extState(i); return x && x.c === "down"; }).map(nm), er = G(l.filter(i => i.earnTD != null && i.earnTD <= 5 && earnTxt(i)).sort((a, b) => a.earnTD - b.earnTD || bySub(a, b)).map(i => [earnTxt(i).slice(3), nm(i)])).map(([k, x]) => k + "：" + x.join("、"));
   [["可能跌出", dr], ["極端位", ex.length ? [ex.join("、")] : []], ["就到業績", er]].forEach(([t, x]) => { if (!x.length) return; const li = el("li", null, t + "：" + (x.length === 1 ? x[0] : "")); if (x.length > 1) { const u = el("ul"); x.forEach(y => u.append(el("li", null, y))); li.append(u); } out.push(li); });
   if (!out.length) return null; const r = el("div", "mvl near"), u = el("ul"); u.append(...out); r.append(el("b", null, "留意"), u); return r;
 }
-const WATCHTX = "可能跌出有三種：（1）已經跌穿 EMA21，暫時留喺名單；（2）再跌唔使半日波幅（ATR 一半），就會穿其他入名單條件嘅價位；（3）ADR 或 ATR 貼近 2%。由 2018 年起計，呢類股 5 個交易日內約 7 成跌出名單，全部股平均約 3 成。不過跌出之前嗰幾日，得約 4 成會喺度見到，冇寫唔等於穩陣；市值、成交額同基本面變咗都會跌出，呢度計唔到。跌出亦唔等於轉差：之前測試，約 7 成喺 10 個交易日左右返返名單。極端位 = 當日最高價去到呢隻股過去升浪頂嘅極端位，淨係講現況：由 2018 年起計，之後 20 個交易日跌超過 1 成嘅機會，同名單其他股差唔多。就到業績 = 5 個交易日或以內。";
+const WATCHTX = "留意：可能跌出有三種：（1）已經跌穿 EMA21，暫時留喺名單；（2）再跌唔使半日波幅（ATR 一半），就會穿其他入名單條件嘅價位；（3）ADR 或 ATR 貼近 2%。由 2018 年起計，呢類股 5 個交易日內約 7 成跌出名單，全部股平均約 3 成。不過跌出之前嗰幾日，得約 4 成會喺度見到，冇寫唔等於穩陣；市值、成交額同基本面變咗都會跌出，呢度計唔到。跌出亦唔等於轉差：之前測試，約 7 成喺 10 個交易日左右返返名單。極端位 = 當日最高價去到呢隻股過去升浪頂嘅極端位，淨係講現況：由 2018 年起計，之後 20 個交易日跌超過 1 成嘅機會，同名單其他股差唔多。就到業績 = 5 個交易日或以內。";
 function chgBox(f, syms, hist, none, semi, its) {
-  const b = el("div", "chgln"), O = otherList(semi), mv = dayMove(its), m = f && moveLine(syms, hist, O, f, mv), pts = a => { const u = el("ul"); a.filter(Boolean).forEach(x => u.append(typeof x === "string" ? el("li", null, x) : x)); return u; };
-  if (m) m.forEach(([k, x]) => { const r = el("div", "mvl" + (k === "今日" ? " now" : "")); r.append(el("b", null, k), pts(x)); b.append(r); }); else { const l = f ? chgLine(f, O, new Set()) : []; b.append(pts([...(l.length ? l : [f ? "名單冇變" : none]), l.length && f.est && "上一份名單係用舊數據補計", ...mv])); }
-  const wr = watchRow(its || []); if (wr) b.append(wr);
-  if (wr) { const d = foldNote(WATCHTX); d.firstChild.textContent = "睇「留意」說明"; b.append(d); }
+  const b = el("div", "chgln"), O = otherList(semi), mv = dayMove(its), near = nearNew(f, semi, its), m = f && moveLine(syms, hist, O, f, mv, near), pts = a => { const u = el("ul"); a.filter(Boolean).forEach(x => u.append(typeof x === "string" ? el("li", null, x) : x)); return u; };
+  if (m) m.forEach(([k, x]) => { const r = el("div", "mvl" + (k === "今日" ? " now" : "")); r.append(el("b", null, k), pts(x)); b.append(r); }); else { const l = f ? chgLine(f, O, new Set(), near) : []; b.append(pts([...(l.length ? l : [f ? "名單冇變" : none]), l.length && f.est && "上一份名單係用舊數據補計", ...mv])); }
+  const wr = watchRow(its || [], near); if (wr) b.append(wr);
+  if (wr || mv.length) b.append(foldNote("今日：平時波幅 = 每隻股自己平時一日郁幾多（ATR(14)），郁得細過佢就當平常日子，唔寫代號。新入股如果貼近跌出線，會喺「今日」寫明再跌幾多就跌出，「留意」唔再寫。" + WATCHTX));
   return b;
 }
 function topTwo(box, line, cl, ln) {
@@ -2553,7 +2566,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-29k";
+const PAGE_VER = "2026-12-29l";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
