@@ -212,6 +212,7 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .tkb{cursor:pointer;padding:2px 6px;border:1px solid var(--line);border-radius:6px;color:var(--ink);line-height:1.5}
 .tkb:hover,.tkb:focus-visible{border-color:var(--accent,#4f6bed);outline:none}
 .magsum{padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}.magsum .magscore{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:2px}.magsum .magscore b{color:var(--ink);font-family:var(--f-num);font-size:22px}.magsum .etfsum{margin-top:12px;color:var(--ink)}.magsum .etfsum .wls{--lw:4.2em}.magsum .m50{margin-top:2px}.magsum .magscore .chip{margin-left:8px;vertical-align:4px}.magsum .maghint{font-size:13px;font-weight:400;color:var(--muted);align-self:center;white-space:nowrap}
+:is(#filterBody,#semiBody) .va .sub{display:block;font-size:12px}.vanote .gcritd{margin-top:8px}@media (max-width:520px){:is(#filterTbl,#semiTblW) table{min-width:0}:is(#filterTbl,#semiTblW) :is(th,td){padding-left:4px;padding-right:4px}:is(#filterTbl,#semiTblW) :is(th,td):first-child{padding-left:8px}}
 :is(#filterBody,#semiBody) td:first-child{white-space:normal;min-width:8.5em;max-width:15em}
 .tgs{display:flex;flex-wrap:wrap;gap:3px 4px;margin-top:3px}
 .tgs>span{margin-left:0}
@@ -513,9 +514,9 @@ button:active,summary:active,[role=button]:active,.card:active,.rank:active,tr[d
     <!-- 2026-12-18 用戶要求：Filter 表格預設收埋 -->
     <details class="flist ftblw" id="filterTblW"><summary><span id="filterTblSum">睇名單表格</span> <span class="sub">撳開／收起</span></summary>
     <div class="tblbox" id="filterTbl" style="margin-bottom:12px"><table aria-label="強勢股名單">
-      <thead><tr><th>代號</th><th>日變</th><th>距 52W 高</th><th>⑤ EMA21</th><th title="新入選先要高過；入咗名單之後唔再計">③ 52W高線</th><th title="ATR(14)% 同 ADR% 細嗰個至大嗰個（TradingView 數）">ATR/ADR%</th><th>成交額（÷前日50日均）</th><th>延伸程度</th></tr></thead>
+      <thead><tr><th>代號</th><th>日變</th><th>10 日<br>波幅調整</th><th>20 日<br>波幅調整</th><th>距 52W 高</th><th>⑤ EMA21</th><th title="ATR(14)% 同 ADR% 細嗰個至大嗰個（TradingView 數）">ATR/ADR%</th><th>成交額（÷前日50日均）</th><th>延伸程度</th></tr></thead>
       <tbody id="filterBody"></tbody>
-    </table></div></details>
+    </table></div><div class="vanote" id="filterVa"></div></details>
     <div class="empty" id="filterMsg"></div>
     <a class="panel semilink" id="semiLink" href="#semi" hidden><span id="semiLinkTxt"></span><b>睇獨立頁 →</b></a>
   </section>
@@ -537,9 +538,9 @@ button:active,summary:active,[role=button]:active,.card:active,.rank:active,tr[d
     <details class="flist" id="semiCharts" open style="margin-top:12px"><summary><span id="semiChSum">強勢股細圖</span> <span class="sub">撳開／收起</span></summary><p class="fkey"><span class="hi">52W高線</span><span class="lo">52W低線</span></p><div class="fgrid" id="semiGrid"></div></details>
     <details class="flist ftblw" id="semiTblW" style="margin:12px 0 0"><summary><span id="semiTblSum">睇名單表格</span> <span class="sub">撳開／收起</span></summary>
     <div class="tblbox"><table aria-label="Semi-Liquid 強勢股名單">
-      <thead><tr><th>代號</th><th>日變</th><th>距 52W 高</th><th>⑤ EMA21</th><th title="新入選先要高過；入咗名單之後唔再計">③ 52W高線</th><th title="ATR(14)% 同 ADR% 細嗰個至大嗰個（TradingView 數）">ATR/ADR%</th><th>成交額（÷前日50日均）</th><th>延伸程度</th></tr></thead>
+      <thead><tr><th>代號</th><th>日變</th><th>10 日<br>波幅調整</th><th>20 日<br>波幅調整</th><th>距 52W 高</th><th>⑤ EMA21</th><th title="ATR(14)% 同 ADR% 細嗰個至大嗰個（TradingView 數）">ATR/ADR%</th><th>成交額（÷前日50日均）</th><th>延伸程度</th></tr></thead>
       <tbody id="semiBody"></tbody>
-    </table></div></details>
+    </table></div><div class="vanote" id="semiVa"></div></details>
     <div class="panel" id="smallPanel" style="margin-top:12px" hidden><details class="crit"><summary class="clh">入名單條件</summary><ul class="cl"><li>同主頁強勢股名單一樣，除咗：</li><li>市值 10 億美元或以上</li><li>30 日平均成交額 1 億美元或以上</li><li>股價 ≥ 10 美元</li></ul><div class="cl-note">市值同成交額已經夠主頁要求嘅股票，唔會喺呢頁出現</div><div class="cl-note">焦點板塊、Group move 同其他標籤同主頁一樣計法，睇呢頁自己嘅股；領導股只喺主頁名單揀</div></details></div>
   </section>
   <section id="journal" style="padding-top:16px">
@@ -715,7 +716,7 @@ function prep(j) {
     if (e >= 0) { const wkK = weekKey(t[e]); let s = e; while (s > 0 && weekKey(t[s - 1]) === wkK) s--; pw = { h: Math.max(...h.slice(s, e + 1)), l: Math.min(...l.slice(s, e + 1)), st: s }; }
   }
   // 2026-12-12 用戶要求移除波段 SH／SL AVWAP（判斷唔太準）
-  return { t, o, h, l, c, v, n, skip, e9, e21, s50, s200, r, yav, hav, lav, dv, dvAvg, atrx, axh, axl, mo, qo, yo, w30, pw, firstYearIdx: t.findIndex(x => etDate(x).slice(0, 4) === etDate(t[0]).slice(0, 4)) };
+  return { t, o, h, l, c, v, n, skip, e9, e21, s50, s200, r, yav, hav, lav, dv, dvAvg, atr: a, atrx, axh, axl, mo, qo, yo, w30, pw, firstYearIdx: t.findIndex(x => etDate(x).slice(0, 4) === etDate(t[0]).slice(0, 4)) };
 }
 const chartCache = new Map();
 // 2026-12-22 用戶要求拎走時光機（揀返以前日子嗰個掣）；replay/ 同 GitHub 歷史版本照留喺 repo
@@ -929,6 +930,7 @@ function detStats(it) {
   const r = rsOf(it.s);
   if (r && r.rs20 != null) rows.push(["相對 NDX（20 日／60 日）", (r.rs20 > 0 ? "+" : "") + fmt(r.rs20, 1) + "% ／ " + (r.rs60 > 0 ? "+" : "") + fmt(r.rs60, 1) + "%", r.rs60 >= 0 ? "up" : "down"]);
   const st = $("dStats"); st.replaceChildren(...rows.filter(r => !it.etf || r[1] !== "—").map(([k, v, c]) => { const d = el("div"); d.append(el("span", null, k), el("span", "num" + (c ? " " + c : ""), v)); return d; }));
+  if (subOf(it.s) && !it.etf) { const d = el("div"), v = el("span", "num", "…"); d.append(el("span", null, "波幅調整（10 日／20 日）"), v); st.append(d); vaGet(it.s).then(([a, b]) => { v.replaceChildren(el("span", vaCls(a), vaTx(a)), " ／ ", el("span", vaCls(b), vaTx(b))); }); }
   const f = flags(it).concat(rsTags(it.s).map(([c, t]) => [c === "tag-vol" ? "vol" : c === "tag-tight" ? "tight" : c === "tag-lead" ? "av" : "up", t]));
   const fc = el("div", "chips"); fc.style.gridColumn = "1/-1"; fc.style.border = "0"; // 2026-12-23：大圖標籤同細圖一樣歸類：領導股、警號、利好各一行
   [["sigrow", t => t === "av"], ["sigrow sigw", t => /^(warn|down|low[12])$/.test(t)], ["sigrow sigg", t => !/^(av|warn|down|low[12]|vol)$/.test(t)], ["sigrow", t => t === "vol"]].forEach(([c, ok]) => { const r = el("div", c); f.filter(x => ok(x[0])).forEach(([t, s]) => r.append(el("span", "chip " + t, s))); fc.append(r); }); st.prepend(fc);
@@ -1186,9 +1188,9 @@ function fillTable(id, groups, items, added, run) {
   const firstOf = new Map(groups.map(([k, l]) => [l[0], [k, l.length]]));
   items.forEach(it => {
     if (firstOf.has(it)) {
-      const [k, n] = firstOf.get(it), gr = el("tr", "grp" + (k === "資訊科技" ? " ithl" : "")), gt = el("td"), sw = el("span", "sw"); gt.colSpan = 8; sw.style.background = SECTOR_COLORS[k] || "#9aa1b0";
+      const [k, n] = firstOf.get(it), gr = el("tr", "grp" + (k === "資訊科技" ? " ithl" : "")), gt = el("td"), sw = el("span", "sw"); gt.colSpan = 9; sw.style.background = SECTOR_COLORS[k] || "#9aa1b0";
       const gl = el("span", "grpl"); gl.append(sw, document.createTextNode(k + " · " + n + " 隻"));
-      if (body.childElementCount) { const sp = el("tr", "gsp"), sd = el("td"); sd.colSpan = 8; sp.setAttribute("aria-hidden", "true"); sp.append(sd); body.append(sp); }
+      if (body.childElementCount) { const sp = el("tr", "gsp"), sd = el("td"); sd.colSpan = 9; sp.setAttribute("aria-hidden", "true"); sp.append(sd); body.append(sp); }
       gt.append(gl); gr.append(gt); body.append(gr);
     }
     const tr = el("tr", (it.sector || "未分類") === "資訊科技" ? "ithl" : null); tr.dataset.s = it.s; clickable(tr, it, items);
@@ -1204,17 +1206,34 @@ function fillTable(id, groups, items, added, run) {
     const n = run(it.s); if (n > 1) td0.append(el("span", "streak", "連續 " + n + " 日"));
     // 標籤放喺代號下面一行、可以換行，唔好將日變推到好遠
     const tg = el("div", "tgs"); while (td0.childNodes.length > 1) tg.append(td0.childNodes[1]); if (tg.childNodes.length) td0.append(tg);
-    tr.append(td0, el("td", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 2)), el("td", "num" + (it.d52h != null && it.d52h >= -10 && it.d52h <= 0 ? " bold" : ""), pct(it.d52h)));
-    const e = rel(it.close, it.ema21), h = rel(it.close, it.hav); // 2026-12-24 用戶要求：條件 ⑤ 由 EMA9 改做 EMA21；2026-12-26：③ 只管新入選，名單入面低過條線唔再打 ✗
+    tr.append(td0, el("td", "num " + ((it.chg || 0) >= 0 ? "up" : "down"), pct(it.chg, 2)), el("td", "num va", "…"), el("td", "num va", "…"), el("td", "num" + (it.d52h != null && it.d52h >= -10 && it.d52h <= 0 ? " bold" : ""), pct(it.d52h)));
+    const e = rel(it.close, it.ema21); // 2026-12-24 用戶要求：條件 ⑤ 由 EMA9 改做 EMA21
     // ATR/ADR% 範圍：兩個數細嗰個至大嗰個；ADR 未有就只顯示 ATR
     const vv = [it.atrp, it.adrp].filter(x => x != null).sort((a, b) => a - b);
     const vr = vv.length === 0 ? "—" : vv.length === 1 || vv[0].toFixed(2) === vv[1].toFixed(2) ? fmt(vv[0], 2) + "%" : fmt(vv[0], 2) + "–" + fmt(vv[1], 2) + "%";
     // 成個範圍都 > 5%（細嗰個數都過 5%）先加粗（2026-12-06 用戶要求，只得一級）
     const vlow = vv.length ? vv[0] : null;
     const vtd = el("td", "num" + (vlow != null && vlow > 5 ? " bold" : ""), vr);
-    tr.append(cond(e, e > 0), h > 0 ? cond(h, true) : el("td", "num", pct(h)), vtd, el("td", "num" + (it.vr != null && it.vr >= 2 ? " bold" : ""), it.dv == null ? "—" : "$" + fmt(it.dv, 2) + "B（" + fmt(it.vr, 2) + "×）"), el("td", "num" + (z => z ? { down: " down", warn: " warnTxt" }[z.c] || " up" : "")(extState(it)), it.atrx == null ? "—" : fmt(it.atrx, 1)));
+    tr.append(cond(e, e > 0), vtd, el("td", "num" + (it.vr != null && it.vr >= 2 ? " bold" : ""), it.dv == null ? "—" : "$" + fmt(it.dv, 2) + "B（" + fmt(it.vr, 2) + "×）"), el("td", "num" + (z => z ? { down: " down", warn: " warnTxt" }[z.c] || " up" : "")(extState(it)), it.atrx == null ? "—" : fmt(it.atrx, 1)));
     body.append(tr);
   });
+  fillVa(id);
+}
+// 2026-12-30 用戶要求：個股都睇波幅調整（同板塊 ETF 嗰格同一計法）。10 日同 20 日都由圖表檔計，打開張表先攞圖；③ 52W高線嗰欄騰位拎走，細圖已經有條線
+// 唔計一日：收市升跌通常得 ATR 嘅 0.4 倍，除完會低估；唔上綠框：強勢股大半都過 +1，框晒就冇重點
+const vaR = v => Math.round(v * 10) / 10 || 0, vaTx = x => x ? (vaR(x[0]) > 0 ? "+" : "") + fmt(vaR(x[0]), 1) : "—", vaCls = x => !x || Math.abs(vaR(x[0])) < .5 ? "" : x[0] > 0 ? "up" : "down";
+function volAdj(P, N, n) { // [波幅調整, 自己升跌, NDX 升跌]；未夠日數，或者張圖唔係同 NDX 同一日，就唔計
+  const i = P.n - 1, j = N.n - 1; if (i < n || j < n || !P.atr[i] || !N.atr[j] || etDate(P.t[i]) !== etDate(N.t[j])) return null;
+  const g = (X, k) => (X.c[k] / X.c[k - n] - 1) * 100, p = g(P, i), q = g(N, j); return [p / (P.atr[i] / P.c[i] * 100) - q / (N.atr[j] / N.c[j] * 100), p, q];
+}
+const vaGet = s => Promise.all([getChart(s), getChart("NASDAQ:NDX")]).then(([P, N]) => [volAdj(P, N, 10), volAdj(P, N, 20), N], () => [null, null, null]);
+function fillVa(id) {
+  const w = $(id).closest("details"), box = $(id === "semiBody" ? "semiVa" : "filterVa"); if (!w._va) { w._va = 1; w.addEventListener("toggle", () => fillVa(id)); } if (!w.open) return;
+  $(id).querySelectorAll("tr[data-s]").forEach(tr => vaGet(tr.dataset.s).then(([a, b, N]) => {
+    tr.querySelectorAll(".va").forEach((td, k) => { const x = k ? b : a; td.replaceChildren(el("b", vaCls(x), vaTx(x))); if (x) td.append(el("span", "sub", pct(x[1]))); });
+    if (!N || box.childElementCount) return; const g = n => pct((N.c[N.n - 1] / N.c[N.n - 1 - n] - 1) * 100);
+    box.append(foldNote("波幅調整 = 隻股自己 10 日／20 日升跌，除佢平時一日郁幾多（ATR%），再減 NDX 用同一計法嘅數。下面細字係原本升跌。0 = 以自己平時波幅計，同 NDX 一樣。負數唔等於跑輸 NDX：平時郁得大嘅股，升多過 NDX 都可以係負數。相差唔夠 0.5 就唔上色，當差唔多。NDX 10 日 " + g(10) + "、20 日 " + g(20) + "，平時一日郁 " + fmt(N.atr[N.n - 1] / N.c[N.n - 1] * 100, 2) + "%。淨係講返過去升跌特唔特別，未驗證過可唔可以估之後，亦唔影響入名單同排位。"));
+  }));
 }
 function renderFilter() {
   // 同行業放埋一齊：隻數最多嘅行業放最頂（隻數一樣就睇組內最貼近 52W 高嗰隻）；行業內按距 52W 高，最貼近嘅排最頂
@@ -2661,7 +2680,7 @@ function renderGauge() {
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
 function sayNow(t) { return t.replace(/\u800c\u5bb6/g, "依家"); } // 2026-12-30 用戶要求：成個日報寫「依家」，每朝自動寫嘅文字都一樣
-const PAGE_VER = "2026-12-30f";
+const PAGE_VER = "2026-12-30g";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
