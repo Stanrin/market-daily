@@ -212,7 +212,7 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .tkb{cursor:pointer;padding:2px 6px;border:1px solid var(--line);border-radius:6px;color:var(--ink);line-height:1.5}
 .tkb:hover,.tkb:focus-visible{border-color:var(--accent,#4f6bed);outline:none}
 .magsum{padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}.magsum .magscore{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:2px}.magsum .magscore b{color:var(--ink);font-family:var(--f-num);font-size:22px}.magsum .etfsum{margin-top:12px;color:var(--ink)}.magsum .etfsum .wls{--lw:4.2em}.magsum .m50{margin-top:2px}.magsum .magscore .chip{margin-left:8px;vertical-align:4px}.magsum .maghint{font-size:13px;font-weight:400;color:var(--muted);align-self:center;white-space:nowrap}
-:is(#filterBody,#semiBody,#secBox) .va .sub{display:block;font-size:12px;margin:0}@media (min-width:1000px){#secBox tr[data-s]{height:54px}}.vanote .gcritd{margin-top:8px}@media (max-width:520px){:is(#filterTbl,#semiTblW) table{min-width:0}:is(#filterTbl,#semiTblW) :is(th,td){padding-left:4px;padding-right:4px}:is(#filterTbl,#semiTblW) :is(th,td):first-child{padding-left:8px}}
+.etfsub{margin-top:10px}.rd span{display:inline-block;white-space:nowrap}@media (max-width:520px){#secBox td.rd{white-space:normal}#secBox :is(th,td){padding-left:4px;padding-right:4px}#secBox :is(th,td):first-child{padding-left:8px}#secBox .secnm b{display:block}#secBox td .secnm .sub{display:inline}#secBox .secnm .tag-def{margin-left:5px}}:is(#filterBody,#semiBody,#secBox,#etfBox) .va .sub{display:block;font-size:12px;margin:0}@media (min-width:1000px){#secBox tr[data-s]{height:54px}}.vanote .gcritd{margin-top:8px}@media (max-width:520px){:is(#filterTbl,#semiTblW) table{min-width:0}:is(#filterTbl,#semiTblW) :is(th,td){padding-left:4px;padding-right:4px}:is(#filterTbl,#semiTblW) :is(th,td):first-child{padding-left:8px}}
 :is(#filterBody,#semiBody) td:first-child{white-space:normal;min-width:8.5em;max-width:15em}
 .tgs{display:flex;flex-wrap:wrap;gap:3px 4px;margin-top:3px}
 .tgs>span{margin-left:0}
@@ -249,7 +249,7 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 @media (max-width:600px){#magList .rank{grid-template-columns:20px minmax(0,1fr) auto;row-gap:6px}#magList .rank>div:nth-child(3){grid-column:1/-1;grid-row:2}#magList .rank>.tk .tag-sub{display:inline-block;margin:0 0 0 8px;vertical-align:middle}}
 .hist{display:flex;flex-direction:column;gap:8px}
 .hist details{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
-.hist summary{cursor:pointer;font-family:var(--f-num)}.hist .sleg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px 36px;align-items:start;margin:14px 0 6px}.hist .sleg .row+.row{margin-top:0}.tkb:not([role]){cursor:default}.hist .hm{display:inline-block;font-size:13px;color:var(--muted);margin-left:10px}.hist .hn{display:inline-block;min-width:3.4em}.hist .hd{min-width:4.4em}.hist details.gcritd{background:none;border:0;padding:0}#secBox th .sub{font-size:12px;font-weight:400;white-space:nowrap;margin:0}.secnm{display:flex;align-items:center;gap:8px}.secnm .tag-def{margin:0;flex:none}/* 2026-12-29 用戶：手機上兩個表嘅分隔唔夠明顯，所以每個表上面有標題，上下疊嗰陣拉開距離 */.sec2{display:grid;gap:36px;margin-top:28px}#sectors .s2h{margin:0 0 10px;padding-left:10px;border-left:4px solid var(--accent);font-size:17px;line-height:1.4}#sectors .s2h .sub{font-size:13px;font-weight:400;margin:0 0 0 6px}@media (min-width:1000px){#secBox th{height:54px;box-sizing:border-box;vertical-align:bottom}.sec2{gap:20px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.sec2 table{width:100%}}@media (max-width:520px){.hist details{padding:8px 10px}.hist summary{font-size:14px;white-space:nowrap}.hist .hm{font-size:12px;margin-left:6px}.hist .hd{min-width:4em}#secBox table{width:100%;min-width:0}#secBox th,#secBox td{position:static}#secBox th{white-space:normal;min-width:2.1em;vertical-align:bottom}#secBox th:first-child{white-space:nowrap}#secBox .h4{display:inline-block;width:2.1em}#secBox th,#secBox td{padding-left:5px;padding-right:5px}}@media (max-width:345px){.hist summary{white-space:normal}}
+.hist summary{cursor:pointer;font-family:var(--f-num)}.hist .sleg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px 36px;align-items:start;margin:14px 0 6px}.hist .sleg .row+.row{margin-top:0}.tkb:not([role]){cursor:default}.hist .hm{display:inline-block;font-size:13px;color:var(--muted);margin-left:10px}.hist .hn{display:inline-block;min-width:3.4em}.hist .hd{min-width:4.4em}.hist details.gcritd{background:none;border:0;padding:0}#secBox th .sub{font-size:12px;font-weight:400;white-space:nowrap;margin:0}.secnm{white-space:nowrap}.secnm .tag-def{margin:0 0 0 8px}/* 2026-12-29 用戶：手機上兩個表嘅分隔唔夠明顯，所以每個表上面有標題，上下疊嗰陣拉開距離 */.sec2{display:grid;grid-template-columns:minmax(0,1fr);gap:36px;margin-top:28px}#sectors .s2h{margin:0 0 10px;padding-left:10px;border-left:4px solid var(--accent);font-size:17px;line-height:1.4}#sectors .s2h .sub{font-size:13px;font-weight:400;margin:0 0 0 6px}@media (min-width:1000px){#secBox th{height:54px;box-sizing:border-box;vertical-align:bottom}.sec2{gap:20px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.sec2 table{width:100%}}@media (max-width:520px){.hist details{padding:8px 10px}.hist summary{font-size:14px;white-space:nowrap}.hist .hm{font-size:12px;margin-left:6px}.hist .hd{min-width:4em}#secBox table{width:100%;min-width:0}#secBox th,#secBox td{position:static}#secBox th{white-space:normal;min-width:2.1em;vertical-align:bottom}#secBox th:first-child{white-space:nowrap}#secBox .h4{display:inline-block;width:2.1em}#secBox th,#secBox td{padding-left:5px;padding-right:5px}}@media (max-width:345px){.hist summary{white-space:normal}}
 .drawer{position:fixed;inset:0;z-index:20;background:rgba(10,12,16,.45);display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;padding:max(16px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
 .sheet{background:var(--surface);border-radius:12px;width:100%;max-width:820px;padding:14px 16px;border:1px solid var(--line)}
 .sheet canvas{width:100%;height:240px;display:block;margin-top:8px}
@@ -1221,7 +1221,7 @@ function fillTable(id, groups, items, added, run) {
 }
 // 2026-12-30 用戶要求：個股都睇波幅調整（同板塊 ETF 嗰格同一計法）。10 日同 20 日都由圖表檔計，打開張表先攞圖；③ 52W高線嗰欄騰位拎走，細圖已經有條線
 // 唔計一日：收市升跌通常得 ATR 嘅 0.4 倍，除完會低估；唔上綠框：強勢股大半都過 +1，框晒就冇重點
-const vaR = v => Math.round(v * 10) / 10 || 0, vaTx = x => x ? (vaR(x[0]) > 0 ? "+" : "") + fmt(vaR(x[0]), 1) : "—", vaCls = x => !x || Math.abs(vaR(x[0])) < .5 ? "" : x[0] > 0 ? "up" : "down";
+const ptTx = d => { const t = +d.toFixed(0) || 0; return (t > 0 ? "+" : "") + t + " 點"; }, vaR = v => Math.round(v * 10) / 10 || 0, vaTx = x => x ? (vaR(x[0]) > 0 ? "+" : "") + fmt(vaR(x[0]), 1) : "—", vaCls = x => !x || Math.abs(vaR(x[0])) < .5 ? "" : x[0] > 0 ? "up" : "down";
 function volAdj(P, N, n) { // [波幅調整, 自己升跌, NDX 升跌]；未夠日數，或者張圖唔係同 NDX 同一日，就唔計
   const i = P.n - 1, j = N.n - 1; if (i < n || j < n || !P.atr[i] || !N.atr[j] || etDate(P.t[i]) !== etDate(N.t[j])) return null;
   const g = (X, k) => (X.c[k] / X.c[k - n] - 1) * 100, p = g(P, i), q = g(N, j); return [p / (P.atr[i] / P.c[i] * 100) - q / (N.atr[j] / N.c[j] * 100), p, q];
@@ -1734,13 +1734,13 @@ function renderEtfRel() {
   let a0 = null;
   const adj = (v, p, n) => {
     // 2026-12-14 用戶要求：唔使成欄淺紫底，只係亮眼嗰個加粗
-    const c = el("td", cls(v));
+    const c = el("td", "num va " + vaCls(v == null ? null : [v])), b = n === 10 ? E.benchPerf10 : E.benchPerf20; // 2026-12-30：同其他波幅調整表一樣，相差唔夠 0.5 唔上色
     const vr = v == null ? null : Math.round(v * 10) / 10 || 0;   // 2026-12-15：-0.02 唔好顯示做 -0.0
     const s = vr == null ? "—" : (vr > 0 ? "+" : "") + fmt(vr, 1);
     // 2026-12-14 用戶要求：淨係加粗唔夠顯眼 → 亮眼嗰個用有框淺綠底標出（只係嗰一格，唔係成欄）
-    c.append(v != null && v >= 1 ? el("b", "etfhot", s) : document.createTextNode(s));
+    c.append(v != null && v >= 1 ? el("b", "etfhot", s) : document.createTextNode(s)); if (v != null && p != null && b != null) c.append(el("span", "sub", ptTx(p - b))); // 2026-12-30 用戶要求：細字 = 原本贏輸 NDX 幾多個百分點
     // 2026-12-15 用戶要求：10 日都要有 hover；兩欄都寫埋 NDX 同期
-    if (p != null) c.title = x0 + " " + n + " 日 " + sg(p, 1) + (own ? vol(a0) : "") + "，NDX 同期 " + sg(n === 10 ? E.benchPerf10 : E.benchPerf20, 1) + (own ? vol(E.benchAtrp) : ""); return c;
+    if (p != null) c.title = x0 + " " + n + " 日 " + sg(p, 1) + (own ? vol(a0) : "") + "，NDX 同期 " + sg(b, 1) + (own ? vol(E.benchAtrp) : ""); return c;
   };
   // 2026-12-20 用戶要求：板塊 ETF 都撳得開大圖（圖表由任務 2 STEP 6 起計）
   const eIts = E.rows.map(etfItem);
@@ -1758,9 +1758,9 @@ function renderEtfRel() {
   // 2026-12-18 用戶要求：說明預設收埋
   // 2026-12-29 用戶揀「做減重複」：板塊頁都有呢 6 隻，張表預設收埋，科技、防守嗰兩行同兩幅廣度留喺面；嗰兩行計唔到就打開住張表。開定閂跟用戶撳嘅，重畫唔會彈返
   const more = el("details", "gcritd"), ms = el("summary", null, "睇 " + E.rows.length + " 隻 ETF 嘅數字"); more.id = "etfMore"; more.open = etfOpen == null ? !sum : etfOpen; ms.addEventListener("click", () => { etfOpen = !more.open; }); t.style.marginTop = "8px";
-  more.append(ms, t, foldNote((own
+  more.append(ms, el("div", "sub etfsub", "細字係贏輸 NDX 幾多個百分點"), t, foldNote((own
     ? "波幅調整 = 每隻自己 10 日／20 日升跌，除自己平時一日郁幾多（ATR%），再減 NDX 用同一計法嘅數；咁天生郁得少嘅防守股唔會因為大市跌就自動排前。0 以上即係以自己平時波幅計，抗跌過 NDX；+1 或以上用綠框標出。科技排先，每邊按 20 日排。NDX 10 日 " + sg(E.benchPerf10, 1) + "、20 日 " + sg(E.benchPerf20, 1) + vol(E.benchAtrp) + "。" + (E.rows.some(x => x.s === "CIBR") ? "風險溫度計嘅「科技 vs 防守」係另外計，科技嗰邊用 RSPT、SMH、IGV，冇計 CIBR：佢同 IGV 有重疊，試過加入去亦冇變準。" : "")
-    : "波幅調整 = 10 日／20 日跑贏 NDX 幾多個自己嘅日均波幅（ATR%）；+1 或以上用綠框標出。科技排先，每邊按 20 日排。NDX 10 日 " + sg(E.benchPerf10, 1) + "、20 日 " + sg(E.benchPerf20, 1) + "。") + "面頭寫嘅「贏」「輸」就係睇 20 日嘅波幅調整，相差唔夠半日平時波幅就寫「差唔多」；近兩星期睇 10 日嗰欄。計埋波幅，所以平時郁得少嘅 ETF，升幅細過 NDX 都可以算贏。「板塊vs大市」嗰頁係同 SPY 比，呢度係同 NDX 比，所以同一隻 ETF 可以一邊贏、另一邊輸。")); box.append(more);
+    : "波幅調整 = 10 日／20 日跑贏 NDX 幾多個自己嘅日均波幅（ATR%）；+1 或以上用綠框標出。科技排先，每邊按 20 日排。NDX 10 日 " + sg(E.benchPerf10, 1) + "、20 日 " + sg(E.benchPerf20, 1) + "。") + "相差唔夠 0.5，即係半日平時波幅，就唔上色。細字 = 原本跑贏或跑輸 NDX 幾多個百分點，未除波幅，所以可以同大字一正一負。面頭寫嘅「贏」「輸」就係睇 20 日嘅波幅調整，相差唔夠半日平時波幅就寫「差唔多」；近兩星期睇 10 日嗰欄。計埋波幅，所以平時郁得少嘅 ETF，升幅細過 NDX 都可以算贏。「板塊vs大市」嗰頁係同 SPY 比，呢度係同 NDX 比，所以同一隻 ETF 可以一邊贏、另一邊輸。")); box.append(more);
 }
 // 2026-12-22 用戶要求：防守板塊廣度走勢圖。XLP／XLU／XLV 各自有幾多成成份股企喺 EMA21 之上（tools/defbreadth.py → data.json defBreadth）
 // 轉紅門檻由回測揀（backtests/2026-12-22-def-breadth.md）：單睇一隻 ETF 冇一個數字前後兩段都啱用，三隻同時 80% 或以上企 EMA21 先啱
@@ -2386,15 +2386,18 @@ function renderSectorPage() {
   if (by("轉強")) ans.push("近月轉強：" + by("轉強")); if (by("轉弱")) ans.push("近月轉弱：" + by("轉弱"));
   pn("依家邊度最強？", ul(ans), foldNote("數字 = 波幅調整：隻 ETF 自己升跌，除佢平時一日郁幾多（ATR%），再減 SPY 用同一計法嘅數。beta = 2018 年起跟 SPY 郁得幾大，唔係講強弱。跑贏只代表買家肯追高啲價，證實唔到資金泊咗喺度：呢頁冇基金資金流數據"));
   // 2026-12-28 用戶要求：每行撳得開大圖。2026-12-29 用戶要求：三段時間都要有廣度，淨係睇 ETF 自己、唔同 SPY 比 → 獨立一個表（tools/sectors.py 計 b3 = 三段時間每日廣度嘅平均，br = 依家）
-  const eIts = [], tw = el("div", "sec2"), nm = r => { const a = el("td"), w = el("div", "secnm"), n = el("div"); n.append(el("b", null, r.name), el("span", "sub", r.s)); w.append(n); if (DEF_NAME[r.s]) w.append(el("span", "tag-def", "防守")); /* 2026-12-30 用戶要求 */ a.append(w); return a; };
+  const eIts = [], tw = el("div", "sec2"), nm = r => { const a = el("td"), w = el("div", "secnm"); w.append(el("b", null, r.name), el("span", "sub", r.s)); if (DEF_NAME[r.s]) w.append(el("span", "tag-def", "防守")); /* 2026-12-30 用戶要求；手機上同代號一行，慳位 */ a.append(w); return a; };
   const tbl = (name, unit, heads, cells) => { const w = el("div"), h = el("h3", "s2h", name); h.append(el("span", "sub", unit)); w.append(h); const t = el("table"), hr = el("tr"), hd = el("thead"), tb = el("tbody"), bx = el("div", "tblbox"); heads.forEach(([h, s, k]) => { const c = el("th"); c.append(el("span", k, h)); if (s) c.append(el("div", "sub", s)); hr.append(c); }); hd.append(hr); t.append(hd, tb); bx.append(t); w.append(bx); tw.append(w);
     return (n, L) => { const g = el("tr", "sgrp"), c = el("td", null, n); c.colSpan = heads.length; g.append(c); tb.append(g); L.forEach(r => { const x = el("tr"), it = etfItem(r); if (!eIts.some(e => e.s === it.s)) eIts.push(it); x.dataset.s = it.s; x.style.cursor = "pointer"; x.setAttribute("aria-label", r.name + " " + r.s + "，撳開大圖"); clickable(x, eIts.find(e => e.s === it.s), eIts); x.append(nm(r), ...cells(r)); tb.append(x); }); }; };
-  const vsSpy = tbl("對 SPY", "波幅調整，細字係贏輸幾多個百分點", [["板塊"], ["前兩個月", "", "h4"], ["近一個月", "", "h4"], ["近一星期", "", "h4"], ["點讀"]], r => ["p", "m", "w"].map((f, k) => { const v = aOf(r, k), c = el("td", "num va"); c.append(el("b", vaCls(v == null ? null : [v]), v == null ? "—" : sg(v, 1)), el("span", "sub", sg(r[f]) + " 點")); return c; }).concat(el("td", (SEC_READ[r.read] || ["", ""])[1], (SEC_READ[r.read] || ["", ""])[0])));
-  const pc = v => el("td", "num", v == null ? "—" : Math.round(v) + "%"), own = tbl("廣度", "EMA21 以上股票比率", [["板塊"], ["前兩個月", "平均", "h4"], ["近一個月", "平均", "h4"], ["近一星期", "平均", "h4"], ["依家"]], r => [0, 1, 2].map(n => pc((r.b3 || [])[n])).concat(pc(r.br)));
+  // 2026-12-30 用戶要求：兩個表都加今日升跌（隻 ETF 自己，唔同 SPY 比）
+  const day = r => el("td", "num " + (r.chg > 0 ? "up" : r.chg < 0 ? "down" : ""), r.chg == null ? "—" : (r.chg > 0 ? "+" : "") + r.chg.toFixed(2) + "%");
+  const rd = r => { const [t, k] = SEC_READ[r.read] || ["", ""], c = el("td", "rd " + k); (t.match(/^近月|.+/g) || []).forEach(x => c.append(el("span", null, x))); return c; }; // 手機窄，「近月」後面可以轉行
+  const vsSpy = tbl("對 SPY", "波幅調整，細字係贏輸幾多個百分點", [["板塊"], ["今日升跌", "", "h4"], ["前兩個月", "", "h4"], ["近一個月", "", "h4"], ["近一星期", "", "h4"], ["點讀", "", "rd"]], r => [day(r)].concat(["p", "m", "w"].map((f, k) => { const v = aOf(r, k), c = el("td", "num va"); c.append(el("b", vaCls(v == null ? null : [v]), v == null ? "—" : sg(v, 1)), el("span", "sub", ptTx(r[f]))); return c; }), rd(r)));
+  const pc = v => el("td", "num", v == null ? "—" : Math.round(v) + "%"), own = tbl("廣度", "EMA21 以上股票比率", [["板塊"], ["今日升跌", "", "h4"], ["前兩個月", "平均", "h4"], ["近一個月", "平均", "h4"], ["近一星期", "平均", "h4"], ["依家"]], r => [day(r)].concat([0, 1, 2].map(n => pc((r.b3 || [])[n])), pc(r.br)));
   // 2026-12-23 用戶要求排序，2026-12-26 改叫「高 beta 排到低 beta」= 2018 年起每日同 SPY 一齊郁嘅幅度（beta），大嘅排先
   const ORD = ["XLK", "XLY", "XLF", "XLC", "XLI", "XLB", "XLE", "XLRE", "XLV", "XLU", "XLP", "SMH", "IGV", "CIBR"], ob = l => l.slice().sort((a, b) => ORD.indexOf(a.s) - ORD.indexOf(b.s));
   [vsSpy, own].forEach(f => { f("11 個板塊（高 beta 排到低 beta）", ob(E.sec)); f("科技入面（高 beta 排到低 beta）", ob(E.tech)); });
-  box.append(tw, foldNote("撳任何一行開大圖。標住「防守」嘅三個，同主頁嘅防守板塊一樣。對 SPY 嗰個表，大字 = 波幅調整：隻 ETF 自己升跌，除佢平時一日郁幾多（ATR%），再減 SPY 用同一計法嘅數" + (E.spyAtr ? "（SPY 平時一日郁 " + fmt(E.spyAtr, 1) + "%）" : "") + "。相差唔夠 0.5，即係半日平時波幅，就唔上色，當同大市差唔多。細字 = 原本跑贏或跑輸 SPY 幾多個百分點。大字同細字可以一正一負：例如大市跌，平時郁得大嘅板塊跌多少少，以佢自己波幅計都算企得住。主頁張 ETF 表計法一樣，但係同 NDX 比，所以同一隻 ETF 可以一邊贏、另一邊輸。廣度嗰個表淨係講隻 ETF 自己，唔同 SPY 比：佢嘅成份股有幾多 % 收市高過自己條 EMA21，一隻股計一票，唔理大細。前三欄係嗰段時間每日廣度嘅平均，唔用單獨一日，因為一兩日可以差好遠；依家 = 最近收市嗰日。由左睇到右，數字愈嚟愈大，即係企得住嘅股愈嚟愈多。佢唔代表之後會升。2026 年 12 月 24 日之前嘅日子，大部分用同一張成份股名單計返。"));
+  box.append(tw, foldNote("撳任何一行開大圖。標住「防守」嘅三個，同主頁嘅防守板塊一樣。今日升跌 = 隻 ETF 自己最近收市嗰日，唔係同 SPY 比" + (E.spyChg == null ? "" : "（SPY " + (E.spyChg > 0 ? "+" : "") + E.spyChg.toFixed(2) + "%）") + "，唔影響點讀。對 SPY 嗰個表，大字 = 波幅調整：隻 ETF 自己升跌，除佢平時一日郁幾多（ATR%），再減 SPY 用同一計法嘅數" + (E.spyAtr ? "（SPY 平時一日郁 " + fmt(E.spyAtr, 1) + "%）" : "") + "。相差唔夠 0.5，即係半日平時波幅，就唔上色，當同大市差唔多。細字 = 原本跑贏或跑輸 SPY 幾多個百分點。大字同細字可以一正一負：例如大市跌，平時郁得大嘅板塊跌多少少，以佢自己波幅計都算企得住。主頁張 ETF 表計法一樣，但係同 NDX 比，所以同一隻 ETF 可以一邊贏、另一邊輸。廣度嗰個表淨係講隻 ETF 自己，唔同 SPY 比：佢嘅成份股有幾多 % 收市高過自己條 EMA21，一隻股計一票，唔理大細。前兩個月、近一個月、近一星期嗰三欄係每日廣度嘅平均，唔用單獨一日，因為一兩日可以差好遠；依家 = 最近收市嗰日。由左睇到右，數字愈嚟愈大，即係企得住嘅股愈嚟愈多。佢唔代表之後會升。2026 年 12 月 24 日之前嘅日子，大部分用同一張成份股名單計返。"));
   const q = el("ol", "sq"), qa = (h, ...n) => { const l = el("li"); l.append(el("b", null, h), ...n.filter(Boolean).map(x => fxs(el("div"), cutTx(x, "。；")))); q.append(l); };
   qa("跑贏定跑輸大市？", "唔好只睇升跌：先除自己平時一日郁幾多，再減 SPY 用同一計法嘅數。");
   qa("前兩個月、近一個月、近一星期，方向係咪一致？", "最重要呢步：前兩個月同近一個月都強，先算一直強；得近一個月強，就係近月轉強；前兩個月強但近一個月弱，就係近月轉弱。近一星期用嚟睇有冇開始變。");
@@ -2681,7 +2684,7 @@ function renderGauge() {
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
 function sayNow(t) { return t.replace(/\u800c\u5bb6/g, "依家"); } // 2026-12-30 用戶要求：成個日報寫「依家」，每朝自動寫嘅文字都一樣
-const PAGE_VER = "2026-12-30h";
+const PAGE_VER = "2026-12-30i";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");

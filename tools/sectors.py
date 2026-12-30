@@ -10,7 +10,8 @@
 # kept as "br" in history/sector_close.json; the days before 2026-12-24 were filled in on 2026-12-29 with the members of that day.
 # 2026-12-30 (user): the table shows every ETF in its own daily swings, like the ETF box of the main page but against SPY: "a" = (ETF % / ETF ATR%) - (SPY % / SPY ATR%)
 # for the same three stretches, "read" comes from it (0.5 = half a normal day; less than that = level with the market), "m4a" = the one-month number 20 trading days ago.
-# p, m, w stay as percentage points (small print). ATR(14) comes from charts/ (written in STEP 6); SPY has no chart file, so VOO, the same index, stands in for it
+# p, m, w = ETF % minus SPY % over the same stretches, in percentage points (small print; until 2026-12-30 they were the change of the ETF/SPY ratio), "chg" = the ETF's own last day (user, 2026-12-30).
+#  ATR(14) comes from charts/ (written in STEP 6); SPY has no chart file, so VOO, the same index, stands in for it
 # (ATR% differs by 0.6% at the median since 2018). Tested in backtests/2026-12-30-sector-adj.md: it describes, it does not predict.
 #   python3 tools/sectors.py sector TICKER XLK   -> adds one new S&P 500 stock to history/sp500_sector.json (only for a name on the NEED_SECTOR line)
 import datetime, glob, json, math, os, sys
@@ -27,9 +28,6 @@ def rel(px, s, i):
     for n, w in N:
         b = r[i - n - w:i - n + w + 1]; o.append(round((r[i] / (sum(b) / len(b)) - 1) * 100, 1))
     return o
-def before(px, s, i):  # against SPY from 60 to 20 trading days ago
-    r = [a / b for a, b in zip(px[s], px["SPY"])]; b, e = (r[i - n - w:i - n + w + 1] for n, w in N[:2])
-    return round((sum(e) / len(e) / (sum(b) / len(b)) - 1) * 100, 1)
 def swing(s, *days):  # ATR(14) in % of the close at each of these dates, from the chart file; None if there is none or it stopped more than 7 days before
     g = glob.glob("charts/*_" + ("VOO" if s == "SPY" else s) + ".json"); o = [None] * len(days)
     if len(g) != 1: return o
@@ -107,12 +105,12 @@ def main(path, oldp, hp):
         def rows(L):
             o = []
             for s, nm in L:
-                q, m, w = rel(px, s, n - 1); p = before(px, s, n - 1)
+                q = rel(px, s, n - 1)[0]; p, m, w = (round(a - b, 1) + 0.0 for a, b in zip(own(px[s], n - 1), own(px["SPY"], n - 1)))
                 since = (px[s][-1] / px[s][n - 21] - px["SPY"][-1] / px["SPY"][n - 21]) * 100
-                o.append({"s": s, "name": nm, "q": q, "p": p, "m": m, "w": w, "dn": None if dn is None else round(ch(s, dn), 1),
+                o.append({"s": s, "name": nm, "q": q, "p": p, "m": m, "w": w, "chg": round(ch(s, n - 1), 2) + 0.0, "dn": None if dn is None else round(ch(s, dn), 1),
                           "m4": rel(px, s, n - 21)[1], "since": round(since, 1), "br": br.get(s, (None,))[0], "bn": br.get(s, (None, None))[1], "b3": stretch(h["br"][s])})  # m4 = its one-month number 20 trading days ago, since = against SPY from then to today
             return sorted(o, key=lambda r: -r["m"])
-        d["sectorRel"] = {"date": td, "then": h["d"][n - 21], "down": None if dn is None else {"date": h["d"][dn], "spy": round(ch("SPY", dn), 1)},
+        d["sectorRel"] = {"date": td, "spyChg": round(ch("SPY", n - 1), 2) + 0.0, "then": h["d"][n - 21], "down": None if dn is None else {"date": h["d"][dn], "spy": round(ch("SPY", dn), 1)},
                           "sec": rows(SEC), "tech": rows(TECH)}
         adjust(d["sectorRel"], px, h["d"])
         json.dump(h, open(hp, "w", encoding="utf-8"), separators=(",", ":"))
