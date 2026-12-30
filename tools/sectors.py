@@ -8,15 +8,20 @@
 # 2026-12-29 (user): the same three stretches of time for the breadth, the ETF on its own and not against SPY: "b3" = the average of the daily breadth over the two months
 # before the last month / the last month / the last week (an average, because one single day jumps too much: SMH was 0% to 60% within three days). The daily numbers are
 # kept as "br" in history/sector_close.json; the days before 2026-12-24 were filled in on 2026-12-29 with the members of that day.
+# 2026-12-30 (user): the table shows every ETF in its own daily swings, like the ETF box of the main page but against SPY: "a" = (ETF % / ETF ATR%) - (SPY % / SPY ATR%)
+# for the same three stretches, "read" comes from it (0.5 = half a normal day; less than that = level with the market), "m4a" = the one-month number 20 trading days ago.
+# p, m, w stay as percentage points (small print). ATR(14) comes from charts/ (written in STEP 6); SPY has no chart file, so VOO, the same index, stands in for it
+# (ATR% differs by 0.6% at the median since 2018). Tested in backtests/2026-12-30-sector-adj.md: it describes, it does not predict.
 #   python3 tools/sectors.py sector TICKER XLK   -> adds one new S&P 500 stock to history/sp500_sector.json (only for a name on the NEED_SECTOR line)
-import json, os, sys
+import datetime, glob, json, math, os, sys
 SEC = [("XLC", "通訊服務"), ("XLK", "資訊科技"), ("XLY", "非必需消費"), ("XLF", "金融"), ("XLI", "工業"), ("XLB", "物料"), ("XLE", "能源"),
        ("XLV", "醫療保健"), ("XLP", "必需消費"), ("XLU", "公用事業"), ("XLRE", "房地產")]
 TECH = [("SMH", "半導體"), ("IGV", "軟件"), ("CIBR", "網安")]
-N, KEEP, NEAR = ((60, 2), (20, 2), (5, 1)), 130, 1.0
+N, KEEP, NEAR = ((60, 2), (20, 2), (5, 1)), 130, 0.5
 load = lambda p: json.load(open(p, encoding="utf-8"))
 def read(p, m):  # 2026-12-26 (user): the two months BEFORE the last month against the last month (no overlap; three months holds the last month, so one good month could read as "always strong")
-    return ("強" if p > NEAR else "轉強") if m > NEAR else ("弱" if p < -NEAR else "轉弱") if m < -NEAR else "平"
+    p, m = (math.floor(x * 10 + .5) / 10 for x in (p, m))  # the one decimal the page shows
+    return ("強" if p >= NEAR else "轉強") if m >= NEAR else ("弱" if p <= -NEAR else "轉弱") if m <= -NEAR else "平"
 def rel(px, s, i):
     r, o = [a / b for a, b in zip(px[s], px["SPY"])], []
     for n, w in N:
@@ -25,6 +30,30 @@ def rel(px, s, i):
 def before(px, s, i):  # against SPY from 60 to 20 trading days ago
     r = [a / b for a, b in zip(px[s], px["SPY"])]; b, e = (r[i - n - w:i - n + w + 1] for n, w in N[:2])
     return round((sum(e) / len(e) / (sum(b) / len(b)) - 1) * 100, 1)
+def swing(s, *days):  # ATR(14) in % of the close at each of these dates, from the chart file; None if there is none or it stopped more than 7 days before
+    g = glob.glob("charts/*_" + ("VOO" if s == "SPY" else s) + ".json"); o = [None] * len(days)
+    if len(g) != 1: return o
+    j = load(g[0]); a = pc = None
+    for k, (t, h, l, c) in enumerate(zip(j["t"], j["h"], j["l"], j["c"])):
+        tr = h - l if pc is None else max(h, pc) - min(l, pc); a = tr if a is None else (a * min(k, 13) + tr) / min(k + 1, 14); pc = c
+        b = datetime.datetime.fromtimestamp(t - 5 * 3600, datetime.timezone.utc).date()
+        for i, d in enumerate(days):
+            d = datetime.date.fromisoformat(d)
+            if k >= 13 and b <= d: o[i] = a / c * 100 if (d - b).days <= 7 else None
+    return o
+def own(v, i):  # its own % over the same three stretches (two months before the last month / last month / last week)
+    b, e, w = (sum(x) / len(x) for x in (v[i - n - k:i - n + k + 1] for n, k in N)); return (e / b - 1) * 100, (v[i] / e - 1) * 100, (v[i] / w - 1) * 100
+def adjust(E, px, dates):
+    n = len(dates); q = dates[n - 1], dates[n - 21]; S = swing("SPY", *q); y, y4 = own(px["SPY"], n - 1), own(px["SPY"], n - 21); bad = [] if all(S) else ["SPY"]
+    for r in E["sec"] + E["tech"]:
+        A = swing(r["s"], *q); ok = [bool(a and b) for a, b in zip(A, S)]
+        if S[0] and not all(A): bad.append(r["s"])
+        r["atr"] = round(A[0], 2) if A[0] else None
+        r["a"] = [round(a / A[0] - b / S[0], 2) + 0.0 for a, b in zip(own(px[r["s"]], n - 1), y)] if ok[0] else None
+        r["m4a"] = round(own(px[r["s"]], n - 21)[1] / A[1] - y4[1] / S[1], 2) + 0.0 if ok[1] else None
+        r["read"] = read(*r["a"][:2]) if r["a"] else None
+    E["spyAtr"] = round(S[0], 2) if S[0] else None
+    if bad: print("PROBLEM sector swing: no fresh chart file for", " ".join(bad), "- those rows show points only")
 def stretch(v):  # the averages over trading days 60-21, 20-1 and 5-1 back from today; None if more than one day in five has no number
     o = []
     for w in (v[-60:-20], v[-20:], v[-5:]):
@@ -80,13 +109,14 @@ def main(path, oldp, hp):
             for s, nm in L:
                 q, m, w = rel(px, s, n - 1); p = before(px, s, n - 1)
                 since = (px[s][-1] / px[s][n - 21] - px["SPY"][-1] / px["SPY"][n - 21]) * 100
-                o.append({"s": s, "name": nm, "q": q, "p": p, "m": m, "w": w, "read": read(p, m), "dn": None if dn is None else round(ch(s, dn), 1),
+                o.append({"s": s, "name": nm, "q": q, "p": p, "m": m, "w": w, "dn": None if dn is None else round(ch(s, dn), 1),
                           "m4": rel(px, s, n - 21)[1], "since": round(since, 1), "br": br.get(s, (None,))[0], "bn": br.get(s, (None, None))[1], "b3": stretch(h["br"][s])})  # m4 = its one-month number 20 trading days ago, since = against SPY from then to today
             return sorted(o, key=lambda r: -r["m"])
         d["sectorRel"] = {"date": td, "then": h["d"][n - 21], "down": None if dn is None else {"date": h["d"][dn], "spy": round(ch("SPY", dn), 1)},
                           "sec": rows(SEC), "tech": rows(TECH)}
+        adjust(d["sectorRel"], px, h["d"])
         json.dump(h, open(hp, "w", encoding="utf-8"), separators=(",", ":"))
-        print("sectors", td, [(r["s"], r["p"], r["m"], r["w"], r["read"], r["br"], r["bn"], r["b3"]) for r in d["sectorRel"]["sec"] + d["sectorRel"]["tech"]])
+        print("sectors", td, [(r["s"], r["a"], r["read"], r["p"], r["m"], r["w"], r["br"], r["bn"], r["b3"]) for r in d["sectorRel"]["sec"] + d["sectorRel"]["tech"]])
     json.dump(d, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 def sector(t, e):
     g = load(GICS); assert e in dict(SEC), "unknown ETF " + e

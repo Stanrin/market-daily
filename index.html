@@ -212,7 +212,7 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 .tkb{cursor:pointer;padding:2px 6px;border:1px solid var(--line);border-radius:6px;color:var(--ink);line-height:1.5}
 .tkb:hover,.tkb:focus-visible{border-color:var(--accent,#4f6bed);outline:none}
 .magsum{padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}.magsum .magscore{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:2px}.magsum .magscore b{color:var(--ink);font-family:var(--f-num);font-size:22px}.magsum .etfsum{margin-top:12px;color:var(--ink)}.magsum .etfsum .wls{--lw:4.2em}.magsum .m50{margin-top:2px}.magsum .magscore .chip{margin-left:8px;vertical-align:4px}.magsum .maghint{font-size:13px;font-weight:400;color:var(--muted);align-self:center;white-space:nowrap}
-:is(#filterBody,#semiBody) .va .sub{display:block;font-size:12px}.vanote .gcritd{margin-top:8px}@media (max-width:520px){:is(#filterTbl,#semiTblW) table{min-width:0}:is(#filterTbl,#semiTblW) :is(th,td){padding-left:4px;padding-right:4px}:is(#filterTbl,#semiTblW) :is(th,td):first-child{padding-left:8px}}
+:is(#filterBody,#semiBody,#secBox) .va .sub{display:block;font-size:12px;margin:0}@media (min-width:1000px){#secBox tr[data-s]{height:54px}}.vanote .gcritd{margin-top:8px}@media (max-width:520px){:is(#filterTbl,#semiTblW) table{min-width:0}:is(#filterTbl,#semiTblW) :is(th,td){padding-left:4px;padding-right:4px}:is(#filterTbl,#semiTblW) :is(th,td):first-child{padding-left:8px}}
 :is(#filterBody,#semiBody) td:first-child{white-space:normal;min-width:8.5em;max-width:15em}
 .tgs{display:flex;flex-wrap:wrap;gap:3px 4px;margin-top:3px}
 .tgs>span{margin-left:0}
@@ -2374,36 +2374,37 @@ function setView(jump) {
 document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return; document.documentElement.style.setProperty("--hdr", hdrH() + "px"); if (a.id === "navMain" && mainOn()) { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); return; } if (mainOn()) mainY = window.scrollY; if (a.getAttribute("href") === location.hash && !(mainOn() && $(location.hash.slice(1)))) { e.preventDefault(); setView(true); } });
 window.addEventListener("hashchange", () => { if (!$("drawer").hidden) closeDetail(); setView(true); recheck(); }); // 2026-12-27 用戶要求：每個 tab 都識自己更新，轉 tab 都會睇有冇新數據
 // 2026-12-23 用戶要求：板塊分頁 = 每個板塊對 SPY 嘅強弱（tools/sectors.py 計）＋ 點樣睇、點樣練。回測：backtests/2026-12-23-sector-rel.md
+// 2026-12-30 用戶要求：同主頁一樣除自己平時波幅，再同 SPY 比。a = 三段時間嘅波幅調整（大字、點讀、排名都用佢），p／m／w = 百分點（細字）。回測：backtests/2026-12-30-sector-adj.md
 const SEC_READ = { "強": ["一直強", "up"], "轉強": ["近月轉強", "up"], "平": ["近月貼大市", ""], "轉弱": ["近月轉弱", "down"], "弱": ["一直弱", "down"] };
 function renderSectorPage() {
   const E = D.sectorRel, box = $("secBox"); box.replaceChildren(); if (!E) return;
-  const md = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)), sg = (v, d) => (v > 0 && Number(v.toFixed(d || 0)) ? "+" : "") + v.toFixed(d || 0).replace(/^-0(\.0)?$/, "0$1"), all = E.sec.concat(E.tech).map(r => { if (r.p == null) r.p = ((1 + r.q / 100) / (1 + r.m / 100) - 1) * 100; return r; }).sort((a, b) => b.m - a.m), nmv = (l, k, d) => l.map(r => r.name + " " + sg(r[k], d)).join("、");
+  const md = s => Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)), sg = (v, d) => (v > 0 && Number(v.toFixed(d || 0)) ? "+" : "") + v.toFixed(d || 0).replace(/^-0(\.0)?$/, "0$1"), all = E.sec.concat(E.tech).map(r => { if (r.p == null) r.p = ((1 + r.q / 100) / (1 + r.m / 100) - 1) * 100; return r; }), aOf = (r, k) => r.a && r.a[k] != null ? vaR(r.a[k]) : null; all.sort((a, b) => (aOf(b, 1) ?? -99) - (aOf(a, 1) ?? -99)); const nmv = l => l.map(r => r.name + " " + sg(aOf(r, 1), 1)).join("、");
   const pn = (h, ...n) => { const x = el("div", "panel"); x.append(el("h3", null, h), ...n); box.append(x); return x; }, ul = l => { const u = el("ul", "sq"); l.forEach(x => u.append(fxs(el("li"), cutTx(x, "。；")))); return u; };
   $("secSub").textContent = E.date + " 收市";
-  const by = k => all.filter(r => r.read === k).map(r => r.name).join("、"), top = all.filter(r => r.m > 1).slice(0, 3), bot = all.filter(r => r.m < -1).slice(-3).reverse(), ans = [];
-  if (top.length) ans.push("近一個月最強：" + nmv(top, "m")); if (bot.length) ans.push("近一個月最弱：" + nmv(bot, "m"));
+  const by = k => all.filter(r => r.read === k).map(r => r.name).join("、"), top = all.filter(r => aOf(r, 1) >= .5).slice(0, 3), bot = all.filter(r => aOf(r, 1) != null && aOf(r, 1) <= -.5).slice(-3).reverse(), ans = [];
+  if (top.length) ans.push("近一個月最強：" + nmv(top)); if (bot.length) ans.push("近一個月最弱：" + nmv(bot));
   if (by("轉強")) ans.push("近月轉強：" + by("轉強")); if (by("轉弱")) ans.push("近月轉弱：" + by("轉弱"));
-  pn("依家邊度最強？", ul(ans), foldNote("數字 = 跑贏或跑輸 SPY 幾多個百分點。beta = 2018 年起跟 SPY 郁得幾大，唔係講強弱。跑贏只代表買家肯追高啲價，證實唔到資金泊咗喺度：呢頁冇基金資金流數據"));
+  pn("依家邊度最強？", ul(ans), foldNote("數字 = 波幅調整：隻 ETF 自己升跌，除佢平時一日郁幾多（ATR%），再減 SPY 用同一計法嘅數。beta = 2018 年起跟 SPY 郁得幾大，唔係講強弱。跑贏只代表買家肯追高啲價，證實唔到資金泊咗喺度：呢頁冇基金資金流數據"));
   // 2026-12-28 用戶要求：每行撳得開大圖。2026-12-29 用戶要求：三段時間都要有廣度，淨係睇 ETF 自己、唔同 SPY 比 → 獨立一個表（tools/sectors.py 計 b3 = 三段時間每日廣度嘅平均，br = 依家）
   const eIts = [], tw = el("div", "sec2"), nm = r => { const a = el("td"), w = el("div", "secnm"), n = el("div"); n.append(el("b", null, r.name), el("span", "sub", r.s)); w.append(n); if (DEF_NAME[r.s]) w.append(el("span", "tag-def", "防守")); /* 2026-12-30 用戶要求 */ a.append(w); return a; };
   const tbl = (name, unit, heads, cells) => { const w = el("div"), h = el("h3", "s2h", name); h.append(el("span", "sub", unit)); w.append(h); const t = el("table"), hr = el("tr"), hd = el("thead"), tb = el("tbody"), bx = el("div", "tblbox"); heads.forEach(([h, s, k]) => { const c = el("th"); c.append(el("span", k, h)); if (s) c.append(el("div", "sub", s)); hr.append(c); }); hd.append(hr); t.append(hd, tb); bx.append(t); w.append(bx); tw.append(w);
     return (n, L) => { const g = el("tr", "sgrp"), c = el("td", null, n); c.colSpan = heads.length; g.append(c); tb.append(g); L.forEach(r => { const x = el("tr"), it = etfItem(r); if (!eIts.some(e => e.s === it.s)) eIts.push(it); x.dataset.s = it.s; x.style.cursor = "pointer"; x.setAttribute("aria-label", r.name + " " + r.s + "，撳開大圖"); clickable(x, eIts.find(e => e.s === it.s), eIts); x.append(nm(r), ...cells(r)); tb.append(x); }); }; };
-  const vsSpy = tbl("對 SPY", "跑贏或者跑輸幾多個百分點", [["板塊"], ["前兩個月", "", "h4"], ["近一個月", "", "h4"], ["近一星期", "", "h4"], ["點讀"]], r => ["p", "m", "w"].map(f => el("td", "num " + (+r[f].toFixed(0) > 0 ? "up" : +r[f].toFixed(0) < 0 ? "down" : ""), sg(r[f]))).concat(el("td", (SEC_READ[r.read] || ["", ""])[1], (SEC_READ[r.read] || ["", ""])[0])));
+  const vsSpy = tbl("對 SPY", "波幅調整，細字係贏輸幾多個百分點", [["板塊"], ["前兩個月", "", "h4"], ["近一個月", "", "h4"], ["近一星期", "", "h4"], ["點讀"]], r => ["p", "m", "w"].map((f, k) => { const v = aOf(r, k), c = el("td", "num va"); c.append(el("b", vaCls(v == null ? null : [v]), v == null ? "—" : sg(v, 1)), el("span", "sub", sg(r[f]) + " 點")); return c; }).concat(el("td", (SEC_READ[r.read] || ["", ""])[1], (SEC_READ[r.read] || ["", ""])[0])));
   const pc = v => el("td", "num", v == null ? "—" : Math.round(v) + "%"), own = tbl("廣度", "EMA21 以上股票比率", [["板塊"], ["前兩個月", "平均", "h4"], ["近一個月", "平均", "h4"], ["近一星期", "平均", "h4"], ["依家"]], r => [0, 1, 2].map(n => pc((r.b3 || [])[n])).concat(pc(r.br)));
   // 2026-12-23 用戶要求排序，2026-12-26 改叫「高 beta 排到低 beta」= 2018 年起每日同 SPY 一齊郁嘅幅度（beta），大嘅排先
   const ORD = ["XLK", "XLY", "XLF", "XLC", "XLI", "XLB", "XLE", "XLRE", "XLV", "XLU", "XLP", "SMH", "IGV", "CIBR"], ob = l => l.slice().sort((a, b) => ORD.indexOf(a.s) - ORD.indexOf(b.s));
   [vsSpy, own].forEach(f => { f("11 個板塊（高 beta 排到低 beta）", ob(E.sec)); f("科技入面（高 beta 排到低 beta）", ob(E.tech)); });
-  box.append(tw, foldNote("撳任何一行開大圖。標住「防守」嘅三個，同主頁嘅防守板塊一樣。對 SPY 嗰個表 = 跑贏或跑輸 SPY 幾多個百分點；主頁張 ETF 表係同 NDX 比，所以同一隻 ETF 可以一邊贏、另一邊輸。廣度嗰個表淨係講隻 ETF 自己，唔同 SPY 比：佢嘅成份股有幾多 % 收市高過自己條 EMA21，一隻股計一票，唔理大細。前三欄係嗰段時間每日廣度嘅平均，唔用單獨一日，因為一兩日可以差好遠；依家 = 最近收市嗰日。由左睇到右，數字愈嚟愈大，即係企得住嘅股愈嚟愈多。佢唔代表之後會升。2026 年 12 月 24 日之前嘅日子，大部分用同一張成份股名單計返。"));
+  box.append(tw, foldNote("撳任何一行開大圖。標住「防守」嘅三個，同主頁嘅防守板塊一樣。對 SPY 嗰個表，大字 = 波幅調整：隻 ETF 自己升跌，除佢平時一日郁幾多（ATR%），再減 SPY 用同一計法嘅數" + (E.spyAtr ? "（SPY 平時一日郁 " + fmt(E.spyAtr, 1) + "%）" : "") + "。相差唔夠 0.5，即係半日平時波幅，就唔上色，當同大市差唔多。細字 = 原本跑贏或跑輸 SPY 幾多個百分點。大字同細字可以一正一負：例如大市跌，平時郁得大嘅板塊跌多少少，以佢自己波幅計都算企得住。主頁張 ETF 表計法一樣，但係同 NDX 比，所以同一隻 ETF 可以一邊贏、另一邊輸。廣度嗰個表淨係講隻 ETF 自己，唔同 SPY 比：佢嘅成份股有幾多 % 收市高過自己條 EMA21，一隻股計一票，唔理大細。前三欄係嗰段時間每日廣度嘅平均，唔用單獨一日，因為一兩日可以差好遠；依家 = 最近收市嗰日。由左睇到右，數字愈嚟愈大，即係企得住嘅股愈嚟愈多。佢唔代表之後會升。2026 年 12 月 24 日之前嘅日子，大部分用同一張成份股名單計返。"));
   const q = el("ol", "sq"), qa = (h, ...n) => { const l = el("li"); l.append(el("b", null, h), ...n.filter(Boolean).map(x => fxs(el("div"), cutTx(x, "。；")))); q.append(l); };
-  qa("跑贏定跑輸大市？", "唔好只睇升跌，要減返 SPY 嘅升跌。");
+  qa("跑贏定跑輸大市？", "唔好只睇升跌：先除自己平時一日郁幾多，再減 SPY 用同一計法嘅數。");
   qa("前兩個月、近一個月、近一星期，方向係咪一致？", "最重要呢步：前兩個月同近一個月都強，先算一直強；得近一個月強，就係近月轉強；前兩個月強但近一個月弱，就係近月轉弱。近一星期用嚟睇有冇開始變。");
   const dn = E.down && all.filter(r => r.dn != null).sort((a, b) => b.dn - a.dn); const upd = dn && dn.filter(r => r.dn > 0);
   qa("大市跌嗰日，邊個企得住？", dn && dn.length ? md(E.down.date) + " SPY 跌 " + Math.abs(E.down.spy).toFixed(1) + "%：" + (upd.length ? "仲升到嘅有" + upd.slice(0, 3).map(r => r.name + " +" + r.dn.toFixed(1) + "%").join("、") : "冇一個升") + "；跌得最多係" + dn[dn.length - 1].name + " " + dn[dn.length - 1].dn.toFixed(1) + "%。" : "近 10 個交易日 SPY 冇明顯跌過。");
   qa("成個板塊郁，定係得幾隻大股？", "睇廣度嗰個表：跑贏大市兼廣度高，即係大部分成份股一齊企喺 EMA21 上面；跑贏但廣度低，即係靠少數股票撐住。想睇細分行業，就睇強勢股名單有冇標 Group move；焦點板塊標住「走勢不一致」，即係夠 3 隻，但股價唔係一齊郁。");
   pn("睇板塊問自己 4 條問題", q);
-  const s4 = E.sec.concat(E.tech).slice().sort((a, b) => b.m4 - a.m4), old = l => l.map(r => r.name + "（之後 " + sg(r.since, 1) + "）").join("、");
-  pn("點樣練", ul(["每個週末睇一次就夠，大約 5 分鐘；日日睇好易俾雜訊帶走", "先唔好睇數，寫低你估最強同最弱嘅三個，再對答案", "寫低邊個近月轉強、邊個近月轉弱，四星期後返嚟睇自己有冇睇啱"]), el("h3", "s4h", "四星期前嘅答案（" + md(E.then) + "）"), ul(["當時最強：" + old(s4.slice(0, 3)), "當時最弱：" + old(s4.slice(-3).reverse())]), el("div", "sub", "之後 = 由嗰日到今日，跑贏或跑輸 SPY 幾多個百分點"));
-  pn("兩個提醒", ul(["板塊強只係講現況。2018 年起回測，一個月最強嘅三個板塊，之後 20 個交易日同最弱嘅三個冇穩定分別：2018 至 2021 年平均仲跑輸 0.6 個百分點，2022 年起平均跑贏 0.3 個", "主要揀資訊科技股嘅話，用呢頁答兩件事就夠：科技定防守跑贏大市，同埋科技入面邊個細分行業最強"]), foldNote("前兩個月 = 60 至 20 個交易日前；近一個月、近一星期 = 最近 20、5 個交易日。前兩個月同近一個月冇重疊，費事一個月急升就當成一直強。起點用前後幾日平均，費事一日急升急跌就改變答案。兩段都跑贏超過 1 個百分點 = 一直強；兩段都跑輸超過 1 個 = 一直弱；近一個月跑贏但前兩個月冇 = 近月轉強；近一個月跑輸但前兩個月冇 = 近月轉弱；近一個月同大市相差 1 個百分點以內 = 近月貼大市。表嘅排位：2018 年起大市每郁 1%，個板塊平均郁幾多，郁得多嘅排前。頭尾幾個多年都一樣，中間嘅金融、通訊、工業、物料、能源唔同年份會調位。"));
+  const o4 = r => r.m4a ?? r.m4, s4 = E.sec.concat(E.tech).slice().sort((a, b) => o4(b) - o4(a)), old = l => l.map(r => r.name + "（之後 " + sg(r.since, 1) + "）").join("、");
+  pn("點樣練", ul(["每個週末睇一次就夠，大約 5 分鐘；日日睇好易俾雜訊帶走", "先唔好睇數，寫低你估最強同最弱嘅三個，再對答案", "寫低邊個近月轉強、邊個近月轉弱，四星期後返嚟睇自己有冇睇啱"]), el("h3", "s4h", "四星期前嘅答案（" + md(E.then) + "）"), ul(["當時最強：" + old(s4.slice(0, 3)), "當時最弱：" + old(s4.slice(-3).reverse())]), fxs(el("div", "sub"), ["當時最強、最弱用波幅調整排", "之後 = 由嗰日到今日，跑贏或跑輸 SPY 幾多個百分點"]));
+  pn("兩個提醒", ul(["板塊強只係講現況。2018 年起回測，用波幅調整排，一個月最強嘅三個板塊，之後 20 個交易日同最弱嘅三個冇穩定分別：2018 至 2021 年平均跑輸 0.2 個百分點，2022 年起平均跑贏 0.3 個", "主要揀資訊科技股嘅話，用呢頁答兩件事就夠：科技定防守跑贏大市，同埋科技入面邊個細分行業最強"]), foldNote("前兩個月 = 60 至 20 個交易日前；近一個月、近一星期 = 最近 20、5 個交易日。前兩個月同近一個月冇重疊，費事一個月急升就當成一直強。起點用前後幾日平均，費事一日急升急跌就改變答案。點讀睇大字：兩段都贏 0.5 或以上 = 一直強；兩段都輸 0.5 或以上 = 一直弱；近一個月贏但前兩個月冇 = 近月轉強；近一個月輸但前兩個月冇 = 近月轉弱；近一個月相差唔夠 0.5 = 近月貼大市。表嘅排位：2018 年起大市每郁 1%，個板塊平均郁幾多，郁得多嘅排前。頭尾幾個多年都一樣，中間嘅金融、通訊、工業、物料、能源唔同年份會調位。"));
 }
 function renderHistory() {
   const box = $("histBox"), was = new Set([...box.querySelectorAll("details[data-d][open]")].map(x => x.dataset.d)); box.replaceChildren(); // 數據更新嗰陣，打開咗嘅日子繼續打開
@@ -2680,7 +2681,7 @@ function renderGauge() {
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
 function sayNow(t) { return t.replace(/\u800c\u5bb6/g, "依家"); } // 2026-12-30 用戶要求：成個日報寫「依家」，每朝自動寫嘅文字都一樣
-const PAGE_VER = "2026-12-30g";
+const PAGE_VER = "2026-12-30h";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");

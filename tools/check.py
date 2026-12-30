@@ -84,7 +84,7 @@ def market(D, T, S, td):
     ok(near(sum(r["s"] * r["w"] for r in g["ratios"]), g["net"], .11), f"溫度計逐項加埋唔等於總分 {g['net']}")
     for k, w in (("s5fi", "S&P500"), ("ndfi", "NQ"), ("r2fi", "IWM")): v = (g.get(k) or {}).get("v"); ok(near(v, b.get(k), .011) and near(v, ((g.get("brHist") or {}).get(k) or [None])[-1], .06), f"{w} 廣度兩處寫得唔同")
     st = (D["brief"].get("stance") or {}).get("level"); ok(st and (J("stance.json") or {}).get(td) == st, "今日模式冇存入每日紀錄，或者兩處唔同")
-    R = D["sectorRel"]; r = R["sec"] + R["tech"]; ok(len(r) == 14 and all(isinstance(x.get("br"), (int, float)) and 0 <= x["br"] <= 100 and len(x.get("b3") or []) == 3 for x in r), "板塊頁有 ETF 冇廣度")
+    R = D["sectorRel"]; r = R["sec"] + R["tech"]; ok(len(r) == 14 and all(isinstance(x.get("br"), (int, float)) and 0 <= x["br"] <= 100 and len(x.get("b3") or []) == 3 for x in r), "板塊頁有 ETF 冇廣度"); ok(all(len(x.get("a") or []) == 3 and x.get("read") for x in r), "板塊頁有 ETF 冇波幅調整：" + names([x["s"] for x in r if not x.get("a")]))
 
 def strong(D, T, S, td):
     L = (J("history/list_ret.json") or {}).get("d") or {}; H = sorted(x["date"] for x in D["history"]); k = sorted(L)
