@@ -38,7 +38,7 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
 - plot_14 Adj EPS up YoY (1=Y)：最近一季經調整 EPS 高過去年同季 = 1，唔係 = 0；季度數據唔夠或者相隔唔係大約一年 = na
 - plot_13 同 plot_14：2026-12-07 起唔再用嚟篩選（用戶取消經調整 EPS 按年增長條件）
 - plot_15 Dist to Yearly Open %：收市距今年第一日開市價（YO）嘅百分比；今年頭 20 個交易日 script 自動改用上一年第一日開市價（用戶 2026-12-21 由 10 日改做 20 日，即係大約成個 1 月）
-- plot_16 YO uses prior year (1=Y)：1 = plot_15 而家用緊上一年開市價
+- plot_16 YO uses prior year (1=Y)：1 = plot_15 依家用緊上一年開市價
 - plot_17 FCF TTM (B)：自由現金流，最近 12 個月加埋（十億美元）
 - plot_18 FCF FQ (B)：自由現金流，最近一季（十億美元）
 
@@ -72,7 +72,7 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
    - 如果結果太大要存檔，用 python 讀檔處理。
 
 4. 基本面 + Panel：Liquid（screen.json 嘅 "liquid"）只收資訊科技股（GICS，用戶 2026-12-22 改）。filter 主要收資訊科技；其他行業嘅股要同一細分行業有 3 隻或以上通過第 7 步先收（第 7C 步，用戶 2026-12-23 加），所以第 3 步全部候選（所有行業）都要攞 Liquid Panel Helper 數值。用戶 2026-12-22 要求慳 TradingView 用量：唔好自己逐隻跑，改用一次計 6 隻嘅「Liquid Panel Helper Batch」，由 repo 嘅 tools/batch.py 安排（只准行，唔准改）：
-   - 用 python 將第 3 步全部候選（所有行業）寫入 /tmp/tv/cand_all.json（JSON 名單，EXCHANGE:TICKER），再行 `python3 tools/semi.py tech /tmp/tv/cand_all.json /tmp/tv/cand_liq.json`。佢印出 ALL n TECH m 就係已經將資訊科技候選寫好入 /tmp/tv/cand_liq.json。如果佢印出 NEED_SECTOR，即係有股票未知行業：按你自己知識判斷每隻而家嘅 GICS 行業係咪 Information Technology（用 2023 年之後嘅分類：支付公司計金融；唔肯定就寫 false），將 {"EXCHANGE:TICKER": true 或 false} 加入 /tmp/tv/it_extra.json（保留入面已有嘅項目），再行同一個指令，並喺最後報告第 3 行列出邊幾隻同判斷。
+   - 用 python 將第 3 步全部候選（所有行業）寫入 /tmp/tv/cand_all.json（JSON 名單，EXCHANGE:TICKER），再行 `python3 tools/semi.py tech /tmp/tv/cand_all.json /tmp/tv/cand_liq.json`。佢印出 ALL n TECH m 就係已經將資訊科技候選寫好入 /tmp/tv/cand_liq.json。如果佢印出 NEED_SECTOR，即係有股票未知行業：按你自己知識判斷每隻依家嘅 GICS 行業係咪 Information Technology（用 2023 年之後嘅分類：支付公司計金融；唔肯定就寫 false），將 {"EXCHANGE:TICKER": true 或 false} 加入 /tmp/tv/it_extra.json（保留入面已有嘅項目），再行同一個指令，並喺最後報告第 3 行列出邊幾隻同判斷。
    - 行 `python3 /tmp/tvx.py | head -3; python3 tools/batch.py helper /tmp/tv/cand_all.json`，照佢印出嚟嘅做，做完再行同一個指令，一直到佢印出 DONE：
      RUN ORIGINAL [...] = 名單入面每隻逐隻跑原本嘅 Liquid Panel Helper（timeframe 1D，return_bars 3）；
      RUN BATCH {...} = 每行一次 run_pine_indicator：script_id USER;3c5e43755a9b43668831958eefe07dc3、symbol COINBASE:BTCUSD、timeframe 1m、return_bars 23、format columns、inputs 照嗰行 JSON 原封不動傳入；
@@ -130,7 +130,7 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
    - 規則（用戶 2026-12-21）：Semi-Liquid = 市值 plot_5 >= 1（10 億美元，冇上限）、30 日平均成交額 >= 1 億（用戶 2026-12-22 先升到 2 億，只收資訊科技之後股票太少，同日改返 1 億）、股價 >= 10，營收、經調整 EPS、自由現金流、新上市股例外全部同新 Liquid 一樣，但唔包已經入咗新 Liquid 嘅，而且只收資訊科技股（GICS，用戶 2026-12-22 改；其他行業唔使跑）。市值 10 億至 50 億而成交額 >= 5 億嘅 Liquid 候選都計入（下面個 script 會自己由第 4 步結果搵）。強勢股 = 第 7 步嘅 6 個條件同回調寬限，「已入選名單」用第 2 步同一份。
    - 做法（用戶 2026-12-22：慳 TradingView 用量，唔准再逐隻跑 Helper）：用兩個一次查 12 隻嘅 script，判斷全部由 repo 嘅 tools/semi.py 做（只准行，唔准改）。兩個 script 都係 symbol NASDAQ:AAPL、timeframe 1D、return_bars 1、format columns，inputs 照 semi.py 印出嚟嘅 JSON 原封不動傳入。節奏同 Helper 一樣（每個 message 最多 2 個，加 Bash）。
      1. 用 python 寫三個 JSON 名單（EXCHANGE:TICKER）：/tmp/tv/cand_semi.json（上面 screener 保留嘅候選）、/tmp/tv/new_liq.json（新 Liquid）、/tmp/tv/already.json（已入選名單）。
-     2. `python3 tools/semi.py pre /tmp/tv/cand_semi.json /tmp/tv/new_liq.json` 先會剔走唔係資訊科技嘅候選。如果佢印出 NEED_SECTOR，即係有股票未知行業：按你自己知識判斷每隻而家嘅 GICS 行業係咪 Information Technology（用 2023 年之後嘅分類：支付公司計金融；唔肯定就寫 false），加入 /tmp/tv/it_extra.json（保留第 4 步已有嘅項目），格式 {"EXCHANGE:TICKER": true 或 false}，再行同一個指令，並喺最後報告第 3 行列出邊幾隻同判斷。跟住佢會印出每批 inputs，逐批跑「Semi-Liquid Prefilter」（script_id USER;db8dd752939d471e8590ae9bf8014d33）。之後行一次 /tmp/tvx.py，再行同一個指令，仲有印出嘅批就重試一次；仲係唔得就照去下一步。
+     2. `python3 tools/semi.py pre /tmp/tv/cand_semi.json /tmp/tv/new_liq.json` 先會剔走唔係資訊科技嘅候選。如果佢印出 NEED_SECTOR，即係有股票未知行業：按你自己知識判斷每隻依家嘅 GICS 行業係咪 Information Technology（用 2023 年之後嘅分類：支付公司計金融；唔肯定就寫 false），加入 /tmp/tv/it_extra.json（保留第 4 步已有嘅項目），格式 {"EXCHANGE:TICKER": true 或 false}，再行同一個指令，並喺最後報告第 3 行列出邊幾隻同判斷。跟住佢會印出每批 inputs，逐批跑「Semi-Liquid Prefilter」（script_id USER;db8dd752939d471e8590ae9bf8014d33）。之後行一次 /tmp/tvx.py，再行同一個指令，仲有印出嘅批就重試一次；仲係唔得就照去下一步。
      3. `python3 tools/semi.py panel /tmp/tv/cand_semi.json /tmp/tv/new_liq.json` 印出每批 inputs，逐批跑「Semi-Liquid Panel Batch」（script_id USER;f69c7670969f45e7b0b7a14a17381f3b），同樣重試一次。
      4. 行 /tmp/tvx.py，再行 `python3 tools/semi.py final /tmp/tv/cand_semi.json /tmp/tv/new_liq.json /tmp/tv/already.json`。印出 NEED_HELPER 就只為嗰幾隻跑 Liquid Panel Helper，再行多次。佢印出 WATCHLIST 就係要寫入嘅成份，「新 Small cap」= 入面所有股票。印出 ABORT 就當呢步出錯。
    - 一定要跑晒所有批數；批數多、時間長都唔係停嘅理由。
@@ -156,7 +156,7 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
    - 出錯通知（用戶 2026-12-21 要求）：另外整一份「出錯清單」，每項一句（邊個名單、咩原因、有冇改到）。以下任何一樣都要入：第 1 步 AAPL 讀唔到（唔係休市）；第 5 步安全檢查觸發；plot_17 或 plot_15 攞唔到（script 版本唔啱）；Liquid Panel Helper 跑唔到超過 10%；批量 script 對數唔啱（MISMATCH）；TradingView 用量用晒；任何 watchlist 或者 screen.json 寫入失敗；第 8B 步任何出錯或者安全檢查觸發。休市唔算出錯。出錯清單唔係空，就照 trigger 指示發 email；係空就唔好發。
 
 ## 出事 email（用戶 2026-12-05 要求；呢個任務只准發呢一種 email）
-如果今次遇到真正問題，喺最後報告之前用 Gmail connector 嘅 send-message 工具發一封 email 去 啟動今次任務嗰段訊息入面寫低嘅 email 地址。真正問題即係：某個工具或者指令試夠上面准嘅次數之後仲係失敗；因為出錯而提早停（安全檢查觸發、script 版本唔啱、超過 10% 股票跑唔到、TradingView 等完 11 分鐘仍然鎖住或者每日用量用晒）；或者應該改嘅 screen.json / filter 冇改到。正常停唔算問題，唔使發：休市、冇嘢要改。標題：「收市日報出事：6:30 篩選」。內文用廣東話寫幾行短句：停喺第幾步、出咗咩事（關鍵錯誤訊息幾個字）、screen.json 同 filter 有冇改過、而家係咩狀態。唔使連結、唔使分析。只可以用 send-message，唔准讀、搜尋、標籤或者刪任何信。發唔到就再試一次，仲唔得就喺最後報告講明。每次最多發一封。
+如果今次遇到真正問題，喺最後報告之前用 Gmail connector 嘅 send-message 工具發一封 email 去 啟動今次任務嗰段訊息入面寫低嘅 email 地址。真正問題即係：某個工具或者指令試夠上面准嘅次數之後仲係失敗；因為出錯而提早停（安全檢查觸發、script 版本唔啱、超過 10% 股票跑唔到、TradingView 等完 11 分鐘仍然鎖住或者每日用量用晒）；或者應該改嘅 screen.json / filter 冇改到。正常停唔算問題，唔使發：休市、冇嘢要改。標題：「收市日報出事：6:30 篩選」。內文用廣東話寫幾行短句：停喺第幾步、出咗咩事（關鍵錯誤訊息幾個字）、screen.json 同 filter 有冇改過、依家係咩狀態。唔使連結、唔使分析。只可以用 send-message，唔准讀、搜尋、標籤或者刪任何信。發唔到就再試一次，仲唔得就喺最後報告講明。每次最多發一封。
 
 ## TVX python（原封不動寫入 /tmp/tvx.py）
 import json, os, re, glob, sys
