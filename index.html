@@ -726,6 +726,21 @@ function getChart(s) {
   return chartCache.get(s);
 }
 function sizeCanvas(cv) { const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); return { g, w, h }; }
+// 2026-12-30 用戶話陰陽燭睇唔清：實體同影線一齊對準螢幕嘅點，影線喺實體正中，實體闊過影線。大圖、細圖、跳空圖都用呢套
+// b = 實體幾多點闊，k = 影線幾多點闊，r = 一個 px 有幾多點（手機通常 3）
+function barGeo(cw, max) {
+  const r = window.devicePixelRatio || 1, sp = cw * r, lim = Math.max(1, Math.floor(sp) - (sp < 5 ? 0 : 1)); /* 太密（細圖）就寧願冇隙，都要有實體 */ let b = Math.max(1, Math.min(lim, Math.round(Math.min(sp * .72, max * r))));
+  const k = Math.max(1, Math.min(Math.round(r / 2), Math.floor(b / 3))); if ((b - k) % 2) { if (b < lim) b++; else if (b > 3) b--; }
+  return { r, b, k, w: b / r, L: x => Math.round(x * r - b / 2) / r };
+}
+function candles(g, G, X, Y, o, hi, lo, c) {
+  const q = v => Math.round(Y(v) * G.r) / G.r; let last = null;
+  for (let i = 0; i < c.length; i++) {
+    if (o[i] == null || c[i] == null) continue; const x = G.L(X(i)), yh = q(hi[i]), y1 = q(Math.max(o[i], c[i])), bh = Math.max(G.k / G.r, q(Math.min(o[i], c[i])) - y1);
+    g.fillStyle = c[i] >= o[i] ? "#26a69a" : "#ef5350"; g.fillRect(x + Math.floor((G.b - G.k) / 2) / G.r, yh, G.k / G.r, Math.max(G.k / G.r, q(lo[i]) - yh)); g.fillRect(x, y1, G.w, bh); last = { x, y: y1, w: G.w, h: bh };
+  }
+  g.canvas._k = { b: G.b, k: G.k, r: G.r, last };
+}
 let chartState = null;
 // 2026-12-23 用戶要求：大圖可以縮放。ZM.n = 顯示幾多支 K 線（null = 預設），ZM.e = 右邊收埋咗幾多支（0 = 最新）
 const ZM = { n: null, e: 0 }, ZMIN = 20;
@@ -740,8 +755,9 @@ function zoomTo(n, idx, frac) { // idx = 要釘住嗰支 K 線，frac = 佢喺�
 const HIDE = new Set();
 setTimeout(() => { const lg = $("dLegend"); if (!lg) return; const tg = s => { if (!s || !s.dataset.k) return; const k = s.dataset.k; HIDE.has(k) ? HIDE.delete(k) : HIDE.add(k); s.classList.toggle("off", HIDE.has(k)); if (chartState) drawChart(chartState.cv, chartState.P, null); }; lg.addEventListener("click", e => tg(e.target.closest("span"))); lg.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tg(e.target.closest("span")); } }); }, 0);
 function drawChart(cv, P, hover) {
-  const { g, w, h } = sizeCanvas(cv), R = 58, B = 18, plotW = w - R;
-  const n = Math.min(ZM.n || zDef(w, P), P.n), end = Math.min(ZM.e, P.n - n), off = P.n - n - end, zin = n < zDef(w, P) || end > 0, cw = (plotW - (openIt && openIt.gapRow ? 62 : 36)) / n, X = i => (i + 0.5) * cw; // 右邊留 36px 空位放 MO／QO／YO／PWH／PWL 標籤，唔遮 K 線
+  const { g, w, h } = sizeCanvas(cv), R = 58, B = 18, plotW = w - R; g.font = "11px " + css("--f-num");
+  const gapLb = openIt && openIt.gapRow && openIt.low != null ? +openIt.gapD.slice(5, 7) + "/" + +openIt.gapD.slice(8) + " 低" : "", gut = Math.max(36, Math.ceil(Math.max(...["PWH", "PWL", "MO", "QO", "YO", gapLb].map(x => g.measureText(x).width))) + 18); // 標籤底框 = 字闊 + 14，再留 4
+  const n = Math.min(ZM.n || zDef(w, P), P.n), end = Math.min(ZM.e, P.n - n), off = P.n - n - end, zin = n < zDef(w, P) || end > 0, cw = (plotW - gut) / n, X = i => (i + 0.5) * cw; // 右邊空位放 MO／QO／YO／PWH／PWL 標籤，跟字型量度闊度，唔遮 K 線
   // 2026-12-18 用戶要求：RSI 同延伸程度中間加 MACD（12/26/9）一格，用嚟核對細圖嘅金叉／死叉
   const H = h - B, gap = 6, hp = H * 0.46, hd = H * 0.13, hr = H * 0.14, hm = H * 0.14, ha = H - hp - hd - hr - hm - gap * 4;
   const top = { p: 0, d: hp + gap, r: hp + hd + gap * 2, m: hp + hd + hr + gap * 3, a: hp + hd + hr + hm + gap * 4 };
@@ -762,9 +778,9 @@ function drawChart(cv, P, hover) {
   // 放大咗或者拖返以前：價格軸只跟 K 線，遠處嘅均線唔會壓扁 K 線
   const pv = hi.concat(lo).concat(...(zin ? [] : lines.map(L => L[0])), zin ? [] : opens.map(L => L[0][n - 1]), pw && !zin ? [pw.h, pw.l] : []).filter(x => x != null && isFinite(x)); let pmn = Math.min(...pv), pmx = Math.max(...pv); const pp = (pmx - pmn) * 0.03; pmn -= pp; pmx += pp;
   const pd2 = v => fmt(v, pmx > 1000 ? 0 : 2), YP = yAxis(top.p, hp, pmn, pmx, nice(pmn, pmx, 5), pd2, end ? null : c[n - 1]);
-  const bw = Math.max(1, Math.min(zin ? 22 : 9, cw * 0.66));
+  const BG = barGeo(cw, zin ? 22 : 9), bw = BG.w;
   // 2026-12-10 用戶要求：大圖 K 線用返升綠跌紅（同細圖一樣），唔再黑白
-  for (let i = 0; i < n; i++) { const up = c[i] >= o[i], x = X(i), col = up ? "#26a69a" : "#ef5350"; g.strokeStyle = col; g.beginPath(); g.moveTo(Math.round(x) + .5, YP(hi[i])); g.lineTo(Math.round(x) + .5, YP(lo[i])); g.stroke(); const y1 = YP(Math.max(o[i], c[i])), y2 = YP(Math.min(o[i], c[i])), bh = Math.max(1, y2 - y1); g.fillStyle = col; g.fillRect(x - bw / 2, y1, bw, bh); }
+  candles(g, BG, X, YP, o, hi, lo, c);
   const path = (arr, Y, col, wd) => { g.beginPath(); let s = false; arr.forEach((v, i) => { if (v == null || !isFinite(v)) { s = false; return; } s ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)); s = true; }); g.strokeStyle = col; g.lineWidth = wd; g.stroke(); g.lineWidth = 1; };
   // MO / QO / YO / PWH / PWL：只畫最新一段實線，由期間第一支 K 線畫到右邊；名稱標喺右邊，太近就上下錯開，唔會疊埋
   const tags = [];
@@ -780,7 +796,7 @@ function drawChart(cv, P, hover) {
     hline(lv, st, col, lb);
   });
   if (pw) { hline(pw.h, pw.st - off, COL.pw, "PWH"); hline(pw.l, pw.st - off, COL.pw, "PWL"); }
-  if (openIt && openIt.gapRow && openIt.low != null) { const gi = t.findIndex(ms => etDate(ms) >= openIt.gapD); if (gi >= 0) { g.setLineDash([4, 3]); hline(openIt.low, gi, "#c9ccd6", +openIt.gapD.slice(5, 7) + "/" + +openIt.gapD.slice(8) + " 低"); g.setLineDash([]); } } // 2026-12-26 用戶要求：圖表標埋跳空日低位，由嗰日起畫到最新
+  if (openIt && openIt.gapRow && openIt.low != null) { const gi = t.findIndex(ms => etDate(ms) >= openIt.gapD); if (gi >= 0) { g.setLineDash([4, 3]); hline(openIt.low, gi, "#c9ccd6", gapLb); g.setLineDash([]); } } // 2026-12-26 用戶要求：圖表標埋跳空日低位，由嗰日起畫到最新
   g.save(); g.beginPath(); g.rect(0, top.p, plotW, hp); g.clip(); lines.forEach(([arr, col, wd]) => path(arr, YP, col, wd)); g.restore();
   // 右邊標籤：由上至下排，每個最少相隔 13px，白底令佢企喺線上面都睇得清
   tags.sort((a, b) => a.y - b.y); let prevY = -1e9;
@@ -791,7 +807,7 @@ function drawChart(cv, P, hover) {
   // 2026-12-20 用戶話延伸程度標題同柱疊埋：成交額、MACD、延伸程度三格頂部留 12px 俾標題，柱唔會畫上去
   const TH = 12;
   const YD = yAxis(top.d + TH, hd - TH, 0, dmx, nice(0, dmx, 2).filter(v => v > 0), v => fmt(v, v < 1 ? 2 : 1));
-  for (let i = 0; i < n; i++) { if (dv[i] == null) continue; const spike = !sk[i] && da[i] && dv[i] >= 2 * da[i]; g.fillStyle = spike ? (c[i] >= o[i] ? "#089981" : "#e53935") : (c[i] >= o[i] ? "rgba(38,166,154,.55)" : "rgba(239,83,80,.55)"); /* 放量升實色綠、放量跌實色紅（2026-12-07 用戶要求） */ const y = YD(dv[i]); g.fillRect(X(i) - bw / 2, y, bw, top.d + hd - 6 - y); }
+  for (let i = 0; i < n; i++) { if (dv[i] == null) continue; const spike = !sk[i] && da[i] && dv[i] >= 2 * da[i]; g.fillStyle = spike ? (c[i] >= o[i] ? "#089981" : "#e53935") : (c[i] >= o[i] ? "rgba(38,166,154,.55)" : "rgba(239,83,80,.55)"); /* 放量升實色綠、放量跌實色紅（2026-12-07 用戶要求） */ const y = YD(dv[i]); g.fillRect(BG.L(X(i)), y, bw, top.d + hd - 6 - y); }
   path(da, YD, "#9aa1b0", 1.3);
   // RSI pane: 80 / 50 / 45
   const r = S("r"), YR = v => top.r + 6 + (90 - Math.max(10, Math.min(90, v))) / 80 * (hr - 12);
@@ -804,7 +820,7 @@ function drawChart(cv, P, hover) {
   const MS = macdSeries(P.c), mm = MS.m.slice(off, off + n), msg = MS.s.slice(off, off + n), mh = MS.h.slice(off, off + n);
   const mv = mm.concat(msg, mh).filter(x => x != null && isFinite(x)), mmx = Math.max(...mv.map(Math.abs), 1e-9) * 1.08;
   const YM = yAxis(top.m + TH, hm - TH, -mmx, mmx, [0], () => "0");
-  mh.forEach((v, i) => { if (v == null) return; const pv = i ? mh[i - 1] : null, grow = pv == null || Math.abs(v) >= Math.abs(pv); g.fillStyle = v >= 0 ? (grow ? "#26a69a" : "rgba(38,166,154,.4)") : (grow ? "#ef5350" : "rgba(239,83,80,.4)"); const y0 = YM(0), y = YM(v); g.fillRect(X(i) - bw / 2, Math.min(y, y0), bw, Math.max(1, Math.abs(y - y0))); });
+  mh.forEach((v, i) => { if (v == null) return; const pv = i ? mh[i - 1] : null, grow = pv == null || Math.abs(v) >= Math.abs(pv); g.fillStyle = v >= 0 ? (grow ? "#26a69a" : "rgba(38,166,154,.4)") : (grow ? "#ef5350" : "rgba(239,83,80,.4)"); const y0 = YM(0), y = YM(v); g.fillRect(BG.L(X(i)), Math.min(y, y0), bw, Math.max(1, Math.abs(y - y0))); });
   path(mm, YM, "#5b8cff", 1.3); path(msg, YM, "#ff6d00", 1.3);
   for (let i = 1; i < n; i++) { if (mh[i] == null || mh[i - 1] == null) continue; const x = mh[i - 1] <= 0 && mh[i] > 0 ? 1 : mh[i - 1] >= 0 && mh[i] < 0 ? -1 : 0; if (!x) continue; g.beginPath(); g.arc(X(i), YM(mm[i]), cw < 1.5 ? 1.5 : 3, 0, 7); g.fillStyle = x > 0 ? "#089981" : "#e53935"; g.fill(); }
   // ATRx50 pane
@@ -813,7 +829,7 @@ function drawChart(cv, P, hover) {
   const amx = Math.max(1, ...axv, ...lvs) * 1.05, amn = Math.min(-1, ...axv, ...lvs) * 1.05;
   const YA = yAxis(top.a + TH, ha - TH, amn, amx, [xl[3], 0, xl[1]].filter(x => x != null), v => (v > 0 ? "+" : "") + (v ? fmt(v, 1) : v));
   [[xl[1], "rgba(242,54,69,.8)"], [xl[0], "rgba(245,177,61,.8)"], [xl[2], "rgba(169,211,107,.8)"], [xl[3], "rgba(38,166,154,.9)"]].forEach(([v, col]) => { if (v == null) return; const y = Math.round(YA(v)) + .5; g.setLineDash([4, 3]); g.strokeStyle = col; g.beginPath(); g.moveTo(0, y); g.lineTo(plotW, y); g.stroke(); g.setLineDash([]); });
-  ax.forEach((v, i) => { if (v == null) return; g.fillStyle = xl[1] != null && axH[i] >= xl[1] ? "#F23645" : xl[3] != null && axL[i] <= xl[3] ? "#26a69a" : "#5c6370"; const y0 = YA(0), y = YA(v); g.fillRect(X(i) - bw / 2, Math.min(y, y0), bw, Math.max(1, Math.abs(y - y0))); });
+  ax.forEach((v, i) => { if (v == null) return; g.fillStyle = xl[1] != null && axH[i] >= xl[1] ? "#F23645" : xl[3] != null && axL[i] <= xl[3] ? "#26a69a" : "#5c6370"; const y0 = YA(0), y = YA(v); g.fillRect(BG.L(X(i)), Math.min(y, y0), bw, Math.max(1, Math.abs(y - y0))); });
   // pane titles + separators
   g.fillStyle = COL.axis; g.textAlign = "left";
   const k = hover != null ? hover : n - 1;
@@ -964,16 +980,11 @@ function miniCandles(cv, P) {
   // 背景水印「代號, 1D」（好似 TradingView 咁，2026-12-07 用戶要求）：淺灰色、畫喺 K 線後面
   if (cv.dataset.s) { const txt = tick(cv.dataset.s) + ", 1D"; let fs = Math.round(w * 0.16); g.font = "600 " + fs + "px sans-serif"; const tw = g.measureText(txt).width; if (tw > w * 0.86) { fs = Math.floor(fs * w * 0.86 / tw); g.font = "600 " + fs + "px sans-serif"; } g.fillStyle = "rgba(120,123,134,.16)"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, w / 2, ph / 2); g.textAlign = "start"; g.textBaseline = "alphabetic"; }
   // 成交額（價 × 量，同大圖一樣，2026-12-07 用戶要求）：升市日綠、跌市日紅（半透明）；放量（成交額 ≥ 前日 50 日均 2 倍）升市日實色綠、跌市日實色紅
-  const vmx = Math.max(...dv.concat(da).filter(x => x != null && isFinite(x)), 1e-9);
-  for (let i = 0; i < n; i++) { if (dv[i] == null) continue; const bh = dv[i] / vmx * (vh - 1), spike = !sk[i] && da[i] && dv[i] >= 2 * da[i]; g.fillStyle = spike ? (c[i] >= o[i] ? "#089981" : "#e53935") : c[i] >= o[i] ? "rgba(38,166,154,.5)" : "rgba(239,83,80,.45)"; g.fillRect(X(i) - Math.max(1, cw * 0.62) / 2, h - bh, Math.max(1, cw * 0.62), bh); }
+  const BG = barGeo(cw, 22), vmx = Math.max(...dv.concat(da).filter(x => x != null && isFinite(x)), 1e-9);
+  for (let i = 0; i < n; i++) { if (dv[i] == null) continue; const bh = dv[i] / vmx * (vh - 1), spike = !sk[i] && da[i] && dv[i] >= 2 * da[i]; g.fillStyle = spike ? (c[i] >= o[i] ? "#089981" : "#e53935") : c[i] >= o[i] ? "rgba(38,166,154,.5)" : "rgba(239,83,80,.45)"; g.fillRect(BG.L(X(i)), h - bh, BG.w, bh); }
   // 2026-12-18 用戶要求：細圖成交額畫返 50 日平均線（紫色）
   { g.beginPath(); let s = false; da.forEach((v, i) => { if (v == null || !isFinite(v)) { s = false; return; } const y = h - v / vmx * (vh - 1); s ? g.lineTo(X(i), y) : g.moveTo(X(i), y); s = true; }); g.strokeStyle = "#b07cd8"; g.lineWidth = 1.2; g.stroke(); }
-  const bw = Math.max(1, cw * 0.62);
-  for (let i = 0; i < n; i++) {
-    const up = c[i] >= o[i], x = Math.round(X(i)) + .5; g.strokeStyle = up ? "#26a69a" : "#ef5350"; g.lineWidth = 1;
-    g.beginPath(); g.moveTo(x, Y(hi[i])); g.lineTo(x, Y(lo[i])); g.stroke();
-    const y1 = Y(Math.max(o[i], c[i])), y2 = Y(Math.min(o[i], c[i])); g.fillStyle = up ? "#26a69a" : "#ef5350"; g.fillRect(X(i) - bw / 2, y1, bw, Math.max(1, y2 - y1));
-  }
+  candles(g, BG, X, Y, o, hi, lo, c);
   L.forEach(([a, col, wd, dash]) => { g.beginPath(); g.setLineDash(dash || []); let s = false; a.forEach((v, i) => { if (v == null || !isFinite(v)) { s = false; return; } s ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)); s = true; }); g.strokeStyle = col; g.lineWidth = wd; g.stroke(); g.setLineDash([]); });
 }
 let gridObs = null;
@@ -2282,14 +2293,10 @@ function gapMini(cv, P, d) {
   g.fillStyle = "rgba(255,255,255,.07)"; g.fillRect(X(z) - cw / 2, 0, cw, h);
   if (z >= 1 && lo[z] > hi[z - 1]) { const ya = Y(lo[z]), yb = Y(hi[z - 1]), xa = X(z - 1) - cw / 2; g.fillStyle = "rgba(229,162,58,.30)"; g.fillRect(xa, ya, w - rm - xa, Math.max(1.5, yb - ya)); }
   { const txt = cv.dataset.s.split(":")[1] + ", 1D"; let fs = Math.round(w * 0.16); g.font = "600 " + fs + "px sans-serif"; const tw = g.measureText(txt).width; if (tw > w * 0.86) { fs = Math.floor(fs * w * 0.86 / tw); g.font = "600 " + fs + "px sans-serif"; } g.fillStyle = "rgba(120,123,134,.16)"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, w / 2, ph / 2); g.textAlign = "start"; g.textBaseline = "alphabetic"; }
-  const vmx = Math.max(...dv.concat(da).filter(x => x != null && isFinite(x)), 1e-9), bw = Math.max(1, cw * 0.62);
-  for (let i = 0; i < n; i++) { const bh = dv[i] / vmx * (vh - 1), spike = da[i] && dv[i] >= 2 * da[i]; g.fillStyle = spike ? (c[i] >= o[i] ? "#089981" : "#e53935") : c[i] >= o[i] ? "rgba(38,166,154,.5)" : "rgba(239,83,80,.45)"; g.fillRect(X(i) - bw / 2, h - bh, bw, bh); }
+  const vmx = Math.max(...dv.concat(da).filter(x => x != null && isFinite(x)), 1e-9), BG = barGeo(cw, 22);
+  for (let i = 0; i < n; i++) { const bh = dv[i] / vmx * (vh - 1), spike = da[i] && dv[i] >= 2 * da[i]; g.fillStyle = spike ? (c[i] >= o[i] ? "#089981" : "#e53935") : c[i] >= o[i] ? "rgba(38,166,154,.5)" : "rgba(239,83,80,.45)"; g.fillRect(BG.L(X(i)), h - bh, BG.w, bh); }
   { g.beginPath(); let st = false; da.forEach((v, i) => { if (v == null) { st = false; return; } const y = h - v / vmx * (vh - 1); st ? g.lineTo(X(i), y) : g.moveTo(X(i), y); st = true; }); g.strokeStyle = "#b07cd8"; g.lineWidth = 1.2; g.stroke(); }
-  for (let i = 0; i < n; i++) {
-    const up = c[i] >= o[i], x = Math.round(X(i)) + .5; g.strokeStyle = up ? "#26a69a" : "#ef5350"; g.lineWidth = 1;
-    g.beginPath(); g.moveTo(x, Y(hi[i])); g.lineTo(x, Y(lo[i])); g.stroke();
-    const y1 = Y(Math.max(o[i], c[i])), y2 = Y(Math.min(o[i], c[i])); g.fillStyle = up ? "#26a69a" : "#ef5350"; g.fillRect(X(i) - bw / 2, y1, bw, Math.max(1, y2 - y1));
-  }
+  candles(g, BG, X, Y, o, hi, lo, c);
   // 2026-12-26 用戶要求：標埋低位；三個標籤太近就上下錯開，唔會疊埋
   { const L = [["高 ", hi[z], "#c9ccd6", "#3a3f4b"], ["收 ", c[z], "#26a69a", "#173d38"], ["低 ", lo[z], "#c9ccd6", "#3a3f4b"]].map(([k, v, col, bg]) => ({ y: Y(v), ly: Y(v), txt: k + fmt(v), col, bg })), m = L.length - 1;
     for (let k = 0; k < 30; k++) for (let i = 1; i <= m; i++) { const q = 13 - (L[i].ly - L[i - 1].ly); if (q > 0) { L[i - 1].ly -= q / 2; L[i].ly += q / 2; } }
@@ -2470,17 +2477,19 @@ function last2m(l) {
   const e = l[l.length - 1].date, y = +e.slice(0, 4), m = +e.slice(5, 7) - 3, dd = Math.min(+e.slice(8, 10), new Date(Date.UTC(y, m + 1, 0)).getUTCDate()), c = new Date(Date.UTC(y, m, dd)).toISOString().slice(0, 10);
   return l.filter(x => x.date >= c);
 }
+const mtx = document.createElement("canvas").getContext("2d"), textW = (t, px) => { mtx.font = px + "px " + css("--f-num"); return mtx.measureText(t).width; }; // 每部機字型闊窄唔同，留位跟實際字闊
 function miniChart(dates, series, o) {
   let k0 = dates.findIndex((d, i) => series.some(sr => sr.v[i] != null)); if (k0 > 0) { dates = dates.slice(k0); series = series.map(sr => Object.assign({}, sr, { v: sr.v.slice(k0) })); }
-  const n = dates.length, w = 300, h = o.h || 64, L = 28, R = o.tail ? Math.max(...series.map(sr => sr.name.length)) * 6.6 + 38 : 36, T = 6, B = 14;
+  const n = dates.length, w = 300, h = o.h || 64, R = o.tail ? Math.max(...series.map(sr => sr.name.length)) * 6.6 + 38 : 36, T = 6, B = 14;
   const all = series.flatMap(sr => sr.v).filter(v => v != null && isFinite(v));
   const lo = o.min != null ? o.min : Math.min(...all), hi = o.max != null ? o.max : Math.max(...all);
+  const yf = o.yfmt || (v => String(v)), L = Math.max(28, Math.ceil(Math.max(...[lo, hi].concat(o.mid != null ? [o.mid] : []).map(v => textW(yf(v), 11)))) + 6);
   const X = i => L + i * (w - L - R) / Math.max(1, n - 1), Y = v => T + (hi - v) / ((hi - lo) || 1) * (h - T - B);
   const md = x => +x.slice(5, 7) + "/" + +x.slice(8, 10);
   const s = svgEl("svg", { viewBox: "0 0 " + w + " " + h, class: "mchart", role: "img" });
   s.setAttribute("aria-label", md(dates[n - 1]) + " " + series.map(sr => sr.name + " " + (sr.v[n - 1] == null ? "—" : sr.fmt(sr.v[n - 1]))).join("、"));
   if (o.mid != null) s.append(svgEl("line", { x1: L, x2: w - R, y1: Y(o.mid), y2: Y(o.mid), class: "mid" }));
-  const yf = o.yfmt || (v => String(v)), tk = [lo, hi].concat(o.mid != null ? [o.mid] : []);
+  const tk = [lo, hi].concat(o.mid != null ? [o.mid] : []);
   s.append(svgEl("line", { x1: L, x2: L, y1: T, y2: h - B, class: "ax" }));
   tk.forEach(v => { if (v !== o.mid) s.append(svgEl("line", { x1: L, x2: w - R, y1: Y(v), y2: Y(v), class: "grid" })); const t = svgEl("text", { x: L - 4, y: Y(v) + 3.5, "text-anchor": "end", class: "yl" }); t.textContent = yf(v); s.append(t); });
   const ends = [];
@@ -2626,7 +2635,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-30a";
+const PAGE_VER = "2026-12-30b";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
