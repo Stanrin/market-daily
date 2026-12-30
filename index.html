@@ -248,7 +248,7 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 @media (max-width:600px){#magList .rank{grid-template-columns:20px minmax(0,1fr) auto;row-gap:6px}#magList .rank>div:nth-child(3){grid-column:1/-1;grid-row:2}#magList .rank>.tk .tag-sub{display:inline-block;margin:0 0 0 8px;vertical-align:middle}}
 .hist{display:flex;flex-direction:column;gap:8px}
 .hist details{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
-.hist summary{cursor:pointer;font-family:var(--f-num)}.hist .hm{display:inline-block;font-size:13px;color:var(--muted);margin-left:10px}.hist .hn{display:inline-block;min-width:3.4em}.hist .hd{min-width:4.4em}.hist details.gcritd{background:none;border:0;padding:0}#secBox th .sub{font-size:12px;font-weight:400;white-space:nowrap;margin:0}/* 2026-12-29 用戶：手機上兩個表嘅分隔唔夠明顯，所以每個表上面有標題，上下疊嗰陣拉開距離 */.sec2{display:grid;gap:36px;margin-top:28px}#sectors .s2h{margin:0 0 10px;padding-left:10px;border-left:4px solid var(--accent);font-size:17px;line-height:1.4}#sectors .s2h .sub{font-size:13px;font-weight:400;margin:0 0 0 6px}@media (min-width:1000px){#secBox th{height:54px;box-sizing:border-box;vertical-align:bottom}.sec2{gap:20px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.sec2 table{width:100%}}@media (max-width:520px){.hist details{padding:8px 10px}.hist summary{font-size:14px;white-space:nowrap}.hist .hm{font-size:12px;margin-left:6px}.hist .hd{min-width:4em}#secBox table{width:100%;min-width:0}#secBox th,#secBox td{position:static}#secBox th{white-space:normal;min-width:2.1em;vertical-align:bottom}#secBox th:first-child{white-space:nowrap}#secBox .h4{display:inline-block;width:2.1em}#secBox th,#secBox td{padding-left:5px;padding-right:5px}}@media (max-width:345px){.hist summary{white-space:normal}}
+.hist summary{cursor:pointer;font-family:var(--f-num)}.hist .sleg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px 36px;align-items:start;margin:14px 0 6px}.hist .sleg .row+.row{margin-top:0}.tkb:not([role]){cursor:default}.hist .hm{display:inline-block;font-size:13px;color:var(--muted);margin-left:10px}.hist .hn{display:inline-block;min-width:3.4em}.hist .hd{min-width:4.4em}.hist details.gcritd{background:none;border:0;padding:0}#secBox th .sub{font-size:12px;font-weight:400;white-space:nowrap;margin:0}.secnm{display:flex;align-items:center;gap:8px}.secnm .tag-def{margin:0;flex:none}/* 2026-12-29 用戶：手機上兩個表嘅分隔唔夠明顯，所以每個表上面有標題，上下疊嗰陣拉開距離 */.sec2{display:grid;gap:36px;margin-top:28px}#sectors .s2h{margin:0 0 10px;padding-left:10px;border-left:4px solid var(--accent);font-size:17px;line-height:1.4}#sectors .s2h .sub{font-size:13px;font-weight:400;margin:0 0 0 6px}@media (min-width:1000px){#secBox th{height:54px;box-sizing:border-box;vertical-align:bottom}.sec2{gap:20px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.sec2 table{width:100%}}@media (max-width:520px){.hist details{padding:8px 10px}.hist summary{font-size:14px;white-space:nowrap}.hist .hm{font-size:12px;margin-left:6px}.hist .hd{min-width:4em}#secBox table{width:100%;min-width:0}#secBox th,#secBox td{position:static}#secBox th{white-space:normal;min-width:2.1em;vertical-align:bottom}#secBox th:first-child{white-space:nowrap}#secBox .h4{display:inline-block;width:2.1em}#secBox th,#secBox td{padding-left:5px;padding-right:5px}}@media (max-width:345px){.hist summary{white-space:normal}}
 .drawer{position:fixed;inset:0;z-index:20;background:rgba(10,12,16,.45);display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;padding:max(16px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
 .sheet{background:var(--surface);border-radius:12px;width:100%;max-width:820px;padding:14px 16px;border:1px solid var(--line)}
 .sheet canvas{width:100%;height:240px;display:block;margin-top:8px}
@@ -1170,7 +1170,7 @@ function loadTags() {
   grab("tags.json").then(r => r.ok ? r.text() : "").then(t => {
     if (t === tgKey) return; tgKey = t;
     try { TG = t ? JSON.parse(t) : null; } catch (e) { TG = null; }
-    if (D) { renderFilter(); renderSectors(); renderBrief(); renderEtfRel(); renderSemi(); document.querySelectorAll(".glpile").forEach(x => x._fill()); }
+    if (D) { renderFilter(); renderSectors(); renderBrief(); renderEtfRel(); renderSemi(); renderHistory(); document.querySelectorAll(".glpile").forEach(x => x._fill()); }
   }).catch(() => {});
 }
 // 2026-12-22：主頁同 Semi-Liquid 頁共用一個表格
@@ -2357,7 +2357,7 @@ function renderSectorPage() {
   if (by("轉強")) ans.push("近月轉強：" + by("轉強")); if (by("轉弱")) ans.push("近月轉弱：" + by("轉弱"));
   pn("而家邊度最強？", ul(ans), foldNote("數字 = 跑贏或跑輸 SPY 幾多個百分點。beta = 2018 年起跟 SPY 郁得幾大，唔係講強弱。跑贏只代表買家肯追高啲價，證實唔到資金泊咗喺度：呢頁冇基金資金流數據"));
   // 2026-12-28 用戶要求：每行撳得開大圖。2026-12-29 用戶要求：三段時間都要有廣度，淨係睇 ETF 自己、唔同 SPY 比 → 獨立一個表（tools/sectors.py 計 b3 = 三段時間每日廣度嘅平均，br = 而家）
-  const eIts = [], tw = el("div", "sec2"), nm = r => { const a = el("td"); a.append(el("b", null, r.name), el("span", "sub", r.s)); return a; };
+  const eIts = [], tw = el("div", "sec2"), nm = r => { const a = el("td"), w = el("div", "secnm"), n = el("div"); n.append(el("b", null, r.name), el("span", "sub", r.s)); w.append(n); if (DEF_NAME[r.s]) w.append(el("span", "tag-def", "防守")); /* 2026-12-30 用戶要求 */ a.append(w); return a; };
   const tbl = (name, unit, heads, cells) => { const w = el("div"), h = el("h3", "s2h", name); h.append(el("span", "sub", unit)); w.append(h); const t = el("table"), hr = el("tr"), hd = el("thead"), tb = el("tbody"), bx = el("div", "tblbox"); heads.forEach(([h, s, k]) => { const c = el("th"); c.append(el("span", k, h)); if (s) c.append(el("div", "sub", s)); hr.append(c); }); hd.append(hr); t.append(hd, tb); bx.append(t); w.append(bx); tw.append(w);
     return (n, L) => { const g = el("tr", "sgrp"), c = el("td", null, n); c.colSpan = heads.length; g.append(c); tb.append(g); L.forEach(r => { const x = el("tr"), it = etfItem(r); if (!eIts.some(e => e.s === it.s)) eIts.push(it); x.dataset.s = it.s; x.style.cursor = "pointer"; x.setAttribute("aria-label", r.name + " " + r.s + "，撳開大圖"); clickable(x, eIts.find(e => e.s === it.s), eIts); x.append(nm(r), ...cells(r)); tb.append(x); }); }; };
   const vsSpy = tbl("對 SPY", "跑贏或者跑輸幾多個百分點", [["板塊"], ["前兩個月", "", "h4"], ["近一個月", "", "h4"], ["近一星期", "", "h4"], ["點讀"]], r => ["p", "m", "w"].map(f => el("td", "num " + (+r[f].toFixed(0) > 0 ? "up" : +r[f].toFixed(0) < 0 ? "down" : ""), sg(r[f]))).concat(el("td", (SEC_READ[r.read] || ["", ""])[1], (SEC_READ[r.read] || ["", ""])[0])));
@@ -2365,7 +2365,7 @@ function renderSectorPage() {
   // 2026-12-23 用戶要求排序，2026-12-26 改叫「高 beta 排到低 beta」= 2018 年起每日同 SPY 一齊郁嘅幅度（beta），大嘅排先
   const ORD = ["XLK", "XLY", "XLF", "XLC", "XLI", "XLB", "XLE", "XLRE", "XLV", "XLU", "XLP", "SMH", "IGV", "CIBR"], ob = l => l.slice().sort((a, b) => ORD.indexOf(a.s) - ORD.indexOf(b.s));
   [vsSpy, own].forEach(f => { f("11 個板塊（高 beta 排到低 beta）", ob(E.sec)); f("科技入面（高 beta 排到低 beta）", ob(E.tech)); });
-  box.append(tw, foldNote("撳任何一行開大圖。對 SPY 嗰個表 = 跑贏或跑輸 SPY 幾多個百分點；主頁張 ETF 表係同 NDX 比，所以同一隻 ETF 可以一邊贏、另一邊輸。廣度嗰個表淨係講隻 ETF 自己，唔同 SPY 比：佢嘅成份股有幾多 % 收市高過自己條 EMA21，一隻股計一票，唔理大細。前三欄係嗰段時間每日廣度嘅平均，唔用單獨一日，因為一兩日可以差好遠；而家 = 最近收市嗰日。由左睇到右，數字愈嚟愈大，即係企得住嘅股愈嚟愈多。佢唔代表之後會升。2026 年 12 月 24 日之前嘅日子，大部分用同一張成份股名單計返。"));
+  box.append(tw, foldNote("撳任何一行開大圖。標住「防守」嘅三個，同主頁嘅防守板塊一樣。對 SPY 嗰個表 = 跑贏或跑輸 SPY 幾多個百分點；主頁張 ETF 表係同 NDX 比，所以同一隻 ETF 可以一邊贏、另一邊輸。廣度嗰個表淨係講隻 ETF 自己，唔同 SPY 比：佢嘅成份股有幾多 % 收市高過自己條 EMA21，一隻股計一票，唔理大細。前三欄係嗰段時間每日廣度嘅平均，唔用單獨一日，因為一兩日可以差好遠；而家 = 最近收市嗰日。由左睇到右，數字愈嚟愈大，即係企得住嘅股愈嚟愈多。佢唔代表之後會升。2026 年 12 月 24 日之前嘅日子，大部分用同一張成份股名單計返。"));
   const q = el("ol", "sq"), qa = (h, ...n) => { const l = el("li"); l.append(el("b", null, h), ...n.filter(Boolean).map(x => fxs(el("div"), cutTx(x, "。；")))); q.append(l); };
   qa("跑贏定跑輸大市？", "唔好只睇升跌，要減返 SPY 嘅升跌。");
   qa("前兩個月、近一個月、近一星期，方向係咪一致？", "最重要呢步：前兩個月同近一個月都強，先算一直強；得近一個月強，就係近月轉強；前兩個月強但近一個月弱，就係近月轉弱。近一星期用嚟睇有冇開始變。");
@@ -2378,15 +2378,31 @@ function renderSectorPage() {
   pn("兩個提醒", ul(["板塊強只係講現況。2018 年起回測，一個月最強嘅三個板塊，之後 20 個交易日同最弱嘅三個冇穩定分別：2018 至 2021 年平均仲跑輸 0.6 個百分點，2022 年起平均跑贏 0.3 個", "主要揀資訊科技股嘅話，用呢頁答兩件事就夠：科技定防守跑贏大市，同埋科技入面邊個細分行業最強"]), foldNote("前兩個月 = 60 至 20 個交易日前；近一個月、近一星期 = 最近 20、5 個交易日。前兩個月同近一個月冇重疊，費事一個月急升就當成一直強。起點用前後幾日平均，費事一日急升急跌就改變答案。兩段都跑贏超過 1 個百分點 = 一直強；兩段都跑輸超過 1 個 = 一直弱；近一個月跑贏但前兩個月冇 = 近月轉強；近一個月跑輸但前兩個月冇 = 近月轉弱；近一個月同大市相差 1 個百分點以內 = 近月貼大市。表嘅排位：2018 年起大市每郁 1%，個板塊平均郁幾多，郁得多嘅排前。頭尾幾個多年都一樣，中間嘅金融、通訊、工業、物料、能源唔同年份會調位。"));
 }
 function renderHistory() {
-  const box = $("histBox"); box.replaceChildren();
+  const box = $("histBox"), was = new Set([...box.querySelectorAll("details[data-d][open]")].map(x => x.dataset.d)); box.replaceChildren(); // 數據更新嗰陣，打開咗嘅日子繼續打開
   if (!(D.history || []).length) { box.append(el("div", "empty", "未有紀錄。")); return; }
   // 2026-12-17 用戶要求：歷史名單加 line chart（每日名單隻數）
   if (D.history.length >= 2) { const hh = D.history.slice().reverse(), c = el("div"); c.id = "histChart"; c.append(miniChart(hh.map(x => x.date), [{ name: "名單隻數", cls: "a", v: hh.map(x => x.symbols.length), fmt: v => v + " 隻" }], { min: 0, h: 72, legend: false, yfmt: v => v + " 隻" })); box.append(c); }
+  // 2026-12-30 用戶要求：每日名單跟返「細分行業分佈」咁排（一個細分行業一組，每隻股寫埋底層業務）。同一細分行業每日用同一隻色；最近嗰日嘅次序、顏色同圓形圖一樣，舊日子跟返當日名單嘅次序。
+  // ⭐、Group move 呢啲只計到今日，冇逐日紀錄，所以唔放
+  const cur = (D.filter || {}).items || [], all = [].concat(cur, semiItems(), D.mag7 || [], othItems()), dh = new Map(cur.map(i => [i.s, i.d52h ?? -999])), COL = Object.values(SECTOR_COLORS), colOf = new Map();
+  const hasSub = D.history.some(h => h.symbols.some(s => subOf(s)));
+  const groupDay = h => { const g = new Map(); h.symbols.forEach(s => { const k = subOf(s) || "其他"; if (!g.has(k)) g.set(k, []); g.get(k).push(s); }); if (h.date === D.tradingDate) g.forEach(l => l.sort((a, b) => (dh.get(b) ?? -999) - (dh.get(a) ?? -999))); return [...g].sort((a, b) => (a[0] === "其他") - (b[0] === "其他") || b[1].length - a[1].length); };
+  D.history.forEach(h => groupDay(h).forEach(([k]) => { if (!colOf.has(k)) colOf.set(k, COL[colOf.size % COL.length]); }));
+  const dayList = h => {
+    const gs = groupDay(h), nl = gs.flatMap(g => g[1]).map(s => all.find(i => i.s === s)).filter(Boolean), leg = el("div", "sleg");
+    gs.forEach(([k, l]) => {
+      const row = el("div", "row"), ln = el("span", "tks");
+      if (hasSub) { const sw = el("span", "sw"); sw.style.background = colOf.get(k); row.append(sw, el("span", null, k), el("span", "num", l.length + " 隻 · " + Math.round(l.length / h.symbols.length * 100) + "%")); }
+      l.forEach(s => { const b = el("span", "tkb", tick(s)), it = nl.find(i => i.s === s), bz = bizOf(s); if (it) { b.setAttribute("role", "button"); clickable(b, it, nl); } if (bz) b.append(el("span", "tsub", bz)); ln.append(addTags(b, s)); });
+      row.append(ln); leg.append(row);
+    });
+    return leg;
+  };
   // 2026-12-28 用戶要求：每行加返嗰日嘅模式色點（stance.json）同溫度計總分（gauge.netHist，全部用今日嘅計法計）
   const nh = new Map(((D.gauge || {}).netHist || []).filter(Array.isArray)), dots = [];
-  D.history.forEach(h => { const d = el("details"), sm = el("summary"), dt = el("span", "hm hd"), nv = nh.get(h.date); sm.append(h.date + " · ", el("span", "hn", h.symbols.length + " 隻"), dt); if (typeof nv === "number") sm.append(el("span", "hm", "溫度計 " + (nv > 0 ? "+" : "") + fmt(nv, 1))); dots.push([dt, h.date]); d.append(sm); const t = el("div", "taglist"); t.style.marginTop = "8px"; const hl = h.symbols.map(s => [].concat((D.filter || {}).items || [], semiItems(), D.mag7 || [], othItems()).find(i => i.s === s)), nl = hl.filter(Boolean); h.symbols.forEach((s, k) => { const c = el("span", "chip" + (hl[k] ? " tkl" : ""), tick(s)); if (hl[k]) { c.setAttribute("role", "button"); clickable(c, hl[k], nl); } t.append(c); }); d.append(t); box.append(d); });
+  D.history.forEach(h => { const d = el("details"), sm = el("summary"), dt = el("span", "hm hd"), nv = nh.get(h.date); sm.append(h.date + " · ", el("span", "hn", h.symbols.length + " 隻"), dt); if (typeof nv === "number") sm.append(el("span", "hm", "溫度計 " + (nv > 0 ? "+" : "") + fmt(nv, 1))); dots.push([dt, h.date]); d.dataset.d = h.date; d.open = was.has(h.date); d.append(sm, dayList(h)); box.append(d); });
   getSJ(j => { if (j) dots.forEach(([n, day]) => { const lv = j[day]; n.textContent = lv === "進取" ? "🟢 進取" : lv === "試探" ? "🟡 試探" : lv === "防守" ? "🔴 防守" : "⚪ 未有"; }); });
-  box.append(foldNote("色點 = 嗰日嘅模式，⚪ 即係嗰日未有記錄。溫度計 = 嗰日收市嘅總分，正數偏進攻，負數偏防守；以前嘅日子都係用而家嘅計法計返，先可以直接比。" + (D.history.some(h => h.date <= "2026-12-21") ? "12 月 21 日或之前，當日張名單其實仲有其他行業，呢度淨係列返科技股，所以隻數少過當日（例如 12/1 當日 36 隻，呢度 13 隻）。" : "") + "名單隻數多咗，唔代表大市跟住會轉好：2022 年起，名單 5 日內多咗三成以上，QQQ 之後 20 日平均升 0.8%，同平時一樣。"));
+  box.append(foldNote("色點 = 嗰日嘅模式，⚪ 即係嗰日未有記錄。溫度計 = 嗰日收市嘅總分，正數偏進攻，負數偏防守；以前嘅日子都係用而家嘅計法計返，先可以直接比。打開一日，同一個細分行業每日都用同一隻色；⭐ 同 Group move 淨係計到今日，所以呢度冇寫。" + (D.history.some(h => h.date <= "2026-12-21") ? "12 月 21 日或之前，當日張名單其實仲有其他行業，呢度淨係列返科技股，所以隻數少過當日（例如 12/1 當日 36 隻，呢度 13 隻）。" : "") + "名單隻數多咗，唔代表大市跟住會轉好：2022 年起，名單 5 日內多咗三成以上，QQQ 之後 20 日平均升 0.8%，同平時一樣。"));
 }
 function render() {
   document.body.classList.remove("boot");
@@ -2635,7 +2651,7 @@ function renderGauge() {
 // 科技 vs 防守：2026-12-08 起由獨立線圖改做風險溫度計第 10 項；2026-12-10 起動力股環境 QQQ/VOO 係第 11 項（RSPT/SMH/IGV 對 XLP/XLV/XLU，波幅調整），由任務 2 計入 gauge.ratios
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
-const PAGE_VER = "2026-12-30b";
+const PAGE_VER = "2026-12-30c";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
