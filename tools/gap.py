@@ -87,7 +87,7 @@ def main(a):
         print("KEEP", json.dumps([r["s"] for r in keep]))
     elif a[0] == "build":
         D, path = a[1], a[2]; keep = load(OUT + "/gap_keep.json"); info = load(OUT + "/gap_info.json") if os.path.exists(OUT + "/gap_info.json") else {}
-        rows, bad = [], []
+        rows, bad = [], []; tp = os.path.join(os.path.dirname(os.path.abspath(path)), "tags.json"); tags = load(tp) if os.path.exists(tp) else {}  # 2027-01-01: the card's title bar shows sub-biz
         CD = os.path.join(os.path.dirname(os.path.abspath(path)), "gapcharts"); os.makedirs(CD, exist_ok=True)
         for r in keep:
             p = f"{OUT}/pine/{safe(r['s'])}.json"; cap = None
@@ -102,7 +102,7 @@ def main(a):
                 chart(CD, r["s"], [x for x in b[0] if x["d"] <= D])
             x = ohlcv(r["s"])
             if not x or not levels(r, [p for p in x[0] if p["d"] <= D], D): bad.append(r["s"] + " (AVWAP not updated)")
-            rows.append(dict(r, cap=round(cap, 1), d52h=None if d52 is None else round(d52, 1), sector=i.get("sector", ""), sub=i.get("sub", ""), why=i.get("why", ""), src=(i.get("src") or [])[:2]))
+            rows.append(dict(r, cap=round(cap, 1), d52h=None if d52 is None else round(d52, 1), sector=i.get("sector", ""), sub=i.get("sub", ""), biz=i.get("biz") or (tags.get("biz") or {}).get(r["s"], ""), why=i.get("why", ""), src=(i.get("src") or [])[:2]))
         g = load(path) if os.path.exists(path) else {"days": []}
         g["days"] = sorted([x for x in g["days"] if x["date"] != D] + [{"date": D, "rows": rows}], key=lambda x: x["date"], reverse=True); g["days"] = [x for x in g["days"] if age(x["date"], D) <= KEEP]
         for d in g["days"]:  # the earlier days' stocks: AVWAP and big chart up to D
