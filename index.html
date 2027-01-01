@@ -259,7 +259,7 @@ tr.grp .grpl{position:sticky;left:10px;display:inline-flex;align-items:center}
 #tvLegend{margin-top:6px}
 .fkey{display:flex;gap:14px;margin:0 0 8px;font-size:12px;color:var(--muted)}.fkey span::before{content:"";display:inline-block;width:18px;border-top:1px dashed #F2D16B;vertical-align:middle;margin-right:5px}.fkey .lo::before{border-color:#56C7DB}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted)}
-.legend b{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:4px;border-radius:2px}
+.legend b{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:4px;border-radius:2px}.legend b.dsh{width:18px;height:0;border-top:1px dashed;border-radius:0}
 .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 16px;margin-top:10px;font-size:13px}
 .stats div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding:3px 0}
 .stats span:first-child{color:var(--muted)}
@@ -569,7 +569,7 @@ button:active,summary:active,[role=button]:active,.card:active,.rank:active,tr[d
   <div class="sheet">
     <div class="row1"><span><span class="tk" id="dTitle"></span> <span class="nm" id="dName"></span> <span class="nm" id="dSub"></span></span><span class="dnav"><button type="button" id="dPrev" aria-label="上一隻" hidden>‹ 上一隻</button><span class="sub num" id="dPos" hidden></span><button type="button" id="dNext" aria-label="下一隻" hidden>下一隻 ›</button><button type="button" id="dClose">關閉</button></span></div>
     <div class="dsec" id="dSec" hidden></div>
-    <div class="legend" id="dLegend"><span data-k="e9" role="button" tabindex="0"><b style="background:#5B8CFF"></b>EMA 9</span><span data-k="e21" role="button" tabindex="0"><b style="background:#43A047"></b>EMA 21</span><span data-k="s50" role="button" tabindex="0"><b style="background:#FF9800"></b>SMA 50</span><span data-k="s200" role="button" tabindex="0"><b style="background:#F23645"></b>SMA 200</span><span data-k="mo" role="button" tabindex="0"><b style="background:#26A69A"></b>MO</span><span data-k="qo" role="button" tabindex="0"><b style="background:#E91E63"></b>QO</span><span data-k="yo" role="button" tabindex="0"><b style="background:#9575CD"></b>YO</span><span data-k="pw" role="button" tabindex="0"><b style="background:#BCAAA4"></b>PWH／PWL</span></div>
+    <div class="legend" id="dLegend"><span data-k="e9" role="button" tabindex="0"><b style="background:#5B8CFF"></b>EMA 9</span><span data-k="e21" role="button" tabindex="0"><b style="background:#43A047"></b>EMA 21</span><span data-k="s50" role="button" tabindex="0"><b style="background:#FF9800"></b>SMA 50</span><span data-k="s200" role="button" tabindex="0"><b style="background:#F23645"></b>SMA 200</span><span data-k="hav" role="button" tabindex="0"><b class="dsh" style="border-color:#F2D16B"></b>52W高線</span><span data-k="lav" role="button" tabindex="0"><b class="dsh" style="border-color:#56C7DB"></b>52W低線</span><span data-k="mo" role="button" tabindex="0"><b style="background:#26A69A"></b>MO</span><span data-k="qo" role="button" tabindex="0"><b style="background:#E91E63"></b>QO</span><span data-k="yo" role="button" tabindex="0"><b style="background:#9575CD"></b>YO</span><span data-k="pw" role="button" tabindex="0"><b style="background:#BCAAA4"></b>PWH／PWL</span></div>
     <div class="cinfo num" id="cInfo"></div>
     <div class="czoom" id="cZoom"><button type="button" data-z="out" aria-label="縮細，睇長啲">−</button><button type="button" data-z="in" aria-label="放大，睇近啲">＋</button><button type="button" data-z="reset" hidden>還原</button><span class="sub num" id="cSpan"></span></div>
     <div class="cwrap"><canvas id="cChart"></canvas><div class="empty cmsg" id="cMsg" hidden></div></div>
@@ -770,6 +770,8 @@ function drawChart(cv, P, hover) {
   // 2026-12-07 用戶要求：大圖唔再畫 30 週線同年線
   // 2026-12-20 用戶要求：圖例撳得開關（HIDE 入面嘅線唔畫）
   const lines = [["s200", COL.sma200, 1.6], ["s50", COL.sma50, 1.6], ["e21", COL.ema21, 1.4], ["e9", COL.ema9, 1.4]].filter(([k]) => !HIDE.has(k)).map(([k, col, wd]) => [S(k), col, wd]);
+  // 2027-01-01 用戶要求：大圖都要 52W 高線（黃）、低線（青），幼虛線，同細圖一樣；價格軸淨係計最新一點，遠嘅舊位唔會壓扁 K 線
+  const av52 = [["hav", COL.hav], ["lav", COL.lav]].filter(([k]) => !HIDE.has(k)).map(([k, col]) => [S(k), col, 1, [4, 3]]);
   const opens = [["yo", COL.yo, "YO"], ["qo", COL.qo, "QO"], ["mo", COL.mo, "MO"]].filter(([k]) => !HIDE.has(k)).map(([k, col, lb]) => [S(k), col, lb]);
   // x grid: first bar of each month
   g.strokeStyle = COL.grid; g.lineWidth = 1; g.fillStyle = COL.axis; g.textAlign = "center";
@@ -780,12 +782,12 @@ function drawChart(cv, P, hover) {
   // price pane
   const pw = P.pw && !end && P.pw.st >= off && !HIDE.has("pw") ? P.pw : null;
   // 放大咗或者拖返以前：價格軸只跟 K 線，遠處嘅均線唔會壓扁 K 線
-  const pv = hi.concat(lo).concat(...(zin ? [] : lines.map(L => L[0])), zin ? [] : opens.map(L => L[0][n - 1]), pw && !zin ? [pw.h, pw.l] : []).filter(x => x != null && isFinite(x)); let pmn = Math.min(...pv), pmx = Math.max(...pv); const pp = (pmx - pmn) * 0.03; pmn -= pp; pmx += pp;
+  const pv = hi.concat(lo).concat(...(zin ? [] : lines.map(L => L[0])), zin ? [] : av52.map(L => L[0][n - 1]), zin ? [] : opens.map(L => L[0][n - 1]), pw && !zin ? [pw.h, pw.l] : []).filter(x => x != null && isFinite(x)); let pmn = Math.min(...pv), pmx = Math.max(...pv); const pp = (pmx - pmn) * 0.03; pmn -= pp; pmx += pp;
   const pd2 = v => fmt(v, pmx > 1000 ? 0 : 2), YP = yAxis(top.p, hp, pmn, pmx, nice(pmn, pmx, 5), pd2, end ? null : c[n - 1]);
   const BG = barGeo(cw, zin ? 22 : 9), bw = BG.w;
   // 2026-12-10 用戶要求：大圖 K 線用返升綠跌紅（同細圖一樣），唔再黑白
   candles(g, BG, X, YP, o, hi, lo, c);
-  const path = (arr, Y, col, wd) => { g.beginPath(); let s = false; arr.forEach((v, i) => { if (v == null || !isFinite(v)) { s = false; return; } s ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)); s = true; }); g.strokeStyle = col; g.lineWidth = wd; g.stroke(); g.lineWidth = 1; };
+  const path = (arr, Y, col, wd, dash) => { g.beginPath(); g.setLineDash(dash || []); let s = false; arr.forEach((v, i) => { if (v == null || !isFinite(v)) { s = false; return; } s ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)); s = true; }); g.strokeStyle = col; g.lineWidth = wd; g.stroke(); g.lineWidth = 1; g.setLineDash([]); };
   // MO / QO / YO / PWH / PWL：只畫最新一段實線，由期間第一支 K 線畫到右邊；名稱標喺右邊，太近就上下錯開，唔會疊埋
   const tags = [];
   const hline = (lv, st, col, lb) => {
@@ -801,7 +803,8 @@ function drawChart(cv, P, hover) {
   });
   if (pw) { hline(pw.h, pw.st - off, COL.pw, "PWH"); hline(pw.l, pw.st - off, COL.pw, "PWL"); }
   if (openIt && openIt.gapRow && openIt.low != null) { const gi = t.findIndex(ms => etDate(ms) >= openIt.gapD); if (gi >= 0) { g.setLineDash([4, 3]); hline(openIt.low, gi, "#c9ccd6", gapLb); g.setLineDash([]); } } // 2026-12-26 用戶要求：圖表標埋跳空日低位，由嗰日起畫到最新
-  g.save(); g.beginPath(); g.rect(0, top.p, plotW, hp); g.clip(); lines.forEach(([arr, col, wd]) => path(arr, YP, col, wd)); g.restore();
+  g.save(); g.beginPath(); g.rect(0, top.p, plotW, hp); g.clip(); av52.concat(lines).forEach(([arr, col, wd, dash]) => path(arr, YP, col, wd, dash)); g.restore();
+  cv._lv = av52.map(([arr, col]) => { const i = arr.findIndex(z => z != null); return { v: arr[n - 1], days: i < 0 ? 0 : n - i, col, y: YP(arr[n - 1]), hp }; });
   // 右邊標籤：由上至下排，每個最少相隔 13px，白底令佢企喺線上面都睇得清
   tags.sort((a, b) => a.y - b.y); let prevY = -1e9;
   tags.forEach(tg => { const ty = Math.max(tg.y, prevY + 13); prevY = ty; const tw = g.measureText(tg.lb).width + 6; g.fillStyle = "rgba(42,46,56,.9)"; g.fillRect(plotW - tw - 8, ty - 6.5, tw, 13); g.fillStyle = tg.col; g.textAlign = "right"; g.fillText(tg.lb, plotW - 11, ty); g.textAlign = "left"; }); // 2026-12-20：標籤離開現價框 8px
@@ -849,7 +852,7 @@ function drawChart(cv, P, hover) {
   const zb = $("cZoom"); zb.querySelector("[data-z=in]").disabled = n <= Math.min(ZMIN, P.n); zb.querySelector("[data-z=out]").disabled = n >= P.n; zb.querySelector("[data-z=reset]").hidden = !ZM.n && !end;
   $("cSpan").textContent = etDate(P.t[off]) + " 至 " + etDate(P.t[off + n - 1]);
   const i = k, G = off + i, lv = (key, d) => P[key][G] == null ? "—" : fmt(P[key][G], d);
-  $("cInfo").replaceChildren(); fxs($("cInfo"), [etDate(P.t[G]) + "  開 " + pd2(P.o[G]) + "  高 " + pd2(P.h[G]) + "  低 " + pd2(P.l[G]) + "  收 " + pd2(P.c[G]), "EMA9 " + lv("e9", pmx > 1000 ? 0 : 2) + "  EMA21 " + lv("e21", pmx > 1000 ? 0 : 2) + "  SMA50 " + lv("s50", pmx > 1000 ? 0 : 2) + "  SMA200 " + lv("s200", pmx > 1000 ? 0 : 2) + "", "MO " + lv("mo", pmx > 1000 ? 0 : 2) + "  QO " + lv("qo", pmx > 1000 ? 0 : 2) + "  YO " + lv("yo", pmx > 1000 ? 0 : 2) + (P.pw ? "  PWH " + pd2(P.pw.h) + "  PWL " + pd2(P.pw.l) : "")].map(x => x.replace(/ (?=[\d—])/g, "\u00a0"))); // 名同個價唔好斷開兩行
+  $("cInfo").replaceChildren(); fxs($("cInfo"), [etDate(P.t[G]) + "  開 " + pd2(P.o[G]) + "  高 " + pd2(P.h[G]) + "  低 " + pd2(P.l[G]) + "  收 " + pd2(P.c[G]), "EMA9 " + lv("e9", pmx > 1000 ? 0 : 2) + "  EMA21 " + lv("e21", pmx > 1000 ? 0 : 2) + "  SMA50 " + lv("s50", pmx > 1000 ? 0 : 2) + "  SMA200 " + lv("s200", pmx > 1000 ? 0 : 2) + "", "52W高線 " + lv("hav", pmx > 1000 ? 0 : 2) + "  52W低線 " + lv("lav", pmx > 1000 ? 0 : 2), "MO " + lv("mo", pmx > 1000 ? 0 : 2) + "  QO " + lv("qo", pmx > 1000 ? 0 : 2) + "  YO " + lv("yo", pmx > 1000 ? 0 : 2) + (P.pw ? "  PWH " + pd2(P.pw.h) + "  PWL " + pd2(P.pw.l) : "")].map(x => x.replace(/ (?=[\d—])/g, "\u00a0"))); // 名同個價唔好斷開兩行
 }
 let chartSym = null;
 function showChart(sym) {
@@ -2690,7 +2693,7 @@ function renderGauge() {
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
 function sayNow(t) { return t.replace(/\u800c\u5bb6/g, "依家"); } // 2026-12-30 用戶要求：成個日報寫「依家」，每朝自動寫嘅文字都一樣
-const PAGE_VER = "2027-01-01b";
+const PAGE_VER = "2027-01-01c";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
