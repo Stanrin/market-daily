@@ -90,6 +90,19 @@ def gone_names(d):
         hs += [x["s"] for f in F[:1] for x in f["added"] + f["removed"]]
     return [s for s in dict.fromkeys(hs) if s not in now]
 
+def vrfix(d, cdir):
+    """2027-01-02: dvAvg and vr of every item from its chart file. HELPER's average includes the skip days (expiry, Russell, half days), while the page says they are
+    left out (2026-12-21, the user) and the big chart leaves them out; up to 20% apart. BTC and gold stay as they are. Skip days never count in the 50-day average."""
+    skip = {x["date"] for x in d.get("volSkip") or []}; n = 0
+    day = lambda t: datetime.datetime.fromtimestamp(t, datetime.timezone.utc).strftime("%Y-%m-%d")
+    for i in (d.get("market") or []) + d["filter"]["items"] + (d.get("mag7") or []) + (d.get("portfolio") or []) + ((d.get("smallCap") or {}).get("items") or []) + ((d.get("others") or {}).get("items") or []):
+        ch = None if i["s"].split(":")[0] in ("COINBASE", "TVC") else chart(cdir, i["s"])
+        if not ch or day(ch["t"][-1]) != (i.get("barDate") or d["tradingDate"]): continue
+        q = [c * v for t, c, v in zip(ch["t"][:-1], ch["c"], ch["v"]) if v and day(t) not in skip][-50:]
+        if len(q) < 50 or not ch["v"][-1]: continue
+        a = sum(q) / 50; i["dvAvg"], i["vr"] = round(a / 1e9, 2), round(ch["c"][-1] * ch["v"][-1] / a, 2); n += 1
+    return n
+
 def otherlist(opath, spath, out):
     old = rj(opath) if os.path.exists(opath) else {"filter": {"items": []}}
     l = list(dict.fromkeys(list(rj(spath).get("pass") or {}) + gone_names(old) + [i["s"] for i in old["filter"]["items"]] + ((old.get("smallCap") or {}).get("pass") or [])))
@@ -113,8 +126,9 @@ def others(dpath, opath, spath, cdir):
         it["adrp"] = adr.get(s); items.append(it)
     d["others"] = {"asOf": sc.get("passDate"), "nonIT": list(P), "items": items}
     pl = sc.get("pool") or {}; d["pool"] = {k: pl.get(k) or {} for k in ("date", "main", "semi")} if pl.get("date") == td else None  # 2026-12-27: how many names each sub-sector had to choose from (tools/pool.py)
+    vf = vrfix(d, cdir)
     json.dump(d, open(dpath, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    print(f"OTHERS non-IT {sum(i['s'] in P for i in items)} of {len(P)}, off every list {sum(i['s'] not in P for i in items)}, missing {miss}" + ("" if sc.get("passDate") == td else f", LIST IS OLD ({sc.get('passDate')})") + ("" if d["pool"] else ", no pool counts today (the page leaves that line out)"))
+    print(f"OTHERS non-IT {sum(i['s'] in P for i in items)} of {len(P)}, off every list {sum(i['s'] not in P for i in items)}, missing {miss}" + ("" if sc.get("passDate") == td else f", LIST IS OLD ({sc.get('passDate')})") + ("" if d["pool"] else ", no pool counts today (the page leaves that line out)") + f", turnover average redone {vf}")
 
 def build(dpath, opath, cdir):
     d = rj(dpath); old = rj(opath) if os.path.exists(opath) else {}
