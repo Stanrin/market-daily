@@ -146,7 +146,7 @@ TradingView 用量限制（一定要跟）：同一時間最多只可以跑 2 �
      git fetch origin main && git checkout -B main origin/main; python3 /tmp/tvx.py | head -3; python3 tools/pool.py DATE
    - RUN SCREENER {...} = 一次 run_screener，參數照嗰行 JSON 原封不動傳入。結果會自動存檔，唔使讀、唔使抄。
    - RUN PREFILTER {...} = 一次「Semi-Liquid Prefilter」；RUN PANEL {...} = 一次「Semi-Liquid Panel Batch」（script_id 同其他參數照第 8B 步，inputs 照嗰行 JSON 原封不動傳入）；RUN ORIGINAL [...] = 名單入面每隻逐隻跑原本嘅 Liquid Panel Helper（timeframe 1D，return_bars 3）。節奏照舊（每個 message 最多 2 個，加 Bash）。平日冇或者好少；名單以外嘅股每 7 日查一次基本面（記喺 screen.json 嘅 "pool"），嗰日會多十幾次，係正常。
-   - NEED_SUB [...] = 為每隻股按公司主要收入來源揀一個細分行業，寫入 /tmp/tv/sub_extra.json（{"EXCHANGE:TICKER": "細分行業"}，保留入面已有嘅項目）。資訊科技股（GICS）只可以揀：網安, 軟件, 數據分析, 半導體, 半導體設備, 電腦硬件, 網絡設備, 電子元件, IT 服務；其他行業喺第 7C 步個清單揀。
+   - NEED_SUB [...] = 為每隻股按公司主要收入來源揀一個細分行業，寫入 /tmp/tv/sub_extra.json（{"EXCHANGE:TICKER": "細分行業"}，保留入面已有嘅項目）。資訊科技股（GICS）只可以揀：網安, 軟件, 半導體, 半導體設備, 電腦硬件, 網絡設備, 電子元件, IT 服務（賣雲端數據平台、數據庫、數據倉庫、搜尋分析同系統監控嘅都係軟件（SNOW、MDB、ESTC、DDOG；用戶 2027-01-01）。唔好自己開新類：得幾隻股嘅類永遠湊唔夠 3 隻）；其他行業喺第 7C 步個清單揀。
    - 同一批跑兩次都冇結果：改行 `python3 tools/pool.py DATE force`（用舊少少嘅記錄；仲係唔知嘅細分行業唔會寫總數，唔好自己估）。
    - 印出 POOL OK 先寫入：
      git add screen.json && (git diff --cached --quiet || git commit -m "screen pool: DATE") && git push origin HEAD:main

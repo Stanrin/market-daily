@@ -8,7 +8,7 @@
 # Labels: tags.json "sub", then screen.json "pass", /tmp/tv/sub_extra.json (written by the routine for NEED_SUB), tools/it_names.json "sub", then "x" of the day before.
 import datetime, glob, json, os, re, sys
 T = os.environ.get("TVX_OUT", "/tmp/tv"); day = sys.argv[1]; force = "force" in sys.argv[2:]
-TECH = "網安 軟件 數據分析 半導體 半導體設備 電腦硬件 網絡設備 電子元件".split() + ["IT 服務"]
+TECH = "網安 軟件 半導體 半導體設備 電腦硬件 網絡設備 電子元件".split() + ["IT 服務"]
 def load(p): return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
 def fail(m): print("POOL FAILED:", m); sys.exit(1)
 sc = load("screen.json"); names = load("tools/it_names.json"); P0 = sc.get("pool") or {}; old, F = P0.get("x") or {}, dict(P0.get("f") or {})

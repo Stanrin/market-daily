@@ -38,6 +38,10 @@ def labels(D, T, S, td):
     for who, l in (("主頁", set(f) | set(D["liquid"]) | {x["s"] for x in D["mag7"]}), ("Semi-Liquid ", set(X["pass"]) | set(X["rest"]))):
         m = {s for s in l if not sub.get(s)}; ok(not m, f"{who}有股冇細分行業標籤：" + names(m)); m = {s for s in l if not biz.get(s)}; ok(not m, f"{who}有股冇底層業務：" + names(m))
     m = {x["s"] for x in D["others"]["items"] if x["s"] in D["others"]["nonIT"] and not (x.get("sub") and x.get("biz") or biz.get(x["s"]))}; ok(not m, "非 IT 合格有股冇標籤：" + names(m))
+    # 2027-01-01 用戶問點避免一隻股自己一組（SNOW）：科技股嘅細分行業，全部認得嘅科技股入面要有 5 隻或以上，唔係就永遠湊唔夠 3 隻
+    N = J("tools/it_names.json") or {}; t = {x["s"] for x in D["filter"]["items"] if x.get("sector") == "資訊科技"} | set(X["pass"]); u = {**(N.get("sub") or {}), **sub}; k = {}
+    for s in set(N.get("it") or []) | t: k[u.get(s)] = k.get(u.get(s), 0) + 1
+    m = sorted(s for s in t if u.get(s) and k[u[s]] < 5); ok(N and not m, "科技股分咗入太細嘅細分行業，湊唔成組：" + ("、".join(f"{tk(s)}（{u[s]}）" for s in m[:6]) or "讀唔到 tools/it_names.json"))
 
 def counts(D, T, S, td):
     sub = T.get("sub") or {}; f = [x["s"] for x in D["filter"]["items"]]; X = D["smallCap"]
