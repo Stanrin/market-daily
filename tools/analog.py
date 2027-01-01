@@ -19,8 +19,8 @@ SYMS = ["NDX", "SPX", "DJI", "QQQ", "VOO", "SPY", "XLY", "XLP", "SPHB", "SPLV", 
 GROWTH = {"RSPT": "等權重科技 ETF RSPT", "XSW": "等權重軟件 ETF XSW", "XSD": "等權重半導體 ETF XSD",
           "ARKK": "創新科技 ETF ARKK", "SMH": "半導體 ETF SMH", "SOXX": "半導體 ETF SOXX",
           "CIBR": "網安 ETF CIBR", "IGV": "軟件 ETF IGV", "WCLD": "雲端 ETF WCLD"}
-DEFENSIVE = ["XLP", "XLU", "XLV", "XLRE"]  # all tech-unrelated
-# the ETFs the website routine fetches each day for this check (the gauge symbols come from its own step 6B)
+DEFENSIVE = ["XLP", "XLU", "XLV"]  # all tech-unrelated. 2027-01-01 (the user): XLRE taken out, so that 防守 means the same three ETFs everywhere (since 2018 it fell more than SPY in 3 of 5 big drops)
+# the ETFs the website routine fetches each day for this check (the gauge symbols come from its own step 6B); AMEX:XLRE only keeps its column going and costs no call (its chart file is made for the 板塊 page)
 FETCH = ["DJ:DJI", "AMEX:XLU", "AMEX:XLV", "AMEX:XLRE", "AMEX:RSPT", "AMEX:XSW", "AMEX:XSD", "CBOE:ARKK",
          "NASDAQ:SMH", "NASDAQ:SOXX", "NASDAQ:CIBR", "CBOE:IGV", "NASDAQ:WCLD"]
 PAIRS = [("NDX", "SPX", False), ("XLY", "XLP", False), ("SPHB", "SPLV", False), ("IWM", "SPY", False), ("RSP", "SPY", False),

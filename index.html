@@ -362,7 +362,7 @@ table.sptbl{min-width:0;width:100%;font-size:13px;margin:4px 0 14px}
 .gspark .ln.on{stroke:var(--up)} .gspark .dt.on{fill:var(--up)}
 .gspark .ln.off{stroke:var(--down)} .gspark .dt.off{fill:var(--down)}
 @media (max-width:600px){.grow{grid-template-columns:minmax(0,1fr) 4.5em}.grow .gspark{grid-column:1/-1;grid-row:2}.grow .gstate,.grow>.chip{grid-column:1/-1}}
-.czoom{display:flex;align-items:center;gap:6px;margin-top:8px}.czoom button{min-width:40px;height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px;line-height:1;cursor:pointer}.czoom button[data-z=reset]{font-size:13px}.czoom button:disabled{opacity:.35;cursor:default}.czoom .sub{margin-left:4px}#cChart.drag{cursor:grabbing}
+.czoom{display:flex;align-items:center;gap:6px;margin-top:8px}.czoom button{min-width:40px;height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px;line-height:1;cursor:pointer}.czoom button[data-z=reset]{font-size:13px}.czoom button:disabled{opacity:.35;cursor:default}.czoom .sub{margin-left:4px}.czoom{flex-wrap:wrap}#cEarn{margin-left:auto}@media(max-width:600px){#cEarn{flex:0 0 100%;margin:0}}#cChart.drag{cursor:grabbing}
 .cwrap{position:relative;margin-top:6px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#2a2e38}
 #cChart{display:block;width:100%;height:min(86vh,780px);min-height:600px;touch-action:pan-y}
 .cmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#2a2e38;color:#9aa1b0}
@@ -571,7 +571,7 @@ button:active,summary:active,[role=button]:active,.card:active,.rank:active,tr[d
     <div class="dsec" id="dSec" hidden></div>
     <div class="legend" id="dLegend"><span data-k="e9" role="button" tabindex="0"><b style="background:#5B8CFF"></b>EMA 9</span><span data-k="e21" role="button" tabindex="0"><b style="background:#43A047"></b>EMA 21</span><span data-k="s50" role="button" tabindex="0"><b style="background:#FF9800"></b>SMA 50</span><span data-k="s200" role="button" tabindex="0"><b style="background:#F23645"></b>SMA 200</span><span data-k="hav" role="button" tabindex="0"><b class="dsh" style="border-color:#F2D16B"></b>52W高線</span><span data-k="lav" role="button" tabindex="0"><b class="dsh" style="border-color:#56C7DB"></b>52W低線</span><span data-k="mo" role="button" tabindex="0"><b style="background:#26A69A"></b>MO</span><span data-k="qo" role="button" tabindex="0"><b style="background:#E91E63"></b>QO</span><span data-k="yo" role="button" tabindex="0"><b style="background:#9575CD"></b>YO</span><span data-k="pw" role="button" tabindex="0"><b style="background:#BCAAA4"></b>PWH／PWL</span></div>
     <div class="cinfo num" id="cInfo"></div>
-    <div class="czoom" id="cZoom"><button type="button" data-z="out" aria-label="縮細，睇長啲">−</button><button type="button" data-z="in" aria-label="放大，睇近啲">＋</button><button type="button" data-z="reset" hidden>還原</button><span class="sub num" id="cSpan"></span></div>
+    <div class="czoom" id="cZoom"><button type="button" data-z="out" aria-label="縮細，睇長啲">−</button><button type="button" data-z="in" aria-label="放大，睇近啲">＋</button><button type="button" data-z="reset" hidden>還原</button><span class="sub num" id="cSpan"></span><span class="sub num" id="cEarn" hidden></span></div>
     <div class="cwrap"><canvas id="cChart"></canvas><div class="empty cmsg" id="cMsg" hidden></div></div>
     <div class="stats" id="dStats"></div>
     <p class="sub" style="margin:10px 0 0"><a id="dLink" href="https://www.tradingview.com/" target="_blank" rel="noopener">喺 TradingView 開圖表 ↗</a></p>
@@ -599,7 +599,12 @@ function noteTx(e, t) { e.replaceChildren(); return fxs(e, cutTx(t, "。").flatM
 document.querySelectorAll("details.gcritd>.sub,details.crit .cl-note,p.fine,#jrBakT").forEach(e => { if (!e.children.length && e.textContent.trim()) noteTx(e, e.textContent.trim()); });
 let D = null;
 
-// 業績：只喺 10 個交易日或以內先顯示
+// 2027-01-01 用戶要求：大圖寫下次業績日期（日/月/年）。日期喺每日數據入面；冇日期，或者嗰日已經收咗市，就唔寫
+function nextEarn(s) {
+  const x = D && [D.filter && D.filter.items, D.smallCap && D.smallCap.items, D.mag7, othItems()].flatMap(a => a || []).find(i => i && i.s === s && /^\d{4}-\d\d-\d\d$/.test(i.earn) && i.earn > D.tradingDate);
+  return x ? "下次業績日期：" + x.earn.split("-").reverse().join("/") : "";
+}
+// 業績標籤：只喺 10 個交易日或以內先顯示
 function earnTxt(it) {
   if (!it || it.earn == null || it.earnTD == null || it.earnTD > 10 || it.earnTD < 0) return null;
   const md = Number(it.earn.slice(5, 7)) + "/" + Number(it.earn.slice(8, 10));
@@ -908,6 +913,7 @@ function openDetail(it, list) {
     ds.dataset.sec = sec;
   } else delete ds.dataset.sec;
   $("dTitle").textContent = tick(it.s); $("dName").textContent = it.name || ""; $("dSub").textContent = it.gapRow ? (gpSub(it) ? "· " + gpSub(it) : "") : subOf(it.s) ? "· " + subFull(it.s, true) : ""; // 2026-12-22 用戶要求：大圖標題寫細分行業
+  const ne = nextEarn(it.s); $("cEarn").textContent = ne; $("cEarn").hidden = !ne;
   $("dLink").href = "https://www.tradingview.com/chart/?symbol=" + encodeURIComponent(it.s);
   const wasOpen = !$("drawer").hidden;
   if (!wasOpen) { detY = window.scrollY; detPush(); }
@@ -2452,7 +2458,7 @@ function renderSectorPage() {
   qa("前兩個月、近一個月、近一星期，方向係咪一致？", "最重要呢步：前兩個月同近一個月都強，先算一直強；得近一個月強，就係近月轉強；前兩個月強但近一個月弱，就係近月轉弱。近一星期用嚟睇有冇開始變。");
   const dn = E.down && all.filter(r => r.dn != null).sort((a, b) => b.dn - a.dn); const upd = dn && dn.filter(r => r.dn > 0);
   qa("大市跌嗰日，邊個企得住？", dn && dn.length ? md(E.down.date) + " SPY 跌 " + Math.abs(E.down.spy).toFixed(1) + "%：" + (upd.length ? "仲升到嘅有" + upd.slice(0, 3).map(r => r.name + " +" + r.dn.toFixed(1) + "%").join("、") : "冇一個升") + "；跌得最多係" + dn[dn.length - 1].name + " " + dn[dn.length - 1].dn.toFixed(1) + "%。" : "近 10 個交易日 SPY 冇明顯跌過。");
-  qa("成個板塊郁，定係得幾隻大股？", "睇廣度嗰個表：跑贏大市兼廣度高，即係大部分成份股一齊企喺 EMA21 上面；跑贏但廣度低，即係靠少數股票撐住。想睇細分行業，就睇強勢股名單有冇標 Group move；焦點板塊標住「走勢不一致」，即係夠 3 隻，但股價唔係一齊郁。");
+  qa("成個板塊郁，定係得幾隻大股？", "睇廣度嗰個表：跑贏大市兼廣度高，即係大部分成份股一齊企喺 EMA21 上面；跑贏但廣度低，就要睇埋前面三欄平均：三欄都低，即係靠少數股票撐住；三欄都高、淨係依家低，即係成組股啱啱一齊跌穿 EMA21。想睇細分行業，就睇強勢股名單有冇標 Group move；焦點板塊標住「走勢不一致」，即係夠 3 隻，但股價唔係一齊郁。");
   pn("睇板塊問自己 4 條問題", q);
   const o4 = r => r.m4a ?? r.m4, s4 = E.sec.concat(E.tech).slice().sort((a, b) => o4(b) - o4(a)), old = l => l.map(r => r.name + "（之後 " + sg(r.since, 1) + "）").join("、");
   pn("點樣練", ul(["每個週末睇一次就夠，大約 5 分鐘；日日睇好易俾雜訊帶走", "先唔好睇數，寫低你估最強同最弱嘅三個，再對答案", "寫低邊個近月轉強、邊個近月轉弱，四星期後返嚟睇自己有冇睇啱"]), el("h3", "s4h", "四星期前嘅答案（" + md(E.then) + "）"), ul(["當時最強：" + old(s4.slice(0, 3)), "當時最弱：" + old(s4.slice(-3).reverse())]), fxs(el("div", "sub"), ["當時最強、最弱用波幅調整排", "之後 = 由嗰日到今日，跑贏或跑輸 SPY 幾多個百分點"]));
@@ -2513,10 +2519,10 @@ let RV = null, rvKey = "";
 const rvDate = s => s ? +s.slice(5, 7) + "/" + +s.slice(8, 10) : "";
 function renderReview() {
   const has = k => RV && RV[k] && Array.isArray(RV[k].sections) && RV[k].sections.length;
-  const any = has("weekly") || has("monthly");
-  $("review").hidden = !any; $("navReview").hidden = !any; if (!any) return;
+  const wk = has("weekly") && !(has("monthly") && RV.monthly.date >= RV.weekly.date), any = wk || has("monthly"); // 2027-01-01 用戶要求：有月結嗰個星期唔出週結
+  $("review").hidden = !any; $("navReview").hidden = !any; if (!any) return; $("navReview").textContent = wk ? "週結" : "月結";
   [["weekly", "rvWeek", "每週總結", "上週總結"], ["monthly", "rvMonth", "每月總結", "上月總結"]].forEach(([k, id, freshName, oldName]) => {
-    const box = $(id); box.hidden = !has(k); if (box.hidden) return;
+    const box = $(id); box.hidden = k === "weekly" ? !wk : !has(k); if (box.hidden) return;
     const r = RV[k], fresh = !!D && r.date === D.tradingDate;
     box.querySelector(".rvh").textContent = fresh ? freshName : oldName;
     $(id + "Sub").textContent = rvDate(r.from) + " – " + rvDate(r.to);
@@ -2733,7 +2739,7 @@ function renderGauge() {
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
 function sayNow(t) { return t.replace(/\u800c\u5bb6/g, "依家"); } // 2026-12-30 用戶要求：成個日報寫「依家」，每朝自動寫嘅文字都一樣
-const PAGE_VER = "2027-01-01f";
+const PAGE_VER = "2027-01-01g";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
