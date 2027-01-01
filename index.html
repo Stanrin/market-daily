@@ -1847,7 +1847,7 @@ function techBreadth(box) {
 // 2026-12-22 用戶要求：兩邊嘅前連榜股觀察區都拎走（舊日子都唔再顯示）
 // 2026-12-23 用戶要求：兩頁都有呢兩格：有咩異動、焦點板塊。主頁 2026-12-29 起放喺大市依家點下面，Semi-Liquid 一直喺最頂
 /* "RSI" 2026-12-26 起唔再係條件，留返俾舊紀錄用 */ const BROKE = { "年線": "跌穿年線", "52W高": "距 52W 高超過 20%", "52W高AVWAP": "跌穿 52W 高線", "52W低AVWAP": "跌穿 52W 低線", "EMA9": "跌穿 EMA9", "EMA21": "跌穿 EMA21", "RSI": "RSI 低過 40", "YO": "跌穿今年開市價", "Liquid": "唔再符合入名單條件", "組": "同組唔夠 3 隻或者唔再符合條件", "跌出 Semi-Liquid": "唔再符合入名單條件", "升上 Liquid": "市值同成交額夠主頁要求" };
-// 邊隻入、邊隻走（連原因）：2026-12-23 用戶話淨係 ticker 冇幫助；2026-12-29 用戶要求直接寫喺「今日」格，唔再收埋。焦點板塊嗰點已經寫咗嘅（said）唔寫第二次
+// 邊隻入、邊隻走（連原因）：2026-12-23 用戶話淨係 ticker 冇幫助；2026-12-29 用戶要求直接寫喺「今日」格，唔再收埋。2027-01-02 起新入、跌出行先，焦點板塊淨係寫加減
 // 2026-12-26 用戶要求：一隻股只係因為市值或成交額喺主頁同 Semi-Liquid 之間轉名單，強勢條件照樣通過 → 唔好寫成跌出／新入／散組
 // now = 另一張名單今日有邊隻，was(date) = 嗰日或之前最近一日有邊隻，to / fr = 點寫轉去邊、由邊度嚟
 function otherList(semi) {
@@ -1866,18 +1866,13 @@ function nearNew(f, semi, its) {
 }
 // 2026-12-29 用戶要求隔行：一隻股一點，原因或者仲有幾遠寫喺下一行。li2 = 一點加一行細字；liU = 一點入面再逐點列
 const li2 = (t, s) => { const x = el("li", null, t); if (s) x.append(el("span", "fx", s)); return x; }, liU = (t, l) => { const x = el("li", null, t); if (l.length) { const u = el("ul"); u.append(...l); x.append(u); } return x; };
-function chgLine(f0, O, said, near) {
-  const f = { ...f0, added: (f0.added || []).filter(o => !said.has(o.s)), removed: (f0.removed || []).filter(o => !said.has(o.s)) }, u = o => subFull(o.s, true) || (o.sector && o.sector !== "資訊科技" ? o.sector : ""), w0 = f.prevDate ? O.was(f.prevDate) : new Set(), add = (f.added || []).filter(o => !w0.has(o.s)), inn = (f.added || []).filter(o => w0.has(o.s)), gone = (f.removed || []).filter(o => O.now.has(o.s)), out = (f.removed || []).filter(o => !O.now.has(o.s));
-  const grp = (l, key) => { const m = new Map(); l.forEach(o => { const k = key(o); if (!m.has(k)) m.set(k, []); m.get(k).push(tick(o.s)); }); return [...m].sort((a, b) => b[1].length - a[1].length).map(([k, t]) => t.join("、") + (k ? "（" + k + "）" : "")); };
-  const up = out.filter(isUp), dn = out.filter(o => !isUp(o)), p = [];
-  add.filter(o => near.has(o.s)).forEach(o => p.push(li2("新入 " + tick(o.s) + (u(o) ? "（" + u(o) + "）" : ""), near.get(o.s))));
-  grp(add.filter(o => !near.has(o.s)), u).forEach(x => p.push("新入 " + x));
-  [...new Set(dn.map(whyOut))].forEach(w => grp(dn.filter(o => whyOut(o) === w), o => subFull(o.s, true)).forEach(x => p.push(li2("跌出 " + x, w))));
-  const nf = l => l.map(o => tick(o.s) + (subFull(o.s, true) ? "（" + subFull(o.s, true) + "）" : "")).join("、"), jn = (a, b) => a + (/）$/.test(a) ? b.trim() : b);
-  if (up.length) p.push(jn(nf(up), " 轉去主頁範圍"));
-  if (gone.length) p.push(li2(jn(nf(gone), O.to), (O.to === " 轉咗去主頁" ? "市值同成交額夠主頁要求" : "市值或成交額未夠主頁要求") + "，強勢條件照樣通過"));
-  if (inn.length) p.push(li2(jn(nf(inn), O.fr), "唔係新轉強"));
-  return p; // 2026-12-27 用戶要求：異動改做逐點列，一點一件事
+// 2027-01-02 用戶要求：第一下就帶出重點，同「跌市企得住」「異常放量」一樣格式。「新入：」「跌出：」行先，跟住代號（細分行業-業務）；一隻就同一行，多過一隻就先寫隻數再逐隻列。all = 成批同一句解釋，淨係寫一次
+function chgLine(f, O, near) {
+  const u = o => subFull(o.s, true) || (o.sector && o.sector !== "資訊科技" ? o.sector : ""), w0 = f.prevDate ? O.was(f.prevDate) : new Set(), A = f.added || [], R = f.removed || [], out = R.filter(o => !O.now.has(o.s)), no = () => "";
+  const srt = l => { const k = o => subOf(o.s) || u(o), c = {}; l.forEach(o => { c[k(o)] = (c[k(o)] || 0) + 1; }); return l.slice().sort((a, b) => c[k(b)] - c[k(a)] || (k(a) < k(b) ? -1 : k(a) > k(b) ? 1 : 0)); }; // 同一細分行業擺埋一齊，多隻嗰組排先
+  const pt = (T, l, fx, all) => { const row = (o, T1, s) => li2(T1 + tick(o.s) + (u(o) ? "（" + u(o) + "）" : ""), s); if (!l.length) return []; if (l.length === 1) return [row(l[0], T, all || fx(l[0]))]; const x = liTwo(T + l.length + " 隻", srt(l).map(o => row(o, "", fx(o)))); if (all) x.lastChild.before(el("span", "fx", all)); return [x]; };
+  return [].concat(pt("新入：", A.filter(o => !w0.has(o.s)), o => near.get(o.s)), pt("跌出：", out.filter(o => !isUp(o)), whyOut), pt("轉去主頁範圍：", out.filter(isUp), no),
+    pt(O.to.trim() + "：", R.filter(o => O.now.has(o.s)), no, (O.to === " 轉咗去主頁" ? "市值同成交額夠主頁要求" : "市值或成交額未夠主頁要求") + "，強勢條件照樣通過"), pt(O.fr.trim() + "：", A.filter(o => w0.has(o.s)), no, "唔係新轉強"));
 }
 // 2026-12-23 用戶要求：異動要講到邊個板塊轉強、邊個轉弱，唔係列 ticker。全部由名單隻數計，冇預測成份
 // main = 一星期（5 個交易日）加減 + 今日加減。焦點板塊 = 同一細分行業 3 隻或以上（只計隻數；Group move 仲要股價同步，2026-12-26）
@@ -1947,23 +1942,21 @@ function moveLine(syms, hist, O, f, mv, near) {
     else if (n < n0) main.push(["一星期", [fr + n0 + " → " + n + " 隻", dn && "減得最多係" + dn]]);
     else main.push(["一星期", [fr.trim() + "隻數冇變，都係 " + n + " 隻", up && "加咗嘅係" + up, dn && "減咗嘅係" + dn]]);
   }
-  const nmB = o => tick(o.s) + (bizOf(o.s) ? "（" + bizOf(o.s) + "）" : ""), said = new Set(), w0 = f.prevDate ? O.was(f.prevDate) : new Set();
-  // 呢個板塊今日邊隻新入、邊隻跌出（轉名單嗰啲由 chgLine 講）
-  const who = u => { const a = (f.added || []).filter(o => subOf(o.s) === u && !w0.has(o.s)), r = (f.removed || []).filter(o => subOf(o.s) === u && !O.now.has(o.s) && !isUp(o)); a.concat(r).forEach(o => said.add(o.s)); return a.map(o => li2("新入 " + nmB(o), near.get(o.s))).concat(r.map(o => li2("跌出 " + nmB(o), whyOut(o)))); };
-  const m0 = moved(hs[0].symbols, hs[0].date), p = by(hs[0].symbols), e = [], net = n - len(hs[0]) + m0.mo.length - m0.mi.length; let same = 0;
+  const m0 = moved(hs[0].symbols, hs[0].date), p = by(hs[0].symbols), e = [], net = n - len(hs[0]) + m0.mo.length - m0.mi.length;
   diff(p).forEach(({ u, a, b }) => {
     const sw = b === a && b >= 3 ? [...now.get(u)].filter(s => !p.get(u).has(s)).length : 0;
     const mo = inU(m0.mo, u), mi = inU(m0.mi, u);
     if ((mo.length || mi.length) && b - a + mo.length - mi.length === 0) { if (a >= 3 || b >= 3) e.push(u + ar(a, b) + "只係有股轉咗名單" + (b === a ? "" : "，唔係" + (b < a ? "轉弱" : "轉強"))); return; }
-    if (a < 3 && b >= 3) e.push(liU(u + "新入焦點板塊" + ar(a, b), who(u))); else if (a >= 3 && b < 3) e.push(liU(u + "跌出焦點板塊" + ar(a, b), who(u)));
-    else if (b >= 3 && b > a) e.push(liU(u + "多咗 " + (b - a) + " 隻" + ar(a, b), who(u))); else if (b >= 3 && b < a) e.push(liU(u + "少咗 " + (a - b) + " 隻" + ar(a, b), who(u)));
-    else if (sw) e.push(liU(u + "換咗 " + sw + " 隻，仍然 " + b + " 隻", who(u))); else if (b >= 3) same++;
+    if (a < 3 && b >= 3) e.unshift(u + "新入" + ar(a, b)); else if (a >= 3 && b < 3) e.unshift(u + "跌出" + ar(a, b));
+    else if (b >= 3 && b > a) e.push(u + "多咗 " + (b - a) + " 隻" + ar(a, b)); else if (b >= 3 && b < a) e.push(u + "少咗 " + (a - b) + " 隻" + ar(a, b));
+    else if (sw) e.push(u + "換咗 " + sw + " 隻，仍然 " + b + " 隻");
   });
   const run = k => { let r = 0; while (hs[r + 1] && (len(hs[r]) - len(hs[r + 1])) * k > 0) r++; return r; }, ru = run(1), rd = run(-1);
   const pace = ru >= 3 && net <= 0 ? "連增 " + ru + " 日之後冇再增加" : rd >= 3 && net >= 0 ? "連減 " + rd + " 日之後冇再減少" : ru >= 2 && net > 0 ? "連續第 " + (ru + 1) + " 日增加" : rd >= 2 && net < 0 ? "連續第 " + (rd + 1) + " 日減少" : "";
-  const any = [...now.values()].some(x => x.size >= 3), l = chgLine(f, O, said, near), chg = (f.added || []).length + (f.removed || []).length;
-  const ev = e.concat(l, chg ? [] : "名單冇變", !any ? "未有焦點板塊" : !e.length ? "焦點板塊冇變" : same ? "其他焦點板塊冇變" : [], chg && f.est ? "上一份名單係用舊數據補計" : []);
-  main.push(["今日", [pace].concat(ev, mv)]);
+  const any = [...now.values()].some(x => x.size >= 3), chg = (f.added || []).length + (f.removed || []).length, F = "焦點板塊：";
+  const fc = !e.length ? F + (any ? "冇變" : "未有") : e.length === 1 ? F + e[0] : liTwo(F + e.length + " 個有變", e.map(x => el("li", null, x)));
+  const ev = chgLine(f, O, near).concat(chg ? [] : "名單冇變", pace && "名單隻數：" + pace, fc, e.length && !any ? "依家未有焦點板塊" : [], chg && f.est ? "上一份名單係用舊數據補計" : []);
+  main.push(["今日", ev.concat(mv)]);
   return main;
 }
 // 2026-12-29 用戶要求：「留意」改講邊隻可能跌出名單、邊隻去到自己極端位、邊隻就到業績，唔再講「多 1 隻就入焦點板塊」（準則點揀：backtests/2026-12-29-watch-box.md）
@@ -1987,15 +1980,15 @@ function dropRisk(it) {
 function watchRow(its, told) {
   const nm = i => tick(i.s) + (subOf(i.s) ? "（" + subFull(i.s, true) + "）" : ""), G = l => { const m = new Map(); l.forEach(([k, x]) => { if (!m.has(k)) m.set(k, []); m.get(k).push(x); }); return [...m]; }, bySub = (a, b) => subOf(a.s).localeCompare(subOf(b.s)) || (tick(a.s) < tick(b.s) ? -1 : 1), l = its.slice().sort(bySub), out = [];
   const dr = G(l.filter(i => !told.has(i.s)).map(i => [dropRisk(i), i]).filter(x => x[0]).map(([r, i]) => [r.k, { i, p: r.p, u: r.u }])).flatMap(([k, x]) => x.map(z => [nm(z.i), (z.p != null ? "再跌 " + pcTxt(z.p) + "%，" : z.u != null ? "要升返 " + pcTxt(z.u) + "%，" : "") + k]).map(([a, b]) => [a, ...cutTx(b, "；")]));
-  const ex = l.filter(i => { const x = extState(i); return x && x.c === "down"; }).map(nm), er = G(l.filter(i => i.earnTD != null && i.earnTD <= 5 && earnTxt(i)).sort((a, b) => a.earnTD - b.earnTD || bySub(a, b)).map(i => [earnTxt(i).slice(3), nm(i)])).map(([k, x]) => [k + "：", ...x]);
-  const one = y => { const li = el("li", null, y[0]); y.slice(1).forEach(z => li.append(el("span", "fx", z))); return li; };
-  [["可能跌出", dr], ["極端位", ex.map(x => [x])], ["就到業績", er]].forEach(([t, x]) => { if (x.length) out.push(liU(t + "：", x.map(one))); });
+  const ex = l.filter(i => { const x = extState(i); return x && x.c === "down"; }).map(nm), er = l.filter(i => i.earnTD != null && i.earnTD <= 5 && earnTxt(i)).sort((a, b) => a.earnTD - b.earnTD || bySub(a, b)).map(i => [nm(i), earnTxt(i).slice(3)]);
+  const one = (y, T) => { const li = el("li", null, (T || "") + y[0]); y.slice(1).forEach(z => li.append(el("span", "fx", z))); return li; };
+  [["可能跌出", dr], ["極端位", ex.map(x => [x])], ["就到業績", er]].forEach(([t, x]) => { if (x.length) out.push(x.length === 1 ? one(x[0], t + "：") : liTwo(t + "：" + x.length + " 隻", x.map(y => one(y)))); }); // 2027-01-02：同「今日」一樣格式
   if (!out.length) return null; const r = el("div", "mvl near"), u = el("ul"); u.append(...out); r.append(el("b", null, "留意"), u); return r;
 }
 const WATCHTX = "留意：可能跌出有三種：（1）已經跌穿 EMA21，暫時留喺名單：連續 2 日收市低過兼當日低超過 2%，或者連續 3 日低過，就跌出；寬限淨係 EMA21 有，其他條件一穿即刻跌出，所以會寫最近嗰條線；（2）再跌唔使半日波幅（ATR 一半），就會穿其他入名單條件嘅價位；（3）ADR 或 ATR 貼近 2%。由 2018 年起計，呢類股 5 個交易日內約 7 成跌出名單，全部股平均約 3 成。不過跌出之前嗰幾日，得約 4 成會喺度見到，冇寫唔等於穩陣；市值、成交額同基本面變咗都會跌出，呢度計唔到。跌出亦唔等於轉差：之前測試，約 7 成喺 10 個交易日左右返返名單。極端位 = 當日最高價去到呢隻股過去升浪頂嘅極端位，淨係講現況：由 2018 年起計，之後 20 個交易日跌超過 1 成嘅機會，同名單其他股差唔多。就到業績 = 5 個交易日或以內。";
 function chgBox(f, syms, hist, none, semi, its) {
   const b = el("div", "chgln"), O = otherList(semi), rv = holdUp(its, "NASDAQ:NDX", semi), mv = (rv ? [rv.li] : []).concat(volUp(its), dayMove(its, rv ? rv.set : new Set())), near = nearNew(f, semi, its), m = f && moveLine(syms, hist, O, f, mv, near), pts = a => { const u = el("ul"); a.filter(Boolean).forEach(x => u.append(typeof x === "string" ? el("li", null, x) : x)); return u; };
-  if (m) m.forEach(([k, x]) => { const r = el("div", "mvl" + (k === "今日" ? " now" : "")); r.append(el("b", null, k), pts(x)); b.append(r); }); else { const l = f ? chgLine(f, O, new Set(), near) : []; b.append(pts([...(l.length ? l : [f ? "名單冇變" : none]), l.length && f.est && "上一份名單係用舊數據補計", ...mv])); }
+  if (m) m.forEach(([k, x]) => { const r = el("div", "mvl" + (k === "今日" ? " now" : "")); r.append(el("b", null, k), pts(x)); b.append(r); }); else { const l = f ? chgLine(f, O, near) : []; b.append(pts([...(l.length ? l : [f ? "名單冇變" : none]), l.length && f.est && "上一份名單係用舊數據補計", ...mv])); }
   const wr = watchRow(its || [], near); if (wr) b.append(wr);
   if (wr || mv.length) b.append(foldNote((rv ? "跌市企得住：NDX 跌 1% 或以上嗰日先寫。隻股升、冇郁，或者跌少過自己平時一日波幅嘅四分一，而且跌得少過 NDX，先至計。升嘅排先。升跌幅係今日收市對上日收市。高開低走 = 開市價高過上日收市，但收市低過開市價，即係升幅全部嚟自開市嗰下。近 3 次跌市 = 最近 3 個 NDX 收市跌 1% 或以上嘅日子，計埋今日。由 2018 年起計，呢類股之後 20 個交易日冇穩定跑贏名單其他股，所以淨係講現況。" : "") + "今日：異常放量 = 今日成交額（價 × 量）係前一日嘅 50 日平均 2 倍或以上，期權結算日、Russell 重組日同半日市唔計。放量淨係講現況，唔代表之後會升定跌。平時波幅 = 每隻股自己平時一日郁幾多（ATR(14)），郁得細過佢就當平常日子，唔寫代號。新入股如果貼近跌出線，會喺「今日」寫明再跌幾多就跌出，「留意」唔再寫。" + WATCHTX));
   return b;
@@ -2790,7 +2783,7 @@ function renderGauge() {
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
 function sayNow(t) { return t.replace(/\u800c\u5bb6/g, "依家"); } // 2026-12-30 用戶要求：成個日報寫「依家」，每朝自動寫嘅文字都一樣
-const PAGE_VER = "2027-01-02d";
+const PAGE_VER = "2027-01-02e";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
