@@ -477,7 +477,7 @@ button:active,summary:active,[role=button]:active,.card:active,.rank:active,tr[d
     <div id="glRows"></div>
     <!-- 2026-12-27 用戶揀「合併」：今日重點嗰句同標題拎走（大市依家點同名單異動已經有講），廣度、模式同升級條件、事件日曆搬入嚟；廣度一定要留喺面 -->
     <div class="strip" id="briefStrip" hidden></div>
-    <details class="gcritd" id="glNote"><summary>睇說明</summary><div class="sub">大跌風險即係 Risk 標籤：On = 低、中性 = 中等、Off = 高。佢講之後大跌嘅機會高唔高，唔係講升定跌，亦都講唔到你入場會唔會贏。溫度計嗰行係風險溫度計嘅總分：正數偏進攻，負數偏防守，撳落去睇每一項；佢亦唔係講升定跌。NDX 嗰行講今日收市喺邊幾條均線上面或者下面；細字講離 SMA50 仲有幾遠，平時一日波幅即係 ATR(14)。NDX 成日喺 SMA50 上上落落（2026 年穿過廿幾次），所以淨係講位置，唔係訊號。強勢股嗰行睇一週前（5 個交易日前）名單嗰批股，到今日收市嘅升跌中位數，同 NDX 同期比：綠色係跑贏，紅色係跑輸，唔係講升定跌。細字係嗰批仲有幾多隻高過 EMA21。之後跌出咗名單嘅股都照計；唔用今日名單，因為入到名單嘅股本身已經企得高，會睇好過實際。「先估後睇」嗰個強勢股中位數係每日跟名單換股，所以兩個數會唔同。四行都係講現況，試過嘅指標冇一個可以穩定預測之後升定跌。</div><div id="glBack"></div></details>
+    <details class="gcritd" id="glNote"><summary>睇說明</summary><div class="sub">大跌風險即係 Risk 標籤：On = 低、中性 = 中等、Off = 高。佢講之後大跌嘅機會高唔高，唔係講升定跌，亦都講唔到你入場會唔會贏。溫度計嗰行係風險溫度計嘅總分：正數偏進攻，負數偏防守，撳落去睇每一項；佢亦唔係講升定跌。NDX 嗰行講今日收市喺邊幾條均線上面或者下面；細字講離 SMA50 仲有幾遠，平時一日波幅即係 ATR(14)。NDX 成日喺 SMA50 上上落落（2026 年穿過廿幾次），所以淨係講位置，唔係訊號。強勢股嗰行睇一週前（5 個交易日前）名單嗰批股，到今日收市嘅升跌中位數，同 NDX 同期比：綠色係跑贏，紅色係跑輸，唔係講升定跌。如果最強嗰個細分行業（3 隻或以上）跑贏 NDX，但其餘嗰批跑輸 NDX，就會寫「跑贏 NDX 嘅主要係」邊組，即係強勢集中喺一組，唔係成批都強；冇寫就係未去到咁。撇走最強一組，其餘個數一定會低啲，所以要連 NDX 都輸先會寫。之後跌出咗名單嘅股都照計；唔用今日名單，因為入到名單嘅股本身已經企得高，會睇好過實際。EMA21 上面嘅比例計近 20 個交易日入過名單嘅所有股，所以隻數多過一週前嗰批。「先估後睇」嗰個強勢股中位數係每日跟名單換股，所以兩個數會唔同。四行都係講現況，試過嘅指標冇一個可以穩定預測之後升定跌。</div><div id="glBack"></div></details>
     <details class="gcritd" id="stFold" hidden><summary>睇模式同升級條件</summary><div class="stance" id="briefStance" style="margin-top:8px"></div></details>
     <details class="gcritd" id="glLog"><summary id="glLogH">先估後睇</summary><div id="glLogB"></div><details class="gcritd" style="margin-top:8px"><summary>睇說明</summary><div class="sub">每個交易日撳一次「維持睇法」或者「改變睇法」就得，某日冇撳就當維持。每段由你揀嗰日收市計到改變嗰日收市，並列同期 NDX 同強勢股升跌，唔判啱錯。強勢股 = 每日用前一日收市嘅強勢股名單，取嗰批股當日升跌嘅中位數，逐日連乘；名單換股佢就跟住換，唔等於真係揸住某一批股。下一個交易日開咗市就唔可以再揀。紀錄淨係存喺呢個瀏覽器，手機同電腦各有各存，想合埋或者備份就用下面兩個掣。</div></details><button type="button" class="gllnk" id="glCopy">複製紀錄</button><button type="button" class="gllnk" id="glPaste">貼上紀錄</button><span class="sub" id="glMsg"></span><textarea id="glIO" aria-label="先估後睇紀錄" hidden></textarea></details>
     <div id="evWrap" hidden><h3>事件日曆</h3><div class="evlist" id="evBody"></div></div>
@@ -1116,6 +1116,19 @@ let TG = null, tgKey = "";
 function bizOf(s) { return (TG && TG.biz && TG.biz[s]) || (othOf(s) || {}).biz || ""; }
 function subFull(s, plain) { const u = subOf(s), b = bizOf(s); return (plain ? u : subLabel(u)) + (u && b ? "-" + b : ""); }
 function subOf(s) { return (TG && TG.sub && TG.sub[s]) || (othOf(s) || {}).sub || ""; }
+// 2027-01-01 用戶要求：強嘅係咪淨係得一組。最強嗰組（3 隻或以上，中位數最高）贏 NDX，而其餘成批（3 隻或以上）輸 NDX 先寫；撇走最強一組，其餘一定會低啲，所以要連 NDX 都輸先算
+function oneGrp(syms, l, nv) {
+  const med = xs => { const s = [...xs].sort((x, y) => x - y), h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; }, r1 = x => Number(x.toFixed(1)), by = new Map(), a = syms.map((s, i) => ({ u: subOf(s), v: l[i].v })).filter(x => x.v != null); if (nv == null) return [];
+  a.forEach(x => { if (x.u) by.set(x.u, (by.get(x.u) || []).concat(x.v)); }); const g = [...by].filter(x => x[1].length >= 3).map(([u, v]) => [u, v.length, med(v)]).sort((x, y) => y[2] - x[2])[0]; if (!g) return [];
+  const o = a.filter(x => x.u !== g[0]).map(x => x.v); if (o.length < 3 || r1(g[2]) <= r1(nv) || r1(med(o)) >= r1(nv)) return [];
+  return ["跑贏 NDX 嘅主要係" + g[0] + "：" + g[1] + " 隻中位數 " + pct(g[2]), "其餘 " + o.length + " 隻中位數 " + pct(med(o)) + "，跑輸 NDX"];
+}
+// 近 20 個交易日入過名單嘅股，幾多 % 收市企喺 EMA21 上面：[[今日 %, 隻數], [一週前 %, 隻數]]；名單未夠 15 日、或者有多過一成股冇圖，就 null
+function e21Share(td, wk) {
+  const H = (D.history || []).filter(h => h.date <= td).sort((a, b) => a.date < b.date ? 1 : -1), at = day => { const w = H.filter(h => h.date <= day).slice(0, 20), u = [...new Set(w.flatMap(h => h.symbols || []))]; if (w.length < 15 || w[0].date !== day) return null;
+    return Promise.all(u.map(s => getChart(s).then(P => { const z = P.t.map(etDate).lastIndexOf(day); return z >= 0 && P.e21 && P.e21[z] != null ? P.c[z] >= P.e21[z] : null; }).catch(() => null))).then(a => { const k = a.filter(x => x != null); return k.length && k.length >= u.length * .9 ? [Math.round(100 * k.filter(Boolean).length / k.length), k.length] : null; }); };
+  return Promise.all([at(td), at(wk)]).then(x => x[0] && x[1] ? x : null);
+}
 // ⭐ 強勢細分行業：filter 入面 2 隻或以上成員、20 日升幅中位數跑贏 QQQ 10% 以上（用戶 2026-12-05 要求）
 function strongSubs() {
   const items = (D.filter && D.filter.items) || [], subPerf = new Map();
@@ -1182,7 +1195,7 @@ function loadTags() {
   grab("tags.json").then(r => r.ok ? r.text() : "").then(t => {
     if (t === tgKey) return; tgKey = t;
     try { TG = t ? JSON.parse(t) : null; } catch (e) { TG = null; }
-    if (D) { renderFilter(); renderSectors(); renderBrief(); renderEtfRel(); renderSemi(); renderHistory(); renderMag(); document.querySelectorAll(".glpile").forEach(x => x._fill()); if (jrOn()) { jrFill(); if (!document.querySelector("#jrOpen form")) jrDraw(); } } // 2026-12-30：Mega 8 同交易日誌以前漏咗，呢個檔遲到就冇細分行業
+    if (D) { renderFilter(); renderSectors(); renderBrief(); renderEtfRel(); renderSemi(); renderHistory(); renderMag(); document.querySelectorAll(".glpile,.glstr").forEach(x => x._fill()); if (jrOn()) { jrFill(); if (!document.querySelector("#jrOpen form")) jrDraw(); } } // 2026-12-30：Mega 8 同交易日誌以前漏咗，呢個檔遲到就冇細分行業
   }).catch(() => {});
 }
 // 2026-12-22：主頁同 Semi-Liquid 頁共用一個表格
@@ -1566,11 +1579,13 @@ function renderGlance() {
       const i = pool.find(i => i.s === s && i.ema21 != null && (!i.barDate || i.barDate === td)); let up = i ? i.close >= i.ema21 : null;
       return getChart(s).then(P => { const ds = P.t.map(etDate), z = ds.lastIndexOf(td), a = ds.lastIndexOf(h5.date); if (up == null && z >= 0 && P.e21 && P.e21[z] != null) up = P.c[z] >= P.e21[z]; return { up, v: a >= 0 && z >= 0 && P.c[a] ? (P.c[z] / P.c[a] - 1) * 100 : null }; }).catch(() => ({ up, v: null }));
     };
-    Promise.all([nx ? one(nx.s) : { v: null }].concat(h5.symbols.map(one))).then(([n, ...l]) => {
+    Promise.all([e21Share(td, h5.date), nx ? one(nx.s) : { v: null }].concat(h5.symbols.map(one))).then(([e2, n, ...l]) => {
       if (box._k !== key) return; const v = l.map(x => x.v).filter(x => x != null).sort((a, b) => a - b), e = l.filter(x => x.up != null), k = e.filter(x => x.up).length, h = v.length >> 1, m = v.length ? (v.length % 2 ? v[h] : (v[h - 1] + v[h]) / 2) : null, b = r.querySelector(".v"), d = r.querySelector(".d"), r1 = x => Number(x.toFixed(1));
       if (m == null && !e.length) { r.remove(); return; } b.replaceChildren();
       if (m != null) { const nv = n.v; b.append(el("span", (nv == null || r1(m) === r1(nv) ? "" : r1(m) > r1(nv) ? "up " : "down ") + "ln", "一週中位數 " + pct(m)), nv != null ? el("span", "ln", "NDX " + pct(nv)) : ""); } else b.append(document.createTextNode(k + " 隻仲喺 EMA21 上面"));
-      const ms = l.length - (m != null ? v.length : e.length); d.replaceChildren(); fxs(d, ["一週前（" + md(h5.date) + "）名單 " + l.length + " 隻", m != null && e.length && k + " 隻仲喺 EMA21 上面", ms && ms + " 隻冇數據未計"]);
+      const ms = l.length - (m != null ? v.length : e.length); // 2027-01-01 用戶要求：講埋強嘅係成批定淨係一組，同埋強勢股企喺 EMA21 上面嘅比例一週前後（有得比就唔再寫隻數，費事兩個差唔多嘅數）。用 D.history 嘅名單計；D.breadth 嗰個比例係初選嗰批，唔係名單，唔好用
+      const wd = e2 ? "近 20 日入過名單嘅 " + e2[0][1] + " 隻：" + e2[0][0] + "% 喺 EMA21 上面，一週前 " + e2[1][0] + "%" : m != null && e.length && k + " 隻仲喺 EMA21 上面";
+      d._fill = () => { d.replaceChildren(); fxs(d, ["一週前（" + md(h5.date) + "）名單 " + l.length + " 隻", ...oneGrp(h5.symbols, l, n.v), wd, ms && ms + " 隻冇數據未計"]); }; d.classList.add("glstr"); d._fill(); // tags.json 遲過畫面返嚟，loadTags 會叫佢再寫一次
     });
   }
   // 2026-12-27 用戶指出：閂咗之後「先估後睇」嗰行仲喺度。閂咗就成行收埋，開返嘅掣放喺「睇說明」；開返嗰日已經睇晒內容，所以當日唔計
@@ -2713,7 +2728,7 @@ function renderGauge() {
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
 function sayNow(t) { return t.replace(/\u800c\u5bb6/g, "依家"); } // 2026-12-30 用戶要求：成個日報寫「依家」，每朝自動寫嘅文字都一樣
-const PAGE_VER = "2027-01-01d";
+const PAGE_VER = "2027-01-01e";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
