@@ -1882,13 +1882,13 @@ function chgLine(f, O, near) {
 // 主頁同 NDX 比（跌 1% 或以上先寫），非 IT 合格嗰格同 SPX 比（跌 0.7% 或以上，兩樣差唔多咁密）。主頁出晒所有代號；Semi-Liquid 多隻，預設收起，打開先攞圖
 // 淨係講現況：回測（backtests/2027-01-01-rev-up.md）話之後冇穩定跑贏名單其他股
 const RVD = { "NASDAQ:NDX": -1, "SP:SPX": -0.7 }, r2 = v => Math.round(v * 100) / 100, mktChg = bx => { const m = (D.market || []).find(x => x.s === bx), c = m && m.chg; return typeof c === "number" && r2(c) <= RVD[bx] ? c : null; };
-// 2027-01-02 用戶要求：電腦版分左右兩欄，唔使咁長；得兩三隻唔使分，四隻或以上先分（同日用戶要求）；手機太窄，照舊一欄。由上至下排完左邊先到右邊，同一細分行業唔會拆散
-const twoCol = u => { const n = u.children.length; if (n > 3) { u.classList.add("two"); u.style.setProperty("--r", Math.ceil(n / 2)); } return u; }, liTwo = (t, rows) => { const x = liU(t, rows); twoCol(x.querySelector("ul")); return x; };
+// 2027-01-02 用戶要求：電腦版分左右兩欄，唔使咁長；得兩三隻唔使分，四隻或以上先分（同日用戶要求）；手機太窄，照舊一欄。有升有跌（或者有多有少）就升喺左、跌喺右（li.dn），同色同邊；淨係得一邊就由上至下排完左邊先到右邊，同一細分行業唔會拆散。any 淨係焦點板塊用：有多有少就分，唔理幾多個
+const twoCol = (u, any) => { const n = u.children.length, d = [...u.children].filter(e => e.classList.contains("dn")).length, ud = d > 0 && d < n && (any == null ? n > 3 : any); if (n > 3 || ud) { u.classList.add("two"); u.classList.toggle("ud", ud); u.style.setProperty("--r", ud ? Math.max(d, n - d) : Math.ceil(n / 2)); } return u; }, liTwo = (t, rows, any) => { const x = liU(t, rows); twoCol(x.querySelector("ul"), any); return x; };
 function holdUp(its, bx = "NASDAQ:NDX", fold) {
   const m = mktChg(bx), l = (its || []).filter(i => i.chg != null && isFinite(i.chg) && i.atrp > 0); if (m == null || !l.length) return null;
   const h = l.filter(i => i.chg > -i.atrp / 4 && i.chg > m).sort((a, b) => b.chg - a.chg), grp = a => { const o = [...new Set(a.map(i => subOf(i.s)))]; return o.flatMap(u => a.filter(i => subOf(i.s) === u)); }, T = "跌市企得住" + (bx === "SP:SPX" ? "（對比 SPX）" : "") + "：";
   if (!h.length) return { set: new Set(), li: el("li", null, T + "冇") };
-  const rows = grp(h.filter(i => i.chg > 0)).concat(grp(h.filter(i => !(i.chg > 0)))).map(i => { const x = el("li", null, tick(i.s) + " "), b = subFull(i.s, true), n = el("span", "fx rvn", "跌市次數計緊…"); n.dataset.rv = i.s; n.dataset.bx = bx; x.append(el("span", "num " + (i.chg > 0 ? "up" : i.chg < 0 ? "down" : ""), pct(i.chg)), b ? "（" + b + "）" : ""); if (i.chg >= i.atrp) x.append(el("span", "fx", "大過平時波幅")); x.append(n); return x; });
+  const rows = grp(h.filter(i => i.chg > 0)).concat(grp(h.filter(i => !(i.chg > 0)))).map(i => { const x = el("li", i.chg > 0 ? null : "dn", tick(i.s) + " "), b = subFull(i.s, true), n = el("span", "fx rvn", "跌市次數計緊…"); n.dataset.rv = i.s; n.dataset.bx = bx; x.append(el("span", "num " + (i.chg > 0 ? "up" : i.chg < 0 ? "down" : ""), pct(i.chg)), b ? "（" + b + "）" : ""); if (i.chg >= i.atrp) x.append(el("span", "fx", "大過平時波幅")); x.append(n); return x; });
   const H = "近一個月" + T + h.length + " 隻"; if (!fold) return { set: new Set(h.map(i => i.s)), li: liTwo(H, rows) }; // 2027-01-02 用戶要求：「近一個月」寫喺標題。今日一隻都冇嗰陣唔寫，因為個月入面其他日子可能有
   const x = el("li", "rvf"), d = el("details", "rvd"), u = el("ul"); u.append(...rows); twoCol(u); d.append(el("summary", null, H), u); d.addEventListener("toggle", fillRv); x.append(d); return { set: new Set(), li: x }; // 收起咗，所以升最多嗰隻照喺下面寫
 }
@@ -1919,9 +1919,9 @@ function fillRv() { // Semi-Liquid 嗰頁打開先攞圖，唔好拖慢開頁
 // 2027-01-02 用戶要求：今日異動講埋異常放量嘅股。放量定義同細圖標籤一樣（成交額 ≥ 前一日嘅 50 日平均 2 倍；結算日、重組日、半日市唔計）。回測過放量唔係可靠訊號，淨係講現況
 function volUp(its, quiet) {
   const l = (its || []).filter(i => i.vr != null && isFinite(i.vr)), T = "異常放量：", why = volSkip(D.tradingDate), no = x => quiet ? [] : [T + x]; if (!l.length) return []; if (why) return no("今日係" + why + "，唔計");
-  const h = l.filter(i => i.vr >= 2 && !volSkip(i.barDate || D.tradingDate)).sort((a, b) => b.vr - a.vr), o = [...new Set(h.map(i => subOf(i.s)))]; if (!h.length) return no("冇");
-  const row = (i, t) => { const x = el("li", null, (t || "") + tick(i.s) + " "), b = subFull(i.s, true); x.append(el("span", "num " + (i.chg > 0 ? "up" : i.chg < 0 ? "down" : ""), pct(i.chg)), b ? "（" + b + "）" : "", el("span", "fx", "成交額係平時 " + fmt(i.vr, 1) + " 倍")); return x; };
-  return [h.length === 1 ? row(h[0], T) : liTwo(T + h.length + " 隻", o.flatMap(u => h.filter(i => subOf(i.s) === u)).map(i => row(i)))];
+  const h = l.filter(i => i.vr >= 2 && !volSkip(i.barDate || D.tradingDate)).sort((a, b) => b.vr - a.vr), grp = a => [...new Set(a.map(i => subOf(i.s)))].flatMap(u => a.filter(i => subOf(i.s) === u)); if (!h.length) return no("冇");
+  const row = (i, t) => { const x = el("li", i.chg > 0 ? null : "dn", (t || "") + tick(i.s) + " "), b = subFull(i.s, true); x.append(el("span", "num " + (i.chg > 0 ? "up" : i.chg < 0 ? "down" : ""), pct(i.chg)), b ? "（" + b + "）" : "", el("span", "fx", "成交額係平時 " + fmt(i.vr, 1) + " 倍")); return x; };
+  return [h.length === 1 ? row(h[0], T) : liTwo(T + h.length + " 隻", grp(h.filter(i => i.chg > 0)).concat(grp(h.filter(i => !(i.chg > 0)))).map(i => row(i)))];
 }
 // told = 「跌市企得住」嗰點寫咗嘅股，呢度唔再寫多次
 function dayMove(its, told) {
@@ -1957,8 +1957,7 @@ function moveLine(syms, hist, O, f, mv, near) {
   const any = [...now.values()].some(x => x.size >= 3), chg = (f.added || []).length + (f.removed || []).length, F = "焦點板塊：";
   // 2027-01-02 用戶要求：第一眼睇左邊先，所以新入、多咗喺左，跌出、少咗喺右；手機一欄就先多後少。k：2 新入、1 多咗、-2 跌出、-1 少咗、0 冇轉強轉弱（擺最尾）。淨係得一邊就照平時列
   const od = k => k > 0 ? 2 - k : k < 0 ? 4 + k : 4; e.sort((x, y) => od(x.k) - od(y.k));
-  const fc = !e.length ? F + (any ? "冇變" : "未有") : e.length === 1 ? F + e[0].s : liTwo(F + e.length + " 個有變", e.map(x => el("li", x.k < 0 ? "dn" : null, x.s))), nd = e.filter(x => x.k < 0).length;
-  if (nd && e.some(x => x.k > 0)) { const q = fc.querySelector("ul"); q.classList.add("two", "ud"); q.style.setProperty("--r", Math.max(nd, e.length - nd)); }
+  const fc = !e.length ? F + (any ? "冇變" : "未有") : e.length === 1 ? F + e[0].s : liTwo(F + e.length + " 個有變", e.map(x => el("li", x.k < 0 ? "dn" : null, x.s)), e.some(x => x.k > 0));
   const ev = chgLine(f, O, near).concat(chg ? [] : "名單冇變", pace && "名單隻數：" + pace, fc, e.length && !any ? "依家未有焦點板塊" : [], chg && f.est ? "上一份名單係用舊數據補計" : []);
   main.push(["今日", ev.concat(mv)]);
   return main;
@@ -2787,7 +2786,7 @@ function renderGauge() {
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
 function sayNow(t) { return t.replace(/\u800c\u5bb6/g, "依家"); } // 2026-12-30 用戶要求：成個日報寫「依家」，每朝自動寫嘅文字都一樣
-const PAGE_VER = "2027-01-02g";
+const PAGE_VER = "2027-01-02h";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
