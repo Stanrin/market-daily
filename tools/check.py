@@ -42,6 +42,9 @@ def labels(D, T, S, td):
     N = J("tools/it_names.json") or {}; t = {x["s"] for x in D["filter"]["items"] if x.get("sector") == "資訊科技"} | set(X["pass"]); u = {**(N.get("sub") or {}), **sub}; k = {}
     for s in set(N.get("it") or []) | t: k[u.get(s)] = k.get(u.get(s), 0) + 1
     m = sorted(s for s in t if u.get(s) and k[u[s]] < 5); ok(N and not m, "科技股分咗入太細嘅細分行業，湊唔成組：" + ("、".join(f"{tk(s)}（{u[s]}）" for s in m[:6]) or "讀唔到 tools/it_names.json"))
+    # 2027-01-01 SN：網頁寫零售，it_names.json 寫家電，兩份標籤唔同冇人發現
+    w = {**sub, **{x["s"]: x.get("sub") for x in D["others"]["items"] if x["s"] in D["others"]["nonIT"]}}; m = sorted(s for s, v in w.items() if v and (N.get("sub") or {}).get(s, v) != v)
+    ok(not m, "網頁嘅細分行業同 it_names.json 唔同：" + "、".join(f"{tk(s)}（{w[s]}／{N['sub'][s]}）" for s in m[:6]))
 
 def counts(D, T, S, td):
     sub = T.get("sub") or {}; f = [x["s"] for x in D["filter"]["items"]]; X = D["smallCap"]
