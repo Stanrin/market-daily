@@ -397,7 +397,7 @@ details.ftblw .tblbox{margin-bottom:0!important;border:0;box-shadow:none}
 .mgrid .ps span,.mgrid .ftile .tgs span{font-size:12px;padding:1px 6px}
 .mgrid .ftile .pos,.mgrid .ftile .ps .pos span{font-size:13px;padding:0;line-height:1.6}
 #etfBox tr.etftech td{background:rgba(139,92,246,.08)}
-.defbr{margin-bottom:16px;padding:12px;border:1px solid var(--line);border-radius:10px}.defbr.hot{border-color:var(--down);box-shadow:inset 3px 0 0 var(--down)}.defbr .dbh{display:block;font-size:14px}.defbr.hot .dbh,.defbr.hot .dbst{color:var(--down)}.defbr .sptbl{margin:4px 0 6px}.defbr .dbst{font-size:13px;color:var(--muted);margin-bottom:8px}.defbr .mcwrap{max-width:560px}.dbpair{display:grid;grid-template-columns:minmax(0,1fr);column-gap:12px}@media(min-width:760px){.dbpair.two{grid-template-columns:repeat(2,minmax(0,1fr))}}.mchart .tc{stroke:#2fb8a6;fill:#2fb8a6}.mchart text.tc{stroke:none}:is(.mcleg,.mcread) .tc i{background:#2fb8a6}.mchart .tp{stroke:#a58bf5;fill:#a58bf5}.mchart text.tp{stroke:none}:is(.mcleg,.mcread) .tp i{background:#a58bf5}.mchart .to{stroke:#f08c4a;fill:#f08c4a}.mchart text.to{stroke:none}:is(.mcleg,.mcread) .to i{background:#f08c4a}.defbr .dbnum{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:8px 0}.defbr .dbnum .chip b{margin-left:4px}.dbsw{display:flex;gap:6px;margin-bottom:4px}.dbsw button{font:inherit;font-size:12px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}.dbsw button[aria-pressed=true]{color:var(--ink);border-color:var(--accent)}
+.defbr{margin-bottom:16px;padding:12px;border:1px solid var(--line);border-radius:10px}.defbr.hot{border-color:var(--down);box-shadow:inset 3px 0 0 var(--down)}.defbr .dbh{display:block;font-size:14px}.defbr.hot .dbh,.defbr.hot .dbst{color:var(--down)}.defbr .sptbl{margin:4px 0 6px}.defbr .dbst{font-size:13px;color:var(--muted);margin-bottom:8px}.defbr .mcwrap{max-width:560px}.dbpair{display:grid;grid-template-columns:minmax(0,1fr);column-gap:12px}@media(min-width:760px){.dbpair.two{grid-template-columns:repeat(2,minmax(0,1fr))}}#briefStrip.br3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px;align-items:start}.br3>.dbpair{display:contents}#briefStrip.br3 .mcwrap,#briefStrip.br3 .mcwrap>*{max-width:none}#briefStrip.br3 .mcwrap{margin-top:0}.br3 .defbr{border:0;border-radius:0;padding:0;margin:0}#briefStrip.br3 :is(.slab,.dbh){line-height:21px;padding:0;margin-bottom:4px}.br3 .bdef{line-height:1}.br3 .defbr.hot{padding-left:12px}.mchart .tc{stroke:#2fb8a6;fill:#2fb8a6}.mchart text.tc{stroke:none}:is(.mcleg,.mcread) .tc i{background:#2fb8a6}.mchart .tp{stroke:#a58bf5;fill:#a58bf5}.mchart text.tp{stroke:none}:is(.mcleg,.mcread) .tp i{background:#a58bf5}.mchart .to{stroke:#f08c4a;fill:#f08c4a}.mchart text.to{stroke:none}:is(.mcleg,.mcread) .to i{background:#f08c4a}.defbr .dbnum{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:8px 0}.defbr .dbnum .chip b{margin-left:4px}.dbsw{display:flex;gap:6px;margin-bottom:4px}.dbsw button{font:inherit;font-size:12px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}.dbsw button[aria-pressed=true]{color:var(--ink);border-color:var(--accent)}
 .riskr{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;line-height:1.65;scroll-margin-top:130px}.riskr .rkh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.riskr ul{margin:4px 0 0;padding-left:1.2em}.riskr li+li{margin-top:0}.riskr .rkn{margin-top:4px;font-weight:600}
 details.gcritd>summary{cursor:pointer;color:var(--accent);font-size:13px;padding:6px 0;margin-bottom:-6px}
 .sleg .tks .gmove{margin-left:6px;font-family:var(--f-body);font-size:12px;font-weight:600;padding:0 7px;border-radius:999px;background:var(--up-soft);color:var(--up)}
@@ -1669,8 +1669,12 @@ function renderBrief() {
   const rows = stripRows();
   // 2026-12-22 用戶要求：唔再將同上一個交易日一樣嘅行收埋，每行每日都顯示
   Object.values(rows).forEach(r => { if (r.box.children.length) strip.append(r); });
-  strip.hidden = !strip.children.length;
+  strip.hidden = !strip.children.length; brPlace();
 }
+// 2027-01-02 用戶要求：電腦版（1000px 或以上）防守板塊廣度搬上「大市依家點」，填返「廣度」右邊嘅空位；同科技板塊廣度係並排比較，所以兩幅一齊搬。手機冇空位，留返喺「板塊 ETF」，唔好將「異動」推落去
+const BRW = matchMedia("(min-width:1000px)"); let brPair = null;
+function brPlace() { const s = $("briefStrip"), up = BRW.matches && !!brPair && !!s.querySelector(":scope > .brrow"); s.classList.toggle("br3", up); if (brPair) up ? s.append(brPair) : $("etfBox").prepend(brPair); }
+BRW.addEventListener("change", brPlace);
 // 2026-12-18 用戶話廣度出咗兩次：renderBrief 好快連續行兩次（上一日數據載入後重畫），舊一次嘅背馳 promise 遲啲返嚟會將已經被換走嘅舊廣度行再塞入去 → 只准最新嗰次加
 var DIV_GEN = 0;
 function divChip(row, strip, br, s5, gen) {
@@ -1770,10 +1774,11 @@ function etfSum(rows) {
 }
 function renderEtfRel() {
   const E = D.gauge && D.gauge.etfRel, sec = $("etfrel"), box = $("etfBox"), nav = $("navEtf");
-  sec.hidden = nav.hidden = !(E && E.rows && E.rows.length); if (sec.hidden) return;
+  if (brPair) { brPair.remove(); brPair = null; }
+  sec.hidden = nav.hidden = !(E && E.rows && E.rows.length); if (sec.hidden) { brPlace(); return; }
   box.replaceChildren();
-  // 2026-12-22 用戶要求：防守板塊廣度放最頂，之後先到 ETF 表；2026-12-25 用戶要求：右手邊加 SMH／IGV 廣度並排比較（手機上下排）
-  { const pr = el("div", "dbpair"); defBreadth(pr); techBreadth(pr); if (pr.children.length > 1) pr.classList.add("two"); if (pr.children.length) box.append(pr); }
+  // 2026-12-22 用戶要求：防守板塊廣度放最頂，之後先到 ETF 表；2026-12-25 用戶要求：右手邊加 SMH／IGV 廣度並排比較（手機上下排）；2027-01-02 起電腦版兩幅搬咗上「大市依家點」（brPlace）
+  { const pr = el("div", "dbpair"); defBreadth(pr); techBreadth(pr); if (pr.children.length > 1) pr.classList.add("two"); brPair = pr.children.length ? pr : null; brPlace(); }
   // 2026-12-14 用戶要求（第二次）：跟板塊表計法；只要今日、10 日同 20 日波幅調整；科技排先；+1 或以上（跑贏 NDX 一個日均波幅）加粗
   const sum = etfSum(E.rows); if (sum) box.append(sum);
   const t = el("table", "sptbl"), th = el("thead"), hr = el("tr"), tb = el("tbody");
@@ -1809,8 +1814,8 @@ function renderEtfRel() {
   });
   t.append(th, tb);
   // 2026-12-18 用戶要求：說明預設收埋
-  // 2026-12-29 用戶揀「做減重複」：板塊頁都有呢 6 隻，張表預設收埋，科技、防守嗰兩行同兩幅廣度留喺面；嗰兩行計唔到就打開住張表。開定閂跟用戶撳嘅，重畫唔會彈返
-  const more = el("details", "gcritd"), ms = el("summary", null, "睇 " + E.rows.length + " 隻 ETF 嘅數字"); more.id = "etfMore"; more.open = etfOpen == null ? !sum : etfOpen; ms.addEventListener("click", () => { etfOpen = !more.open; }); t.style.marginTop = "8px";
+  // 2026-12-29 用戶揀「做減重複」：板塊頁都有呢 6 隻，張表預設收埋，科技、防守嗰兩行同兩幅廣度留喺面；嗰兩行計唔到就打開住張表。開定閂跟用戶撳嘅，重畫唔會彈返。2027-01-02 用戶要求：預設打開返
+  const more = el("details", "gcritd"), ms = el("summary", null, "睇 " + E.rows.length + " 隻 ETF 嘅數字"); more.id = "etfMore"; more.open = etfOpen !== false; ms.addEventListener("click", () => { etfOpen = !more.open; }); t.style.marginTop = "8px";
   more.append(ms, el("div", "sub etfsub", "細字係贏輸 NDX 幾多個百分點"), t, foldNote((own
     ? "波幅調整 = 每隻自己 10 日／20 日升跌，除自己平時一日郁幾多（ATR%），再減 NDX 用同一計法嘅數；咁天生郁得少嘅防守股唔會因為大市跌就自動排前。0 以上即係以自己平時波幅計，抗跌過 NDX；+1 或以上用綠框標出。科技排先，每邊按 20 日排。NDX 10 日 " + sg(E.benchPerf10, 1) + "、20 日 " + sg(E.benchPerf20, 1) + vol(E.benchAtrp) + "。" + (E.rows.some(x => x.s === "CIBR") ? "風險溫度計嘅「科技 vs 防守」係另外計，科技嗰邊用 RSPT、SMH、IGV，冇計 CIBR：佢同 IGV 有重疊，試過加入去亦冇變準。" : "")
     : "波幅調整 = 10 日／20 日跑贏 NDX 幾多個自己嘅日均波幅（ATR%）；+1 或以上用綠框標出。科技排先，每邊按 20 日排。NDX 10 日 " + sg(E.benchPerf10, 1) + "、20 日 " + sg(E.benchPerf20, 1) + "。") + "相差唔夠 0.5，即係半日平時波幅，就唔上色。細字 = 原本跑贏或跑輸 NDX 幾多個百分點，未除波幅，所以可以同大字一正一負。面頭寫嘅「贏」「輸」就係睇 20 日嘅波幅調整，相差唔夠半日平時波幅就寫「差唔多」；近兩星期睇 10 日嗰欄。計埋波幅，所以平時郁得少嘅 ETF，升幅細過 NDX 都可以算贏。「板塊vs大市」嗰頁係同 SPY 比，呢度係同 NDX 比，所以同一隻 ETF 可以一邊贏、另一邊輸。")); box.append(more);
@@ -1831,7 +1836,7 @@ function defBreadth(box) {
   // 2026-12-23 用戶要求：未轉紅嗰句同「指住圖」提示收入說明；轉紅先直接顯示
   if (B.red) w.append(el("div", "dbst", "三隻都有 " + B.th + "% 或以上企喺 EMA21 之上：以往之後 NDX 急跌嘅日子多過平時，盡量減倉、留意風險"));
   if (h.length > 1) w.append(miniChart(h.map(x => x.date), B.rows.map(r => ({ name: r.s, label: r.s + " " + r.name, cls: C[r.s] || "a", v: h.map(x => x[r.s] ? x[r.s][1] : null), fmt: v => Math.round(v) + "%" })), { min: 0, max: 100, mid: B.th, h: 120, tail: true, yfmt: v => v + "%" }));
-  w.append(foldNote((B.red ? "" : "未轉紅：要三隻都有 " + B.th + "% 或以上企喺 EMA21 之上，依家 " + nOk + " 隻夠。") + "指住或者撳張圖，睇嗰日嘅數字。每隻成份股計一票，睇佢收市有冇高過自己嘅 EMA21。轉紅條件：XLP、XLU、XLV 三隻同時有 80% 或以上成份股企喺 EMA21 之上。2018 年起回測，出現之後 20 個交易日內 NDX 最差跌 5% 或以上嘅機會：2018 至 2021 年 35%（平時 25%），2022 年起 60%（平時 31%）。證據唔算強：主要嚟自 2021、2022 同 2026 年，9 年入面有 5 年冇比平時差，而且用今日嘅成份股計返以前。單睇一隻 ETF，試過 60% 至 90% 都搵唔到一個數字前後兩段都啱用，所以唔會單獨轉紅。"));
+  w.append(foldNote((B.red ? "" : "未轉紅：要三隻都有 " + B.th + "% 或以上企喺 EMA21 之上，依家 " + nOk + " 隻夠。") + "指住或者撳張圖，睇嗰日嘅數字。每隻成份股計一票，睇佢收市有冇高過自己嘅 EMA21；S&P500、NQ、IWM 嗰幅「廣度」睇 SMA50，條線唔同，兩幅嘅百分比唔好直接比。轉紅條件：XLP、XLU、XLV 三隻同時有 80% 或以上成份股企喺 EMA21 之上。2018 年起回測，出現之後 20 個交易日內 NDX 最差跌 5% 或以上嘅機會：2018 至 2021 年 35%（平時 25%），2022 年起 60%（平時 31%）。證據唔算強：主要嚟自 2021、2022 同 2026 年，9 年入面有 5 年冇比平時差，而且用今日嘅成份股計返以前。單睇一隻 ETF，試過 60% 至 90% 都搵唔到一個數字前後兩段都啱用，所以唔會單獨轉紅。"));
   box.append(w);
 }
 // 2026-12-27 用戶要求：加 CIBR（網安）。2026-12-25 用戶要求：SMH／IGV 成份股企喺 EMA21 之上嘅比率，同防守板塊廣度同一個計法，並排比較（tools/defbreadth.py → data.json techBreadth）。純比較，冇轉紅
@@ -2811,7 +2816,7 @@ function renderGauge() {
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
 function sayNow(t) { return t.replace(/\u800c\u5bb6/g, "依家"); } // 2026-12-30 用戶要求：成個日報寫「依家」，每朝自動寫嘅文字都一樣
-const PAGE_VER = "2027-01-02k";
+const PAGE_VER = "2027-01-02l";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
