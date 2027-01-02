@@ -532,7 +532,7 @@ button:active,summary:active,[role=button]:active,.card:active,.rank:active,tr[d
     <div class="sec-head"><h2>跳空高走</h2><span class="sub" id="gapAsof"></span></div>
     <div class="panel" style="margin-top:12px"><details class="crit"><summary class="clh">篩選條件</summary><ul class="cl"><li>30 日平均成交額 ≥ 1 億美元、市值 ≥ 10 億美元、股價 ≥ 10 美元</li><li>開市高過昨日最高位（中間有缺口）</li><li>收市高過開市價，而且收市喺當日高低位上半部（50% 或以上）</li><li>當日成交額 ≥ 50 日平均 2 倍</li></ul></details></div>
     <div id="gapBox"><div class="gp-none">載入緊…</div></div>
-    <details class="gcritd"><summary>睇說明</summary><p class="sub" style="margin:6px 0 0">撳標題條打開或者收埋一隻，多過一隻就預設收埋晒。撳「睇大圖」或者打開咗嘅內容，就睇到大圖。卡底細圖係最近 1 個月：淺色底 = 跳空嗰日，虛線 = 嗰日最高、收市同最低（大圖由嗰日起畫埋最低位），黃色帶 = 裂口（前一日最高至嗰日最低）；底部成交額，實色 = 前 50 日平均 2 倍或以上，紫線 = 前 50 日平均。缺口 = 當日最低高過昨日最高幾多 %，即係圖上見到嘅裂口。兩種 setup：（1）跳空 AVWAP = 由跳空嗰日起計嘅成交量加權平均價，每朝用最新收市更新；用日線計，同盤中見到嘅會有少少出入。（2）PDH = 跳空嗰日最高價，之後幾日都用同一個價，唔會跟住每日轉。「跳空日收喺 61.8% 之上」= 跳空嗰日最低係 0%、最高係 100%，收市喺 61.8% 或以上；冇呢個標籤，即係收喺 50% 至 61.8%（50% 係篩選條件）。止損 = 跳空嗰日最低價；之後任何一日盤中跌穿佢，就標「已失效」，唔再計 AVWAP。標籤寫兩個 setup 發生咗未，由跳空第二日起睇，盤中計：（1）當日最低去到前一日寫低嗰個 AVWAP 或者更低，就係「回到」；（2）當日最高高過 PDH，就係「升穿」。淨係寫第一次係邊日，唔代表收市仲企得住，所以對住「最新收市」一齊睇。最新收市每朝更新；缺口、全日、成交額、距 52 週高同市值都係跳空嗰日嘅數，之後唔會變。三個價都係位置，唔係訊號：回測 2018 年起，突破或者回調入場都未證實可靠咁跑贏 SPY。新聞欄只係列出嗰日開市前同盤中嘅新聞標題講咩，唔代表一定就係跳空嘅原因。行業、細分行業同底層業務由 Claude 按公司主要收入判斷。數據來自 TradingView，每朝更新。未失效嘅股留 10 個交易日，已失效嘅留 5 個（由跳空嗰日計）；第 6 日或之後先失效嘅，失效嗰日仲會見到，下一次更新先拎走。</p></details>
+    <details class="gcritd"><summary>睇說明</summary><p class="sub" style="margin:6px 0 0">撳標題條打開或者收埋一隻，多過一隻就預設收埋晒。撳「睇大圖」或者打開咗嘅內容，就睇到大圖。卡底細圖係最近 1 個月：淺色底 = 跳空嗰日，虛線 = 嗰日最高、收市同最低（大圖由嗰日起畫埋最低位），黃色帶 = 裂口（前一日最高至嗰日最低）；底部成交額，綠 = 收市高過前一日，紅 = 低過前一日，實色 = 前 50 日平均 2 倍或以上，紫線 = 前 50 日平均。缺口 = 當日最低高過昨日最高幾多 %，即係圖上見到嘅裂口。兩種 setup：（1）跳空 AVWAP = 由跳空嗰日起計嘅成交量加權平均價，每朝用最新收市更新；用日線計，同盤中見到嘅會有少少出入。（2）PDH = 跳空嗰日最高價，之後幾日都用同一個價，唔會跟住每日轉。「跳空日收喺 61.8% 之上」= 跳空嗰日最低係 0%、最高係 100%，收市喺 61.8% 或以上；冇呢個標籤，即係收喺 50% 至 61.8%（50% 係篩選條件）。止損 = 跳空嗰日最低價；之後任何一日盤中跌穿佢，就標「已失效」，唔再計 AVWAP。標籤寫兩個 setup 發生咗未，由跳空第二日起睇，盤中計：（1）當日最低去到前一日寫低嗰個 AVWAP 或者更低，就係「回到」；（2）當日最高高過 PDH，就係「升穿」。淨係寫第一次係邊日，唔代表收市仲企得住，所以對住「最新收市」一齊睇。最新收市每朝更新；缺口、全日、成交額、距 52 週高同市值都係跳空嗰日嘅數，之後唔會變。三個價都係位置，唔係訊號：回測 2018 年起，突破或者回調入場都未證實可靠咁跑贏 SPY。新聞欄只係列出嗰日開市前同盤中嘅新聞標題講咩，唔代表一定就係跳空嘅原因。行業、細分行業同底層業務由 Claude 按公司主要收入判斷。數據來自 TradingView，每朝更新。未失效嘅股留 10 個交易日，已失效嘅留 5 個（由跳空嗰日計）；第 6 日或之後先失效嘅，失效嗰日仲會見到，下一次更新先拎走。</p></details>
   </section>
   <section id="semi" style="padding-top:16px">
     <div class="sec-head"><h2>Semi-Liquid</h2><span class="sub" id="semiSub"></span></div>
@@ -566,7 +566,7 @@ button:active,summary:active,[role=button]:active,.card:active,.rank:active,tr[d
   <section id="etfrel" hidden><div class="sec-head"><h2>板塊 ETF</h2></div><div class="panel" id="etfBox"></div></section>
   <section id="mag7"><div class="sec-head"><h2>Mega 8 強弱排名</h2><span class="sub">按距 52W 高排，最貼近排最頂（右邊數字）</span></div><div class="panel" style="padding:0" id="magList"></div></section>
   <section id="history"><div class="sec-head"><h2>歷史名單</h2><span class="sub">每個交易日嘅 強勢股名單</span></div><div class="hist" id="histBox"></div></section>
-  <p class="fine">每個美股交易日收市後自動更新。只作個人覆盤參考，唔係投資建議。</p><details class="gcritd"><summary>睇說明</summary><p class="sub" style="margin:6px 0 0">年線（滾動 252 日 VWAP，BTC 用 365 日，2026-12-21 起；上市未夠 252 日由第一日起計）、52W 高／低線（由 52 週高位／低位嗰日起計嘅成交量加權平均價，即 AVWAP）計法同 TradingView「Panel」指標一致；成交額 = 價 × 量（十億美元），NDX、SPX、DJI 係指數，所以用成交量（億股），同前一日嘅 50 日平均比較，≥ 2 倍為放量（期權結算日、Russell 重組日、半日市唔計，50 日平均亦唔計呢啲日子）。RSI 高過 50 綠色、低過 45 紅色。強勢股按細分行業分組，隻數最多嘅排最頂，組內按距 52W 高排，最貼近嘅排最頂。</p><p class="sub" style="margin:6px 0 0">細圖嘅 52W 高線同低線，由 52 週高位、低位嗰日先開始畫。啱啱創新高嘅股票，52W 高線會好短，或者未見到。</p><p class="sub" style="margin:6px 0 0">圖上嘅紫色實線 = 年線。黃金冇成交量數據，計唔到年線，所以冇畫。</p></details>
+  <p class="fine">每個美股交易日收市後自動更新。只作個人覆盤參考，唔係投資建議。</p><details class="gcritd"><summary>睇說明</summary><p class="sub" style="margin:6px 0 0">年線（滾動 252 日 VWAP，BTC 用 365 日，2026-12-21 起；上市未夠 252 日由第一日起計）、52W 高／低線（由 52 週高位／低位嗰日起計嘅成交量加權平均價，即 AVWAP）計法同 TradingView「Panel」指標一致；成交額 = 價 × 量（十億美元），NDX、SPX、DJI 係指數，所以用成交量（億股），同前一日嘅 50 日平均比較，≥ 2 倍為放量（期權結算日、Russell 重組日、半日市唔計，50 日平均亦唔計呢啲日子）。成交額條柱同「放量」標籤：收市高過前一日係綠色，低過就紅色。陰陽燭係今日收市對今日開市，所以可以同條柱唔同色。RSI 高過 50 綠色、低過 45 紅色。強勢股按細分行業分組，隻數最多嘅排最頂，組內按距 52W 高排，最貼近嘅排最頂。</p><p class="sub" style="margin:6px 0 0">細圖嘅 52W 高線同低線，由 52 週高位、低位嗰日先開始畫。啱啱創新高嘅股票，52W 高線會好短，或者未見到。</p><p class="sub" style="margin:6px 0 0">圖上嘅紫色實線 = 年線。黃金冇成交量數據，計唔到年線，所以冇畫。</p></details>
 </main>
 
 <div class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle">
@@ -750,6 +750,11 @@ function barGeo(cw, max) {
   const k = Math.max(1, Math.min(Math.round(r / 2), Math.floor(b / 3))); if ((b - k) % 2) { if (b < lim) b++; else if (b > 3) b--; }
   return { r, b, k, w: b / r, L: x => Math.round(x * r - b / 2) / r };
 }
+// 2027-01-02 用戶揀：成交額條柱跟日變（收市對前一日收市），同名單「放量」標籤一樣，細圖、大圖、跳空頁都用呢個；陰陽燭照舊收市對開市，所以兩樣可以唔同色。放量 = 實色
+function volBar(g, P, j, spike, a, b, x, y, w, h) {
+  let k = j - 1; while (k >= 0 && P.c[k] == null) k--; const up = P.c[j] >= (k >= 0 ? P.c[k] : P.o[j]);
+  g.fillStyle = spike ? (up ? "#089981" : "#e53935") : up ? `rgba(38,166,154,${a})` : `rgba(239,83,80,${b})`; g.fillRect(x, y, w, h); g.canvas._vb.push([P.t[j], x, y, w, h]);
+}
 function candles(g, G, X, Y, o, hi, lo, c) {
   const q = v => Math.round(Y(v) * G.r) / G.r; let last = null;
   for (let i = 0; i < c.length; i++) {
@@ -837,7 +842,7 @@ function drawChart(cv, P, hover) {
   // 2026-12-20 用戶話延伸程度標題同柱疊埋：成交額、MACD、延伸程度三格頂部留 12px 俾標題，柱唔會畫上去
   const TH = 12;
   const YD = yAxis(top.d + TH, hd - TH, 0, dmx, nice(0, dmx, 2).filter(v => v > 0), v => fmt(v, v < 1 ? 2 : 1));
-  for (let i = 0; i < n; i++) { if (dv[i] == null) continue; const spike = !sk[i] && da[i] && dv[i] >= 2 * da[i]; g.fillStyle = spike ? (c[i] >= o[i] ? "#089981" : "#e53935") : (c[i] >= o[i] ? "rgba(38,166,154,.55)" : "rgba(239,83,80,.55)"); /* 放量升實色綠、放量跌實色紅（2026-12-07 用戶要求） */ const y = YD(dv[i]); g.fillRect(BG.L(X(i)), y, bw, top.d + hd - 6 - y); }
+  cv._vb = []; for (let i = 0; i < n; i++) { if (dv[i] == null) continue; const y = YD(dv[i]); volBar(g, P, off + i, !sk[i] && da[i] && dv[i] >= 2 * da[i], .55, .55, BG.L(X(i)), y, bw, top.d + hd - 6 - y); }
   path(da, YD, "#9aa1b0", 1.3);
   // RSI pane: 80 / 50 / 45
   const r = S("r"), YR = v => top.r + 6 + (90 - Math.max(10, Math.min(90, v))) / 80 * (hr - 12);
@@ -1030,7 +1035,7 @@ function miniCandles(cv, P) {
   waterMk(g, cv.dataset.s, w, ph, w * 0.16);
   // 成交額（價 × 量，指數用成交量，同大圖一樣，2026-12-07 用戶要求）：升市日綠、跌市日紅（半透明）；放量（成交額 ≥ 前日 50 日均 2 倍）升市日實色綠、跌市日實色紅
   const BG = barGeo(cw, 22), vmx = Math.max(...dv.concat(da).filter(x => x != null && isFinite(x)), 1e-9);
-  for (let i = 0; i < n; i++) { if (dv[i] == null) continue; const bh = dv[i] / vmx * (vh - 1), spike = !sk[i] && da[i] && dv[i] >= 2 * da[i]; g.fillStyle = spike ? (c[i] >= o[i] ? "#089981" : "#e53935") : c[i] >= o[i] ? "rgba(38,166,154,.5)" : "rgba(239,83,80,.45)"; g.fillRect(BG.L(X(i)), h - bh, BG.w, bh); }
+  cv._vb = []; for (let i = 0; i < n; i++) { if (dv[i] == null) continue; const bh = dv[i] / vmx * (vh - 1); volBar(g, P, off + i, !sk[i] && da[i] && dv[i] >= 2 * da[i], .5, .45, BG.L(X(i)), h - bh, BG.w, bh); }
   // 2026-12-18 用戶要求：細圖成交額畫返 50 日平均線（紫色）
   { g.beginPath(); let s = false; da.forEach((v, i) => { if (v == null || !isFinite(v)) { s = false; return; } const y = h - v / vmx * (vh - 1); s ? g.lineTo(X(i), y) : g.moveTo(X(i), y); s = true; }); g.strokeStyle = "#b07cd8"; g.lineWidth = 1.2; g.stroke(); }
   const ln = ([a, col, wd, dash]) => { g.beginPath(); g.setLineDash(dash || []); let s = false; a.forEach((v, i) => { if (v == null || !isFinite(v)) { s = false; return; } s ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)); s = true; }); g.strokeStyle = col; g.lineWidth = wd; g.stroke(); g.setLineDash([]); };
@@ -2494,7 +2499,7 @@ function gapMini(cv, P, d) {
   if (z >= 1 && lo[z] > hi[z - 1]) { const ya = Y(lo[z]), yb = Y(hi[z - 1]), xa = X(z - 1) - cw / 2; g.fillStyle = "rgba(229,162,58,.30)"; g.fillRect(xa, ya, w - rm - xa, Math.max(1.5, yb - ya)); }
   waterMk(g, cv.dataset.s, w, ph, w * 0.16);
   const vmx = Math.max(...dv.concat(da).filter(x => x != null && isFinite(x)), 1e-9), BG = barGeo(cw, 22);
-  for (let i = 0; i < n; i++) { const bh = dv[i] / vmx * (vh - 1), spike = da[i] && dv[i] >= 2 * da[i]; g.fillStyle = spike ? (c[i] >= o[i] ? "#089981" : "#e53935") : c[i] >= o[i] ? "rgba(38,166,154,.5)" : "rgba(239,83,80,.45)"; g.fillRect(BG.L(X(i)), h - bh, BG.w, bh); }
+  cv._vb = []; for (let i = 0; i < n; i++) { const bh = dv[i] / vmx * (vh - 1); volBar(g, P, off + i, da[i] && dv[i] >= 2 * da[i], .5, .45, BG.L(X(i)), h - bh, BG.w, bh); }
   { g.beginPath(); let st = false; da.forEach((v, i) => { if (v == null) { st = false; return; } const y = h - v / vmx * (vh - 1); st ? g.lineTo(X(i), y) : g.moveTo(X(i), y); st = true; }); g.strokeStyle = "#b07cd8"; g.lineWidth = 1.2; g.stroke(); }
   candles(g, BG, X, Y, o, hi, lo, c);
   // 2026-12-26 用戶要求：標埋低位；三個標籤太近就上下錯開，唔會疊埋
@@ -2856,7 +2861,7 @@ function renderGauge() {
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
 function sayNow(t) { return t.replace(/\u800c\u5bb6/g, "依家"); } // 2026-12-30 用戶要求：成個日報寫「依家」，每朝自動寫嘅文字都一樣
-const PAGE_VER = "2027-01-02s";
+const PAGE_VER = "2027-01-02t";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");
