@@ -79,10 +79,10 @@ body.jr-own #journal>:not(#jrSet):not(.sec-head){display:none!important}#jrSt.ok
 body:not(.gap-on) #gap,body.gap-on main>section:not(#gap),body.gap-on nav.jump,body.gap-on main>.fine,body.gap-on main>details,body.gap-on #stamp,body.gap-on #pagemsg{display:none!important}
 .gp-day{margin-top:18px}.gp-day>summary{cursor:pointer;list-style:none}.gp-day>summary::-webkit-details-marker{display:none}.gp-day h3{font:600 17px/1.3 var(--f-display);margin:0 0 10px;display:flex;gap:10px;align-items:baseline}.gp-day h3::after{content:"▸";color:var(--muted);font-size:14px}.gp-day[open] h3::after{content:"▾"}
 .gp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:10px 16px}
-.gp-card{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;transition:border-color .15s}.gp-card:hover{border-color:var(--accent)}.gp-card[open]{margin-bottom:20px}.gp-card:not([open]){align-self:start}.gp-body{padding:10px 14px 12px;cursor:pointer}
-.gp-bar{display:block;list-style:none;cursor:pointer;padding:11px 14px;border-radius:9px;background:var(--bar);color:var(--bar-ink)}.gp-bar::-webkit-details-marker{display:none}.gp-card[open]>.gp-bar{border-radius:9px 9px 0 0}.gp-top{display:flex;align-items:baseline;gap:10px}.gp-top::before{content:"▸";flex:none;width:12px;margin-right:-4px;font-size:14px}.gp-card[open] .gp-top::before{content:"▾"}.gp-top b{font:700 18px/1.2 var(--f-num)}.gp-sb{flex:1 1 0;min-width:0;font-size:13px;font-weight:600}.gp-big{font-size:13px;white-space:nowrap;border:0;background:none;color:inherit;padding:11px 14px;margin:-11px -14px -11px 0}.gp-id{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}.gp-nm{color:var(--muted);font-size:13px;flex:1 1 130px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gp-card{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;transition:border-color .15s}.gp-card:hover{border-color:var(--accent)}.gp-card[open]{margin-bottom:20px}.gp-card:not([open]){align-self:start}.gp-body{padding:10px 14px 12px;cursor:pointer;container-type:inline-size}
+.gp-bar{display:block;list-style:none;cursor:pointer;padding:11px 14px;border-radius:9px;background:var(--bar);color:var(--bar-ink)}.gp-bar::-webkit-details-marker{display:none}.gp-card[open]>.gp-bar{border-radius:9px 9px 0 0}.gp-top{display:flex;align-items:baseline;gap:10px}.gp-top::before{content:"▸";flex:none;width:12px;margin-right:-4px;font-size:14px}.gp-card[open] .gp-top::before{content:"▾"}.gp-top b{font:700 18px/1.2 var(--f-num)}.gp-sb{flex:1 1 0;min-width:0;font-size:13px;font-weight:600}.gp-big{font-size:13px;white-space:nowrap;border:0;background:none;color:inherit;padding:11px 14px;margin:-11px -14px -11px 0}.gp-id{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}.gp-co{flex:1 0 100%;min-width:0;display:flex;font-size:13px;color:var(--muted);white-space:nowrap}.gp-nm{min-width:0;overflow:hidden;text-overflow:ellipsis}.gp-cap{flex:none;color:var(--ink)}.gp-hi{flex:1 1 auto;font-size:13px;color:var(--muted);white-space:nowrap}.gp-hi b{font:600 14px/1.3 var(--f-num);color:var(--ink)}
 .gp-chips{display:flex;gap:6px;flex-wrap:wrap}.gp-chips span{font-size:12px;border-radius:999px;padding:1px 9px;background:var(--accent-soft);color:var(--ink)}.gp-chips .s{background:var(--bg);color:var(--muted)}.gp-chips .d{background:var(--warn-soft);color:var(--warn);font-weight:600}.gp-chips.brk{margin-bottom:6px}.gp-chips .x{background:var(--down-soft);color:var(--down);font-weight:600;font-size:13px;padding:2px 10px}
-.gp-nums{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}.gp-nums>div{grid-column:span 2}.gp-nums div{background:var(--bg);border-radius:10px;padding:6px 8px;min-width:0}.gp-nums b{display:block;font:600 15px/1.3 var(--f-num)}.gp-nums span{color:var(--muted);font-size:12px}.gp-nums .up{color:var(--up)}.gp-nums>.full{grid-column:1/-1}.gp-nums .lv{margin:0;font-size:14px;line-height:1.75;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}.gp-nums .lv>span:first-child{color:inherit;font-size:inherit}.gp-nums .lv .hit{margin-left:auto;border-radius:999px;padding:0 9px;line-height:1.7;background:var(--surface);color:var(--muted)}.gp-nums .lv .hit.y{background:var(--accent-soft);color:var(--ink);font-weight:600}.gp-nums .lv .hit:empty{display:none}.gp-nums .lv:nth-child(-n+2){margin-left:-.45em}.gp-nums .lv+.lv{margin-top:9px}.gp-nums .lv b{display:inline;font-size:15px}.gp-nums .lv span{font-size:12px}.gp-nums .off b{color:var(--muted)}@media (max-width:420px){.gp-nums div{padding:6px 7px}}@media (max-width:360px){.gp-nums>div{grid-column:span 3}}
+.gp-nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:10px}@container (min-width:460px){.gp-nums{grid-template-columns:repeat(4,minmax(0,1fr))}}.gp-nums div{background:var(--bg);border-radius:10px;padding:6px 8px;min-width:0}.gp-nums b{display:block;font:600 15px/1.3 var(--f-num)}.gp-nums span{color:var(--muted);font-size:12px}.gp-nums .up{color:var(--up)}.gp-nums>.full{grid-column:1/-1}.gp-nums .lv{margin:0;font-size:14px;line-height:1.75;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}.gp-nums .lv>span:first-child{color:inherit;font-size:inherit}.gp-nums .lv .hit{margin-left:auto;border-radius:999px;padding:0 9px;line-height:1.7;background:var(--surface);color:var(--muted)}.gp-nums .lv .hit.y{background:var(--accent-soft);color:var(--ink);font-weight:600}.gp-nums .lv .hit:empty{display:none}.gp-nums .lv:nth-child(-n+2){margin-left:-.45em}.gp-nums .lv+.lv{margin-top:9px}.gp-nums .lv b{display:inline;font-size:15px}.gp-nums .lv span{font-size:12px}.gp-nums .off b{color:var(--muted)}@media (max-width:420px){.gp-nums div{padding:6px 7px}}
 .gp-why{margin-top:10px;font-size:15px;line-height:1.6}.gp-why>span{color:var(--muted);font-size:12px}.gp-src{margin-top:6px;display:flex;flex-direction:column;gap:2px}.gp-src a{color:var(--muted);font-size:13px;line-height:1.7;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gp-src a:hover{color:var(--ink);text-decoration:underline}
 .gp-none{color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:10px;padding:14px;margin-top:12px}.gp-day .gp-none{margin-top:0}.gp-mini{display:block;width:100%;height:150px;margin-top:10px;border-radius:6px}
 /* 2026-12-27 用戶要求：最頂三行講大市；每日先估後睇（未撳之前主頁其他內容收埋） */
@@ -529,7 +529,7 @@ button:active,summary:active,[role=button]:active,.card:active,.rank:active,tr[d
     <div class="sec-head"><h2>跳空高走</h2><span class="sub" id="gapAsof"></span></div>
     <div class="panel" style="margin-top:12px"><details class="crit"><summary class="clh">篩選條件</summary><ul class="cl"><li>30 日平均成交額 ≥ 1 億美元、市值 ≥ 10 億美元、股價 ≥ 10 美元</li><li>開市高過昨日最高位（中間有缺口）</li><li>收市高過開市價，而且收市喺當日高低位上半部（50% 或以上）</li><li>當日成交額 ≥ 50 日平均 2 倍</li></ul></details></div>
     <div id="gapBox"><div class="gp-none">載入緊…</div></div>
-    <details class="gcritd"><summary>睇說明</summary><p class="sub" style="margin:6px 0 0">撳標題條打開或者收埋一隻，多過一隻就預設收埋晒。撳「睇大圖」或者打開咗嘅內容，就睇到大圖。卡底細圖係最近 1 個月：淺色底 = 跳空嗰日，虛線 = 嗰日最高、收市同最低（大圖由嗰日起畫埋最低位），黃色帶 = 裂口（前一日最高至嗰日最低）；底部成交額，實色 = 前 50 日平均 2 倍或以上，紫線 = 前 50 日平均。缺口 = 當日最低高過昨日最高幾多 %，即係圖上見到嘅裂口。兩種 setup：（1）跳空 AVWAP = 由跳空嗰日起計嘅成交量加權平均價，每朝用最新收市更新，括號係計到邊日；用日線計，同盤中見到嘅會有少少出入。（2）PDH = 跳空嗰日最高價，之後幾日都用同一個價，唔會跟住每日轉。止損 = 跳空嗰日最低價；之後任何一日盤中跌穿佢，就標「已失效」，唔再計 AVWAP。標籤寫兩個 setup 發生咗未，由跳空第二日起睇，盤中計：（1）當日最低去到前一日寫低嗰個 AVWAP 或者更低，就係「回到」；（2）當日最高高過 PDH，就係「升穿」。淨係寫第一次係邊日，唔代表收市仲企得住，所以對住「最新收市」一齊睇。最新收市每朝更新；缺口、全日、成交額、距 52 週高同市值都係跳空嗰日嘅數，之後唔會變。三個價都係位置，唔係訊號：回測 2018 年起，突破或者回調入場都未證實可靠咁跑贏 SPY。新聞欄只係列出嗰日開市前同盤中嘅新聞標題講咩，唔代表一定就係跳空嘅原因。行業、細分行業同底層業務由 Claude 按公司主要收入判斷。數據來自 TradingView，每朝更新。未失效嘅股留 10 個交易日，已失效嘅留 5 個（由跳空嗰日計）；第 6 日或之後先失效嘅，失效嗰日仲會見到，下一次更新先拎走。</p></details>
+    <details class="gcritd"><summary>睇說明</summary><p class="sub" style="margin:6px 0 0">撳標題條打開或者收埋一隻，多過一隻就預設收埋晒。撳「睇大圖」或者打開咗嘅內容，就睇到大圖。卡底細圖係最近 1 個月：淺色底 = 跳空嗰日，虛線 = 嗰日最高、收市同最低（大圖由嗰日起畫埋最低位），黃色帶 = 裂口（前一日最高至嗰日最低）；底部成交額，實色 = 前 50 日平均 2 倍或以上，紫線 = 前 50 日平均。缺口 = 當日最低高過昨日最高幾多 %，即係圖上見到嘅裂口。兩種 setup：（1）跳空 AVWAP = 由跳空嗰日起計嘅成交量加權平均價，每朝用最新收市更新；用日線計，同盤中見到嘅會有少少出入。（2）PDH = 跳空嗰日最高價，之後幾日都用同一個價，唔會跟住每日轉。止損 = 跳空嗰日最低價；之後任何一日盤中跌穿佢，就標「已失效」，唔再計 AVWAP。標籤寫兩個 setup 發生咗未，由跳空第二日起睇，盤中計：（1）當日最低去到前一日寫低嗰個 AVWAP 或者更低，就係「回到」；（2）當日最高高過 PDH，就係「升穿」。淨係寫第一次係邊日，唔代表收市仲企得住，所以對住「最新收市」一齊睇。最新收市每朝更新；缺口、全日、成交額、距 52 週高同市值都係跳空嗰日嘅數，之後唔會變。三個價都係位置，唔係訊號：回測 2018 年起，突破或者回調入場都未證實可靠咁跑贏 SPY。新聞欄只係列出嗰日開市前同盤中嘅新聞標題講咩，唔代表一定就係跳空嘅原因。行業、細分行業同底層業務由 Claude 按公司主要收入判斷。數據來自 TradingView，每朝更新。未失效嘅股留 10 個交易日，已失效嘅留 5 個（由跳空嗰日計）；第 6 日或之後先失效嘅，失效嗰日仲會見到，下一次更新先拎走。</p></details>
   </section>
   <section id="semi" style="padding-top:16px">
     <div class="sec-head"><h2>Semi-Liquid</h2><span class="sub" id="semiSub"></span></div>
@@ -563,7 +563,7 @@ button:active,summary:active,[role=button]:active,.card:active,.rank:active,tr[d
   <section id="etfrel" hidden><div class="sec-head"><h2>板塊 ETF</h2></div><div class="panel" id="etfBox"></div></section>
   <section id="mag7"><div class="sec-head"><h2>Mega 8 強弱排名</h2><span class="sub">按距 52W 高排，最貼近排最頂（右邊數字）</span></div><div class="panel" style="padding:0" id="magList"></div></section>
   <section id="history"><div class="sec-head"><h2>歷史名單</h2><span class="sub">每個交易日嘅 強勢股名單</span></div><div class="hist" id="histBox"></div></section>
-  <p class="fine">每個美股交易日收市後自動更新。只作個人覆盤參考，唔係投資建議。</p><details class="gcritd"><summary>睇說明</summary><p class="sub" style="margin:6px 0 0">年線（滾動 252 日 VWAP，BTC 用 365 日，2026-12-21 起；上市未夠 252 日由第一日起計）、52W 高／低線（由 52 週高位／低位嗰日起計嘅成交量加權平均價，即 AVWAP）計法同 TradingView「Panel」指標一致；成交額 = 價 × 量（十億美元），同前一日嘅 50 日平均比較，≥ 2 倍為放量（期權結算日、Russell 重組日、半日市唔計，50 日平均亦唔計呢啲日子）。RSI 高過 50 綠色、低過 45 紅色。強勢股按細分行業分組，隻數最多嘅排最頂，組內按距 52W 高排，最貼近嘅排最頂。</p><p class="sub" style="margin:6px 0 0">細圖嘅 52W 高線同低線，由 52 週高位、低位嗰日先開始畫。啱啱創新高嘅股票，52W 高線會好短，或者未見到。</p><p class="sub" style="margin:6px 0 0">圖上嘅紫色實線 = 年線。黃金冇成交量數據，計唔到年線，所以冇畫。</p></details>
+  <p class="fine">每個美股交易日收市後自動更新。只作個人覆盤參考，唔係投資建議。</p><details class="gcritd"><summary>睇說明</summary><p class="sub" style="margin:6px 0 0">年線（滾動 252 日 VWAP，BTC 用 365 日，2026-12-21 起；上市未夠 252 日由第一日起計）、52W 高／低線（由 52 週高位／低位嗰日起計嘅成交量加權平均價，即 AVWAP）計法同 TradingView「Panel」指標一致；成交額 = 價 × 量（十億美元），NDX、SPX、DJI 係指數，所以用成交量（億股），同前一日嘅 50 日平均比較，≥ 2 倍為放量（期權結算日、Russell 重組日、半日市唔計，50 日平均亦唔計呢啲日子）。RSI 高過 50 綠色、低過 45 紅色。強勢股按細分行業分組，隻數最多嘅排最頂，組內按距 52W 高排，最貼近嘅排最頂。</p><p class="sub" style="margin:6px 0 0">細圖嘅 52W 高線同低線，由 52 週高位、低位嗰日先開始畫。啱啱創新高嘅股票，52W 高線會好短，或者未見到。</p><p class="sub" style="margin:6px 0 0">圖上嘅紫色實線 = 年線。黃金冇成交量數據，計唔到年線，所以冇畫。</p></details>
 </main>
 
 <div class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle">
@@ -691,6 +691,8 @@ function emaS(a, n) { const k = 2 / (n + 1), o = []; let e = null, seen = 0; a.f
 function smaS(a, n) { const o = []; let s = 0, cnt = 0; a.forEach((x, i) => { s += x == null ? 0 : x; cnt += x == null ? 0 : 1; if (i >= n) { const y = a[i - n]; s -= y == null ? 0 : y; cnt -= y == null ? 0 : 1; } o.push(i >= n - 1 && cnt === n ? s / n : null); }); return o; }
 function rsiS(c, n = 14) { const o = new Array(c.length).fill(null); let g = 0, l = 0; for (let i = 1; i < c.length; i++) { const d = c[i] - c[i - 1], u = Math.max(d, 0), w = Math.max(-d, 0); if (i <= n) { g += u; l += w; if (i === n) { g /= n; l /= n; o[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); } } else { g = (g * (n - 1) + u) / n; l = (l * (n - 1) + w) / n; o[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); } } return o; }
 function atrS(h, l, c, n = 14) { const tr = c.map((_, i) => i ? Math.max(h[i] - l[i], Math.abs(h[i] - c[i - 1]), Math.abs(l[i] - c[i - 1])) : h[i] - l[i]); const o = []; let a = null; tr.forEach((x, i) => { if (i < n - 1) o.push(null); else if (i === n - 1) { a = tr.slice(0, n).reduce((s, y) => s + y, 0) / n; o.push(a); } else { a = (a * (n - 1) + x) / n; o.push(a); } }); return o; }
+// 2027-01-02 用戶要求：指數用成交量（億股），其他照用成交額。指數係點數，乘成交量唔係錢
+const isIdx = s => /^(NASDAQ:NDX|SP:SPX|DJ:DJI)$/.test(s || "");
 function prep(j) {
   // 2027-01-02 修正：BTC（UTC 零時開）同黃金（前一晚開）嘅 K 線，用美東時間睇會早咗一日，日期同 MO／QO／YO 都會錯；推遲 12 個鐘就係 TradingView 嗰日
   const btc = /^COINBASE:/.test(j.s || ""), t = j.t.map(x => x * 1000 + (btc || /^TVC:/.test(j.s || "") ? 432e5 : 0)), o = j.o, h = j.h, l = j.l, c = j.c, v = j.v.map(x => x || 0), n = c.length;
@@ -703,7 +705,7 @@ function prep(j) {
   // 52W 高線／低線 = 由 52 週最高／最低嗰日起計嘅 AVWAP，嗰日之前冇線（同 TradingView 指標一樣，BTC 用 365 日）
   const anc = up => { const q = up ? h : l, out = new Array(n).fill(null); let k = Math.max(0, n - RL), sp = 0, sv = 0; for (let i = k + 1; i < n; i++) if (up ? q[i] >= q[k] : q[i] <= q[k]) k = i; for (let i = k; i < n; i++) { const vol = v[i] > 0 ? v[i] : 1; sp += (h[i] + l[i] + c[i]) / 3 * vol; sv += vol; out[i] = sp / sv; } return out; }, hav = anc(true), lav = anc(false);
   const skip = t.map(x => volSkip(etDate(x)) || "");
-  const dv = c.map((x, i) => v[i] > 0 ? x * v[i] / 1e9 : null), dvAvg = []; // 前一日嘅 50 日平均（唔包當日，亦唔包結算日／重組日／半日市）
+  const idx = isIdx(j.s), dv = c.map((x, i) => v[i] > 0 ? idx ? v[i] / 1e8 : x * v[i] / 1e9 : null), dvAvg = []; // 前一日嘅 50 日平均（唔包當日，亦唔包結算日／重組日／半日市）
   { const q = []; let s = 0; for (let i = 0; i < n; i++) { dvAvg.push(q.length === 50 ? s / 50 : null); if (dv[i] != null && !skip[i]) { q.push(dv[i]); s += dv[i]; if (q.length > 50) s -= q.shift(); } } }
   const axOf = q => q.map((x, i) => (s50[i] && a[i]) ? ((x - s50[i]) / s50[i] * 100) / (a[i] / x * 100) : null), atrx = axOf(c), axh = axOf(h), axl = axOf(l);
   // MO / QO / YO = 本月、本季、本年第一支 K 線嘅開市價；30 週線 = 30 個週收市嘅 SMA（本週用當日收市）
@@ -724,7 +726,7 @@ function prep(j) {
     if (e >= 0) { const wkK = weekKey(t[e]); let s = e; while (s > 0 && weekKey(t[s - 1]) === wkK) s--; pw = { h: Math.max(...h.slice(s, e + 1)), l: Math.min(...l.slice(s, e + 1)), st: s }; }
   }
   // 2026-12-12 用戶要求移除波段 SH／SL AVWAP（判斷唔太準）
-  return { t, o, h, l, c, v, vol, n, skip, e9, e21, s50, s200, r, yav, hav, lav, dv, dvAvg, atr: a, atrx, axh, axl, mo, qo, yo, w30, pw, firstYearIdx: t.findIndex(x => etDate(x).slice(0, 4) === etDate(t[0]).slice(0, 4)) };
+  return { t, o, h, l, c, v, vol, idx, n, skip, e9, e21, s50, s200, r, yav, hav, lav, dv, dvAvg, atr: a, atrx, axh, axl, mo, qo, yo, w30, pw, firstYearIdx: t.findIndex(x => etDate(x).slice(0, 4) === etDate(t[0]).slice(0, 4)) };
 }
 const chartCache = new Map();
 // 2026-12-22 用戶要求拎走時光機（揀返以前日子嗰個掣）；replay/ 同 GitHub 歷史版本照留喺 repo
@@ -858,7 +860,7 @@ function drawChart(cv, P, hover) {
   // pane titles + separators
   g.fillStyle = COL.axis; g.textAlign = "left";
   const k = hover != null ? hover : n - 1;
-  let vt = "成交額（十億美元）" + (dv[k] != null ? " " + fmt(dv[k], 2) + " · 前日50日均 " + fmt(da[k], 2) + (da[k] ? "（" + fmt(dv[k] / da[k], 2) + "×" + (sk[k] ? " " + sk[k] + "，唔計放量" : dv[k] >= 2 * da[k] ? " 放量" : "") + "）" : "") : ""); for (const x of ["，唔計放量", "（十億美元）"]) if (g.measureText(vt).width > w - 10) vt = vt.replace(x, ""); /* 2026-12-26：手機太窄就寫短啲，唔會切咗字 */ g.fillText(vt, 6, top.d + 9);
+  let vt = (P.idx ? "成交量（億股）" : "成交額（十億美元）") + (dv[k] != null ? " " + fmt(dv[k], 2) + " · 前日50日均 " + fmt(da[k], 2) + (da[k] ? "（" + fmt(dv[k] / da[k], 2) + "×" + (sk[k] ? " " + sk[k] + "，唔計放量" : dv[k] >= 2 * da[k] ? " 放量" : "") + "）" : "") : ""); for (const x of ["，唔計放量", P.idx ? "（億股）" : "（十億美元）"]) if (g.measureText(vt).width > w - 10) vt = vt.replace(x, ""); /* 2026-12-26：手機太窄就寫短啲，唔會切咗字 */ g.fillText(vt, 6, top.d + 9);
   g.fillText("延伸程度 " + (ax[k] != null ? fmt(ax[k], 2) + (openIt ? extTxt(openIt.s, ax[k], " · ", "") : "") : "—"), 6, top.a + 9);
   const md = pmx > 1000 ? 1 : 2, mk = (v, col) => v == null ? "—" : fmt(v, md);
   g.fillText("MACD 12/26/9  ", 6, top.m + 9); let mx0 = 6 + g.measureText("MACD 12/26/9  ").width;
@@ -945,7 +947,7 @@ function detStats(it) {
     ["52W 低線", it.lav ? fmt(it.lav, pd(it.lav)) + "（" + pct(rel(it.close, it.lav)) + "）" : "—"],
     ["距 52W 高", pct(it.d52h)], ["EMA 9", it.ema9 ? fmt(it.ema9, pd(it.ema9)) + "（" + pct(rel(it.close, it.ema9)) + "）" : "—"], ["EMA 21", it.ema21 ? fmt(it.ema21, pd(it.ema21)) + "（" + pct(rel(it.close, it.ema21)) + "）" : "—"],
     ["SMA 50", it.sma50 ? fmt(it.sma50, pd(it.sma50)) + "（" + pct(rel(it.close, it.sma50)) + "）" : "—"], ["SMA 200", it.sma200 ? fmt(it.sma200, pd(it.sma200)) + "（" + pct(rel(it.close, it.sma200)) + "）" : "—"],
-    ["RSI 14", fmt(it.rsi, 1), rsiCls(it.rsi)], ["成交額", it.dv == null ? "—" : "$" + fmt(it.dv, 2) + "B（前日50日均 $" + fmt(it.dvAvg, 2) + "B，" + fmt(it.vr, 2) + "×）"], ["ATR%", pct(it.atrp)], ...(it.adrp != null ? [["ADR%", pct(it.adrp)]] : []),
+    ["RSI 14", fmt(it.rsi, 1), rsiCls(it.rsi)], isIdx(it.s) ? ["成交量", it.vol == null ? "—" : fmt(it.vol, 2) + " 億股（前日50日均 " + fmt(it.volAvg, 2) + " 億股，" + fmt(it.vr, 2) + "×）"] : ["成交額", it.dv == null ? "—" : "$" + fmt(it.dv, 2) + "B（前日50日均 $" + fmt(it.dvAvg, 2) + "B，" + fmt(it.vr, 2) + "×）"], ["ATR%", pct(it.atrp)], ...(it.adrp != null ? [["ADR%", pct(it.adrp)]] : []),
     ["延伸程度", it.atrx == null ? "—" : "收市 " + fmt(it.atrx, 2) + extTxt(it.s, it.atrx, "（" + ((extState(it) || {}).d || ""), "）")],
     ["波幅收窄程度", it.tr == null ? "—" : "5日波幅係50日嘅 " + fmt(it.tr, 2) + " 倍 · 10日幅度 " + fmt(it.rng10, 1) + " 個 ATR" + (it.tight ? "（收窄波幅）" : "")], ["1 個月（20 日）表現", pct(it.perf20), (it.perf20 || 0) >= 0 ? "up" : "down"]
   ];
@@ -961,7 +963,7 @@ function gapStats(it) { // 跳空頁嘅數字（gap.json），唔係收市日報
   const rows = [[rvDate(it.gapD) + " 收市", "$" + fmt(it.close, pd(it.close))], ["全日", pct(it.chg), it.chg >= 0 ? "up" : "down"], it.gapl != null ? ["缺口", pct(it.gapl), it.gapl > 0 ? "up" : ""] : ["跳空", pct(it.gap), "up"], [rvDate(it.gapD) + " 距 52W 高", pct(it.d52h)],
     ["成交額", "$" + fmt(it.val / 10, 2) + "B（前日50日均嘅 " + fmt(it.mult, 1) + "×）"], ["市值", it.cap == null ? "—" : "$" + fmt(it.cap, 1) + "B"]];
   const st = $("dStats"), hs = []; st.replaceChildren(...rows.map(([k, v, c]) => { const d = el("div"); d.append(el("span", null, k), el("span", "num" + (c ? " " + c : ""), v)); return d; }));
-  const lv = (k, v, c) => { const d = el("div"); d.style.gridColumn = "1/-1"; d.append(el("span", null, k), el("span", c, v)); st.append(d); return d; }; const nw0 = lv(gpNow(it, null), "…", "num"); gpLv(it).forEach(([k, v, t], i) => { const d = lv(k, v + t, "num"); if (i < 2) { const h = el("span", "hit"); d.lastChild.append(h); hs.push(h); } }); // 同卡片一樣：最新收市、兩種 setup（隔離寫發生咗未）同止損
+  const lv = (k, v, c) => { const d = el("div"); d.style.gridColumn = "1/-1"; d.append(el("span", null, k), el("span", c, v)); st.append(d); return d; }; const nw0 = lv(gpNow(it, null), "…", "num"); gpLv(it).forEach(([k, v], i) => { const d = lv(k, v, "num"); if (i < 2) { const h = el("span", "hit"); d.lastChild.append(h); hs.push(h); } }); // 同卡片一樣：最新收市、兩種 setup（隔離寫發生咗未）同止損
   gpGot(it).then(x => { nw0.firstChild.textContent = gpNow(it, x); nw0.lastChild.textContent = x ? "$" + fmt(x.c, 2) : "—"; hs.forEach((h, i) => { h.textContent = x ? " · " + gpTag(x, i) : ""; }); });
   if (it.brk) { lv("狀態", "已失效（" + rvDate(it.brk) + " 跌穿止損）", "down"); st.prepend(st.lastChild); }
   const nw = el("div"); nw.style.gridColumn = "1/-1"; nw.append(el("span", null, "新聞"), fxs(el("span"), cutTx(it.why || "—", "；。"))); st.append(nw);
@@ -1021,7 +1023,7 @@ function miniCandles(cv, P) {
   const Y = v => padT + (mx - v) / ((mx - mn) || 1) * (ph - padT - padB);
   g.fillStyle = "#2a2e38"; g.fillRect(0, 0, w, h); // 2026-12-20 用戶要求：所有細圖都用深灰底
   waterMk(g, cv.dataset.s, w, ph, w * 0.16);
-  // 成交額（價 × 量，同大圖一樣，2026-12-07 用戶要求）：升市日綠、跌市日紅（半透明）；放量（成交額 ≥ 前日 50 日均 2 倍）升市日實色綠、跌市日實色紅
+  // 成交額（價 × 量，指數用成交量，同大圖一樣，2026-12-07 用戶要求）：升市日綠、跌市日紅（半透明）；放量（成交額 ≥ 前日 50 日均 2 倍）升市日實色綠、跌市日實色紅
   const BG = barGeo(cw, 22), vmx = Math.max(...dv.concat(da).filter(x => x != null && isFinite(x)), 1e-9);
   for (let i = 0; i < n; i++) { if (dv[i] == null) continue; const bh = dv[i] / vmx * (vh - 1), spike = !sk[i] && da[i] && dv[i] >= 2 * da[i]; g.fillStyle = spike ? (c[i] >= o[i] ? "#089981" : "#e53935") : c[i] >= o[i] ? "rgba(38,166,154,.5)" : "rgba(239,83,80,.45)"; g.fillRect(BG.L(X(i)), h - bh, BG.w, bh); }
   // 2026-12-18 用戶要求：細圖成交額畫返 50 日平均線（紫色）
@@ -2413,7 +2415,8 @@ const gpShut = () => { try { return JSON.parse(sessionStorage.getItem("gapShut")
 const gpPick = () => { try { return JSON.parse(sessionStorage.getItem("gapPick")) || {}; } catch (e) { return {}; } };
 const gpPct = v => (v > 0 ? "+" : "") + v.toFixed(1) + "%";
 // 2026-12-27 用戶要求：最高／收市同跳空日低位兩格合做一格，寫晒兩種 setup 同止損。PDH = 跳空嗰日最高（佢第二朝睇就係前一日最高，之後唔變）；失效之後唔再計 AVWAP（2026-12-26）
-const gpLv = r => { const m = v => v == null ? "—" : "$" + fmt(v, 2), d = (v, t) => v == null ? "" : "（" + t + "）", g = rvDate(r.gapD); return [["（1）跳空 AVWAP", r.brk ? "唔再計" : m(r.avw), r.brk || !r.avwd ? "" : d(r.avw, rvDate(r.avwd))], ["（2）PDH", m(r.high), d(r.high, g + " 最高")], ["止損", m(r.low), d(r.low, g + " 最低")]]; };
+// 2027-01-02 用戶要求：三個價後面唔寫日期
+const gpLv = r => { const m = v => v == null ? "—" : "$" + fmt(v, 2); return [["（1）跳空 AVWAP", r.brk ? "唔再計" : m(r.avw)], ["（2）PDH", m(r.high)], ["止損", m(r.low)]]; };
 // 2027-01-02 用戶要求：寫埋最新收市，同兩個 setup 發生咗未。由圖嘅日線計，由跳空第二日起，盤中計（同止損一樣）：（1）最低去到前一日收市嗰陣嘅跳空 AVWAP 或者更低 = 回到；（2）最高高過跳空日最高 = 升穿。失效咗就計到失效嗰日
 function gpHit(P, r) {
   const ds = P.t.slice(0, P.n).map(etDate), z = ds.indexOf(r.gapD); if (z < 0) return null;
@@ -2437,12 +2440,13 @@ function gapCard(r, list, fold) {
   if (r.brk) chips(bar, " brk", ["x", "已失效（" + rvDate(r.brk) + " 跌穿止損）"]);
   // 2027-01-01 用戶要求：幾隻擺埋一齊要分得開 → 每張卡頂有一條標題條（同主頁分組標題一樣嘅底色），寫代號同細分行業-底層業務
   top.append(el("b", null, tick(r.s)), el("span", "gp-sb", gpSub(r)), go); bar.append(top); c.append(bar, bd);
-  id.append(el("span", "gp-nm", r.name || "")); chips(id, "", ["d", rvDate(r.gapD) + " 跳空"], ["s", r.sector]); bd.append(id);
+  // 2027-01-02 用戶要求：市值用括號跟公司名，距 52 週高放下一行，唔使佔兩格
+  const nm = el("div", "gp-co"), hi = el("div", "gp-hi"); nm.append(el("span", "gp-nm", r.name || "")); if (r.cap != null) nm.append(el("span", "gp-cap", "（市值 $" + (r.cap >= 100 ? Math.round(r.cap).toLocaleString("en-US") : r.cap.toFixed(1)) + "B）"));
+  hi.append("距 52 週高 ", el("b", null, r.d52h == null ? "—" : r.d52h.toFixed(1) + "%"), r.d52h == null ? "" : "（" + rvDate(r.gapD) + "）"); id.append(nm, hi); chips(id, "", ["d", rvDate(r.gapD) + " 跳空"], ["s", r.sector]); bd.append(id);
   const n = el("div", "gp-nums"), cell = (v, k, cls) => { const d = el("div"); d.append(el("b", cls, v), el("span", null, k)); n.append(d); return d; };
   if (r.gapl != null) cell(gpPct(r.gapl), "缺口", r.gapl > 0 ? "up" : ""); else cell(gpPct(r.gap), "跳空", "up"); // 缺口 = 當日最低 vs 昨日最高；負數 = 盤中已經補咗
-  cell(gpPct(r.chg), "全日", r.chg > 0 ? "up" : ""); cell(r.mult.toFixed(1) + " 倍", "成交額 vs 50 日"); cell(r.d52h == null ? "—" : r.d52h.toFixed(1) + "%", rvDate(r.gapD) + " 距 52 週高");
-  cell(r.cap == null ? "—" : r.cap >= 100 ? Math.round(r.cap).toLocaleString("en-US") + "B" : r.cap.toFixed(1) + "B", "市值（美元）");
-  const now = cell("…", gpNow(r, null)), sb = el("div", "full" + (r.brk ? " off" : "")), tg = gpLv(r).map(([k, v, t], i) => { const p = el("p", "lv"), a = el("span", null, k + "："), h = el("span", "hit"); a.append(el("b", null, v)); if (t) a.append(el("span", null, t)); p.append(a); if (i < 2) p.append(h); sb.append(p); return h; }); n.append(sb);
+  cell(gpPct(r.chg), "全日", r.chg > 0 ? "up" : ""); cell(r.mult.toFixed(1) + " 倍", "成交額 vs 50 日");
+  const now = cell("…", gpNow(r, null)), sb = el("div", "full" + (r.brk ? " off" : "")), tg = gpLv(r).map(([k, v], i) => { const p = el("p", "lv"), a = el("span", null, k + "："), h = el("span", "hit"); a.append(el("b", null, v)); p.append(a); if (i < 2) p.append(h); sb.append(p); return h; }); n.append(sb);
   bd.append(n); n._load = () => gpGot(r).then(x => { now.firstChild.textContent = x ? "$" + fmt(x.c, 2) : "—"; now.lastChild.textContent = gpNow(r, x); [0, 1].forEach(i => { tg[i].textContent = gpTag(x, i); tg[i].classList.toggle("y", !!x && !!(i ? x.up : x.back)); }); }); gpObs.observe(n);
   const w = el("div", "gp-why"); w.append(el("span", null, "新聞"), fxs(el("div"), cutTx(r.why || "未有", "；。"))); bd.append(w);
   const s = (r.src || []).filter(x => x && /^https:\/\//.test(x.u)); if (s.length) { const b = el("div", "gp-src"); s.forEach(x => { const l = el("a", null, (x.p ? x.p + "：" : "") + (x.t || "")); l.href = x.u; l.target = "_blank"; l.rel = "noopener"; b.append(l); }); bd.append(b); }
@@ -2830,7 +2834,7 @@ function renderGauge() {
 // 自動更新：打開時讀一次；之後每 15 分鐘，同埋切返嚟呢個視窗時，檢查有冇新數據（generatedAt 唔同先重畫）
 // 2026-12-13 用戶要求：網頁有新版就自己重新載入（GitHub 會俾瀏覽器記住舊網頁最多 10 分鐘）。每次改網頁要改 PAGE_VER。
 function sayNow(t) { return t.replace(/\u800c\u5bb6/g, "依家"); } // 2026-12-30 用戶要求：成個日報寫「依家」，每朝自動寫嘅文字都一樣
-const PAGE_VER = "2027-01-02n";
+const PAGE_VER = "2027-01-02o";
 // 2026-12-14: section jumps reserve the sticky header's real height (174px on phones, nav in two rows), not a fixed 96px
 (function () {
   const hdr = document.querySelector("header.top");

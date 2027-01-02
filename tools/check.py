@@ -93,6 +93,11 @@ def market(D, T, S, td):
     st = (D["brief"].get("stance") or {}).get("level"); ok(st and (J("stance.json") or {}).get(td) == st, "今日模式冇存入每日紀錄，或者兩處唔同")
     R = D["sectorRel"]; r = R["sec"] + R["tech"]; ok(len(r) == 14 and all(isinstance(x.get("br"), (int, float)) and 0 <= x["br"] <= 100 and len(x.get("b3") or []) == 3 for x in r), "板塊頁有 ETF 冇廣度"); ok(all(len(x.get("a") or []) == 3 and x.get("read") for x in r), "板塊頁有 ETF 冇波幅調整：" + names([x["s"] for x in r if not x.get("a")])); ec = {x["s"]: x["chg"] for x in D["gauge"]["etfRel"]["rows"]}; off = [x["s"] for x in r if not isinstance(x.get("chg"), (int, float)) or abs(x["chg"] - ec.get(x["s"], x["chg"])) > .05]; ok(not off, "板塊頁今日升跌冇咗，或者同主頁唔同：" + names(off))
 
+def volume(D, T, S, td):
+    """2027-01-02 用戶要求：三個指數用成交量，其他用成交額"""
+    X = ("NASDAQ:NDX", "SP:SPX", "DJ:DJI"); m = [x["s"] for x in D["market"] if x["s"] in X and not (x.get("vol") and x.get("volAvg") and x.get("vr") and near(x["vol"] / x["volAvg"], x["vr"], .02) and "dv" not in x)]
+    ok(not m, "指數成交量未計到：" + names(m)); m = [x["s"] for x in D["market"] + D["mag7"] + D["filter"]["items"] + D["smallCap"]["items"] + D["others"]["items"] if "vol" in x and x["s"] not in X]; ok(not m, "唔係指數但用咗成交量：" + names(m))
+
 def strong(D, T, S, td):
     L = (J("history/list_ret.json") or {}).get("d") or {}; H = sorted(x["date"] for x in D["history"]); k = sorted(L)
     if not ok(k and k[-1] == td and L[td][0] == H[-2], "強勢股中位數未更新，或者漏咗一日"): return
@@ -106,7 +111,7 @@ def main():
     D, T, S = J("data.json"), J("tags.json") or {}, J("screen.json") or {}
     if not D or not D.get("tradingDate"): print("PROBLEM 讀唔到 data.json"); print("CHECK done 1 problems"); return
     td = D["tradingDate"]
-    for name, f in (("日期", dates), ("名單", lists), ("標籤", labels), ("隻數", counts), ("股價", prices), ("可能跌出名單", near_out), ("大市", market), ("強勢股中位數", strong)):
+    for name, f in (("日期", dates), ("名單", lists), ("標籤", labels), ("隻數", counts), ("股價", prices), ("可能跌出名單", near_out), ("大市", market), ("成交量", volume), ("強勢股中位數", strong)):
         try: f(D, T, S, td)
         except (KeyError, TypeError, IndexError, AttributeError, ValueError, ZeroDivisionError) as e: bad.append(f"{name}有一格數據唔見咗，對唔到（{type(e).__name__} {e}）")
     for x in bad: print("PROBLEM 對數：" + x)

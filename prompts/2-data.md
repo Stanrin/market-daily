@@ -53,7 +53,7 @@ STEP 7 - Build data.json (write a small Python script; round prices to 4 decimal
  "brief":<placeholder, see step 8>,
  "gauge":<the JSON object in /tmp/gauge_out.json, copied unchanged, or null>,
  "events":<the JSON object in /tmp/events_out.json, copied unchanged, or null>,
- "market":[Item for NASDAQ:NDX label "NDX", SP:SPX label "SPX", DJ:DJI label "DJI", AMEX:IWM label "IWM", TVC:GOLD label "GOLD", COINBASE:BTCUSD label "BTCUSD" in that order (2026-12-14, the user: the index tickers NDX, SPX and DJI, which carry dollar volume, replace QQQ and VOO; IWM added on 2026-12-13)],
+ "market":[Item for NASDAQ:NDX label "NDX", SP:SPX label "SPX", DJ:DJI label "DJI", AMEX:IWM label "IWM", TVC:GOLD label "GOLD", COINBASE:BTCUSD label "BTCUSD" in that order (2026-12-14, the user: the index tickers NDX, SPX and DJI, which carry volume, replace QQQ and VOO; IWM added on 2026-12-13. Since 2027-01-02, the user, these three use share volume: tools/semipage.py others swaps their dv/dvAvg for vol/volAvg and redoes vr; fill them as usual here and never undo that)],
  "portfolio":[] (always empty since 2026-12-27; some scripts still expect the key), "mag7":[Item... sorted by perf20 descending],
  "filter":{"updated":<the filter watchlist's modified ISO time>,"items":[Item WITH "sector"...]},
  "liquid":[symbols of Liquid list],

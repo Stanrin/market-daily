@@ -92,15 +92,20 @@ def gone_names(d):
 
 def vrfix(d, cdir):
     """2027-01-02: dvAvg and vr of every item from its chart file. HELPER's average includes the skip days (expiry, Russell, half days), while the page says they are
-    left out (2026-12-21, the user) and the big chart leaves them out; up to 20% apart. BTC and gold stay as they are. Skip days never count in the 50-day average."""
+    left out (2026-12-21, the user) and the big chart leaves them out; up to 20% apart. BTC and gold stay as they are. Skip days never count in the 50-day average.
+    2027-01-02 (the user): NDX, SPX and DJI use share volume, everything else dollar volume (an index level times volume is not money): vol and volAvg in 億股, no dv/dvAvg, vr from volume."""
     skip = {x["date"] for x in d.get("volSkip") or []}; n = 0
     day = lambda t: datetime.datetime.fromtimestamp(t, datetime.timezone.utc).strftime("%Y-%m-%d")
     for i in (d.get("market") or []) + d["filter"]["items"] + (d.get("mag7") or []) + (d.get("portfolio") or []) + ((d.get("smallCap") or {}).get("items") or []) + ((d.get("others") or {}).get("items") or []):
+        ix = i["s"] in ("NASDAQ:NDX", "SP:SPX", "DJ:DJI")
+        if ix: [i.pop(k, None) for k in ("dv", "dvAvg", "vol", "volAvg")]; i["vr"] = None  # never leave a dollar figure on an index
         ch = None if i["s"].split(":")[0] in ("COINBASE", "TVC") else chart(cdir, i["s"])
         if not ch or day(ch["t"][-1]) != (i.get("barDate") or d["tradingDate"]): continue
-        q = [c * v for t, c, v in zip(ch["t"][:-1], ch["c"], ch["v"]) if v and day(t) not in skip][-50:]
+        q = [v if ix else c * v for t, c, v in zip(ch["t"][:-1], ch["c"], ch["v"]) if v and day(t) not in skip][-50:]
         if len(q) < 50 or not ch["v"][-1]: continue
-        a = sum(q) / 50; i["dvAvg"], i["vr"] = round(a / 1e9, 2), round(ch["c"][-1] * ch["v"][-1] / a, 2); n += 1
+        a = sum(q) / 50; n += 1
+        if ix: i["vol"], i["volAvg"], i["vr"] = round(ch["v"][-1] / 1e8, 2), round(a / 1e8, 2), round(ch["v"][-1] / a, 2)
+        else: i["dvAvg"], i["vr"] = round(a / 1e9, 2), round(ch["c"][-1] * ch["v"][-1] / a, 2)
     return n
 
 def otherlist(opath, spath, out):
